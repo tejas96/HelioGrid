@@ -35,13 +35,15 @@ export function useWalksViews(input: {
   readonly offers: WalkOffers | null;
   /** The offers answer the walkways as they stand now; else a list of a moment before stands. */
   readonly fresh: boolean;
+  /** The newest ask could not be worked out: *Try again*; `null` otherwise. */
+  readonly failed: (() => void) | null;
   readonly counts: ReadonlyMap<WalkId, WalkCount>;
   readonly faults: readonly WalkFault[];
   /** Offered by itself with the first steel, not opened from More. */
   readonly first: boolean;
 }) {
-  const { here, sheet, page, document, scene, site, facts, offers, fresh, counts, faults, first } =
-    input;
+  const { here, sheet, page, document, scene, site, facts, offers, fresh, failed } = input;
+  const { counts, faults, first } = input;
   const walks = document?.steel?.walks ?? NO_WALKS;
   const use = document?.steel?.use;
   const inHand =
@@ -79,8 +81,22 @@ export function useWalksViews(input: {
             walks,
             where,
             refreshing: !fresh,
+            failed,
           }),
-    [offers, site, where, sheet, facts, use, page.unticked, page.raised, first, walks, fresh],
+    [
+      offers,
+      site,
+      where,
+      sheet,
+      facts,
+      use,
+      page.unticked,
+      page.raised,
+      first,
+      walks,
+      fresh,
+      failed,
+    ],
   );
   const one = useMemo(() => {
     const count = inHand === undefined ? undefined : counts.get(inHand.id);
@@ -99,11 +115,13 @@ export function useWalksViews(input: {
         ? null
         : shapeViewOf({
             walk: inHand,
+            walks,
             at: page.at,
+            cut: page.cut,
             splitting: page.splitting,
             canAdd: inHand.line.length < STEEL_WALK_POINTS_MAX,
           }),
-    [sheet, inHand, page.at, page.splitting],
+    [sheet, inHand, walks, page.at, page.cut, page.splitting],
   );
   const { draft } = page;
   const drawing = useMemo(
@@ -141,8 +159,9 @@ export function useWalksViews(input: {
       picked: inHand?.id ?? null,
       shaping: shaping ?? null,
       draft: sheet?.kind === 'draw' ? draft : null,
+      cut: shaping === undefined ? null : page.cut,
     });
-  }, [here, document, site, scene, facts, shownWalks, shownOffers, inHand, sheet, draft]);
+  }, [here, document, site, scene, facts, shownWalks, shownOffers, inHand, sheet, draft, page.cut]);
   return { offersView, one, shape, drawing, drawn };
 }
 

@@ -8,14 +8,16 @@ import { STEEL_BAR_KINDS, type SteelBarKind } from './steel-parts';
 
 /**
  * The small parts, coded as the bars are. The kinds after `cap` are the sloped roofs', and a new kind
- * goes at the end: `flashing` is a flashed foot on shingle or shake; `lip_plate` the plate welded over a
- * C leg's lips where a brace meets its open side; `hanger` a hanger bolt, `line_anchor` a cable frame's
+ * goes at the end: `flashing` is a flashed foot on shingle or shake; `lip_plate` a plate over a C leg's
+ * lips, which no brace needs since a leg stands web to web with its rafter (its code kept); `hanger` a hanger bolt, `line_anchor` a cable frame's
  * anchor, `no_rib` a rail-less clamp point with no rib in its range (a mark, never a part), `gutter` and
  * `downpipe` a pergola's rain, and `edge_flashing` an in-roof kit's strip along its block's edge — those
  * three as long as `long`, counted in metres. A `screw` is a self-drilling screw into a sheet's crest;
  * `purlin_screw`, `j_hook` and `coach_screw` fix a rail's foot into a purlin or the wood below
  * (`STEEL_FIXINGS`). A `leg_cleat` is the flat plate a leg's top is bolted to, itself bolted to the
- * rafter's web (`legCleatOf`).
+ * rafter's web (`legCleatOf`). A `sleeve` is an inner sleeve that joins two pieces of a closed tube
+ * (`innerSleeveOf`). A `brace_bolt` stands at each end of a brace or a knee: its bolts there, as long
+ * as what they go through.
  */
 export const STEEL_SPOT_KINDS = [
   'plate',
@@ -48,6 +50,8 @@ export const STEEL_SPOT_KINDS = [
   'j_hook',
   'coach_screw',
   'leg_cleat',
+  'sleeve',
+  'brace_bolt',
 ] as const;
 export type SteelSpotKind = (typeof STEEL_SPOT_KINDS)[number];
 
@@ -67,15 +71,31 @@ export const FOOT_SPOT_KINDS = [
   'cap',
   'mat',
 ] as const satisfies readonly SteelSpotKind[];
-/** The small parts whose `key` names a section: a joint plate (the section it joins), a cleat (its angle). */
-export const SIZE_SPOT_KINDS = ['splice', 'cleat'] as const satisfies readonly SteelSpotKind[];
+/**
+ * The small parts whose `key` names a section: a joint plate (the section it joins), a cleat (its
+ * angle), an inner sleeve (the tube it is cut from).
+ */
+export const SIZE_SPOT_KINDS = [
+  'splice',
+  'cleat',
+  'sleeve',
+] as const satisfies readonly SteelSpotKind[];
 /** The small parts whose `key` names a flat plate's sides: a leg's cleat. */
 export const PLATE_SPOT_KINDS = ['leg_cleat'] as const satisfies readonly SteelSpotKind[];
 export type FootSpot = (typeof FOOT_SPOT_KINDS)[number];
 export type SizeSpot = (typeof SIZE_SPOT_KINDS)[number];
 export type PlateSpot = (typeof PLATE_SPOT_KINDS)[number];
 /** The small parts a bolt fastens: each carries its own in `bolt`, a person's where they set one. */
-export type BoltSpot = 'cleat' | 'mid' | 'end' | 'splice' | 'panel_bolt' | 'bolt' | 'anchor';
+export type BoltSpot =
+  | 'cleat'
+  | 'mid'
+  | 'end'
+  | 'splice'
+  | 'sleeve'
+  | 'panel_bolt'
+  | 'bolt'
+  | 'brace_bolt'
+  | 'anchor';
 
 const BAR_CODE = new Map<SteelBarKind, number>(STEEL_BAR_KINDS.map((kind, code) => [kind, code]));
 const SPOT_CODE = new Map<SteelSpotKind, number>(

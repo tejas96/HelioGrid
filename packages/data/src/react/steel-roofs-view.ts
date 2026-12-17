@@ -55,6 +55,8 @@ export interface SteelAskView {
   readonly starts: SteelAskStarts;
   /** The panel's clamp range from its manual, where its facts carry it. */
   readonly clamp: { readonly fromMm: number | null; readonly toMm: number | null };
+  /** The panel's frame height from its datasheet, mm; `null`: not said. */
+  readonly frameMm: number | null;
   /** No steel stands on this roof until it is answered. */
   readonly blocks: boolean;
   /**
@@ -160,6 +162,8 @@ export interface SteelRoofMoves {
    */
   readonly beams: (everyM: number) => void;
   readonly clampRange: (fromMm: number, toMm: number) => void;
+  /** The panels' frame height from their datasheet, mm, on the asked line's panel kinds: one Undo step. */
+  readonly frameMm: (mm: number) => void;
   /** *I have a lab paper*: its number, and the roof read as fibre cement. */
   readonly labPaper: (number: string) => void;
   /** *Plan a new metal sheet*: the roof becomes one in this design. */

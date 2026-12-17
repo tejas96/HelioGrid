@@ -221,20 +221,23 @@ const END_IN_M = 0.03;
 /**
  * The fewest supports that keep each gap at the rail maker's spacing: `every` in the middle, `edge`
  * where the gap touches the edge strip. On a grid (rafters, seams) each stands on a line of it, the
- * farthest one in reach; off a grid they stand evenly in each stretch of the strip and out of it.
+ * farthest one in reach; off a grid they stand evenly in each stretch of the strip and out of it. A
+ * rail's end hangs only past the last place it carries a load (`loads`, its own ends unless said): a
+ * rail run on past its last cross rail or clamp by its allowance hangs nothing there.
  */
 export function supportsOf(
   [x0, x1]: readonly [number, number],
   spacing: { readonly every: number; readonly edge: number | null },
   strips: readonly (readonly [number, number])[],
   grid: readonly number[] | null,
+  loads: readonly [number, number] = [x0, x1],
 ): Supports {
   const edge = spacing.edge ?? spacing.every;
   // The strip changes nothing where its spacing is no closer than the middle's.
   const near = edge < spacing.every ? strips : [];
   const limit = (a: number, b: number) =>
     near.some(([p, q]) => p < b && q > a) ? edge : spacing.every;
-  if (grid !== null) return onGrid([x0, x1], limit, grid);
+  if (grid !== null) return onGrid([x0, x1], limit, grid, loads);
   const w = x1 - x0;
   const h0 = Math.min(limit(x0, x0 + 1e-3) * HANG_SHARE, w / 2);
   const h1 = Math.min(limit(x1 - 1e-3, x1) * HANG_SHARE, w / 2);
@@ -252,19 +255,24 @@ export function supportsOf(
   return { at: kept, wide: 0, hang: 0 };
 }
 
-/** Supports on a grid's lines: from the first in reach of the rail's start, the farthest in reach each time. */
+/**
+ * Supports on a grid's lines: from the last at or before the first load (else the first in reach of the
+ * rail's start), the farthest in reach each time, until the last load stands within the end's most of
+ * one; the hang measured to the loads.
+ */
 function onGrid(
   [x0, x1]: readonly [number, number],
   limit: (a: number, b: number) => number,
   grid: readonly number[],
+  [l0, l1]: readonly [number, number],
 ): Supports {
   const lines = grid.filter((g) => g >= x0 + END_IN_M && g <= x1 - END_IN_M);
-  const first = lines[0];
+  const first = lines.filter((g) => g <= l0 + 1e-9).at(-1) ?? lines[0];
   if (first === undefined) return { at: [], wide: x1 - x0, hang: 0 };
   const at = [first];
   let wide = 0;
   let p = first;
-  while (x1 - p > limit(p, x1) * HANG_MOST + 1e-9) {
+  while (l1 - p > limit(p, x1) * HANG_MOST + 1e-9) {
     const reach = lines.filter((g) => g > p + 1e-9 && g - p <= limit(p, g) + 1e-9).at(-1);
     const next = reach ?? lines.find((g) => g > p + 1e-9);
     if (next === undefined) break;
@@ -272,7 +280,7 @@ function onGrid(
     at.push(next);
     p = next;
   }
-  const ends = [first - x0, x1 - p];
+  const ends = [first - l0, l1 - p];
   const hang = Math.max(...ends.map((end) => (end > limit(x0, x1) * HANG_MOST + 1e-9 ? end : 0)));
   return { at, wide, hang };
 }

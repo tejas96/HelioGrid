@@ -9,8 +9,8 @@ import { askedAgainOf, useRead } from './read';
 import { useTenantId } from './use-tenant-id';
 
 /**
- * The weather at the design's site (`T-M05-005`), asked as the Structure step is taken in hand: the
- * step never waits for it. While the server says it is still asking outside sources, the page asks
+ * The weather at the design's site (`T-M05-005`), asked as the Panels or the Structure step is taken in
+ * hand: neither step waits for it. While the server says it is still asking outside sources, the page asks
  * again after these many milliseconds, the last one again and again, and stops after `ASKING_FOR_MS`
  * with what it has: each fact still missing then reads as not known. An ask again that fails meanwhile
  * keeps every fact already read, and is said as failed, with *Try again*, never as not known. An ask

@@ -79,6 +79,12 @@ const BLOCKS: readonly string[] = ['block', 'tied', 'raised'];
 /** Soil's kilos are given for each this many mm of it. */
 const SOIL_PER_MM = 100;
 
+/**
+ * Wet soil's kilos on a square metre of a roof garden `mm` deep, at the pack's kilos for each 10 cm:
+ * the one figure the card's tile and the engineer's list both say.
+ */
+export const soilKgM2Of = (mm: number, perKg: number): number => (mm / SOIL_PER_MM) * perKg;
+
 /** Every value of a frame that came with it, nobody changed: the list's start values. */
 function startsOf(frames: readonly SteelFrame[], document: StudioDocument): EngineerStart[] {
   const steel = document.steel;
@@ -141,6 +147,13 @@ function rowNotes(
   ];
 }
 
+/** Whether a frame, or a row's own feet, stand on raised blocks: on a roof garden. */
+const raisedFeet = (frames: readonly SteelFrame[], document: StudioDocument): boolean =>
+  frames.some((frame) => frame.foot.kind === 'raised') ||
+  steelRowsStanding(document).some((row) =>
+    row.hand?.feet?.some((one) => one.foot.kind === 'raised'),
+  );
+
 /** The notes a frame's own kind raises: weights, rail-less, a cable's pull, an in-roof kit, a pergola. */
 function kindNotes(frames: readonly SteelFrame[], document: StudioDocument): EngineerNote[] {
   const notes: EngineerNote[] = [];
@@ -162,6 +175,8 @@ function kindNotes(frames: readonly SteelFrame[], document: StudioDocument): Eng
   if (frames.some((frame) => frame.pergola !== undefined && frame.pergola.beams === null))
     notes.push({ kind: 'pergola' });
   if (frames.some((frame) => frame.hold === 'bolts')) notes.push({ kind: 'holes' });
+  // Nothing of a raised block goes into the slab: its weight alone keeps the frame down.
+  if (raisedFeet(frames, document)) notes.push({ kind: 'raised' });
   return notes;
 }
 
@@ -179,7 +194,7 @@ function soilNote(document: StudioDocument, input: EngineerInput): EngineerNote 
   const said = soils.every((mm) => mm !== null);
   const mm = Math.max(...soils.map((one) => one ?? SOIL_START_MM));
   const perKg = input.soilKgM2Per10Cm;
-  return { kind: 'soil', mm, kgM2: (mm / SOIL_PER_MM) * perKg, perKg, said };
+  return { kind: 'soil', mm, kgM2: soilKgM2Of(mm, perKg), perKg, said };
 }
 
 /** The caps on column stubs, with the stubs' sides a person gave on a floor, else the start. */

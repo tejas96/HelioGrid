@@ -65,6 +65,7 @@ function askedOf(
     ...{ ask: foot.ask, line: line.key, material: line.material, floor, starts },
     roof: roofNameOf(document, first),
     clamp: { fromMm: spec?.clampFromMm ?? null, toMm: spec?.clampToMm ?? null },
+    frameMm: spec?.frameMm ?? null,
     blocks: lineBlocked(line),
     shown: ribsShownOf(foot.ask, floor, starts),
   };
@@ -87,6 +88,21 @@ function ribsOf(answer: SteelAnswer | null) {
     }
   }
   return { points, after, slideM, slides };
+}
+
+/**
+ * The rows rail-less holds, and those a slide would move: the sheet reads their panel's clamp range and
+ * their roofs' tapped rib from them, so it still reads both once *Fit to the ribs* leaves no point off.
+ */
+function raillessRows(
+  document: StudioDocument,
+  slides: ReadonlyMap<string, number>,
+): ReadonlySet<string> {
+  const frames = new Set(
+    document.steel?.frames.flatMap((frame) => (frame.ready === 'railless' ? [frame.id] : [])),
+  );
+  const held = document.steel?.rows.flatMap((row) => (frames.has(row.frame) ? [row.row] : []));
+  return new Set([...slides.keys(), ...(held ?? [])]);
 }
 
 export function useSteelRoofs(input: {
@@ -183,13 +199,12 @@ export function useSteelRoofs(input: {
   );
   const ribs = useMemo((): SteelRibsView | null => {
     if (foot?.kind !== 'ribs' || document === null) return null;
-    const row = document.panels?.rows.find((one) => ribsMade.slides.has(one.id));
+    const held = raillessRows(document, ribsMade.slides);
+    const row = document.panels?.rows.find((one) => held.has(one.id));
     const spec = document.panels?.kinds.find((kind) => kind.id === row?.kind)?.spec;
     const from = spec?.clampFromMm ?? null;
     const to = spec?.clampToMm ?? null;
-    const on = new Set(
-      document.panels?.rows.flatMap((one) => (ribsMade.slides.has(one.id) ? [one.on] : [])),
-    );
+    const on = new Set(document.panels?.rows.flatMap((one) => (held.has(one.id) ? [one.on] : [])));
     const tapped = (roof: string) => {
       const floor = floorOn(document, roof);
       return floor?.ribAt !== undefined || floor?.lapAt !== undefined;

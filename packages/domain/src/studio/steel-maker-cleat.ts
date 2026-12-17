@@ -1,6 +1,8 @@
 import { MM_PER_M } from '../format/measurement';
+import type { SteelJointFacts } from '../format/steel-joint-facts';
 import type { SteelBolt } from './steel';
-import type { SteelPlateMm } from './steel-maker';
+import { holeMmOf } from './steel-bolt-fit';
+import type { SteelPlateHole, SteelPlateMm } from './steel-maker';
 
 /**
  * Where a leg meets its rafter (`T-M05-005`): through one flat cleat plate. Two bolts in line along
@@ -8,28 +10,18 @@ import type { SteelPlateMm } from './steel-maker';
  * the rafter across a 40 mm leg, so the leg's top stands under the rafter and the plate holds both:
  * the leg's bolts in line along the leg, each through a slot in the leg (the height is set on site)
  * and a round hole in the plate; the rafter's in line along the rafter, on its web's middle line,
- * through round holes in the plate and the web. Holes stand two and a half bolts apart and one and a
- * half holes from any edge (IS 800:2007, 10.2); the leg's top stands under the rafter by its slot's
- * travel, so the leg can rise as far as it can drop. The plate's sides follow from its holes, rounded
- * up to 5 mm; its thickness is the frame's plate class. Ours, confirm.
+ * through round holes in the plate and the web. The plate lies flat on the backs of both: the leg
+ * stands under the rafter, its back in the rafter web's plane. Holes stand two and a half bolts
+ * apart; each keeps the pack's distance from the plate's sheared or flame-cut edges, and from the
+ * leg's sawn top (IS 800:2007, 10.2.4.2); the leg's top stands under the rafter by its slot's travel,
+ * so the leg can rise as far as it can drop. The plate's sides follow from its holes, rounded up to
+ * 5 mm; its thickness is the frame's plate class. Ours, confirm.
  */
 
-/** Holes stand this many bolts apart, and this many holes from an edge or a cut end (IS 800). */
+/** Holes stand this many bolts apart (IS 800). */
 const BOLTS_PITCH = 2.5;
-export const HOLE_END_HOLES = 1.5;
 /** A plate's sides are cut to whole steps of this, mm. */
 const PLATE_STEP_MM = 5;
-
-/** A hole is a bolt's width and its clearance: 1 mm up to M14, 2 mm to M24, then 3 mm (IS 800:2007, Table 19). */
-export const holeMmOf = (bolt: Pick<SteelBolt, 'd'>): number =>
-  bolt.d + (bolt.d <= 14 ? 1 : bolt.d <= 24 ? 2 : 3);
-
-/** A hole in the cleat plate: from its top edge, and across from its middle line, mm. */
-export interface CleatHole {
-  readonly atMm: number;
-  readonly acrossMm: number;
-  readonly mm: number;
-}
 
 /** A leg's cleat as the maker places it. Each place is in metres in the plate's own plane. */
 export interface LegCleat {
@@ -39,12 +31,12 @@ export interface LegCleat {
   readonly legDrops: readonly number[];
   /** The rafter's bolts, along the rafter from the leg's middle; up the tilt is more. */
   readonly rafterAlong: readonly number[];
-  /** The plate's middle: along the ground way up the tilt, and under the rafter's middle line. */
+  /** The plate's middle: along the ground way the rafter runs, and under the rafter's middle line. */
   readonly middle: { readonly along: number; readonly drop: number };
   /** Width (along the rafter), length (along the leg) and thickness, mm. */
   readonly mm: SteelPlateMm;
-  /** The plate's own holes: the rafter's first, then the leg's. */
-  readonly holes: readonly CleatHole[];
+  /** The plate's own holes, from its top edge: the rafter's first, then the leg's. */
+  readonly holes: readonly SteelPlateHole[];
 }
 
 const stepUp = (mm: number) => Math.ceil(mm / PLATE_STEP_MM - 1e-9) * PLATE_STEP_MM;
@@ -52,26 +44,27 @@ const stepUp = (mm: number) => Math.ceil(mm / PLATE_STEP_MM - 1e-9) * PLATE_STEP
 /**
  * The cleat of a leg's top. `bolt` is the joint's: `n` of them stand in the leg and `n` in the
  * rafter, each through a hole of its own width; `slot` the leg's slots, width × length, mm; `rafterMm`
- * the rafter's height and `legMm` the leg's width against the plate; `sinTilt` the rafter's rise a
- * metre along it; `thickMm` the frame's plate class.
+ * the rafter's height and `legDeepMm` the leg's depth along it; `sinTilt` the rafter's rise a metre
+ * along it; `thickMm` the frame's plate class; `joints` the pack's edge distances.
  */
 export function legCleatOf(
   bolt: Pick<SteelBolt, 'd' | 'n'>,
   slot: readonly [number, number],
-  size: { readonly rafterMm: number; readonly legMm: number; readonly thickMm: number },
+  size: { readonly rafterMm: number; readonly legDeepMm: number; readonly thickMm: number },
   sinTilt: number,
+  joints: Pick<SteelJointFacts, 'edgeHoles'>,
 ): LegCleat {
   const hole = holeMmOf(bolt);
-  const edge = HOLE_END_HOLES * hole;
+  const edge = joints.edgeHoles.cut * hole;
   const pitch = BOLTS_PITCH * bolt.d;
   const [wide, long] = slot;
   const travel = (long - wide) / 2;
   const n = Math.max(1, bolt.n);
   const cos = Math.sqrt(Math.max(0, 1 - sinTilt ** 2)) || 1;
   // The rafter's underside, over the leg's lower corner, and the slot's travel under it.
-  const topDrop = size.rafterMm / 2 / cos + (size.legMm / 2) * Math.abs(sinTilt / cos) + travel;
-  // The leg's cut end stands one and a half holes from the centre of its top slot's far end (IS 800).
-  const first = Math.max(topDrop + travel + HOLE_END_HOLES * wide, pitch);
+  const topDrop = size.rafterMm / 2 / cos + (size.legDeepMm / 2) * Math.abs(sinTilt / cos) + travel;
+  // The leg's sawn top keeps the pack's distance from the centre of its top slot's far end.
+  const first = Math.max(topDrop + travel + joints.edgeHoles.rolled * wide, pitch);
   const apart = long + pitch;
   const legDrops = Array.from({ length: n }, (_, i) => first + i * apart);
   const rafterAlong = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * pitch);
@@ -82,7 +75,7 @@ export function legCleatOf(
   const width = stepUp(Math.max(...xs) - Math.min(...xs) + 2 * edge);
   const top = Math.min(...rafterAt.map(({ y }) => y)) - edge;
   const length = stepUp((legDrops.at(-1) ?? first) + edge - top);
-  const holes: CleatHole[] = [
+  const holes: SteelPlateHole[] = [
     ...rafterAt.map(({ x, y }) => ({ atMm: y - top, acrossMm: x - middle, mm: hole })),
     ...legDrops.map((y) => ({ atMm: y - top, acrossMm: -middle, mm: hole })),
   ].map((one) => ({ ...one, atMm: Math.round(one.atMm), acrossMm: Math.round(one.acrossMm) }));

@@ -4,10 +4,10 @@ import {
   type WalkId,
   walkChanged,
   walkCornerAdded,
-  walkNearestOn,
   walkPointMoved,
   walkRemoved,
   walkSplit,
+  walkSplitAt,
 } from '@heliogrid/domain';
 import { edgeChanged, endChanged, lifelineSet, pathChanged } from './steel-walks-changes';
 import { lineKeys } from './steel-walks-line';
@@ -55,7 +55,11 @@ export function walkShapeMovesOf(
 > {
   const walks = c.document?.steel?.walks ?? [];
   return {
-    press: (index) => c.set((page) => ({ ...page, at: index, splitting: false })),
+    // A corner pressed is where a split would cut, until a tap points elsewhere.
+    press: (index) => {
+      const corner = walks.find((one) => one.id === sheetWalk)?.line[index];
+      c.set((page) => ({ ...page, at: index, cut: corner ?? page.cut }));
+    },
     pull: (index, to) => {
       c.pulled.current = { index, to };
       c.set((page) => ({ ...page, at: index, pulling: { index, to } }));
@@ -82,28 +86,23 @@ export function walkShapeMovesOf(
       const after = Math.min(Math.max(0, c.page.at ?? 0), walk.line.length - 2);
       c.commit((now) => alone(now, sheetWalk, (on) => walkCornerAdded(on, sheetWalk, after)));
     },
-    split: () => c.set((page) => ({ ...page, splitting: true })),
+    split: (on) => c.set((page) => ({ ...page, splitting: on })),
+    // Cut where the person pointed; a point it cannot be cut at offers no piece, so none comes here.
     piece: (piece) => {
-      if (sheetWalk === null) return;
+      const cut = c.page.cut;
       const walk = walks.find((one) => one.id === sheetWalk);
-      if (walk === undefined) return;
-      const at = c.page.at;
-      const inner = at !== null && at > 0 && at < walk.line.length - 1;
-      const middle = (() => {
-        const a = walk.line[0] as GroundPoint;
-        const b = walk.line[walk.line.length - 1] as GroundPoint;
-        return { east: (a.east + b.east) / 2, north: (a.north + b.north) / 2 };
-      })();
-      const point = inner ? (walk.line[at] as GroundPoint) : walkNearestOn(walk.line, middle).at;
+      if (sheetWalk === null || cut === null || walk === undefined) return;
+      if ('refused' in walkSplitAt(walk, cut, walks)) return;
       c.commit((now) =>
         pathChanged(now, sheetWalk, (on) => {
-          const split = walkSplit(on, sheetWalk, point, piece);
-          if (split === null) return null;
+          const split = walkSplit(on, sheetWalk, cut, piece);
+          // Refused only where the design changed under the sheet: nothing to do, nothing said.
+          if ('refused' in split) return { document: on, walks: [sheetWalk] };
           const walks = split.id === null ? [sheetWalk] : [sheetWalk, split.id];
           return { document: split.document, walks };
         }),
       );
-      c.set((page) => ({ ...page, splitting: false }));
+      c.set((page) => ({ ...page, splitting: false, cut: null }));
     },
     remove: () => {
       if (sheetWalk === null) return;

@@ -99,8 +99,8 @@ export function steelRowListed({ step, steel }: StudioScreen): number | null {
  * thing picks a leg the person may not see, and a sheet opening at a laptop's right or a phone's foot may
  * stand over the part it changes. A part already in view moves nothing; the zoom and the angle stay. Each
  * new thing in hand, and each new room at the foot or the side while it is held (never the keyboard's),
- * asks once. The last ask
- * stands after it is let go: an older frame never takes over and flies the view back.
+ * asks once; the same thing made again asks nothing. The last ask stands after it is let go: an older
+ * frame never takes over and flies the view back.
  */
 export function useSteelPartReveal(
   studio: StudioScreen,
@@ -109,14 +109,16 @@ export function useSteelPartReveal(
 ): Reveal | null {
   // A row opened from All steel is flown to by its own frame (`useSteelRowFrame`).
   const listed = steelRowListed(studio) !== null;
-  const part = studio.step === 'structure' && !listed ? studio.steel.hand.inHand.near : null;
+  const inHand = studio.step === 'structure' && !listed ? studio.steel.hand.inHand : null;
+  const part = inHand?.near ?? null;
   const made = studio.steelDrawn.made;
   const reach = useMemo(
     () => (part === null || made === null ? null : reachOf(part, made)),
     [part, made],
   );
-  const key =
-    part === null || reach === null ? null : `${part.bars.join(',')}|${part.spots.join(',')}`;
+  // Keyed by the pick itself: a number typed makes the steel again, which may shift the part's bars in
+  // the maker's lists; its new reach then stands in without a new ask, so the camera stays.
+  const key = reach === null ? null : (inHand?.nearKey ?? null);
   const [held, setHeld] = useState<{
     readonly key: string;
     readonly reach: Reach;

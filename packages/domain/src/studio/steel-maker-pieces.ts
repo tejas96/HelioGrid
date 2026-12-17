@@ -1,4 +1,5 @@
 import type { SteelBolt, SteelFoot, SteelSize } from './steel';
+import type { BoltFit, SteelBoltMade } from './steel-bolt-fit';
 import {
   type BoltKey,
   barCodeOf,
@@ -10,7 +11,7 @@ import {
   type PlateKey,
   type SizeKey,
   type SteelPieces,
-  type SteelPlateMm,
+  type SteelPlateMade,
   spotCodeOf,
   type V3,
 } from './steel-maker';
@@ -36,9 +37,34 @@ const footBought = (foot: SteelFoot): string =>
     foot.bars === undefined ? '' : `${foot.bars.n}x${foot.bars.dMm}x${foot.bars.deepMm}`,
     foot.aboveSoilMm ?? '',
   ].join('|');
-/** A bolt by its size, length, count, finish and torque. */
-const boltBought = (bolt: SteelBolt): string =>
-  [bolt.d, bolt.long, bolt.n, bolt.finish, bolt.torqueNm ?? ''].join('|');
+/** A bolt by its size, length, count, finish and torque, and what goes on it. */
+const boltBought = (bolt: SteelBoltMade): string =>
+  [
+    bolt.d,
+    bolt.long,
+    bolt.n,
+    bolt.finish,
+    bolt.torqueNm ?? '',
+    bolt.sleevesMm.join('x'),
+    bolt.washer === null ? '' : `${bolt.washer.mm.join('x')}x${bolt.washer.n}`,
+  ].join('|');
+/** A bolt as made, its own fields only: one with no fit takes no sleeve and no washer. */
+const boltMade = (bolt: SteelBolt & Partial<BoltFit>): SteelBoltMade => ({
+  d: bolt.d,
+  long: bolt.long,
+  n: bolt.n,
+  finish: bolt.finish,
+  torqueNm: bolt.torqueNm,
+  sleevesMm: bolt.sleevesMm ?? [],
+  washer: bolt.washer ?? null,
+  kg: bolt.kg ?? 0,
+});
+/** A plate by its sides and its holes. */
+const plateBought = (plate: SteelPlateMade): string =>
+  [
+    plate.mm.join('x'),
+    ...plate.holes.map((hole) => `${hole.atMm},${hole.acrossMm},${hole.mm}`),
+  ].join('|');
 
 /** A list of things each kept once, by itself or by one bought the same. */
 function keysOf<T, Key extends number>(bought: (one: T) => string) {
@@ -84,8 +110,10 @@ const WIDE: Readonly<Record<string, number>> = { from: 3, to: 3, up: 3, at: 3, a
 export function steelPiecesOf(): SteelPieces {
   const sizes = keysOf<SteelSize, SizeKey>(sizeBought);
   const feet = keysOf<SteelFoot, FootKey>(footBought);
-  const bolts = keysOf<SteelBolt, BoltKey>(boltBought);
-  const plates = keysOf<SteelPlateMm, PlateKey>((mm) => mm.join('x'));
+  const bolts = keysOf<SteelBoltMade, BoltKey>(boltBought);
+  const plates = keysOf<SteelPlateMade, PlateKey>(plateBought);
+  // A bolt given again as the same object is made once.
+  const madeBolts = new Map<object, SteelBoltMade>();
   const bar = listsOf(BAR_LISTS);
   const spot = listsOf(SPOT_LISTS);
   let row = 0;
@@ -121,8 +149,12 @@ export function steelPiecesOf(): SteelPieces {
       return spot.end.push(more.end ?? 0) - 1;
     },
     footKey: (foot) => feet.key(foot),
-    boltKey: (one) => bolts.key(one),
-    plateKey: (mm) => plates.key(mm),
+    boltKey(one) {
+      const made = madeBolts.get(one) ?? boltMade(one);
+      madeBolts.set(one, made);
+      return bolts.key(made);
+    },
+    plateKey: (plate) => plates.key(plate),
     sizeKey: (size) => sizes.key(size),
     counts: () => ({ bars: bar.kind.length, spots: spot.kind.length }),
     backTo(to) {

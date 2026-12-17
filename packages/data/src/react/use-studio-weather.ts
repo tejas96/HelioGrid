@@ -17,7 +17,7 @@ import { useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import type { SteelPartsDrawn } from './steel-drawn';
 import type { SiteWeatherRead } from './use-site-weather';
-import { drainsTaken, drainTapped } from './weather-drain-tap';
+import { drainsMost, drainsTaken, drainTapped } from './weather-drain-tap';
 import {
   longestBarOf,
   roofsWithPanels,
@@ -72,9 +72,14 @@ export function useStudioWeather(input: {
   readonly close: () => void;
   /** *Engineer's list* on All facts: the list the facts of the place stand in. */
   readonly engineer: () => void;
-}): { readonly screen: WeatherScreen | null; readonly drawn: WeatherDrawn } {
+}): {
+  readonly screen: WeatherScreen | null;
+  readonly drawn: WeatherDrawn;
+  /** The weather's own way back (`WeatherMoves.back`), stable. */
+  readonly back: () => boolean;
+} {
   const { site, open, document, scene } = input;
-  const [on, setOn] = useState<WeatherChip>('wind');
+  const [on, setOn] = useOpenChip(open);
   const [side, setSide] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   // A drain tap refused, on the design it was refused on: any change of the design takes it away.
@@ -118,6 +123,12 @@ export function useStudioWeather(input: {
   );
   const litres = rainLitresShownOf(facts.rain_day, places?.rain.areaM2 ?? 0);
   const edges = places?.edges.shown ?? null;
+  /** All facts back to the chips: `true` where it stood there. */
+  const toChips = (): boolean => {
+    if (on !== 'all') return false;
+    setOn('wind');
+    return true;
+  };
   const moves = useStableMoves({
     pick: (chip: WeatherChip) => {
       setPlaying(false);
@@ -128,7 +139,11 @@ export function useStudioWeather(input: {
       setSide(at);
     },
     play: () => setPlaying((was) => !was),
-    close: input.close,
+    // On All facts × and Esc go back to the chips; on a chip × closes the weather.
+    close: () => {
+      if (!toChips()) input.close();
+    },
+    back: (): boolean => open && toChips(),
     engineer: input.engineer,
     tapAt: (sight: SightAt): boolean => {
       const now = input.latest();
@@ -145,13 +160,14 @@ export function useStudioWeather(input: {
       void input.commit((now) => steelLandSaid(now, said)),
   });
   const tapDrains = input.editable && document !== null && drainsTaken(document, roofs);
+  const most = tapDrains && document !== null ? drainsMost(document, roofs) : null;
   const refusal = refused !== null && refused.on === document ? refused.refusal : null;
   const rain = useMemo(
     () => ({
-      ...{ roofs: roofs.length, litres, drains: places?.rain.drains.length ?? 0, tapDrains },
+      ...{ roofs: roofs.length, litres, drains: places?.rain.drains.length ?? 0, tapDrains, most },
       refused: refusal,
     }),
-    [roofs.length, litres, places, tapDrains, refusal],
+    [roofs.length, litres, places, tapDrains, most, refusal],
   );
   const resting = useMemo(() => restingChipsOf(facts, edges !== null), [facts, edges]);
   const screen = useSameFields<WeatherScreen>({
@@ -188,7 +204,18 @@ export function useStudioWeather(input: {
       snowCm,
     };
   }, [open, places, on, wind, bar, heat.growthMm, snowCm]);
-  return { screen: open ? screen : null, drawn };
+  return { screen: open ? screen : null, drawn, back: moves.back };
+}
+
+/** The chip shown: Wind each time the weather opens, so a view left on All facts never stands there again. */
+function useOpenChip(open: boolean) {
+  const [on, setOn] = useState<WeatherChip>('wind');
+  const [opened, setOpened] = useState(open);
+  if (opened !== open) {
+    setOpened(open);
+    if (open) setOn('wind');
+  }
+  return [on, setOn] as const;
 }
 
 /** The land question and its answer; `null` where the market names no classes. */

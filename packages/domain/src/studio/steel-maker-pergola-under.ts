@@ -1,6 +1,6 @@
 import { placeOn, raised3, type SteelNote, type SteelPieces, UP } from './steel-maker';
+import { floorAt } from './steel-maker-floor';
 import {
-  floorAt,
   inRing,
   type P2,
   type SteelRoofSite,

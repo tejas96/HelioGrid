@@ -54,6 +54,8 @@ export const STEEL_SAID_ENGINEER = [
   'over_thing',
   'head_room_open',
   'bolt_deep',
+  'anchor_deep',
+  'anchor_edge',
 ] as const satisfies readonly SteelNote['kind'][];
 type EngineerKind = (typeof STEEL_SAID_ENGINEER)[number];
 
@@ -126,7 +128,10 @@ function worse(a: SteelMakerSaid, b: SteelMakerSaid): SteelMakerSaid {
     b as Extract<SteelMakerSaid, { kind: K }>;
   switch (a.kind) {
     case 'bolt_deep':
+    case 'anchor_deep':
       return same(a).mm > a.mm ? b : a;
+    case 'anchor_edge':
+      return same(a).mm < a.mm ? b : a;
     case 'grid_wide':
     case 'hang_long':
       return same(a).m > a.m ? b : a;

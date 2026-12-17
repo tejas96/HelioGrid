@@ -78,13 +78,23 @@ function Place({
   );
 }
 
+/**
+ * The steel's name: the frame most rows stand on — its legs and its rafters where a hand made them two
+ * kinds — and how many other frames there are; `null` with none.
+ */
+function barNameOf(bar: SteelBarView, words: StudioCanvasWords['steel']) {
+  const frame = bar.frame === null ? null : words.frame(bar.frame, bar.material);
+  if (frame === null) return null;
+  const kind = bar.rafters === null ? frame : words.mixedName(frame, bar.rafters);
+  return words.barName(kind, bar.others);
+}
+
 /** The steel in one line: its name (a press brings the card again), legs, kilos and bars to buy. */
 function SteelSaid({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
   const format = useFormat();
   const { words, phone, studio } = facts;
   const flashing = useFlashOn(studio.steel.flash);
-  const frame = bar.frame === null ? null : words.steel.frame(bar.frame, bar.material);
-  const name = frame === null ? null : words.steel.barName(frame, bar.others);
+  const name = barNameOf(bar, words.steel);
   const named = (
     <>
       {bar.size === null ? null : <SteelSectionGlyph size={bar.size} />}

@@ -1,4 +1,4 @@
-import { placeOn, type SteelNote, sizeH, type V3 } from './steel-maker';
+import { placeOn, type SteelNote, sizeB, sizeH, type V3 } from './steel-maker';
 import { barCuts, joinSpots } from './steel-maker-bars';
 import { bandDeepOf, inRing, type P2, toSegment } from './steel-maker-input';
 import { stationsOf } from './steel-maker-lines';
@@ -9,7 +9,9 @@ import {
   clampsAlong,
   clampsUp,
   columnOf,
+  endsPast,
   type RoofRun,
+  reachAlong,
   sharePoints,
 } from './steel-maker-roof-run';
 import {
@@ -120,21 +122,34 @@ function stripsOf(
   return edge !== null && edge < every ? stripsOn(run.side, path, ends) : [];
 }
 
-/** A run of supports along the row at `s`, `h` under the panels, on the side's rafters or seams. */
-function supportsAlong(run: RoofRun, s: number, h: number, ends: readonly [number, number]) {
+/**
+ * A run of supports along the row at `s`, `h` under the panels, on the side's rafters or seams; its end
+ * hangs only past the last place it carries a load (`loads`).
+ */
+function supportsAlong(
+  run: RoofRun,
+  [s, h]: readonly [number, number],
+  ends: readonly [number, number],
+  loads: readonly [number, number],
+) {
   const path = pathAlong(run.table, s, h);
   const grid =
     run.grid === null || run.foot.grid === 'purlins'
       ? null
       : gridOnPath(run.side, run.grid, path, run.side.along, ends);
-  return supportsOf(ends, run.spacing, stripsOf(run, path, ends), grid);
+  return supportsOf(ends, run.spacing, stripsOf(run, path, ends), grid, loads);
 }
 
 /**
  * Supports up the table at `x`: on each purlin it crosses, with the widest gap and the longest end
- * past the rail maker's spacing; else at the rule's spacing for rail feet.
+ * past its last load (`loads`) beyond the rail maker's spacing; else at the rule's spacing for rail feet.
  */
-function supportsUp(run: RoofRun, x: number, h: number, ends: readonly [number, number]) {
+function supportsUp(
+  run: RoofRun,
+  [x, h]: readonly [number, number],
+  ends: readonly [number, number],
+  loads: readonly [number, number],
+) {
   const path = pathUp(run.table, x, h);
   const strips = stripsOf(run, path, ends);
   if (run.foot.grid === 'purlins' && run.grid !== null)
@@ -143,6 +158,7 @@ function supportsUp(run: RoofRun, x: number, h: number, ends: readonly [number, 
       run.spacing,
       strips,
       gridOnPath(run.side, run.grid, path, run.side.up, ends),
+      loads,
     );
   const spacing = run.foot.grid === 'purlins' ? { every: run.footM, edge: null } : run.spacing;
   return supportsOf(ends, spacing, strips, null);
@@ -175,13 +191,14 @@ function noteWide(run: RoofRun, { wide, hang }: { readonly wide: number; readonl
 /** Upright panels on one layer: a rail along each clamp line, on the roof's feet. */
 export function oneLayerAlong(run: RoofRun) {
   const h = -sizeH(run.rail) / 2;
-  const ends = [run.x0 - BAR_PAST_M, run.x1 + BAR_PAST_M] as const;
+  const near = [run.x0 - BAR_PAST_M, run.x1 + BAR_PAST_M] as const;
+  const loads = [run.x0, run.x1] as const;
   const used: number[] = [];
   for (const s of clampLines(run)) {
-    const { at, ...past } = supportsAlong(run, s, h, ends);
+    const { at, ...past } = supportsAlong(run, [s, h], reachAlong(run, loads, near), loads);
     noteWide(run, past);
     for (const x of at) support(run, onRoof(run.table, run.ask.lowM, x, s), run.table.a);
-    rail(run, 'roof_rail', (x) => placeOn(run.table, x, s, h), ends, at, used);
+    rail(run, 'roof_rail', (x) => placeOn(run.table, x, s, h), endsPast(near, at), at, used);
     clampsAlong(run, s);
   }
 }
@@ -213,9 +230,11 @@ export function twoLayersOnPurlins(run: RoofRun) {
     null,
   ).at.map((x) => crested(run, x, mid));
   const ups = [band.s - BAR_PAST_M, band.s + deep + BAR_PAST_M] as const;
+  const lines = clampLines(run);
+  const carried = [Math.min(...lines), Math.max(...lines)] as const;
   const usedUp: number[] = [];
   for (const x of stations) {
-    const { at, ...past } = supportsUp(run, x, hLow, ups);
+    const { at, ...past } = supportsUp(run, [x, hLow], ups, carried);
     noteWide(run, past);
     noteFew(run, at.length);
     for (const s of at) support(run, onRoof(table, run.ask.lowM, x, s), table.u);
@@ -248,10 +267,11 @@ export function oneLayerUp(run: RoofRun) {
   const { band, table } = run;
   const h = -sizeH(run.rail) / 2;
   const ups = [band.s - BAR_PAST_M, band.s + bandDeepOf(band) + BAR_PAST_M] as const;
+  const loads = [band.s, band.s + bandDeepOf(band)] as const;
   const used: number[] = [];
   for (const place of clampPlaces(run)) {
     const x = onCrest(run, place);
-    const { at, ...past } = supportsUp(run, x, h, ups);
+    const { at, ...past } = supportsUp(run, [x, h], ups, loads);
     noteWide(run, past);
     noteFew(run, at.length);
     for (const s of at) support(run, onRoof(table, run.ask.lowM, x, s), table.u);
@@ -262,7 +282,8 @@ export function oneLayerUp(run: RoofRun) {
 
 /**
  * Sideways panels on tiles or seams: the lower rails along the row across the rafters or seams, on
- * their feet; the rails up the slope on them, at each panel's clamp share.
+ * their feet, each ending its cleat's allowance past the first and the last rail up the slope it
+ * carries; the rails up the slope on them, at each panel's clamp share.
  */
 export function twoLayersAcross(run: RoofRun) {
   const { band, table } = run;
@@ -270,19 +291,26 @@ export function twoLayersAcross(run: RoofRun) {
   const deep = bandDeepOf(band);
   const share = run.ask.frame.endShare.share;
   const lows = stationsOf(deep, run.footM, share, null).map((s) => band.s + s);
-  const across = [run.x0 - BAR_PAST_M, run.x1 + BAR_PAST_M] as const;
+  const ups = sharePoints(run);
+  const carried =
+    ups.length === 0
+      ? ([run.x0, run.x1] as const)
+      : ([Math.min(...ups), Math.max(...ups)] as const);
+  // Past the cross rail's far face by the bars' own allowance: its cleat stands wholly on the rail.
+  const allow = sizeB(run.rail) / 2 + BAR_PAST_M;
+  const near = [carried[0] - allow, carried[1] + allow] as const;
   const used: number[] = [];
   for (const s of lows) {
-    const { at, ...past } = supportsAlong(run, s, hLow, across);
+    const { at, ...past } = supportsAlong(run, [s, hLow], reachAlong(run, carried, near), carried);
     noteWide(run, past);
     for (const x of at) support(run, onRoof(table, run.ask.lowM, x, s), table.a);
-    rail(run, 'under_rail', (x) => placeOn(table, x, s, hLow), across, at, used);
+    rail(run, 'under_rail', (x) => placeOn(table, x, s, hLow), endsPast(near, at), at, used);
   }
-  const ups = [band.s - BAR_PAST_M, band.s + deep + BAR_PAST_M] as const;
+  const upEnds = [band.s - BAR_PAST_M, band.s + deep + BAR_PAST_M] as const;
   const usedUp: number[] = [];
   const cleat = run.pieces.sizeKey(run.rail);
-  for (const x of sharePoints(run)) {
-    rail(run, 'roof_rail', (s) => placeOn(table, x, s, hTop), ups, lows, usedUp);
+  for (const x of ups) {
+    rail(run, 'roof_rail', (s) => placeOn(table, x, s, hTop), upEnds, lows, usedUp);
     for (const s of lows)
       run.pieces.spot('cleat', placeOn(table, x, s, -sizeH(run.rail)), table.n, table.u, {
         key: cleat,

@@ -1,4 +1,4 @@
-import { CONCRETE_KG_M3, MM_PER_M, type SteelPick, steelSectionName } from '@heliogrid/domain';
+import { concreteKgOf, MM_PER_M, type SteelPick, steelSectionName } from '@heliogrid/domain';
 import {
   barCodeOf,
   barKindOf,
@@ -112,7 +112,7 @@ function blockName({ made, row, leg, table }: Joint, id: string): SteelSizeMark 
     foot.sizeMm[1],
     foot.sizeMm[2],
   ] as const;
-  const kg = Math.round(((mm[0] * mm[1] * mm[2]) / MM_PER_M ** 3) * CONCRETE_KG_M3);
+  const kg = concreteKgOf((mm[0] * mm[1] * mm[2]) / MM_PER_M ** 3);
   const at = raised3(pointOf(made.spots.at, block), foot.sizeMm[2] / MM_PER_M / 2);
   return {
     id,

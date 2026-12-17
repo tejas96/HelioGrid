@@ -30,7 +30,10 @@ export interface WalksPage {
   readonly raised: { readonly rails: boolean; readonly up: 'stairs' | 'ladder' | null };
   readonly draft: { readonly on: string; readonly points: readonly GroundPoint[] } | null;
   readonly all: boolean;
+  /** The corner last pressed. */
   readonly at: number | null;
+  /** The point of the walkway being shaped last pointed at, a corner pressed or a tap on it: a split cuts there. */
+  readonly cut: GroundPoint | null;
   readonly pulling: { readonly index: number; readonly to: GroundPoint } | null;
   readonly splitting: boolean;
   readonly declined: boolean;
@@ -48,6 +51,7 @@ export const WALKS_PAGE_START: WalksPage = {
   draft: null,
   all: false,
   at: null,
+  cut: null,
   pulling: null,
   splitting: false,
   declined: false,
@@ -140,4 +144,18 @@ export function walkTapped(
     const at = sight(floorUpAt(scene, index, rough) + upM) ?? rough;
     return walkNearestOn(walk.line, at).off <= walk.widthM.metres / 2 + PICK_M;
   });
+}
+
+/** Where a tap meets a walkway — on its own grating, or the floor it lies on — as the nearest point of its line. */
+export function walkPointed(
+  document: StudioDocument,
+  scene: RoofScene,
+  sight: SightAt,
+  walk: SteelWalk,
+): GroundPoint {
+  const index = document.roofs.findIndex((roof) => roof.id === walk.on);
+  const upM = walk.heightM?.metres ?? 0;
+  const rough = sight((scene.levels[index]?.topM ?? 0) + upM);
+  const at = rough === null ? null : (sight(floorUpAt(scene, index, rough) + upM) ?? rough);
+  return walkNearestOn(walk.line, at ?? (walk.line[0] as GroundPoint)).at;
 }

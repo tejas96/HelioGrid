@@ -1,5 +1,11 @@
 import type { SteelJoint } from './steel';
-import { type PartScope, type SteelPick, type StructureFoot, steelPartUnder } from './steel-foot';
+import {
+  type CleatSide,
+  type PartScope,
+  type SteelPick,
+  type StructureFoot,
+  steelPartUnder,
+} from './steel-foot';
 
 /**
  * The Structure step's state for the changes by hand to rows, joints and feet (`T-M05-005`): which sheet stands at the foot and on what scope,
@@ -21,11 +27,12 @@ export type SteelHandEvent =
   /** A row's sheet: from a tap on the row, or from All steel. */
   | { readonly type: 'open_row'; readonly row: number; readonly from: 'rows' | null }
   /**
-   * A joint's bolts; one bolt of it to change, or back to them all with `null`. `fromPart`: opened by
-   * the picked part's own act, whose pill comes back once it closes; else by a tap on the joint.
+   * A joint's bolts; one bolt of it to change — leg to rafter by its side of the cleat plate — or
+   * back to them all with `null`. `fromPart`: opened by the picked part's own act, whose pill comes
+   * back once it closes; else by a tap on the joint.
    */
   | { readonly type: 'open_joint'; readonly pick: SteelPick; readonly fromPart: boolean }
-  | { readonly type: 'open_bolt'; readonly joint: SteelJoint | null }
+  | { readonly type: 'open_bolt'; readonly joint: SteelJoint | null; readonly side?: CleatSide }
   /** What a leg stands on: by the picked leg's *Foot* (`fromPart`), or by a tap on the foot. */
   | { readonly type: 'open_feet'; readonly pick: SteelPick; readonly fromPart: boolean }
   /** All steel, and rows ticked in it; `null` leaves the ticks. */
@@ -95,10 +102,14 @@ export function steelHandAfter<State extends SteelHandState>(
         ...{ kind: 'joint', pick: event.pick, scope: 'part', bolt: null },
         from: partUnder(state.foot, event.fromPart),
       });
-    case 'open_bolt':
-      return state.foot?.kind === 'joint' && state.foot.bolt !== event.joint
-        ? opened(state, { ...state.foot, bolt: event.joint })
-        : state;
+    case 'open_bolt': {
+      const { foot } = state;
+      if (foot?.kind !== 'joint') return state;
+      if (foot.bolt === event.joint && foot.side === event.side) return state;
+      const { side: _side, ...rest } = foot;
+      const side = event.joint === null || event.side === undefined ? {} : { side: event.side };
+      return opened(state, { ...rest, bolt: event.joint, ...side });
+    }
     case 'open_feet':
       return opened(state, {
         ...{ kind: 'feet', pick: event.pick, scope: 'part' },

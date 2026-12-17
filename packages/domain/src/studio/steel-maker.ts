@@ -1,5 +1,6 @@
 import type { Plane } from './roof-cuts';
 import type { LegEnd, PartId, SteelBolt, SteelFoot, SteelFrameId, SteelSize } from './steel';
+import type { BoltFit, SteelBoltMade, SteelPlateMm } from './steel-bolt-fit';
 import {
   type BoltSpot,
   FOOT_SPOTS,
@@ -81,8 +82,18 @@ export type FootKey = number & { readonly [FOOT_KEY]: true };
 export type BoltKey = number & { readonly [BOLT_KEY]: true };
 /** A flat plate's place in `made.plates`. */
 export type PlateKey = number & { readonly [PLATE_KEY]: true };
-/** A flat plate's sides, mm: its width, its length and its thickness. */
-export type SteelPlateMm = readonly [number, number, number];
+export type { SteelPlateMm } from './steel-bolt-fit';
+/** A hole in a flat plate, mm: from its first edge along its length, across from its middle line, and wide. */
+export interface SteelPlateHole {
+  readonly atMm: number;
+  readonly acrossMm: number;
+  readonly mm: number;
+}
+/** A flat plate as the maker cut it: its sides and its holes. */
+export interface SteelPlateMade {
+  readonly mm: SteelPlateMm;
+  readonly holes: readonly SteelPlateHole[];
+}
 
 /** A bar's section, as its list holds it; `NO_KEY` for a bar with none. */
 export const barSizeKey = (bars: SteelBars, i: number): SizeKey => bars.size[i] as SizeKey;
@@ -177,7 +188,8 @@ export interface SteelSpots {
   /**
    * Into `feet` for a plate, a block, a cap or a mat (`spotFootKey`); into `sizes` for a joint plate
    * (the section it joins) and a cleat (the angle it is cut from: `spotSizeKey`); into `plates` for a
-   * leg's cleat (`spotPlateKey`); else `NO_KEY`. A bolt lives only in `bolt`.
+   * leg's cleat (`spotPlateKey`); for an end clamp, the height of the panel's frame it holds, mm
+   * (`NO_KEY`: not known); else `NO_KEY`. A bolt lives only in `bolt`.
    */
   readonly key: Uint16Array;
   readonly at: Float32Array;
@@ -202,8 +214,8 @@ export interface SteelSpots {
 export interface SteelMade {
   readonly sizes: readonly SteelSize[];
   readonly feet: readonly SteelFoot[];
-  readonly bolts: readonly SteelBolt[];
-  readonly plates: readonly SteelPlateMm[];
+  readonly bolts: readonly SteelBoltMade[];
+  readonly plates: readonly SteelPlateMade[];
   readonly bars: SteelBars;
   readonly spots: SteelSpots;
   readonly rows: readonly SteelRowMade[];
@@ -231,7 +243,9 @@ export type SpotMore<Kind extends SteelSpotKind = SteelSpotKind> = {
       ? SizeKey
       : Kind extends PlateSpot
         ? PlateKey
-        : never;
+        : Kind extends 'end'
+          ? number
+          : never;
   readonly line?: number;
   readonly end?: number;
 } & ([Kind] extends [BoltSpot] ? { readonly bolt: BoltKey } : { readonly bolt?: never });
@@ -264,8 +278,9 @@ export interface SteelPieces {
     ...more: SpotMoreOf<Kind>
   ): number;
   footKey(foot: SteelFoot): FootKey;
-  boltKey(bolt: SteelBolt): BoltKey;
-  plateKey(plate: SteelPlateMm): PlateKey;
+  /** A bolt as made: one with no fit of its own (an anchor, a clamp on a rail) takes no sleeve and no washer. */
+  boltKey(bolt: SteelBolt & Partial<BoltFit>): BoltKey;
+  plateKey(plate: SteelPlateMade): PlateKey;
   sizeKey(size: SteelSize): SizeKey;
   /** How many bars and spots stand so far: a table's range starts here. */
   counts(): { readonly bars: number; readonly spots: number };

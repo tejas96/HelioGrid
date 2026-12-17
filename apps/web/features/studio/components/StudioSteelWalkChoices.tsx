@@ -1,103 +1,52 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { WalkOneView } from '@heliogrid/data/react';
+import { type SteelLengthView, steelLengthTypingOf, type WalkOneView } from '@heliogrid/data/react';
 import { STEEL_KG_M2, STEEL_WALK_WIDTH_M, type WalkFault } from '@heliogrid/domain';
-import { sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import {
-  Button,
-  Chip,
-  IconButton,
-  Input,
-  Pressable,
-  ShellGlyph,
-  Slider,
-  useFormat,
-} from '@heliogrid/ui';
+import { Button, Chip, Input, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useState } from 'react';
+import { StudioSteelNumber } from './StudioSteelNumber';
 import type { WalksFacts } from './walks-facts';
 
 /**
- * The parts of one walkway's sheet (`T-M05-005`, `K02`): a number as a slider with − and + and a
- * switch to type it, the kinds that fit with the rest behind *Other kinds*, what it is made of with a
- * person's own, and one fault with the act that answers it.
+ * The parts of one walkway's sheet (`T-M05-005`, `K02`): a length in the shared length box, the kinds
+ * that fit with the rest behind *Other kinds*, what it is made of with a person's own, and one fault
+ * with the act that answers it.
  */
 
-/** Widths and heights move by 5 cm. */
-const STEP_M = 0.05;
-
-/** A number as a slider with − and +, and a small switch to type it. */
+/**
+ * A walkway's width or height in the shared length box: the slider with − and +, typed in metres or in
+ * feet and inches, with the range said while typing and words for a length out of it. Each release or
+ * Enter is one Undo step.
+ */
 export function WalkNumber({
   label,
-  metres,
-  range,
+  length,
   ticks,
   onSet,
   facts,
 }: {
   label: TranslatedText;
-  metres: number;
-  range: { readonly min: number; readonly max: number };
+  length: SteelLengthView;
   ticks?: readonly { readonly value: number; readonly label: TranslatedText }[];
   onSet: (metres: number) => void;
   facts: WalksFacts;
 }) {
-  const t = useTranslate();
-  const format = useFormat();
-  const [typing, setTyping] = useState(false);
-  const [held, setHeld] = useState<number | null>(null);
-  const [draft, setDraft] = useState<string | null>(null);
-  const text = (value: number) => format.steelLength(value, facts.units);
-  const typed = (given: string) => {
-    const value = Number.parseFloat(given.replace(',', '.'));
-    if (Number.isFinite(value) && value >= range.min && value <= range.max) onSet(value);
-    setDraft(null);
-    setTyping(false);
-  };
+  const { words } = facts;
   return (
-    <div className="hg-walks-number">
-      <span className="hg-walks-number-head">
-        <span className="hg-walks-label">{label}</span>
-        <b>{text(held ?? metres)}</b>
-        <IconButton
-          label={typing ? facts.words.slideIt(label) : facts.words.typeIt(label)}
-          variant="ghost"
-          pressed={typing}
-          onClick={() => setTyping((now) => !now)}
-        >
-          <ShellGlyph name="keyboard" size="md" />
-        </IconButton>
-      </span>
-      {typing ? (
-        <Input
-          label={label}
-          labelSpokenOnly
-          type="decimal"
-          density="functional"
-          value={draft ?? String(metres)}
-          onChange={setDraft}
-          onCommit={typed}
-          focusRequest={1}
-        />
-      ) : (
-        <Slider
-          value={held ?? metres}
-          min={range.min}
-          max={range.max}
-          step={STEP_M}
-          label={label}
-          labelSpokenOnly
-          format={text}
-          words={sliderWords(t)}
-          {...(ticks === undefined ? {} : { ticks, nudge: 'step' as const })}
-          onInput={setHeld}
-          onCommit={onSet}
-          onEnd={() => setHeld(null)}
-        />
-      )}
-    </div>
+    <StudioSteelNumber
+      name={label}
+      length={length}
+      units={facts.units}
+      typing={steelLengthTypingOf(facts.units)}
+      words={{ slideIt: words.slideIt, typeIt: words.typeIt, marks: words.steel.marks }}
+      {...(ticks === undefined ? {} : { ticks })}
+      onSet={onSet}
+      // A walkway's width and height have no automatic to go back to: the arrow never shows.
+      onAuto={NOTHING}
+    />
   );
 }
+const NOTHING = () => undefined;
 
 /** The kinds that fit, and behind one quiet line the rest, each with why it does not fit. */
 export function KindChoice({ one, facts }: { one: WalkOneView; facts: WalksFacts }) {

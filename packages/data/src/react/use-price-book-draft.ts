@@ -14,7 +14,7 @@ import {
   rateBasesOfferedBeside,
 } from '@heliogrid/domain';
 import { useRef, useState } from 'react';
-import { ApiError } from '../errors/errors';
+import { ApiError, DataError } from '../errors/errors';
 import type { Action } from './action';
 import { type PriceBookActive, usePublishPriceBookVersion } from './use-price-book';
 
@@ -59,7 +59,10 @@ export interface PriceBookDraft {
   /** Everything else is ready and only *What changed* is empty — the editor says so. */
   readonly noteMissing: boolean;
   readonly publishing: Action<PriceBookPublish, PriceBookVersionHeadWire>;
-  /** Why the last publish did not land; `null` while it did, or none was sent. */
+  /**
+   * Why the last publish did not land, worked out from the body it sent; `null` while it did, none
+   * was sent, or the draft changed since.
+   */
   readonly problem: PublishProblem | null;
   /** How many rates of the version in force this app cannot show: each goes back as it is. */
   readonly unread: number;
@@ -99,15 +102,21 @@ export function usePriceBookDraft(): PriceBookDraft {
   /* The rates this build cannot read, sent back as they were read. */
   const [unread, setUnread] = useState<readonly PriceBookRateUnread[]>([]);
   const [edited, setEdited] = useState<{ rate: DraftRate; added: boolean } | null>(null);
+  /* Worked out when a publish fails, from what it sent: an edit since makes it stale, so any edit clears it. */
+  const [problem, setProblem] = useState<PublishProblem | null>(null);
   const next = useRef(0);
   const keyOf = () => {
     next.current += 1;
     return `rate-${next.current}`;
   };
-  const change = (key: string, patch: (rate: DraftRate) => DraftRate) =>
+  const change = (key: string, patch: (rate: DraftRate) => DraftRate) => {
+    setProblem(null);
     setRows((now) => now.map((rate) => (rate.key === key ? patch(rate) : rate)));
-  const patchEdited = (patch: (rate: DraftRate) => DraftRate) =>
+  };
+  const patchEdited = (patch: (rate: DraftRate) => DraftRate) => {
+    setProblem(null);
     setEdited((now) => (now === null ? now : { ...now, rate: patch(now.rate) }));
+  };
 
   const ratesReady =
     margin.trim() !== '' && rows.every((rate) => named(rate) && rate.amount.trim() !== '');
@@ -132,9 +141,10 @@ export function usePriceBookDraft(): PriceBookDraft {
     incomplete,
     noteMissing: ratesReady && note.trim() === '',
     publishing,
-    problem: problemOf(publishing.failure, rows),
+    problem,
     unread: unread.length,
     start(active) {
+      setProblem(null);
       setFrom(active.version?.number ?? null);
       setMargin(active.defaultMarginPct);
       setNote('');
@@ -151,9 +161,18 @@ export function usePriceBookDraft(): PriceBookDraft {
       setUnread(active.unread);
       setOpen(true);
     },
-    close: () => setOpen(false),
-    setMargin,
-    setNote,
+    close() {
+      setProblem(null);
+      setOpen(false);
+    },
+    setMargin(value) {
+      setProblem(null);
+      setMargin(value);
+    },
+    setNote(value) {
+      setProblem(null);
+      setNote(value);
+    },
     setAmount: (key, amount) => change(key, (rate) => ({ ...rate, amount })),
     edit(key) {
       const rate = rows.find((each) => each.key === key);
@@ -175,6 +194,7 @@ export function usePriceBookDraft(): PriceBookDraft {
     doneEdit() {
       if (edited === null || !named(edited.rate)) return;
       const { rate, added } = edited;
+      setProblem(null);
       setRows((now) =>
         added ? [...now, rate] : now.map((each) => (each.key === rate.key ? rate : each)),
       );
@@ -184,6 +204,7 @@ export function usePriceBookDraft(): PriceBookDraft {
     removeEdited() {
       if (edited === null) return;
       const { key } = edited.rate;
+      setProblem(null);
       setRows((now) => now.filter((rate) => rate.key !== key));
       setEdited(null);
     },
@@ -194,8 +215,10 @@ export function usePriceBookDraft(): PriceBookDraft {
         defaultMarginPct: percentWireOf(margin),
         rates: [...rows.map(wireRateOf), ...unread],
       };
+      setProblem(null);
       /* The number the server gave the version this publish put in force. */
       const answer = await publishing.run(body);
+      if (answer.kind === 'failed') setProblem(problemOf(answer.error, body, rows.length));
       return answer.kind === 'done' ? answer.output.number : null;
     },
   };
@@ -215,16 +238,32 @@ const rateIndexOf = (path: string): number | null => {
   return found === null ? null : Number(found[1]);
 };
 
-/** Why a publish did not land, from what the api answered (`catalog.price-book.service.ts`). */
-function problemOf(failure: unknown, rows: readonly DraftRate[]): PublishProblem | null {
-  if (failure === null || failure === undefined) return null;
-  if (!(failure instanceof ApiError) || failure.status >= 500) return { kind: 'failed' };
+/**
+ * Why a publish did not land, from what the api answered about the body that was SENT — never the
+ * rows as they are now, which an edit may have shifted. The sent body holds its `drafted` rates
+ * first, then the unread ones (`publish`), so a refusal at or past `drafted` names an unread rate.
+ * The billing gate's refusal is told once by the app's denial (`useAction`), so it is no problem here.
+ */
+function problemOf(
+  failure: unknown,
+  sent: PriceBookPublish,
+  drafted: number,
+): PublishProblem | null {
+  if (failure instanceof ApiError && failure.code === 'ENTITLEMENT_BLOCKED') return null;
+  if (!(failure instanceof ApiError) || failure.status >= 500)
+    return failure instanceof DataError
+      ? {
+          kind: 'failed',
+          failure: failure.failure,
+          code: failure instanceof ApiError ? failure.code : null,
+        }
+      : { kind: 'failed', failure: null, code: null };
   const at = (failure.details ?? []).flatMap((detail) => {
     const index = rateIndexOf(detail.path);
     return index === null ? [] : [index];
   });
-  if (at.some((index) => index >= rows.length)) return { kind: 'unread' };
+  if (at.some((index) => index >= drafted)) return { kind: 'unread' };
   if (failure.code === 'CONFLICT' && at.length > 0)
-    return { kind: 'steel_twice', names: at.map((index) => rows[index]?.name.trim() ?? '') };
+    return { kind: 'steel_twice', names: at.map((index) => sent.rates[index]?.name ?? '') };
   return { kind: 'refused' };
 }

@@ -1,16 +1,16 @@
-import type { SteelMarketFacts } from '../format/steel-facts';
 import { pointInside } from './roof-shape';
-import type { SteelUse, SteelWalk } from './steel-ground';
-import type { LaneRoom } from './steel-walks-clear';
+import type { SteelWalk } from './steel-ground';
 import {
-  systemMetres,
-  type WalkDraft,
-  type WalkOffersLook,
-  walkDraftOf,
-  walkLanesOf,
-  walkLookOf,
-  walkStandOf,
-} from './steel-walks-drafts';
+  type WalkAsk,
+  type WalkOffer,
+  type WalkOfferGroup,
+  type WalkOffers,
+  walkOfferGroupOf,
+  walkOffersLookOf,
+} from './steel-walks-asked';
+import type { LaneRoom } from './steel-walks-clear';
+import { systemMetres, walkDraftOf, walkLanesOf, walkStandOf } from './steel-walks-drafts';
+import { walksRoomOf } from './steel-walks-edit';
 import {
   type WalkKindName,
   walkFloorStands,
@@ -18,29 +18,16 @@ import {
   walkKindsOf,
   walkStartOf,
 } from './steel-walks-kinds';
-import {
-  nearestLane,
-  routeOf,
-  rowLanesOf,
-  sameLane,
-  type WalkLane,
-  type WalkWhy,
-} from './steel-walks-lanes';
-import {
-  panelsInReach,
-  type WalkFloors,
-  type WalkStand,
-  walkFloorsOf,
-  walkReachOf,
-} from './steel-walks-reach';
+import { nearestLane, routeOf, rowLanesOf, sameLane, type WalkLane } from './steel-walks-lanes';
+import { panelsInReach, type WalkFloors, walkFloorsOf, walkReachOf } from './steel-walks-reach';
 import {
   apart,
   lengthOf,
   nearestOn,
   WALK_MEETS_M,
-  type WalkLookSite,
   type WalkRoof,
   type WalkSite,
+  type WalkStand,
   type WalkUp,
 } from './steel-walks-site';
 
@@ -50,42 +37,6 @@ import {
  * none saved until a person says yes. A floor a person may stand on needs only its way in and the narrow
  * gaps kept free; a sheet, a cover, a fragile roof or tall frames need a walkway to every row.
  */
-
-export interface WalkOffer {
-  /** Stays the same while the roof and its rows do: a tick follows it. */
-  readonly key: string;
-  readonly why: WalkWhy;
-  readonly rows: readonly number[];
-  readonly lengthM: number;
-  /** Between two rows: the free width there. */
-  readonly freeM: number | null;
-  /** The panels it brings in reach that the ones before it leave out. */
-  readonly brings: number;
-  /** The market's way in from the roof door, with its own width and rails (CEA 2023 in India). */
-  readonly wayIn: boolean;
-  readonly draft: WalkDraft;
-}
-
-export interface WalkOffers {
-  readonly offers: readonly WalkOffer[];
-  readonly look: WalkOffersLook;
-  /** Panels on the roofs offered, in reach of the first walkway with what is there, and of them all. */
-  readonly panels: number;
-  readonly inFirst: number;
-  readonly inAll: number;
-}
-
-export interface WalkAsk {
-  readonly site: WalkSite;
-  readonly walkway: SteelMarketFacts['walkway'];
-  readonly reachM: number;
-  readonly headRoomM: number;
-  /** A person's room round a tank or a hatch. */
-  readonly clearM: number;
-  readonly use: SteelUse | undefined;
-  /** The walkways the design has: what they cover is not offered again. */
-  readonly walks: readonly SteelWalk[];
-}
 
 /** A gap wider than this between rows is open floor: nothing to keep free there. */
 const OPEN_GAP_M = 3;
@@ -244,23 +195,43 @@ function wayInPicks(roofAsk: RoofAsk, picked: readonly WalkOffer[]): WalkOffer[]
     });
 }
 
-/** How the walkways of a site are offered: by its first roof with rows, and whether any row is tall. */
-export function walkOffersLookOf(site: WalkLookSite): WalkOffersLook {
-  const lead = site.roofs.find((roof) => site.rows.some((row) => row.on === roof.id));
-  return lead === undefined
-    ? 'floor'
-    : walkLookOf(
-        lead,
-        site.rows.some((row) => row.tall),
-      );
+/**
+ * The offers in the order the design's room takes them: those that build something as found (the way
+ * in first), then the free paths, each the one that brings most panels in reach, else the one beside the
+ * most panels.
+ */
+function rankedOf(offers: readonly WalkOffer[], site: WalkSite): WalkOffer[] {
+  const beside = (offer: WalkOffer) =>
+    site.rows
+      .filter((row) => row.on === offer.draft.on && offer.rows.includes(row.number))
+      .reduce((sum, row) => sum + row.panels.length, 0);
+  const free = offers
+    .filter((offer) => walkOfferGroupOf(offer.draft) === 'free')
+    .map((offer) => ({ offer, beside: beside(offer) }))
+    .sort((p, q) => q.offer.brings - p.offer.brings || q.beside - p.beside)
+    .map(({ offer }) => offer);
+  return [...offers.filter((offer) => walkOfferGroupOf(offer.draft) !== 'free'), ...free];
 }
 
-/** Every walkway worth offering on the design's roofs, and what they bring in reach. */
+/** The offers past the design's room, counted by group. */
+function outOf(left: readonly WalkOffer[]): WalkOffers['out'] {
+  const out: Partial<Record<WalkOfferGroup, number>> = {};
+  for (const offer of left) {
+    const group = walkOfferGroupOf(offer.draft);
+    out[group] = (out[group] ?? 0) + 1;
+  }
+  return out;
+}
+
+/**
+ * Every walkway worth offering on the design's roofs that it can still take, and what they bring in
+ * reach; the rest counted, so the sheet says why they are left out.
+ */
 export function walkOffersOf(ask: WalkAsk): WalkOffers {
   const stands: WalkStand[] = ask.walks.map(walkStandOf);
   const floors = walkFloorsOf(ask.site);
   const roofs = ask.site.roofs.filter((roof) => ask.site.rows.some((row) => row.on === roof.id));
-  const offers = roofs.flatMap((roof) => {
+  const found = roofs.flatMap((roof) => {
     const roofAsk = roofAskOf(ask, roof, floors);
     if (roofAsk === null) return [];
     const tall = roofAsk.site.rows.some((row) => row.tall);
@@ -268,6 +239,11 @@ export function walkOffersOf(ask: WalkAsk): WalkOffers {
       walkFloorStands(roof) && !tall ? floorPicks(roofAsk) : reachPicks(roofAsk, stands);
     return [...wayInPicks(roofAsk, picked), ...picked];
   });
+  // The room takes them in rank; those it takes stand in the order they were found, row by row.
+  const ranked = rankedOf(found, ask.site);
+  const room = walksRoomOf(ask.walks);
+  const kept = new Set(ranked.slice(0, room));
+  const offers = found.filter((offer) => kept.has(offer));
   const reach = (with_: readonly WalkOffer[]) =>
     panelsInReach(
       walkReachOf(
@@ -280,6 +256,7 @@ export function walkOffersOf(ask: WalkAsk): WalkOffers {
   const first = offers.find((one) => one.why !== 'way_in');
   return {
     offers,
+    out: outOf(ranked.slice(room)),
     look: walkOffersLookOf(ask.site),
     panels: ask.site.rows.reduce((sum, row) => sum + row.panels.length, 0),
     inFirst: reach(first === undefined ? [] : [first]),

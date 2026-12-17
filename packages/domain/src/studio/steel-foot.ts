@@ -29,6 +29,10 @@ export interface SteelPick {
   readonly nth?: number;
 }
 
+/** The two sides of a leg's cleat plate a bolt goes through: the leg, or the rafter. */
+export const CLEAT_SIDES = ['leg', 'rafter'] as const;
+export type CleatSide = (typeof CLEAT_SIDES)[number];
+
 /** A row's own numbers a mark on the steel opens: its legs apart at most, and its ends. */
 export const STEEL_ROW_NUMBERS = ['span', 'end'] as const;
 export type SteelRowNumber = (typeof STEEL_ROW_NUMBERS)[number];
@@ -134,12 +138,16 @@ export type StructureFoot =
       readonly scope: Exclude<PartScope, 'part'>;
       readonly from: AllSteelFoot | null;
     }
-  /** The bolts of a joint, and one of them open to change; `from` the picked part they opened over. */
+  /**
+   * The bolts of a joint, and one of them open to change — leg to rafter by its side of the cleat
+   * plate (`side`); `from` the picked part they opened over.
+   */
   | {
       readonly kind: 'joint';
       readonly pick: SteelPick;
       readonly scope: PartScope;
       readonly bolt: SteelJoint | null;
+      readonly side?: CleatSide;
       readonly from: SteelPick | null;
     }
   /** What a leg stands on, bolts and the slab; `from` the picked part it opened over. */

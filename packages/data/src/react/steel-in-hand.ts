@@ -2,6 +2,7 @@ import type { PartScope, SteelPick, StructureFoot, StudioDocument } from '@helio
 import { barCodeOf, type SteelMade } from '@heliogrid/domain/studio-kernel';
 import { steelPartOf } from './steel-joint-of';
 import { sizedPartOf, sizedScopeOf } from './steel-leg-sheets-of';
+import { pickKeyOf } from './steel-pick';
 import type { SteelInHand, SteelLit } from './steel-rows-view';
 
 /**
@@ -12,7 +13,7 @@ import type { SteelInHand, SteelLit } from './steel-rows-view';
  */
 
 const NONE: SteelLit = { bars: [], spots: [] };
-const NOTHING_IN_HAND: SteelInHand = { lit: NONE, near: null };
+const NOTHING_IN_HAND: SteelInHand = { lit: NONE, near: null, nearKey: null };
 
 const LEG = barCodeOf('leg');
 
@@ -94,14 +95,14 @@ function scopeLit(
 }
 
 /** The whole table a row's sheet is open on: the camera keeps all of it in view. */
-const tableOf = (made: SteelMade, table: number): SteelLit => ({
-  bars: barsIn(made, [table], () => true),
-  spots: [],
+const tableNear = (made: SteelMade, table: number): Pick<SteelInHand, 'near' | 'nearKey'> => ({
+  near: { bars: barsIn(made, [table], () => true), spots: [] },
+  nearKey: `row|${table}`,
 });
 
 /** A sheet on one part: its scope lit, the part itself kept in view. */
 function onPart(lit: SteelLit, made: SteelMade, pick: SteelPick): SteelInHand {
-  return { lit, near: partLit(made, pick) };
+  return { lit, near: partLit(made, pick), nearKey: pickKeyOf(pick) };
 }
 
 /** A leg's sheet: its section's scope lit, or the legs its row's height moves. */
@@ -131,7 +132,7 @@ function rowSheetOf(
   picked: readonly number[] | null,
 ): SteelInHand {
   const tables = picked ?? (foot.scope === 'all' ? allOf(made) : rowTablesOf(made, foot.row));
-  return { lit: legsIn(made, tables), near: tableOf(made, foot.row) };
+  return { lit: legsIn(made, tables), ...tableNear(made, foot.row) };
 }
 
 /**
@@ -163,11 +164,15 @@ export function steelInHandOf(
     case 'row':
       return rowSheetOf(made, foot, picked);
     case 'number':
-      return { lit: legsIn(made, rowTablesOf(made, foot.row)), near: tableOf(made, foot.row) };
+      return { lit: legsIn(made, rowTablesOf(made, foot.row)), ...tableNear(made, foot.row) };
     case 'rows': {
       // All steel lights its rows whole; the list is of every row, so the view stays.
       const tables = [...(picked ?? []), ...(lit === null ? [] : [lit])];
-      return { lit: { bars: barsIn(made, tables, () => true), spots: [] }, near: null };
+      return {
+        lit: { bars: barsIn(made, tables, () => true), spots: [] },
+        near: null,
+        nearKey: null,
+      };
     }
     default:
       return NOTHING_IN_HAND;

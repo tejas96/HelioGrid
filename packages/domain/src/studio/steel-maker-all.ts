@@ -4,17 +4,19 @@ import {
   OVERHEAD_BARS,
   pointOf,
   type SteelMade,
+  type SteelNote,
   type SteelPieces,
   type SteelRowMade,
   sizeB,
   sizeH,
+  spotCodeOf,
   unit3,
   type V3,
 } from './steel-maker';
 import { blocksJoined, type RowFall } from './steel-maker-blocks';
+import { floorAt } from './steel-maker-floor';
 import { frameSteel, NOTHING, type TableMade } from './steel-maker-frame';
 import {
-  floorAt,
   MAKER_FRAMES,
   readyIn,
   type SteelMakerSite,
@@ -205,7 +207,20 @@ export function steelMadeOf(
     ...made,
     rows: made.rows.map((row, k) => {
       const ask = asks[k];
-      return ask === undefined ? row : { ...row, lowestM: lowestOf(made, site, ask, row) };
+      if (ask === undefined) return row;
+      const notes = frameAsked(made, row) ? [...row.notes, FRAME_ASKED] : row.notes;
+      return { ...row, lowestM: lowestOf(made, site, ask, row), notes };
     }),
   };
+}
+
+/** "How tall is the panel's frame?": asked where an end clamp holds a panel that does not say it. */
+const FRAME_ASKED: SteelNote = { kind: 'asks', fact: 'frame_mm' };
+const END = spotCodeOf('end');
+
+/** Whether an end clamp of a table holds a panel whose frame height is not known (`jointClamp`). */
+function frameAsked(made: SteelMade, row: SteelRowMade): boolean {
+  for (let i = row.spots[0]; i < row.spots[1]; i++)
+    if (made.spots.kind[i] === END && made.spots.key[i] === NO_KEY) return true;
+  return false;
 }

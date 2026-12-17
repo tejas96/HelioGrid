@@ -12,7 +12,8 @@ import {
 } from '@heliogrid/domain';
 import { STEEL_SPOT_KINDS, type SteelSpotKind } from '@heliogrid/domain/studio-kernel';
 import { PICKED, STANDING, type SteelKey } from './steel-card-keys';
-import { type CardInput, steelCardOf } from './steel-card-of';
+import { type CardGiven, steelCardOf } from './steel-card-of';
+import { cardSizedOf } from './steel-card-tiles';
 import { NO_STEEL_DRAWN, type SpotFamily, type SteelDrawn } from './steel-drawn';
 import type { SteelFootHeld, SteelNotesShown, SteelSaid, SteelScreen } from './steel-screen-view';
 import { panelsIn, steelBarOf } from './steel-shown';
@@ -230,14 +231,13 @@ export interface StepShown {
 }
 
 /** The card, once nothing else is said in its place. */
-export function cardOf(
-  { document, steels, said, cardShown, firstIn }: StepShown,
-  card: Omit<CardInput, 'document' | 'offers' | 'figures' | 'failed' | 'coming' | 'before'>,
-) {
+export function cardOf({ document, steels, said, cardShown, firstIn }: StepShown, card: CardGiven) {
   const { offers, tiles, answers, coming, before } = steels;
   if (!cardShown || !firstIn || said !== null || offers === null || document === null) return null;
   const failed = new Set([...answers].flatMap(([key, got]) => (got === 'failed' ? [key] : [])));
-  return steelCardOf({ ...card, document, offers, figures: tiles, failed, coming, before });
+  const sized = cardSizedOf(offers, document, card.steelFacts);
+  const figures = tiles;
+  return steelCardOf({ ...card, ...sized, document, offers, figures, failed, coming, before });
 }
 
 /**
@@ -274,6 +274,7 @@ const FAMILY: Partial<Record<SteelSpotKind, SpotFamily>> = {
   plate: 'plate',
   roof_foot: 'plate',
   bolt: 'bolt',
+  brace_bolt: 'bolt',
   anchor: 'bolt',
   panel_bolt: 'bolt',
   screw: 'bolt',

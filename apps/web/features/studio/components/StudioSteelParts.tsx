@@ -221,7 +221,8 @@ export function StudioSteelParts({
       data-part="steel-parts"
       aria-label={own.title}
     >
-      <div className="hg-panels-page">
+      {/* The title, × and the totals stay in sight: only the list under them scrolls. */}
+      <div className="hg-panels-page hg-steel-parts-top">
         <div className="hg-panels-head">
           <span className="hg-panels-names">
             <span className="hg-panels-title">{own.title}</span>
@@ -235,38 +236,40 @@ export function StudioSteelParts({
             <span className="hg-panels-line">{own.making}</span>
           </div>
         ) : (
-          <>
-            <Figures parts={parts} words={own} units={units} again={words.steel.retry} />
-            {/* Rows an engineer draws: named, with no kilos and no price of theirs counted. */}
-            {parts.byEngineer.length === 0 ? null : (
-              <p className="hg-panels-line" role="note">
-                {own.byEngineer(parts.byEngineer)}
-              </p>
-            )}
-            {parts.groups.map(({ group, lines }) => (
-              <section key={group} className="hg-steel-parts-group" aria-label={own.group(group)}>
-                <h3 className="hg-steel-more-head">{own.group(group)}</h3>
-                <ul className="hg-steel-parts">
-                  {lines.map((line) => (
-                    <li key={`${line.part}|${line.size ?? ''}`} className="hg-steel-part">
-                      <span className="hg-steel-part-name">
-                        {own.part(line.part)}
-                        {line.size === null ? null : (
-                          <span className="hg-steel-part-size">{line.size}</span>
-                        )}
-                      </span>
-                      <span className="hg-steel-part-count" data-said={line.count === null}>
-                        {countOf(line, format, own, units)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-            <PartsWalks walks={parts.walks} words={own} units={units} />
-          </>
+          <Figures parts={parts} words={own} units={units} again={words.steel.retry} />
         )}
       </div>
+      {parts === null ? null : (
+        <div className="hg-panels-page hg-steel-parts-list">
+          {/* Rows an engineer draws: named, with no kilos and no price of theirs counted. */}
+          {parts.byEngineer.length === 0 ? null : (
+            <p className="hg-panels-line" role="note">
+              {own.byEngineer(parts.byEngineer)}
+            </p>
+          )}
+          {parts.groups.map(({ group, lines }) => (
+            <section key={group} className="hg-steel-parts-group" aria-label={own.group(group)}>
+              <h3 className="hg-steel-more-head">{own.group(group)}</h3>
+              <ul className="hg-steel-parts">
+                {lines.map((line) => (
+                  <li key={`${line.part}|${line.size ?? ''}`} className="hg-steel-part">
+                    <span className="hg-steel-part-name">
+                      {own.part(line.part)}
+                      {line.size === null ? null : (
+                        <span className="hg-steel-part-size">{line.size}</span>
+                      )}
+                    </span>
+                    <span className="hg-steel-part-count" data-said={line.count === null}>
+                      {countOf(line, format, own, units)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <PartsWalks walks={parts.walks} words={own} units={units} />
+        </div>
+      )}
       {/* Pinned at the sheet's foot under the list that scrolls: a person who opens Parts reads it. */}
       <p className="hg-panels-line hg-steel-disclaimer">
         {own.disclaimer} {own.result}

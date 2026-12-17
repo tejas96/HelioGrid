@@ -8,11 +8,11 @@ import { RetryButton } from '../Button/RetryButton';
 import { Card } from '../Card';
 import { CATALOG_WIDE_FROM } from '../CatalogItems/CatalogItems.rows';
 import { CatalogStripBar } from '../CatalogItems/CatalogStrip';
+import { useCatalogFormats } from '../CatalogItems/use-catalog-formats';
 import { Badge, Chip } from '../Chip';
 import { DataTable } from '../DataTable';
 import { EmptyState } from '../EmptyState';
 import { LoadingBars } from '../LoadingBars';
-import { useFormat } from '../MarketProvider';
 import { SearchField } from '../SearchField';
 import { basesToggled, matchingRates, RATE_BASIS_TONE, ratesByBasis } from './CatalogRates.logic';
 import type { CatalogRate, CatalogRatesProps, CatalogRatesWords } from './CatalogRates.types';
@@ -150,7 +150,7 @@ export function RateGroups({
   rates: readonly CatalogRate[];
   bases: Readonly<Record<PriceBookRateBasis, string>>;
 }) {
-  const format = useFormat();
+  const formats = useCatalogFormats();
   return (
     <div className="hg-cat-rate-groups">
       {ratesByBasis(rates).map((group) => (
@@ -171,7 +171,7 @@ export function RateGroups({
                     {rate.name}
                   </Text>
                   <Text as="span" variant="mono" bold>
-                    {format.money(rate.amount)}
+                    {formats.money(rate.amount)}
                   </Text>
                 </li>
               ))}
@@ -193,7 +193,7 @@ function RatesTable({
   rates: readonly CatalogRate[];
   words: CatalogRatesWords;
 }) {
-  const format = useFormat();
+  const formats = useCatalogFormats();
   return (
     <DataTable<CatalogRate>
       {...words.table}
@@ -222,7 +222,7 @@ function RatesTable({
           numeric: true,
           render: (rate) => (
             <Text as="span" variant="mono" bold>
-              {format.money(rate.amount)}
+              {formats.money(rate.amount)}
             </Text>
           ),
         },

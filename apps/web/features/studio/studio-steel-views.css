@@ -1,6 +1,21 @@
 /* The Structure step's views of the steel (`T-M05-005`): Parts (`P01`, `P03`, `E35`), the leg plan
    (`P04`), how it is built (`P06`), the walk (`P07`) and what the customer sees (`P08`). */
 
+/* Parts: its title, × and totals hold still over the list, which alone scrolls, at every width. */
+.hg-panels-page.hg-steel-parts-top {
+  flex: none;
+  margin-block-end: 0;
+  padding-block-end: 0;
+  overflow: visible;
+}
+
+.hg-panels-page.hg-steel-parts-list {
+  flex: 1 1 auto;
+  margin-block-start: 0;
+  /* The row the pinned note cuts fades out: never a figure cut mid-glyph. */
+  mask-image: linear-gradient(to bottom, var(--text-primary) calc(100% - var(--sp-4)), transparent);
+}
+
 .hg-steel-parts-group {
   display: flex;
   flex-direction: column;
@@ -163,10 +178,26 @@
   gap: var(--sp-1);
 }
 
+/* The step's ‹ ▷ › stay at the sheet's foot while its words scroll, at every width (`P06`). */
 .hg-steel-build-acts {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
   display: flex;
   justify-content: center;
   gap: var(--sp-3);
+  padding-block-start: var(--sp-2);
+  background: var(--glass-strong);
+}
+
+@media (width < 968px) {
+  /* A phone's page scrolls inside the sheet's padding: the acts reach its edge, on its solid ground. */
+  .hg-steel-build > .hg-panels-page > .hg-steel-build-acts {
+    inset-block-end: calc(-1 * var(--sp-3));
+    margin: 0 calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3));
+    padding: var(--sp-2) var(--sp-3) var(--sp-3);
+    background: inherit;
+  }
 }
 
 /* The walk's one line at the top: what the subsidy asks, or the free height, and how to walk. */
@@ -208,6 +239,25 @@
 
 .hg-steel-plan-figure[data-hidden="true"] {
   visibility: hidden;
+}
+
+/* A figure laid away from its line: a thin line from its edge back to it, in the lines' own ink
+   (`moveFigure` sets the way, where the edge is and how long). */
+.hg-steel-plan-figure[data-far="true"] {
+  position: relative;
+}
+
+.hg-steel-plan-figure[data-far="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--hg-lead-long);
+  block-size: calc(var(--hg-studio-line) * 2);
+  background: var(--scene-shade);
+  transform: translateY(-50%) rotate(var(--hg-lead-turn)) translateX(var(--hg-lead-edge));
+  transform-origin: 0 50%;
+  pointer-events: none;
 }
 
 /* The tape's corner: its letter in a ring, as the drawings write it. */

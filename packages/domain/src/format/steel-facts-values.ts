@@ -1,4 +1,6 @@
 import type { SteelMarketFacts } from './steel-facts';
+import { STEEL_FIXING_FACTS, STEEL_FIXING_SOURCE } from './steel-fixing-facts';
+import { STEEL_JOINT_FACTS, STEEL_JOINTS_SOURCE } from './steel-joint-facts';
 import { STEEL_SECTIONS } from './steel-sections';
 import { WALKWAY_RULES } from './walkway-rules';
 
@@ -74,6 +76,7 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
     bar_join: { d: 10, long: 30, n: 4, finish: HDG },
     anchor: { d: 12, long: 300, n: 4, finish: HDG },
   },
+  joints: STEEL_JOINT_FACTS,
   // Stainless bolts seize when tightened past their value, so the lubricated columns stand.
   torque: {
     source:
@@ -114,6 +117,7 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
     j_hook: { dMm: 8, longMm: 150 },
     coach_screw: { dMm: 8, longMm: 100 },
   },
+  fixingSizes: STEEL_FIXING_FACTS,
   // IS 12093: at most 1.6 to 2.0 m.
   sheetPurlinsM: 1.4,
   // Roofs fall 1 in 80 to 1 in 100: one source, confirm.
@@ -209,6 +213,8 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
     rules:
       'MNRE 318/17/2024 for the sag rod and the lowest edge; ISO 14122-2 for the head room; two end clamps for the split gap; Unirac and IronRidge for the end’s most; the rest ours, confirm',
     tieFromWindMs: 'Ours, confirm',
+    joints: STEEL_JOINTS_SOURCE,
+    fixingSizes: STEEL_FIXING_SOURCE,
   },
 };
 

@@ -139,7 +139,7 @@ export function StudioSteelTiles({
             phone={phone}
             more={
               <>
-                <TileSays tile={tile} words={words} />
+                <TileSays tile={tile} words={words} soil={card.open?.soil ?? null} />
                 <TileTags tile={tile} words={words} />
               </>
             }

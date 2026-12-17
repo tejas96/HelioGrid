@@ -37,6 +37,9 @@ const NOTE: Readonly<Record<WalkOffersLook, { id: string }>> = {
 
 const OFFER = {
   failed: /*i18n*/ { id: 'Walkways could not be worked out.' },
+  failedAgain: /*i18n*/ {
+    id: 'The walkways could not be worked out again: the list below is from before.',
+  },
   asking: /*i18n*/ { id: 'Working out the walkways' },
   paths: /*i18n*/ { id: '{count, plural, one {# path} other {# paths}}' },
   wayInAnd: /*i18n*/ {
@@ -53,8 +56,16 @@ const OFFER = {
   raisedBehind: /*i18n*/ { id: 'A second walkway, behind row {row}' },
   raisedBetween: /*i18n*/ { id: 'Walkway between rows {a} and {b}' },
   wayIn: /*i18n*/ { id: '{width} wide, with hand rails: {source}' },
-  free: /*i18n*/ { id: 'A free path: nothing to build.' },
-  freeOnly: /*i18n*/ { id: 'A free path: nothing to build. Only {free} free here' },
+  freeGroup: /*i18n*/ {
+    id: '{count, plural, one {# free path between rows} other {# free paths between rows}}',
+  },
+  freeGroupAny: /*i18n*/ { id: '{count, plural, one {# free path} other {# free paths}}' },
+  freeWhat: /*i18n*/ { id: 'Nothing to build: legs and things keep off them.' },
+  freeNarrow: /*i18n*/ { id: 'Nothing to build. Only {free} free at the narrowest.' },
+  kindGroup: /*i18n*/ { id: '{kind} · {count, plural, one {# walkway} other {# walkways}}' },
+  leftOut: /*i18n*/ {
+    id: '{count, plural, one {# of them is left out} other {# of them are left out}}: a design keeps at most {most} walkways.',
+  },
   brings: /*i18n*/ {
     id: '{count, plural, one {Brings # more panel in reach} other {Brings the other # panels in reach}}',
   },
@@ -97,12 +108,12 @@ const DRAW = {
 
 const LINE = {
   legs: /*i18n*/ {
-    id: 'The legs that hold the walkway: size not from {code}, which carries no people. An engineer sizes them.',
+    id: 'The legs under the walkway: size not from {code}, whose table counts no people. An engineer sizes them.',
   },
   legsShort: /*i18n*/ {
     id: 'Legs under the walkway: size not from {code}. An engineer sizes them.',
   },
-  legsOwn: /*i18n*/ { id: 'The legs that hold the walkway carry people: an engineer sizes them.' },
+  legsOwn: /*i18n*/ { id: 'People walk on the walkway over these legs: an engineer sizes them.' },
   railRoof: /*i18n*/ {
     id: '{count, plural, one {No rail on this walkway. A fall of {fall} to the roof here.} other {No rail on # walkways. A fall of up to {fall} to the roof here.}} {clause} asks a rail from {from}.',
   },
@@ -168,11 +179,19 @@ export function studioSteelWalksWords(t: T) {
     paths: (count: number, wayIn: boolean) =>
       wayIn ? t(OFFER.wayInAnd, { more: count - 1 }) : t(OFFER.paths, { count }),
     failed: t(OFFER.failed),
+    failedAgain: t(OFFER.failedAgain),
     asking: t(OFFER.asking),
     offerTitle: (offer: Parameters<typeof offerTitle>[1], length: string) =>
       offerTitle(t, offer, length),
     wayIn: (width: string, source: string) => t(OFFER.wayIn, { width, source }),
-    free: (free: string | null) => (free === null ? t(OFFER.free) : t(OFFER.freeOnly, { free })),
+    /** The free paths' line: how many, between rows or not; nothing to build, the narrowest gap. */
+    freeGroup: (count: number, between: boolean) =>
+      t(between ? OFFER.freeGroup : OFFER.freeGroupAny, { count }),
+    freeWhat: (narrowest: string | null) =>
+      narrowest === null ? t(OFFER.freeWhat) : t(OFFER.freeNarrow, { free: narrowest }),
+    /** A kind's paths on one line, on a big site: "Raised grating · 40 walkways". */
+    kindGroup: (kind: TranslatedText, count: number) => t(OFFER.kindGroup, { kind, count }),
+    leftOut: (count: number, most: number) => t(OFFER.leftOut, { count, most }),
     brings: (count: number) => t(OFFER.brings, { count }),
     rails: t(OFFER.rails),
     railsWhat: t(OFFER.railsWhat),

@@ -12,6 +12,7 @@ import { Button } from '../Button/Button.native';
 import { RetryButton } from '../Button/RetryButton.native';
 import { Card } from '../Card/Card.native';
 import { CatalogStripBar } from '../CatalogItems/CatalogStrip';
+import { useCatalogFormats } from '../CatalogItems/use-catalog-formats';
 import { Chip } from '../Chip/Chip.native';
 import { EmptyState } from '../EmptyState/EmptyState.native';
 import { LoadingBars } from '../LoadingBars/LoadingBars.native';
@@ -146,6 +147,7 @@ export function RateGroups({
   bases: Readonly<Record<PriceBookRateBasis, string>>;
 }) {
   const format = useFormat();
+  const formats = useCatalogFormats();
   return (
     <View style={styles.groups}>
       {PRICE_BOOK_RATE_BASES.map((basis) => {
@@ -169,7 +171,7 @@ export function RateGroups({
                       {rate.name}
                     </Text>
                     <Text variant="mono" bold>
-                      {format.money(rate.amount)}
+                      {formats.money(rate.amount)}
                     </Text>
                   </View>
                 ))}

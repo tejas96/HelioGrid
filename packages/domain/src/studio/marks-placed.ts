@@ -1,79 +1,20 @@
+import { boxesMeet, type ScreenBox, type ScreenRoom, screenRoomOf } from './screen-room';
 import type { ScreenPoint } from './screen-shapes';
+
+export type { ScreenBox } from './screen-room';
 
 /**
  * Where the size marks on the steel stand (`T-M05-005`): by importance, never on each other, never
  * under a button, never off the screen, and off another size's line and the ends of lines — but for
  * the picked part's own and the most important, which may stand on a line when no clear place is
  * left. Screen maths in pixels, with no geometry, so a phone and a laptop place the same way. The roof
- * labels (`label-layout.ts`) take their room from the same `ScreenRoom`.
+ * labels (`label-layout.ts`) take their room from the same `ScreenRoom` (`screen-room.ts`).
  */
-
-/** A box on the screen, from its top-left corner, in CSS pixels. */
-export interface ScreenBox {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
 
 /** A mark's height, and the gap it keeps round it. */
 export const MARK_H = 24;
-const GAP = 4;
 /** The room between two marks, and round a button: one that would stand nearer is hidden. */
 const MARK_GAP = 12;
-/** The grid that holds each laid box and each button, so a box is tested only against its neighbours. */
-const CELL = 48;
-/** Cells are numbered from this far out, so a box off the screen's top-left still has one. */
-const CELL_OFF = 32_768;
-const CELL_ROW = 65_536;
-
-/** Whether two boxes overlap, with `pad` between them. */
-export const boxesMeet = (a: ScreenBox, b: ScreenBox, pad = GAP): boolean =>
-  a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
-
-/** The room on a screen: what is laid in it, each with what it holds. */
-export interface ScreenRoom<Item> {
-  lay(box: ScreenBox, item: Item): void;
-  /** Whether a box meets one laid, by `pad`; `exact` says, for a laid item whose box it meets, if it truly does. */
-  meets(box: ScreenBox, pad: number, exact?: (item: Item) => boolean): boolean;
-}
-
-/** An empty room. */
-export function screenRoomOf<Item>(): ScreenRoom<Item> {
-  const cells = new Map<number, { box: ScreenBox; item: Item }[]>();
-  const each = (box: ScreenBox, pad: number, visit: (cell: number) => boolean | undefined) => {
-    for (
-      let y = Math.floor((box.y - pad) / CELL);
-      y <= Math.floor((box.y + box.h + pad) / CELL);
-      y++
-    ) {
-      for (
-        let x = Math.floor((box.x - pad) / CELL);
-        x <= Math.floor((box.x + box.w + pad) / CELL);
-        x++
-      ) {
-        if (visit((y + CELL_OFF) * CELL_ROW + x + CELL_OFF) === true) return true;
-      }
-    }
-    return false;
-  };
-  return {
-    lay(box, item) {
-      each(box, GAP, (cell) => {
-        const list = cells.get(cell);
-        if (list === undefined) cells.set(cell, [{ box, item }]);
-        else list.push({ box, item });
-        return undefined;
-      });
-    },
-    meets: (box, pad, exact) =>
-      each(box, pad, (cell) =>
-        (cells.get(cell) ?? []).some(
-          (laid) => boxesMeet(box, laid.box, pad) && (exact?.(laid.item) ?? true),
-        ),
-      ),
-  };
-}
 
 /** A size on the steel, as the screen measured its ends. A mark with no `b` hangs on its one point. */
 export interface MarkAsk {
@@ -105,6 +46,11 @@ export interface MarkAsk {
   readonly group?: string;
   /** `false`: a point's name, not a size (a leg's number on the leg plan): never held back by `most`. */
   readonly counted?: boolean;
+  /**
+   * It must show, laid in its own order: it tries the far places too, with its thin line, and then any
+   * free place, as the most important do (the leg plan's start block, after the tape lengths).
+   */
+  readonly must?: boolean;
   /** How many equal sizes it stands for (`marksGrouped`). */
   readonly count?: number;
 }
@@ -152,6 +98,11 @@ export function cutsBox(box: ScreenBox, a: ScreenPoint, b: ScreenPoint): boolean
  * sides, slanting, then up, down, right, left.
  */
 const OUT_STEPS = [16, 30, 46, 66, 90];
+/**
+ * A mark that must show (the picked part's own, the most important) tries these too, with its thin line,
+ * before it would stand on a line.
+ */
+const FAR_STEPS = [120, 160];
 /** On its line, the mark tries these shares of it. */
 const ON_LINE = [0.5, 0.35, 0.65];
 /** A mark out to the side reaches back over its way out by this much of its half width, px. */
@@ -161,6 +112,10 @@ const SLANT = 0.7;
 const FAR_PX = 12;
 /** A line end this near a box is on it. */
 const END_PX = 2;
+
+/** A mark placed past `most`, or on a line where no clear place is left. */
+const mustShow = (mark: MarkAsk): boolean =>
+  mark.always === true || mark.must === true || mark.prio <= 1;
 
 /** The places a mark tries, in order: its centre and the point it stands for. */
 function spotsOf(mark: MarkAsk, tw: number): [number, number, ScreenPoint][] {
@@ -187,7 +142,8 @@ function spotsOf(mark: MarkAsk, tw: number): [number, number, ScreenPoint][] {
     [1, 0],
     [-1, 0],
   ] as const;
-  for (const d of OUT_STEPS.filter((step) => step <= (mark.reach ?? Number.POSITIVE_INFINITY))) {
+  const steps = mustShow(mark) ? [...OUT_STEPS, ...FAR_STEPS] : OUT_STEPS;
+  for (const d of steps.filter((step) => step <= (mark.reach ?? Number.POSITIVE_INFINITY))) {
     for (const [qx, qy] of ways)
       spots.push([mid.x + qx * (d + Math.abs(qx) * (tw / 2 - HALF_IN)), mid.y + qy * d, mid]);
   }
@@ -226,20 +182,59 @@ const fits = (box: ScreenBox, mark: MarkAsk, laying: Laying, tidy: boolean) =>
   !laying.room.meets(box, MARK_GAP) &&
   (!tidy || (clearOfEnds(box, laying) && alone(box, mark.id, laying)));
 
-/** The first place a mark fits: tidy first, then anywhere free where it must show or matters most. */
+/**
+ * Whether the thin line from a mark's box back to its point passes over a mark laid before it: tested
+ * at points this far apart, px, outside the box itself.
+ */
+const LEAD_STEP_PX = 8;
+
+/** The points of a mark's thin line outside its box, from its point to the box, `LEAD_STEP_PX` apart. */
+function leadPoints(box: ScreenBox, from: ScreenPoint): ScreenBox[] {
+  const [cx, cy] = [box.x + box.w / 2, box.y + box.h / 2];
+  const steps = Math.floor(Math.hypot(cx - from.x, cy - from.y) / LEAD_STEP_PX);
+  const points: ScreenBox[] = [];
+  for (let i = 0; i < steps; i++) {
+    const t = i / steps;
+    const p = { x: from.x + (cx - from.x) * t, y: from.y + (cy - from.y) * t, w: 0, h: 0 };
+    if (!boxesMeet(p, box, 0)) points.push(p);
+  }
+  return points;
+}
+
+const leadMeets = (box: ScreenBox, from: ScreenPoint, { room }: Laying): boolean =>
+  leadPoints(box, from).some((p) => room.meets(p, 0));
+
+/**
+ * The places a mark tries, in passes: tidy, with its thin line (when it stands beside its point) off the
+ * marks laid before it; where it must show or matters most, then tidy with its line over one; then
+ * anywhere free.
+ */
+const PASSES = [
+  { tidy: true, leadClear: true },
+  { tidy: true, leadClear: false },
+  { tidy: false, leadClear: false },
+] as const;
+
+/** The first place a mark fits, pass by pass. */
 function placeOne(mark: MarkAsk, laying: Laying): MarkPlaced | null {
   const tw = mark.w ?? markWidthOf(mark.text);
   const th = mark.h ?? MARK_H;
   const spots = spotsOf(mark, tw);
-  const passes = mark.always === true || mark.prio <= 1 ? [true, false] : [true];
-  for (const tidy of passes) {
+  for (const { tidy, leadClear } of mustShow(mark) ? PASSES : PASSES.slice(0, 1)) {
     for (const [cx, cy, from] of spots) {
       const box = { x: Math.round(cx - tw / 2), y: Math.round(cy - th / 2), w: tw, h: th };
-      if (fits(box, mark, laying, tidy))
-        return { ...mark, box, from, far: Math.hypot(cx - from.x, cy - from.y) > FAR_PX + th / 2 };
+      const far = Math.hypot(cx - from.x, cy - from.y) > FAR_PX + th / 2;
+      if (fits(box, mark, laying, tidy) && !(leadClear && far && leadMeets(box, from, laying)))
+        return { ...mark, box, from, far };
     }
   }
   return null;
+}
+
+/** A placed mark laid in the room, and its thin line with it: no later mark stands on either. */
+function layPlaced(room: ScreenRoom<null>, placed: MarkPlaced): void {
+  room.lay(placed.box, null);
+  if (placed.far) for (const p of leadPoints(placed.box, placed.from)) room.lay(p, null);
 }
 
 /** Held back untried: a size past the cap, or one too short to read; never one that must show. */
@@ -283,7 +278,7 @@ export function marksPlacedOf(
       hidden += 1;
       continue;
     }
-    room.lay(got.box, null);
+    layPlaced(room, got);
     out.push(got);
     if (mark.counted !== false) sizes += 1;
   }

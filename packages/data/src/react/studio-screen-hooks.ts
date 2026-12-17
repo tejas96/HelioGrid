@@ -192,12 +192,16 @@ export type * from './steel-views-view';
 export { steelWalkTo } from './steel-walk-floor';
 export { railWalksOf, type WalksLine, type WalksSeen } from './steel-walks-line';
 export type {
+  WalkBuilt,
   WalkCounted,
   WalkDrawn,
   WalkEdgeChoice,
   WalkListed,
+  WalkOfferGroupView,
+  WalkOfferLine,
   WalkOfferView,
   WalkOneView,
+  WalkSaidAs,
   WalkShapeView,
   WalksDrawn,
   WalksMoves,

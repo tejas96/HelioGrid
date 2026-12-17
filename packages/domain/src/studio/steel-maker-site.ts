@@ -11,8 +11,8 @@ import { edgesOf, parapetInM, parapetNow } from './roof-open-edges';
 import { objectKindOf, type SiteObject } from './site-objects';
 import type { SteelFloor, StudioSteel } from './steel';
 import type { SteelClash } from './steel-maker';
+import { fallOf } from './steel-maker-floor';
 import {
-  fallOf,
   type P2,
   ringBoxOf,
   type SteelFall,

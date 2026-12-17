@@ -8,12 +8,11 @@ import {
   steelPartGroupOf,
   steelSectionName,
   tableByEngineer,
-  WALK_PART_NAMES,
-  WALK_PART_UNITS,
 } from '@heliogrid/domain';
 import {
   CLEAT_M,
   JOIN_PLATE_M,
+  NO_KEY,
   SPOT_LENGTHS,
   STEEL_SPOT_KINDS,
   type SteelAnswer,
@@ -21,13 +20,8 @@ import {
   type SteelSpotKind,
   spotKindOf,
 } from '@heliogrid/domain/studio-kernel';
-import type {
-  SteelPartLine,
-  SteelPartsGroup,
-  SteelPartsView,
-  SteelWalkParts,
-} from './steel-views-view';
-import type { WalkCounted } from './steel-walks-view';
+import { sleeveSize, washerSize } from './steel-joint-sizes';
+import type { SteelPartLine, SteelPartsGroup, SteelPartsView } from './steel-views-view';
 
 /**
  * Parts as the Structure step shows them (`T-M05-005`): every count of the maker's parts list,
@@ -58,9 +52,9 @@ export const BAR_PART: Readonly<Record<SteelBarKind, SteelPartName | null>> = {
 };
 
 /**
- * Which line each small part stands on. Plates, anchors, bolts and the fixings of rails on a sloped
- * roof are counted by the list itself, each by its size, and a clamp point with no rib is a mark, not a
- * part.
+ * Which line each small part stands on. Plates, anchors, bolts, hanger bolts and the fixings of rails
+ * on a sloped roof are counted by the list itself, each by its size; a clamp point with no rib is a
+ * mark, not a part; no plate over a leg's lips is made any more.
  */
 export const SPOT_PART: Readonly<Record<SteelSpotKind, SteelPartName | null>> = {
   plate: null,
@@ -82,8 +76,8 @@ export const SPOT_PART: Readonly<Record<SteelSpotKind, SteelPartName | null>> = 
   roof_foot: 'roof_foot',
   flashing: 'flashing',
   tray: 'tray',
-  lip_plate: 'lip_plate',
-  hanger: 'hanger',
+  lip_plate: null,
+  hanger: null,
   line_anchor: 'line_anchor',
   no_rib: null,
   gutter: 'gutter',
@@ -93,6 +87,8 @@ export const SPOT_PART: Readonly<Record<SteelSpotKind, SteelPartName | null>> = 
   j_hook: null,
   coach_screw: null,
   leg_cleat: 'leg_cleat',
+  sleeve: 'sleeve',
+  brace_bolt: null,
 };
 
 const sizeMm = (mm: readonly number[]) => mm.join(BY);
@@ -117,8 +113,8 @@ function linesOf() {
 }
 
 /**
- * A small part's size: a cleat's angle and length, a joint plate's section, a leg's cleat plate's
- * sides, a block's sides and concrete.
+ * A small part's size: a cleat's angle and length, a joint plate's or an inner sleeve's section and
+ * length, a leg's cleat plate's sides, a block's sides and concrete.
  */
 function spotSize(
   made: SteelMade,
@@ -126,7 +122,7 @@ function spotSize(
   kind: SteelSpotKind,
   concrete: string,
 ): string | null {
-  if (kind === 'cleat' || kind === 'splice') {
+  if (kind === 'cleat' || kind === 'splice' || kind === 'sleeve') {
     const size = made.sizes[key];
     if (size === undefined) return null;
     const long = Math.round((kind === 'cleat' ? CLEAT_M : JOIN_PLATE_M) * MM_PER_M);
@@ -134,25 +130,38 @@ function spotSize(
   }
   if (kind === 'leg_cleat') {
     const plate = made.plates[key];
-    return plate === undefined ? null : sizeMm(plate);
+    return plate === undefined ? null : sizeMm(plate.mm);
   }
   if (kind === 'block' || kind === 'cap') {
     const foot = made.feet[key];
     return foot === undefined ? null : `${sizeMm(foot.sizeMm)}, ${concrete}`;
   }
-  return null;
+  // An end clamp by the height of the panel's frame it holds.
+  return kind === 'end' && key !== NO_KEY ? `${key} mm` : null;
 }
+
+/** An end clamp whose panel names no frame height stands on its own line, for the person to size. */
+const partOf = (kind: SteelSpotKind, key: number, part: SteelPartName): SteelPartName =>
+  kind === 'end' && key === NO_KEY ? 'end_clamp_any' : part;
 
 type Answered = Extract<SteelAnswer, { scope: 'all' }>;
 type Lines = ReturnType<typeof linesOf>;
 
-/** The bars by their section. */
+/**
+ * The bars by their section. Beams no source sizes (a pergola's) are cut from no section: they stand,
+ * with their joints, as for the engineer to give.
+ */
 function madeLines({ made, list }: Answered, lines: Lines) {
+  let sizedBeams = 0;
   for (const piece of list.pieces) {
     const part = BAR_PART[piece.kind];
     const size = made.sizes[piece.size];
     if (part !== null) lines.add(part, size === undefined ? null : steelSectionName(size), piece.n);
+    if (part === 'beam') sizedBeams += piece.n;
   }
+  if ((list.count.beam ?? 0) <= sizedBeams) return;
+  lines.add('beam', null, null);
+  lines.add('beam_joint', null, null);
 }
 
 /** The small parts by their size, counted by their kind and size key first: each size is written once. */
@@ -169,7 +178,8 @@ function spotLines(made: SteelMade, concrete: string, lines: Lines) {
     const kind = spotKindOf(code);
     const part = kind === null || SPOT_LENGTHS.has(kind) ? null : SPOT_PART[kind];
     if (kind === null || part === null) continue;
-    for (const [key, n] of byKey) lines.add(part, spotSize(made, key, kind, concrete), n);
+    for (const [key, n] of byKey)
+      lines.add(partOf(kind, key, part), spotSize(made, key, kind, concrete), n);
   }
 }
 
@@ -185,13 +195,17 @@ function makerLines({ list }: Answered, lines: Lines) {
 
 /**
  * Plates and the weld of each to its leg, the fixings of rails on a sloped roof and the seals under
- * them, anchors, the casting plate, weights and bolts, as the list counts them.
+ * them, hanger bolts, anchors, the casting plate, weights, bolts and what goes on them — near the sea
+ * a nylon washer under each aluminium clamp on zinc steel — as the list counts them.
  */
-function listedLines({ list }: Answered, weld: string, lines: Lines) {
+function listedLines({ list }: Answered, said: PartsSaid, lines: Lines) {
+  const { weld } = said;
   for (const plate of list.plates) lines.add('plate', sizeMm(plate.mm), plate.n);
   const plates = list.plates.reduce((sum, plate) => sum + plate.n, 0);
   lines.add('weld', weld, plates);
   for (const one of list.fixings.lines) lines.add(one.kind, one.name, one.n);
+  for (const one of list.fixings.hangers)
+    lines.add(one.resin ? 'hanger_resin' : 'hanger', `M${one.dMm}${BY}${one.longMm}`, one.n);
   lines.add('sealing_washer', null, list.fixings.washers);
   lines.add('epdm_pad', null, list.fixings.pads);
   for (const one of list.anchors)
@@ -200,6 +214,9 @@ function listedLines({ list }: Answered, weld: string, lines: Lines) {
   for (const one of list.ballast)
     lines.add('ballast', one.kgEach === null ? null : `${one.kgEach} kg`, one.count);
   for (const one of list.bolts) lines.add('bolt', steelBoltName(one.bolt), one.n);
+  for (const one of list.washers) lines.add('plate_washer', washerSize(one), one.n);
+  for (const one of list.sleeves) lines.add('crush_sleeve', sleeveSize(one), one.n);
+  if (said.nearSea) lines.add('nylon_washer', null, list.fixings.zincClamps);
 }
 
 /** The whole bars to buy by their section, and each piece longer than a bar at its own length. */
@@ -231,19 +248,24 @@ function measuredLines({ list }: Answered, concrete: string, lines: Lines) {
     lines.add('tie_bars', `Ø${ties.dMm}, ${Math.round(ties.m * MM_PER_M)} mm`, ties.n);
 }
 
-/** What Parts writes from the pack as it stands: the blocks' concrete and the base plate's weld. */
+/**
+ * What Parts writes from the pack as it stands — the blocks' concrete and the base plate's weld — and
+ * whether the sea is nearer than the pack's distance for a nylon washer (`seaWasherKm`).
+ */
 export interface PartsSaid {
   readonly concrete: string;
   readonly weld: string;
+  readonly nearSea: boolean;
 }
 
 /** Every part the maker made, by its line. */
-function partLines(answer: Answered, { concrete, weld }: PartsSaid) {
+function partLines(answer: Answered, said: PartsSaid) {
+  const { concrete } = said;
   const lines = linesOf();
   madeLines(answer, lines);
   spotLines(answer.made, concrete, lines);
   makerLines(answer, lines);
-  listedLines(answer, weld, lines);
+  listedLines(answer, said, lines);
   buyLines(answer, lines);
   measuredLines(answer, concrete, lines);
   return lines.list();
@@ -289,23 +311,4 @@ export function steelPartsOf(
       tableByEngineer(table, marked) ? [at + 1] : [],
     ),
   };
-}
-
-/**
- * Each walkway's own parts as Parts lists them: only what it has, in the order a yard reads them; its
- * screws into the sheet's crests by their size (`screw`, as the steel's own are).
- */
-export function steelWalkPartsOf(
-  walks: readonly WalkCounted[],
-  screw: string,
-): readonly SteelWalkParts[] {
-  return walks.map(({ number, count }) => ({
-    number,
-    lines: WALK_PART_NAMES.filter((part) => count[part] > 0).map((part) => ({
-      part,
-      count: count[part],
-      unit: WALK_PART_UNITS[part],
-      size: part === 'screws' ? screw : null,
-    })),
-  }));
 }

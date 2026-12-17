@@ -44,8 +44,8 @@ export const steelRowsByEngineer = (document: StudioDocument): ReadonlySet<strin
 
 /**
  * The design with `rows` marked, each at its sum now, a row's older mark replaced; the design as it is
- * where every one already stands; `null` (refused) where a row is not in the design, or the marks would
- * pass the most a design keeps.
+ * where every one already stands or is no longer in the design (an Undo, or another device, took it);
+ * `null` (refused) only where the marks would pass the most a design keeps.
  */
 export function steelByEngineer(
   document: StudioDocument,
@@ -59,11 +59,12 @@ export function steelByEngineer(
   const marks: SteelByEngineer[] = [];
   for (const id of fresh) {
     const row = byId.get(id);
-    if (row === undefined) return null;
-    marks.push({ row: id, laid: laidOf(row, specs.get(row.kind)) });
+    if (row !== undefined) marks.push({ row: id, laid: laidOf(row, specs.get(row.kind)) });
   }
+  if (marks.length === 0) return document;
   const steel = document.steel ?? EMPTY_STEEL;
-  const kept = (steel.byEngineer ?? []).filter((mark) => !fresh.includes(mark.row));
+  const marked = new Set(marks.map((mark) => mark.row));
+  const kept = (steel.byEngineer ?? []).filter((mark) => !marked.has(mark.row));
   const byEngineer = [...kept, ...marks];
   if (byEngineer.length > STEEL_ROWS_MAX) return null;
   return { ...document, steel: { ...steel, byEngineer } };

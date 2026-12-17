@@ -19,6 +19,12 @@ function figuresOf(
   units: MeasurementSystem,
 ) {
   const length = (metres: number) => format.steelLength(metres, units);
+  // An anchor's depth and its distance from the slab's edge are steel's own sizes: mm.
+  if (fault.kind === 'anchor_deep' || fault.kind === 'anchor_edge') {
+    const most = fault.kind === 'anchor_deep' ? fault.mostMm : fault.leastMm;
+    const mm = (value: number) => format.withUnit(value, 'mm');
+    return { m: mm(fault.mm), most: mm(most), sag: length(sagRodM) };
+  }
   const m =
     fault.kind === 'no_line'
       ? length(fault.x1 - fault.x0)

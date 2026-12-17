@@ -30,7 +30,10 @@ export function cleatsOf(answer: SteelAnswer | null): EngineerInput['cleats'] {
   }
   const d = bolt === null ? undefined : bolts[bolt]?.d;
   if (cleats === 0 || d === undefined) return null;
-  const sides = [...keys].flatMap((key) => (plates[key] === undefined ? [] : [plates[key]]));
+  const sides = [...keys].flatMap((key) => {
+    const plate = plates[key];
+    return plate === undefined ? [] : [plate.mm];
+  });
   return { plates: sides, bolts: Math.round(through / cleats), d };
 }
 

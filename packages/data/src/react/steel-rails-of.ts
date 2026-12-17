@@ -9,7 +9,8 @@ import {
   type StudioDocument,
 } from '@heliogrid/domain';
 import { ROOF_RAIL_BARS, type SteelMade } from '@heliogrid/domain/studio-kernel';
-import { steelLengthIn, steelRowAt } from './steel-number-of';
+import { steelLengthIn } from './steel-length-typing';
+import { steelRowAt } from './steel-number-of';
 import { steelPickOfBar } from './steel-pick';
 import type { SteelRailsView } from './steel-rails-view';
 import type { SteelLengthView } from './steel-sizes-view';

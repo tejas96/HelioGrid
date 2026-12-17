@@ -26,6 +26,9 @@ const RAIN = {
   unknown: /*i18n*/ { id: 'The wettest day here is not known' },
   tapFirst: /*i18n*/ { id: 'Tap the floor to set a drain.' },
   tapMore: /*i18n*/ { id: 'Tap the floor to set another.' },
+  full: /*i18n*/ {
+    id: '{count, plural, one {A roof keeps at most # drain, and each roof here has it.} other {A roof keeps at most # drains, and each roof here has them.}}',
+  },
 } as const;
 
 export function studioWeatherRainWords(t: T) {
@@ -35,6 +38,8 @@ export function studioWeatherRainWords(t: T) {
     drains: (count: number) => t(RAIN.drains, { count }),
     /** How to set a drain: the first, or one more beside those set. */
     tap: (drains: number) => t(drains === 0 ? RAIN.tapFirst : RAIN.tapMore),
+    /** Every slab here holds the most drains a roof keeps: no tap sets another. */
+    full: (most: number) => t(RAIN.full, { count: most }),
     /** Why the last tap set no drain, as the floor's own drain taps say it. */
     refused: (refusal: SteelTapRefusal) => tapRefusedOf(t, 'drains', refusal),
     source: (source: string, station: string, day: string) =>

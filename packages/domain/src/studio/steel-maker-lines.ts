@@ -1,14 +1,16 @@
-import type { LegEnd, PartId, SteelLine } from './steel';
-import { legEndCode, placeOn, type SteelNote, type SteelTable, sizeB } from './steel-maker';
+import type { SteelLine } from './steel';
+import { legEndCode, type SteelNote, type SteelTable, type V3 } from './steel-maker';
 import { endShareMostOf, RULE_STARTS, typedEndOf } from './steel-maker-hand';
-import { clashAt, clashOf, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
+import { clashOf, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
+import { feetOf, onStubAt, stubNear, stubUnder } from './steel-maker-leg-foot';
+import type { RunLine } from './steel-maker-leg-place';
 import type { FrameRun } from './steel-maker-run';
 
 /**
  * Where the leg lines of a run stand (`T-M05-005`): the fewest that keep each span inside the rule,
  * the ends hanging the frame's share of a span (a fifth to start) and never more than the pack's most
  * (a third), or a typed end length; on the beams below where a person marked them; moved along the row
- * off what a foot must not stand on.
+ * onto a column stub near a foot, or off what a foot must not stand on.
  */
 
 /** A run this short gets a line at each end, this share in. */
@@ -22,16 +24,6 @@ const MOVE_REACH = 0.6;
 const KEEP_IN_M = 0.08;
 /** Beams that cross the row more slanting than this run along it: a spreader beam, an engineer's. */
 const ALONG_COS = 0.5;
-
-/** A line of a run: where it stands, its id and slides where a hand wrote it down. */
-export interface RunLine {
-  readonly x: number;
-  readonly id: PartId | null;
-  readonly hand: boolean;
-  readonly front: number;
-  readonly back: number;
-  readonly mid: readonly number[];
-}
 
 /**
  * The fewest stations that keep each span at most `span` on a run `w` long, the ends hanging `share`
@@ -188,42 +180,24 @@ function startLines(run: FrameRun, notes: SteelNote[]): RunLine[] {
   );
 }
 
-/** A line's slide of the foot at one place up the tilt. */
-export function slideOf(line: RunLine, end: LegEnd, mid: number): number {
-  if (end === 'front') return line.front;
-  if (end === 'middle') return line.mid[mid] ?? 0;
-  return end === 'back' ? line.back : 0;
-}
-
-/** The feet of a line that stand on this side: a tent's second side stands on the first's top legs. */
-export const ownLegs = (run: FrameRun) =>
-  run.legsAt.filter(({ end }) => !(run.side === 1 && end === 'top'));
-
-/** Where a leg's foot stands, seen from above, for a line at `x`. */
-export function footPlace(run: FrameRun, x: number, s: number) {
-  const beside = (sizeB(run.sizes.leg) + sizeB(run.sizes.rafter)) / 2;
-  return placeOn(run.table, x + beside, s, run.hRaf);
+/** What a foot meets at a point: a foot on a column stub stands on its cap, and meets nothing. */
+function footClash(run: FrameRun, at: V3) {
+  if (run.roof === undefined || stubUnder(run, at) !== null) return null;
+  return clashOf(run.roof, at, run.half);
 }
 
 /** The first foot of a line that meets something, with what it meets and the thing's id where it is one. */
 export function lineClash(run: FrameRun, line: RunLine, x = line.x) {
-  if (run.roof === undefined) return null;
-  for (const { s, end, mid } of ownLegs(run)) {
-    const hit = clashOf(run.roof, footPlace(run, x, s + slideOf(line, end, mid)), run.half);
+  for (const { at, end, mid } of feetOf(run, line, x)) {
+    const hit = footClash(run, at);
     if (hit !== null) return { why: hit.why, thing: hit.id, end, mid };
   }
   return null;
 }
 
 /** How many feet of a line meet something where it stands: a line across a slab joint stands on it twice. */
-function feetClashing(run: FrameRun, line: RunLine): number {
-  const roof = run.roof;
-  if (roof === undefined) return 0;
-  return ownLegs(run).filter(
-    ({ s, end, mid }) =>
-      clashAt(roof, footPlace(run, line.x, s + slideOf(line, end, mid)), run.half) !== null,
-  ).length;
-}
+const feetClashing = (run: FrameRun, line: RunLine): number =>
+  feetOf(run, line).filter(({ at }) => footClash(run, at) !== null).length;
 
 /** A line with no free place: its first foot that meets something, what it meets, and how many feet do. */
 function stuckNote(
@@ -238,16 +212,18 @@ function stuckNote(
   return { kind: 'stuck', line: at, end, why, legs, ...(thing === undefined ? {} : { thing }) };
 }
 
+/** The lines either side of one, and the most its end may hang. */
+interface Near {
+  readonly prev: number | null;
+  readonly next: number | null;
+  readonly hang: number;
+}
+
 /**
  * Whether a line may stand at `x`: inside its run, both its spans in the rule, an end line's hang in
  * the rule too, and its feet clear.
  */
-function standsAt(
-  run: FrameRun,
-  line: RunLine,
-  x: number,
-  near: { readonly prev: number | null; readonly next: number | null; readonly hang: number },
-) {
+function standsAt(run: FrameRun, line: RunLine, x: number, near: Near) {
   const most = run.span + SPAN_SLACK_M;
   const { prev, next, hang } = near;
   if (x < run.x0 + KEEP_IN_M || x > run.x1 - KEEP_IN_M) return false;
@@ -258,11 +234,7 @@ function standsAt(
 }
 
 /** A line off what it meets: the shortest way along the row that keeps its spans and hang in the rule. */
-function moved(
-  run: FrameRun,
-  line: RunLine,
-  near: { readonly prev: number | null; readonly next: number | null; readonly hang: number },
-) {
+function moved(run: FrameRun, line: RunLine, near: Near) {
   for (let k = 1; k * MOVE_STEP_M < run.span * MOVE_REACH; k++) {
     for (const sign of [1, -1]) {
       const x = line.x + sign * k * MOVE_STEP_M;
@@ -270,6 +242,40 @@ function moved(
     }
   }
   return null;
+}
+
+/** A line moved so a foot stands on the middle of a column stub near it; `null`: it cannot. */
+function onStub(run: FrameRun, line: RunLine, near: Near): RunLine | null {
+  const moved = line.hand ? null : onStubAt(run, line);
+  return moved !== null && standsAt(run, moved, moved.x, near) ? moved : null;
+}
+
+/** The feet of a line that stand near a column stub but not on it: each keeps its own foot beside it. */
+function besideStubs(run: FrameRun, line: RunLine, at: number, notes: SteelNote[]) {
+  for (const { at: p, end, mid } of feetOf(run, line)) {
+    const stub = stubNear(run, p);
+    if (stub !== null && stubUnder(run, p) === null)
+      notes.push({ kind: 'stub_off', line: at, end: legEndCode(end, mid), thing: stub.id });
+  }
+}
+
+/**
+ * Where one line stands at last (`at`, its number in the table): on a column stub near a foot, else
+ * where it was, or moved off what a foot meets — with what moved, what could not, and a stub left beside.
+ */
+function placed(run: FrameRun, line: RunLine, near: Near, at: number, notes: SteelNote[]): RunLine {
+  const stubbed = onStub(run, line, near);
+  if (stubbed !== null) return stubbed;
+  const clash = lineClash(run, line);
+  // A line a person put stands where they put it; its foot is marked.
+  const to = clash === null || line.hand ? null : moved(run, line, near);
+  if (clash === null) return line;
+  if (to === null) {
+    notes.push(stuckNote(run, line, clash, at));
+    return line;
+  }
+  notes.push({ kind: 'moved', line: at, why: clash.why, by: to - line.x });
+  return { ...line, x: to };
 }
 
 /**
@@ -281,16 +287,10 @@ export function linesOf(run: FrameRun, notes: SteelNote[], first: number): RunLi
   const hang = endHangMost(run.ask, run.span, run.x1 - run.x0);
   const out: RunLine[] = [];
   for (const [i, line] of start.entries()) {
-    const clash = lineClash(run, line);
     const near = { prev: out.at(-1)?.x ?? null, next: start[i + 1]?.x ?? null, hang };
-    // A line a person put stands where they put it; its foot is marked.
-    const to = clash === null || line.hand ? null : moved(run, line, near);
-    if (clash !== null && to === null) {
-      notes.push(stuckNote(run, line, clash, first + i));
-    } else if (clash !== null && to !== null) {
-      notes.push({ kind: 'moved', line: first + i, why: clash.why, by: to - line.x });
-    }
-    out.push(to === null ? line : { ...line, x: to });
+    const at = placed(run, line, near, first + i, notes);
+    besideStubs(run, at, first + i, notes);
+    out.push(at);
   }
   return out;
 }

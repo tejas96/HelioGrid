@@ -15,14 +15,22 @@ import {
   UP,
   type V3,
 } from './steel-maker';
+import { floorAt } from './steel-maker-floor';
 import { boltFor, footClearOf, footFor, sizeFor } from './steel-maker-hand';
-import { clashAt, floorAt, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
+import {
+  clashAt,
+  type SteelMakerSite,
+  type SteelRoofSite,
+  type SteelRowAsk,
+} from './steel-maker-input';
+import { footAnchors } from './steel-maker-leg-foot';
+import type { PostMade } from './steel-maker-pergola-joints';
 import { placeOf } from './steel-maker-run';
 
 /**
  * A pergola's posts (`T-M05-005`): each on its front or back line, its foot moved in from past the
  * roof's edge until it stands clear of the parapet's inner face and of what stands on the roof, its
- * plate and anchors, its size, foot and bolts a person's where they set them.
+ * plate and its anchors round it (`footAnchors`), its size, foot and bolts a person's where they set them.
  */
 
 /** A post moves in from the outer face, and off what it meets, in steps this long, at most this far. */
@@ -41,6 +49,9 @@ export interface PostRun {
   /** The frame's leg section, where a person set none for a post. */
   readonly leg: SteelSize;
   readonly notes: SteelNote[];
+  /** How the joints are made, and a bolted foot's anchors in the slab (`anchorRuleOf`). */
+  readonly joints: SteelMakerSite['joints'];
+  readonly anchorRule: { readonly depthShare: number; readonly edgeMm: number };
 }
 
 /**
@@ -67,7 +78,7 @@ export function post(
     readonly line: number;
     readonly end: 'front' | 'back';
   },
-): { readonly by: number; readonly over: number } {
+): { readonly by: number; readonly over: number; readonly made: PostMade } {
   const { pieces, ask, roof, table, notes } = run;
   const { frame, hand } = ask;
   const away = flat3(table.u);
@@ -93,8 +104,9 @@ export function post(
     long: foot.plateMm[0] / MM_PER_M,
   });
   const anchor = boltFor(frame, hand, 'anchor', place);
-  const bolt = pieces.boltKey(anchor);
-  for (let k = 0; k < anchor.n; k++)
-    pieces.spot('anchor', moved.at, UP, flat3(table.a), { ...spot, bolt });
-  return { by: moved.by, over: top[2] - floorZ };
+  const where = { at: moved.at, along: flat3(table.a), across: away };
+  const check = { roof, joints: run.joints, ...run.anchorRule, notes };
+  footAnchors(pieces, where, foot, anchor, { ...spot, bolt: pieces.boltKey(anchor) }, check);
+  const made = { x: at.x, top, floor: floorZ, size, line: at.line };
+  return { by: moved.by, over: top[2] - floorZ, made };
 }

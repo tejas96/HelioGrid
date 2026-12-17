@@ -1,4 +1,5 @@
 'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
 import {
   type SteelCardView,
   type SteelMoves,
@@ -73,7 +74,19 @@ function NotesRow({
   );
 }
 
-/** Where the start sizes come from, and the code's wind where the place's weather knows it. */
+/**
+ * Why block feet start plain while a storm fact is still read or not known: the foot's line says it, so
+ * the card keeps one row of notes. A storm read that failed keeps its own row, with *Try again*.
+ */
+function stormLineOf(card: SteelCardView, words: StudioCanvasWords): TranslatedText | null {
+  const { storm } = card;
+  if (storm === null || storm.kind === 'failed') return null;
+  return storm.kind === 'unknown'
+    ? words.steel.card.stormUnknown(storm.fact)
+    : words.steel.card.storm(false);
+}
+
+/** Where the start sizes come from, the code's wind where the place's weather knows it, and why not. */
 function SourceLine({ card, words, phone }: Pick<CardFacts, 'card' | 'words' | 'phone'>) {
   const format = useFormat();
   if (card.yes?.kind === 'turn') {
@@ -84,7 +97,32 @@ function SourceLine({ card, words, phone }: Pick<CardFacts, 'card' | 'words' | '
   // A phone says the code by its first word (MNRE), the laptop by its whole name.
   const code =
     card.code === null ? null : phone ? (card.code.split(' ')[0] ?? card.code) : card.code;
-  return <span className="hg-steel-source">{words.steel.sizes(code, wind, phone)}</span>;
+  const storm = stormLineOf(card, words);
+  return (
+    <span className="hg-steel-source">
+      {words.steel.sizes(code, wind, phone)}
+      {storm === null ? null : ` ${storm}`}
+    </span>
+  );
+}
+
+/**
+ * The foot's line over steel that stands, which says no source: *Keep the rows I changed* on a laptop,
+ * and why block feet start plain, each on its own line.
+ */
+function ChangeLead({
+  card,
+  words,
+  keep,
+}: Pick<CardFacts, 'card' | 'words'> & { keep: ReactNode }) {
+  const storm = stormLineOf(card, words);
+  if (storm === null) return <>{keep}</>;
+  return (
+    <span className="hg-steel-foot-said">
+      {keep}
+      <span className="hg-steel-source">{storm}</span>
+    </span>
+  );
 }
 
 /**
@@ -140,8 +178,8 @@ export function CardFoot({
   const lead =
     hand === null ? (
       <SourceLine card={card} words={words} phone={phone} />
-    ) : phone ? null : (
-      hand.keep
+    ) : (
+      <ChangeLead card={card} words={words} keep={phone ? null : hand.keep} />
     );
   return (
     <div className="hg-panels-foot hg-steel-foot">

@@ -18,16 +18,16 @@ import {
   steelAskStartsOf,
   steelStepAfter,
 } from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { type DesignChange, panelsCommitOf } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import type { HeatC } from './steel-acts-of';
 import { openAmongOf, STANDING } from './steel-card-keys';
-import { changeOf, spanNowOf } from './steel-change-of';
+import { changeOf, leadLinesOf, spanNowOf } from './steel-change-of';
 import type { SteelDrawn } from './steel-drawn';
 import { steelOfferMoves } from './steel-offer-moves';
+import type { SteelOwnSaid } from './steel-own-said';
 import type { SteelCardView, SteelPlace, SteelScreen, SteelStorm } from './steel-screen-view';
 import { STEEL_PLACES } from './steel-screen-view';
 import {
@@ -41,7 +41,6 @@ import {
 } from './steel-step-shown';
 import { stormSaidOf } from './steel-tied';
 import { quietWriteOf } from './steel-walks-page';
-import type { WalkCounted } from './steel-walks-view';
 import { useCardOwns } from './use-card-owns';
 import { useDesignWalked } from './use-design-walked';
 import type { PanelGround } from './use-panel-design';
@@ -96,18 +95,10 @@ export interface SteelInput {
   readonly pin: Coordinate | null;
   /** The coldest night and the hottest air of the place; `null` while its weather does not say them. */
   readonly heat: HeatC | null;
+  /** How far the sea is, km: near it Parts lists a nylon washer under each clamp on zinc; `null`: not known. */
+  readonly seaKm: number | null;
   /** What the Panels step's layout stands on: the card's turned count is laid on it (`R19`). */
   readonly ground: PanelGround | null;
-}
-
-/** The design's own steel as the step's lists read it. */
-export interface SteelOwnSaid {
-  readonly answer: SteelAnswer | null;
-  readonly notes: readonly SteelCardNote[];
-  /** Each walkway's count, by its number. */
-  readonly walks: readonly WalkCounted[];
-  /** The kilos raised walkways put on their carrying legs' feet, by the leg's bar. */
-  readonly loads: ReadonlyMap<number, number>;
 }
 
 /** "Making the steel…" says itself only once the maker takes longer than this. */
@@ -136,6 +127,13 @@ function ownAnswerOf(steels: StepSteels, cardShown: boolean) {
 const lookedOf = (card: SteelCardView | null) =>
   card?.open?.picked ?? card?.lines[0]?.picked ?? null;
 
+/**
+ * The legs apart set on the card that changes the steel: the first card, after *No steel*, has none, so
+ * it never asks for frames at the spacing the steel stood at.
+ */
+const changeSpanOf = (document: StudioDocument | null, spanM: number | null) =>
+  steelChosen(document) ? spanM : null;
+
 /** The frame a design's steel was chosen as; `null` with none chosen. */
 const chosenOf = (document: StudioDocument | null, steel: StudioSteel | null) =>
   steel === null || !steelChosen(document) ? null : cardFrameOf(steel);
@@ -156,7 +154,8 @@ export function useSteelStep(input: SteelInput): {
   const cardShown = steelCardShown({ here, editable, document, state });
   const { ahead, wants } = useSteelAhead(input, cardShown);
   const stormSaid = stormSaidOf(input.storm);
-  const { source, makers } = useCardSource({ ...input, here: wants.source, spanM: state.spanM });
+  const spanM = changeSpanOf(document, state.spanM);
+  const { source, makers } = useCardSource({ ...input, here: wants.source, spanM });
   const offered = useSteelCard({ ...source, cardShown: wants.card, picks: state.picks });
   const offers = useAheadOffers(ahead, offered.offers);
   const owns = useCardOwns({
@@ -182,6 +181,10 @@ export function useSteelStep(input: SteelInput): {
   const starts = useMemo(() => steelAskStartsOf(formats.steel, null), [formats.steel]);
   // The lightest the card showed: it keeps its tag while the weights it is chosen among are made again.
   const [lightestWas, setLightestWas] = useState<SteelCardView['lightest']>(null);
+  const change = changeOf(document, steels, {
+    ...{ spanM, keepOwn: state.keepOwn, leads: offered.leads },
+    line: openAmongOf(offered.lines, state.line),
+  });
   const offeredCard = useSameData(
     cardOf(shown, {
       lightestWas,
@@ -193,12 +196,11 @@ export function useSteelStep(input: SteelInput): {
       storm: stormSaid,
       starts,
       makers: { ...source.makers, read: makers.read },
-      change: changeOf(document, steels, {
-        ...{ spanM: state.spanM, keepOwn: state.keepOwn, leads: offered.leads },
-        line: openAmongOf(offered.lines, state.line),
-      }),
+      change,
+      leadLines: leadLinesOf(document, steels, offered.lines, change),
       repeats: offered.repeats,
       making,
+      steelFacts: formats.steel,
     }),
   );
   const lightest = offeredCard?.lightest ?? null;
@@ -232,7 +234,7 @@ export function useSteelStep(input: SteelInput): {
     loads: walks.loads,
   });
   const { views } = useSteelViews({
-    ...{ designId: input.designId, foot, dispatch, document, steels, editable },
+    ...{ designId: input.designId, foot, dispatch, document, steels, editable, seaKm: input.seaKm },
     ...{ facts: input.facts, formats, latitude: input.latitude },
     commitSteel: commit,
     commitPanels: panelsCommitOf(input, 'panels'),

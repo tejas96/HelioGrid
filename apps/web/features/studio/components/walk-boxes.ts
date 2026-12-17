@@ -15,6 +15,8 @@ export interface WalkBox {
   readonly size: Vector3;
   /** A metal part (a rail, a post, a stringer, a ladder), or the walking surface itself. */
   readonly metal: boolean;
+  /** The walking surface: drawn wide enough to see from any view (`StudioSteelWalkways`). */
+  readonly deck?: true;
 }
 
 /** In metres. */
@@ -93,12 +95,12 @@ function surfaceOf(walk: WalkDrawn, a: Vector3, b: Vector3, out: WalkBox[]) {
         .lerp(b, Math.min(1, (i * (PAD_M + PAD_GAP_M) + PAD_M) / long))
         .add(down);
       const box = between(from, to, walk.widthM, deck, false);
-      if (box !== null) out.push(box);
+      if (box !== null) out.push({ ...box, deck: true });
     }
     return;
   }
   const deckBox = between(a.clone().add(down), b.clone().add(down), walk.widthM, deck, false);
-  if (deckBox !== null) out.push(deckBox);
+  if (deckBox !== null) out.push({ ...deckBox, deck: true });
   if (walk.look !== 'grating') return;
   // The grating's bearing bars across, so it reads as grating and not a plank.
   const long = a.distanceTo(b);

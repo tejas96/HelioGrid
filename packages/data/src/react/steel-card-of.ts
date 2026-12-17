@@ -8,6 +8,7 @@ import {
   type ReadyAsk,
   roofNameOf,
   type SteelAskStarts,
+  type SteelMarketFacts,
   type SteelTiedWhy,
   type StudioDocument,
 } from '@heliogrid/domain';
@@ -29,9 +30,11 @@ import {
   figuresOn,
   leadWeightsOf,
   lightestKeyOf,
+  lineSoilOf,
   tilesOf,
 } from './steel-card-tiles';
 import { STEEL_LEADS, type SteelChangeView, type SteelLead } from './steel-change-view';
+import type { SteelTileFigures } from './steel-figures-view';
 import type {
   SteelCardAsk,
   SteelCardLine,
@@ -102,7 +105,17 @@ export interface CardInput extends CardTilesInput {
   readonly makers: Pick<SteelMakers, 'cable' | 'inRoof' | 'read'>;
   /** "Making the steel…" is said: the steel the yes saves has taken longer than a moment. */
   readonly making: boolean;
+  /** The market's steel: its table of sizes, and its wet soil's kilos for each 10 cm. */
+  readonly steelFacts: SteelMarketFacts;
+  /** Over steel that stands with a lead picked: each line's share of it, by the line's key (`leadLinesOf`). */
+  readonly leadLines: ReadonlyMap<string, SteelTileFigures> | null;
 }
+
+/** What the card is handed beside the steels the step made and their sizes against the market's table. */
+export type CardGiven = Omit<
+  CardInput,
+  'document' | 'offers' | 'figures' | 'failed' | 'coming' | 'before' | 'sized' | 'code'
+>;
 
 /** The steel a line's numbers come from: its company frame's, else its picked frame's. */
 function lineKeyOf(input: CardInput, line: CardLine): SteelKey | null {
@@ -128,7 +141,7 @@ function lineOf(input: CardInput, line: CardLine): SteelCardLine {
     (each) => each.line === line.key && each.id === input.ownPicked[line.key],
   );
   return {
-    ...figuresOn(input, lineKeyOf(input, line)),
+    ...(input.leadLines?.get(line.key) ?? figuresOn(input, lineKeyOf(input, line))),
     ...roofsOf(input.document, line),
     key: line.key,
     panels: line.panels,
@@ -136,6 +149,7 @@ function lineOf(input: CardInput, line: CardLine): SteelCardLine {
     name: own?.name ?? null,
     none: line.none,
     blocked: lineBlocked(line),
+    soil: lineSoilOf(input.document, line, input.starts.soilMm, input.steelFacts),
   };
 }
 

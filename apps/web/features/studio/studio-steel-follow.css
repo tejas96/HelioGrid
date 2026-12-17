@@ -2,8 +2,11 @@
    while the step was away (`E34`), the question before steel a hand changed goes (`E05`, `E33`), the
    company's frames (`E20`, `E21`, `E37`) and the engineer's list (`E25`). */
 
-/* The question: as wide as a notice with two acts; its hand line carries the warning mark. */
+/* The question: as wide as a notice with two acts, padded as a notice is; its hand line carries the
+   warning mark. */
 .hg-panels-card.hg-steel-lost {
+  gap: var(--sp-2);
+  padding-inline: var(--sp-3);
   inline-size: min(100%, calc(var(--sp-24) * 7.5));
 }
 

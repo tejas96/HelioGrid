@@ -8,6 +8,7 @@ import {
   type StudioDocument,
 } from '@heliogrid/domain';
 import type { SteelMade } from '@heliogrid/domain/studio-kernel';
+import { steelLengthIn } from './steel-length-typing';
 import { rowEndsOf } from './steel-marks-of';
 import type { SteelLengthView, SteelNumberView } from './steel-sizes-view';
 
@@ -63,25 +64,6 @@ export function steelNumberOf(
     number: foot.number,
     panels: row === undefined ? 0 : row.across * row.up - row.out.length,
     ...steelLengthOf(foot.number, set, auto),
-  };
-}
-
-/**
- * A length as a sheet holds it: one range for the slider, the box and the range said while typing — the
- * usual stretch, widened to hold the length now, inside what a reader takes. Nothing typed goes past the
- * slider's ends.
- */
-export function steelLengthIn(
-  metres: number,
-  hand: boolean,
-  reader: SteelRange,
-  usual: SteelRange,
-): SteelLengthView {
-  return {
-    metres,
-    hand,
-    min: Math.max(reader.min, Math.min(usual.min, metres)),
-    max: Math.min(reader.max, Math.max(usual.max, metres)),
   };
 }
 

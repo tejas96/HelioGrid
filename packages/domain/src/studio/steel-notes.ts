@@ -80,6 +80,8 @@ export type SteelStormUnknown = 'district' | 'wind' | 'cyclones';
 
 /** A cubic metre of the concrete a block is cast of, in kg. */
 export const CONCRETE_KG_M3 = 2_400;
+/** The blocks' (or caps') weight on the roof, whole kilos, from their concrete summed first. */
+export const concreteKgOf = (m3: number): number => Math.round(m3 * CONCRETE_KG_M3);
 /** Over this free height under the panels an engineer draws the frame. */
 export const TALL_FRAME_M = 2;
 
@@ -152,12 +154,13 @@ const FLOOR_FACTS: ReadonlySet<RoofAsked> = new Set<RoofAsked>([
   'tile_mm',
 ]);
 
-/**
- * Where a note is answered — the floor's sheet, or the question of the beams below — or `null` for a
- * note that only says something (`M22`).
- */
-export function steelNoteSetOf(note: SteelCardNote): 'floor' | 'beams' | null {
-  if (note.kind === 'asked') return FLOOR_FACTS.has(note.fact) ? 'floor' : null;
+/** Where a note is answered: the floor's sheet, the question of the beams below, or the panel's frame height. */
+export type SteelNoteAnswer = 'floor' | 'beams' | 'frame';
+
+/** Where a note is answered, or `null` for a note that only says something (`M22`). */
+export function steelNoteSetOf(note: SteelCardNote): SteelNoteAnswer | null {
+  if (note.kind === 'asked')
+    return FLOOR_FACTS.has(note.fact) ? 'floor' : note.fact === 'frame_mm' ? 'frame' : null;
   return steelNoteIsSet(note.kind) ? STEEL_NOTE_SETS[note.kind] : null;
 }
 
@@ -202,8 +205,7 @@ export function steelNotesOf(input: SteelNotesInput): readonly SteelCardNote[] {
     notes.push({ kind: 'cyclones', why: input.tied });
   }
   if (blocks.count > 0) {
-    const kg = Math.round(blocks.concreteM3 * CONCRETE_KG_M3);
-    notes.push({ kind: 'blocks', count: blocks.count, kg });
+    notes.push({ kind: 'blocks', count: blocks.count, kg: concreteKgOf(blocks.concreteM3) });
   }
   if (input.moved > 0) notes.push({ kind: 'moved', lines: input.moved });
   if (input.stuck > 0) notes.push({ kind: 'stuck', legs: input.stuck });

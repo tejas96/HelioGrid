@@ -1,17 +1,9 @@
 'use client';
-import type { WalkListed, WalkOfferView, WalksOffersView } from '@heliogrid/data/react';
-import {
-  Button,
-  Checkbox,
-  Chip,
-  IconButton,
-  Pressable,
-  ShellGlyph,
-  useFormat,
-} from '@heliogrid/ui';
-import { useState } from 'react';
+import type { WalksOffersView } from '@heliogrid/data/react';
+import { Button, Checkbox, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { StudioSteelWalkBars } from './StudioSteelWalkBars';
 import { StudioSteelWalkOne } from './StudioSteelWalkOne';
+import { GroupRow, ListedRows, OfferRow, UseAsk } from './StudioSteelWalkRows';
 import type { WalksFacts } from './walks-facts';
 
 /**
@@ -86,123 +78,10 @@ function WaitingSheet({
 }
 const WAITING_ROWS = [0, 1, 2] as const;
 
-/** "How often do people clean, and for how long?", asked once: two short rows of answers. */
-function UseAsk({ offers, facts }: { offers: WalksOffersView; facts: WalksFacts }) {
-  const own = facts.words.steel.walks.use;
-  const [days, setDays] = useState<number | null>(null);
-  const [asking, setAsking] = useState(false);
-  const told = offers.use;
-  if (told !== null && !asking)
-    return (
-      <p className="hg-walks-use-told">
-        <span>{own.told(told.days, told.hours)}</span>
-        <Button variant="ghost" size="sm" onClick={() => setAsking(true)}>
-          {own.change}
-        </Button>
-      </p>
-    );
-  return (
-    <fieldset className="hg-walks-use">
-      <legend className="hg-walks-use-ask">{own.ask}</legend>
-      <span className="hg-walks-chips">
-        {own.days.map((one) => (
-          <Chip key={one.days} active={days === one.days} onClick={() => setDays(one.days)}>
-            {one.label}
-          </Chip>
-        ))}
-      </span>
-      {days === null ? null : (
-        <span className="hg-walks-chips">
-          {own.hours.map((one) => (
-            <Chip
-              key={one.hours}
-              onClick={() => {
-                facts.walks.moves.setUse({ days, hours: one.hours });
-                setAsking(false);
-                setDays(null);
-              }}
-            >
-              {one.label}
-            </Chip>
-          ))}
-        </span>
-      )}
-    </fieldset>
-  );
-}
-
-/** One path offered: where it runs and how long, what it is, and its tick. */
-function OfferRow({ offer, facts }: { offer: WalkOfferView; facts: WalksFacts }) {
-  const format = useFormat();
-  const own = facts.words.steel.walks;
-  const length = format.steelLength(offer.lengthM, facts.units);
-  const raised = offer.heightM !== null;
-  const title = own.offerTitle(
-    {
-      why: offer.why,
-      rows: offer.rows,
-      raised,
-      ridge: offer.ridge,
-      door: offer.door,
-    },
-    length,
-  );
-  const metres = (value: number) => format.steelLength(value, facts.units);
-  const what = (() => {
-    if (offer.wayIn !== null) return own.wayIn(metres(offer.wayIn.widthM), offer.wayIn.source);
-    if (offer.brings > 0 && raised && offer.why !== 'front') return own.brings(offer.brings);
-    if (offer.kind === 'path')
-      return own.free(offer.narrow && offer.freeM !== null ? metres(offer.freeM) : null);
-    return own.what(offer.kind, {
-      made: own.made(offer.made),
-      width: metres(offer.widthM),
-      height: metres(offer.heightM ?? 0),
-    });
-  })();
-  return (
-    <li className="hg-walks-offer">
-      <ShellGlyph name="walkway" size="md" tone="current" />
-      <span className="hg-walks-offer-said">
-        <b>{title}</b>
-        <span className="hg-panels-line">{what}</span>
-      </span>
-      <Checkbox
-        checked={offer.ticked}
-        ariaLabel={title}
-        onChange={() => facts.walks.moves.tick(offer.key)}
-      />
-    </li>
-  );
-}
-
-/** A walkway the design has: its number and where it runs; a press opens its own sheet (`K02`). */
-function ListedRow({ walk, facts }: { walk: WalkListed; facts: WalksFacts }) {
-  const own = facts.words.steel.walks;
-  const title = own.one.title(walk.number);
-  return (
-    <li className="hg-walks-offer">
-      <Pressable
-        className="hg-walks-listed"
-        accessibilityLabel={title}
-        onPress={() => facts.walks.moves.pick(walk.id)}
-      >
-        <ShellGlyph name="walkway" size="md" tone="current" />
-        <span className="hg-walks-offer-said">
-          <b>{title}</b>
-          <span className="hg-panels-line">{own.one.where(walk.kind, walk.where)}</span>
-        </span>
-        <ShellGlyph name="chevron-right" size="md" tone="current" />
-      </Pressable>
-    </li>
-  );
-}
-
 function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersView }) {
   const { walks, words, footRef } = facts;
   const own = words.steel.walks;
   const format = useFormat();
-  const ticked = offers.offers.filter((offer) => offer.ticked).length;
-  const wayIn = offers.offers.some((offer) => offer.why === 'way_in');
   const title = own.title(offers.look, offers.walks.length > 0);
   const reach = format.steelLength(offers.reachM, facts.units);
   const raised = offers.raised;
@@ -219,7 +98,7 @@ function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersVie
           <span className="hg-panels-names">
             <span className="hg-panels-title">{title}</span>
             {offers.none ? null : (
-              <span className="hg-panels-line">{own.paths(offers.offers.length, wayIn)}</span>
+              <span className="hg-panels-line">{own.paths(offers.found, offers.wayIn)}</span>
             )}
           </span>
           <IconButton label={words.closeCard} variant="ghost" onClick={walks.moves.close}>
@@ -227,19 +106,30 @@ function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersVie
           </IconButton>
         </div>
         <div className="hg-walks-scroll">
-          {offers.walks.length === 0 ? null : (
-            <ul className="hg-walks-offers">
-              {offers.walks.map((walk) => (
-                <ListedRow key={walk.id} walk={walk} facts={facts} />
-              ))}
-            </ul>
+          {offers.failed === null ? null : (
+            <div className="hg-walks-failed" role="alert">
+              <span className="hg-panels-line">{own.failedAgain}</span>
+              <Button variant="secondary" size="md" onClick={offers.failed}>
+                {words.tryAgain}
+              </Button>
+            </div>
           )}
+          <ListedRows walks={offers.walks} facts={facts} />
           <UseAsk offers={offers} facts={facts} />
           {offers.none ? <p className="hg-panels-line">{own.none}</p> : null}
           <ul className="hg-walks-offers">
-            {offers.offers.map((offer) => (
-              <OfferRow key={offer.key} offer={offer} facts={facts} />
-            ))}
+            {offers.lines.map((line) =>
+              line.kind === 'one' ? (
+                <OfferRow key={line.offer.key} offer={line.offer} facts={facts} />
+              ) : (
+                <GroupRow
+                  key={line.group.group}
+                  group={line.group}
+                  most={offers.most}
+                  facts={facts}
+                />
+              ),
+            )}
             {raised === null ? null : (
               <>
                 <li className="hg-walks-offer">
@@ -283,13 +173,13 @@ function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersVie
               {own.notNow}
             </Button>
           ) : (
-            <Button variant="ghost" size="md" onClick={walks.moves.draw}>
+            <Button variant="ghost" size="md" disabled={offers.full} onClick={walks.moves.draw}>
               {own.draw}
             </Button>
           )}
           <span className="hg-panels-acts">
-            {/* With nothing left to offer, the walkways laid stand listed: Done closes the list. */}
-            {offers.none && offers.walks.length > 0 ? (
+            {/* With nothing left to add, the walkways laid stand listed: Done closes the list. */}
+            {offers.ticked === 0 && offers.walks.length > 0 ? (
               <Button variant="primary" size="md" onClick={walks.moves.close}>
                 {words.steel.done}
               </Button>
@@ -297,11 +187,12 @@ function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersVie
               <Button
                 variant="primary"
                 size="md"
-                disabled={ticked === 0 || offers.refreshing}
+                // A list of a moment before waits for the newer one, or for *Try again* above it.
+                disabled={offers.ticked === 0 || offers.refreshing || offers.failed !== null}
                 aria-busy={offers.refreshing}
                 onClick={walks.moves.addTicked}
               >
-                {own.add(ticked, offers.look)}
+                {own.add(offers.ticked, offers.look)}
               </Button>
             )}
           </span>

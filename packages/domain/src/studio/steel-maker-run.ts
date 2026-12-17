@@ -99,6 +99,13 @@ export interface FrameRun {
   readonly free: number;
   /** A cap cast on a column stub near a foot. */
   readonly cap: SteelMakerSite['cap'];
+  /** How the bolted joints are made, and the sections an inner sleeve is one of. */
+  readonly joints: SteelMakerSite['joints'];
+  readonly sections: SteelMakerSite['sections'];
+  /** A bolted foot's anchors: the share of the slab they reach at most, and their edge distance, mm. */
+  readonly anchorRule: { readonly depthShare: number; readonly edgeMm: number };
+  /** A clamp's bolt reaches this far past the panel's frame height, mm. */
+  readonly clampPastMm: number;
 }
 
 /** The columns of a band with a panel in any tier, as stretches along the table. */
@@ -247,6 +254,12 @@ export function longRunOf(
   return { kind: 'run_long', at };
 }
 
+/** A bolted foot's anchors in a slab: the share they reach at most, and their edge distance. */
+export const anchorRuleOf = (site: Pick<SteelMakerSite, 'slabDepthShare' | 'fixingSizes'>) => ({
+  depthShare: site.slabDepthShare,
+  edgeMm: site.fixingSizes.anchorEdgeMm,
+});
+
 /** One run of a side, or `null` where the frame names no section for a part it needs. */
 export function frameRunOf(
   site: SteelMakerSite,
@@ -278,6 +291,10 @@ export function frameRunOf(
     least: pieceLeastOf(frame),
     free: walkUnderFreeOf(frame, site),
     cap: site.cap,
+    joints: site.joints,
+    sections: site.sections,
+    anchorRule: anchorRuleOf(site),
+    clampPastMm: site.fixingSizes.clampPastMm,
   };
 }
 

@@ -1,5 +1,5 @@
 'use client';
-import { WALK_PIECES } from '@heliogrid/domain';
+import { STEEL_WALKS_MAX, WALK_PIECES, WALK_SPLIT_LEAST_M } from '@heliogrid/domain';
 import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { WalksFacts } from './walks-facts';
 
@@ -74,14 +74,7 @@ export function StudioSteelWalkBars(facts: WalksFacts) {
         </span>
       </span>
       {shape.splitting ? (
-        <fieldset className="hg-walks-bar-acts hg-walks-pieces">
-          <legend className="hg-walks-label">{own.shape.joinedBy}</legend>
-          {WALK_PIECES.map((piece) => (
-            <Button key={piece} variant="secondary" size="md" onClick={() => moves.piece(piece)}>
-              {own.shape.pieces[piece]}
-            </Button>
-          ))}
-        </fieldset>
+        <SplitActs facts={facts} />
       ) : (
         <span className="hg-walks-bar-acts">
           <Button
@@ -96,7 +89,7 @@ export function StudioSteelWalkBars(facts: WalksFacts) {
           <Button
             variant="ghost"
             size="md"
-            onClick={moves.split}
+            onClick={() => moves.split(true)}
             icon={<ShellGlyph name="trim" size="md" tone="current" />}
           >
             {own.shape.split}
@@ -126,5 +119,45 @@ export function StudioSteelWalkBars(facts: WalksFacts) {
         </Button>
       )}
     </section>
+  );
+}
+
+/**
+ * *Split here*: where it cuts is asked by a tap on the walkway (or a corner pressed); a point too near an
+ * end, or a design with no room for the second stretch, says why and offers no piece; else the piece
+ * between is asked. *Back* leaves it as it was.
+ */
+function SplitActs({ facts }: { facts: WalksFacts }) {
+  const { walks, words } = facts;
+  const own = words.steel.walks;
+  const format = useFormat();
+  const { moves } = walks;
+  const cut = walks.shape?.cut ?? null;
+  const said =
+    cut === null
+      ? own.shape.splitWhere
+      : cut.refused === null
+        ? own.shape.joinedBy
+        : own.shape.refused(
+            cut.refused,
+            format.steelLength(WALK_SPLIT_LEAST_M, facts.units),
+            STEEL_WALKS_MAX,
+          );
+  return (
+    <fieldset className="hg-walks-bar-acts hg-walks-pieces">
+      <legend className="hg-walks-label" aria-live="polite">
+        {said}
+      </legend>
+      {cut === null || cut.refused !== null
+        ? null
+        : WALK_PIECES.map((piece) => (
+            <Button key={piece} variant="secondary" size="md" onClick={() => moves.piece(piece)}>
+              {own.shape.pieces[piece]}
+            </Button>
+          ))}
+      <Button variant="ghost" size="md" onClick={() => moves.split(false)}>
+        {words.back}
+      </Button>
+    </fieldset>
   );
 }

@@ -15,12 +15,14 @@ import type {
   WalkKindFit,
   WalkKindName,
   WalkMadeName,
-  WalkOffersLook,
-  WalkStart,
+  WalkSplitRefusal,
   WalkWhere,
-  WalkWhy,
 } from '@heliogrid/domain';
+import type { SteelLengthView } from './steel-sizes-view';
 import type { WalksLine } from './steel-walks-line';
+import type { WalkBuilt, WalkSaidAs, WalksOffersView } from './steel-walks-list-view';
+
+export type * from './steel-walks-list-view';
 
 /**
  * What the Structure step shows of its walkways (`T-M05-005`): the paths it
@@ -39,67 +41,6 @@ export type WalksSheet =
   /** Its ends and corners, pulled; split; joined. */
   | { readonly kind: 'shape'; readonly walk: WalkId };
 
-export interface WalkOfferView {
-  readonly key: string;
-  readonly why: WalkWhy;
-  readonly rows: readonly number[];
-  readonly lengthM: number;
-  readonly freeM: number | null;
-  /** The gap is narrower than a busy walkway: "Only 0.78 m free here". */
-  readonly narrow: boolean;
-  readonly brings: number;
-  readonly ticked: boolean;
-  /** The market's way in from the roof door: its width and the rule's source (CEA 2023 in India). */
-  readonly wayIn: {
-    readonly widthM: number;
-    readonly rails: boolean;
-    readonly source: string;
-  } | null;
-  /** A way in out of a door or a hatch: "From the roof door"; any other starts at a way up. */
-  readonly door: boolean;
-  readonly kind: WalkKindName;
-  readonly made: WalkMadeName | 'own';
-  readonly widthM: number;
-  readonly heightM: number | null;
-  readonly fix: WalkFix;
-  /** Seen beside a two-sided roof's ridge: the top path. */
-  readonly ridge: boolean;
-}
-
-export interface WalksOffersView {
-  readonly look: WalkOffersLook;
-  /** Offered by itself with the first steel: *Not now* stands in place of *Draw your own*. */
-  readonly first: boolean;
-  readonly offers: readonly WalkOfferView[];
-  /** Panels of the rows, in reach of the first walkway, and of all ticked; the reach, a start value. */
-  readonly panels: number;
-  readonly inFirst: number;
-  readonly inAll: number;
-  readonly reachM: number;
-  /** How often people come; `null` until asked. */
-  readonly use: SteelUse | null;
-  readonly start: WalkStart;
-  /** Raised walkways offered: their rails both sides with closed ends, and stairs or a ladder up. */
-  readonly raised: { readonly rails: boolean; readonly up: 'stairs' | 'ladder' } | null;
-  /** The market names no walkway rule: "Check your country's rule". */
-  readonly noRule: boolean;
-  /** Nothing to offer: every row is in reach. */
-  readonly none: boolean;
-  /** Worked out again for the walkways as they stand now: the old list stands, *Add* waits. */
-  readonly refreshing: boolean;
-  /** The walkways the design has, listed from More over what is still offered: each opens its sheet. */
-  readonly walks: readonly WalkListed[];
-}
-
-/** A walkway the design has, as the list from More names it. */
-export interface WalkListed {
-  readonly id: WalkId;
-  readonly number: number;
-  readonly kind: WalkKindName;
-  /** Where it runs, as it was offered. */
-  readonly where: WalkWhere;
-}
-
 /** An edge of a walkway as its sheet offers it. */
 export type WalkEdgeChoice = 'none' | 'rail' | 'toe' | 'lifeline';
 
@@ -108,11 +49,17 @@ export interface WalkOneView {
   /** As people count it: walkway 1, 2… */
   readonly number: number;
   readonly kind: WalkKindName;
+  readonly said: WalkSaidAs;
+  /** A path on the floor: what is built on it; `null` for any other kind. */
+  readonly built: WalkBuilt | null;
   /** The kinds that fit this roof first; the rest behind *Other kinds*, each with its reason. */
   readonly kinds: readonly WalkKindFit[];
   readonly made: WalkMadeName | { readonly own: string; readonly kgM2: number };
   readonly mades: readonly WalkMadeName[];
   readonly widthM: number;
+  /** Its width and height as the shared length box holds them: the slider's stretch and what may be typed. */
+  readonly width: SteelLengthView;
+  readonly height: SteelLengthView | null;
   /** The start widths: occasional use, and busy. */
   readonly widths: { readonly rare: number; readonly busy: number };
   readonly heightM: number | null;
@@ -157,10 +104,12 @@ export interface WalkShapeView {
   readonly lengthM: number;
   /** The walkways it joins at a T, by number. */
   readonly joins: readonly number[];
-  /** The point last pressed: *Split here* cuts there. */
+  /** The corner last pressed: *Add corner* adds after it. */
   readonly at: number | null;
-  /** *Split here* was pressed: the piece between is asked. */
+  /** *Split here* was pressed: where it cuts is asked, then the piece between. */
   readonly splitting: boolean;
+  /** Where it cuts, the point last pointed at: `null` with none yet; a refusal where it cannot be cut there. */
+  readonly cut: { readonly refused: WalkSplitRefusal | null } | null;
   readonly canAdd: boolean;
 }
 
@@ -173,6 +122,8 @@ export interface WalksMoves {
   /** More, *Walkways*. */
   readonly open: () => void;
   readonly tick: (key: string) => void;
+  /** A group's tick: each of its offers ticked, or none. */
+  readonly tickAll: (keys: readonly string[], ticked: boolean) => void;
   /** *Add these*: the ticked paths, one Undo step; from More the list stays, naming them. */
   readonly addTicked: () => void;
   /** The raised offer's rails and way up. */
@@ -216,7 +167,8 @@ export interface WalksMoves {
   /** A call or a notice in the middle of a pull: the point goes back where it was. */
   readonly putBack: () => void;
   readonly cornerAdd: () => void;
-  readonly split: () => void;
+  /** *Split here*, and back from it. */
+  readonly split: (on: boolean) => void;
   readonly piece: (piece: (typeof WALK_PIECES)[number]) => void;
   readonly remove: () => void;
   /** *Add a rail* on the line at the top. */
@@ -266,9 +218,11 @@ export interface WalksDrawn {
   }[];
   /** The points tapped so far while drawing one. */
   readonly draft: readonly ModelPoint[] | null;
+  /** Where *Split here* cuts the walkway being shaped. */
+  readonly cut: ModelPoint | null;
 }
 
-export const NO_WALKS_DRAWN: WalksDrawn = { walks: [], handles: [], draft: null };
+export const NO_WALKS_DRAWN: WalksDrawn = { walks: [], handles: [], draft: null, cut: null };
 
 export interface WalksScreen {
   readonly open: WalksSheet | null;

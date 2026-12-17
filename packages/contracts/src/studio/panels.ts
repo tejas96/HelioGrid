@@ -29,6 +29,7 @@ import {
   ROOFS_READ_MAX,
   STEEL_CLAMP_MM,
   STEEL_HOLE_SPACING_MM,
+  STEEL_PANEL_FRAME_MM,
   type StudioPanels,
   VALUE_SETTERS,
 } from '@heliogrid/domain';
@@ -91,6 +92,14 @@ const panelFactsSchema = z
       .number()
       .min(STEEL_HOLE_SPACING_MM.min)
       .max(STEEL_HOLE_SPACING_MM.max)
+      .nullable()
+      .optional(),
+    // The panel's frame height (`T-M05-005`): absent on a design from before it, not known; an older
+    // reader keeps it (`passthrough`).
+    frameMm: z
+      .number()
+      .min(STEEL_PANEL_FRAME_MM.min)
+      .max(STEEL_PANEL_FRAME_MM.max)
       .nullable()
       .optional(),
   })

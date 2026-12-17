@@ -11,6 +11,8 @@ import {
   type SteelFactGroup,
 } from './steel-facts';
 import { STEEL_FACTS_DEFAULT as D } from './steel-facts-values';
+import { steelFixingFactsSchema } from './steel-fixing-facts';
+import { steelJointFactsSchema } from './steel-joint-facts';
 import {
   STEEL_ABOVE_SOIL_MM,
   STEEL_BAR_M,
@@ -199,6 +201,7 @@ export const STEEL_FACTS_SCHEMA = z
     foot: orStart(foot, D.foot),
     slots: orStart(z.object({ legMm: slot, cleatMm: slot }), D.slots),
     bolts: orStart(eachOf(STEEL_KEPT_JOINTS, bolt), D.bolts),
+    joints: orStart(steelJointFactsSchema, D.joints),
     torque: orStart(
       z.object({
         source,
@@ -231,6 +234,7 @@ export const STEEL_FACTS_SCHEMA = z
     ),
     sheetRail: orStart(z.object({ shortMm: mm, sheetLeastMm: mm, screws: count }), D.sheetRail),
     fixings: orStart(eachOf(STEEL_FIXINGS, z.object({ dMm: mm, longMm: mm })), D.fixings),
+    fixingSizes: orStart(steelFixingFactsSchema, D.fixingSizes),
     sheetPurlinsM: orStart(within(STEEL_SPAN_M), D.sheetPurlinsM),
     fallIn: orStart(whole(STEEL_FALL_IN), D.fallIn),
     clearM: orStart(z.object({ person: metres }), D.clearM),

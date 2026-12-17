@@ -167,7 +167,8 @@ export function StudioSteelSheetActs({
 
 /**
  * What the pill's second line says of a part that is no leg: a purlin's section and its pieces, a
- * join's distance from a leg, a beam's section and its bolts, a brace's bay or line; `null` for none.
+ * join's distance from a leg, a beam's section and its bolts; `null` where the part's own section and
+ * length say it (a brace, a rafter, a rail).
  */
 export function steelBarSaid(
   acts: SteelBarActs | null,
@@ -181,14 +182,13 @@ export function steelBarSaid(
       return section === null
         ? null
         : words.purlinSaid(section, acts.lengths.map(length).join(' + '));
-    case 'brace':
-      return acts.way === 'along' ? words.bayBrace : words.lineBrace;
     case 'join':
       return words.fromLeg(length(acts.fromLegM));
     case 'beam':
       return section === null
         ? words.beamFree
         : words.beamSaid(section, acts.bolt.n, `M${acts.bolt.d}`);
+    case 'brace':
     case 'rod':
     case 'rafter':
     case 'rail':

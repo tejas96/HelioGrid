@@ -40,8 +40,18 @@ export type SteelNote =
     }
   /** A run of bars past `runM`: offered as two rows split at `at`, metres along the row. */
   | { readonly kind: 'run_long'; readonly at: number }
-  /** A column stub near a foot: it becomes the foot, a cap cast on it (the engineer's caps line). */
+  /** A column stub under a foot: a cap is cast on it and the foot stands on it (the engineer's caps line). */
   | { readonly kind: 'stub'; readonly line: number; readonly end: number; readonly thing: string }
+  /**
+   * A column stub near a foot that its line could not move onto along the row: the foot keeps its own
+   * beside the stub, and no cap is cast.
+   */
+  | {
+      readonly kind: 'stub_off';
+      readonly line: number;
+      readonly end: number;
+      readonly thing: string;
+    }
   /** Beams below: along the row or wider than the span, a spreader beam an engineer draws. */
   | { readonly kind: 'beams_along' }
   | { readonly kind: 'beams_apart' }
@@ -110,7 +120,9 @@ export type RoofAsked =
   | 'slab_mm'
   | 'tile_mm'
   /** "Ask the rail maker": a side steeper than 60°. */
-  | 'rail_maker';
+  | 'rail_maker'
+  /** "How tall is the panel's frame?" — end clamps and their bolts are listed for it until it is said. */
+  | 'frame_mm';
 
 /** Why a table gets no steel on its roof: the roof's word, or the frame's limit. */
 export type RoofNone =
@@ -140,17 +152,31 @@ export type SteelRoofNote =
   | { readonly kind: 'asks'; readonly fact: RoofAsked }
   /**
    * "An engineer draws it": a curved roof's short rails on crest brackets, a vault, a pergola's long
-   * overhang, a pergola's beams with no size; or rows a person marked so, which no frame holds
+   * overhang, a pergola's beams with no size, a join of two tubes no sleeve of the pack slides into
+   * (`join`), a bar on a rafter no angle of the pack holds by its middle line (`cleat`), a leg under a
+   * long bar tilted with the panels (`tilted`); or rows a person marked so, which no frame holds
    * (`drawn`: said of a cable frame's rows it cannot hold once each is marked, `steelSaidOf`).
    */
   | {
       readonly kind: 'engineer';
-      readonly why: 'curved' | 'vault' | 'overhang' | 'beams' | 'drawn';
+      readonly why:
+        | 'curved'
+        | 'vault'
+        | 'overhang'
+        | 'beams'
+        | 'drawn'
+        | 'join'
+        | 'cleat'
+        | 'tilted';
     }
   /** Rails on a membrane past 5°: each post sealed by a roofer. */
   | { readonly kind: 'roofer' }
   /** The hanger bolt reaches past the slab's share (60 %): a shorter bolt, the engineer decides; mm. */
   | { readonly kind: 'bolt_deep'; readonly mm: number; readonly mostMm: number }
+  /** A bolted foot's anchors reach past the slab's share: a shorter anchor or blocks, the engineer decides; mm. */
+  | { readonly kind: 'anchor_deep'; readonly mm: number; readonly mostMm: number }
+  /** A bolted foot's anchor nearer the slab's edge than the anchor's edge distance: the nearest, mm. */
+  | { readonly kind: 'anchor_edge'; readonly mm: number; readonly leastMm: number }
   /** A rail up the slope that crosses fewer than two purlins: the fewest any rail of the table stands on. */
   | { readonly kind: 'few_supports'; readonly n: number }
   /** A bar would cross a ridge, a valley or a hip: it stops at its side's edge. */

@@ -71,7 +71,7 @@ const FEET = {
     id: '{count, plural, one {# leg stands on {thing}} other {# legs stand on {thing}}}',
   },
   stuckWhy: /*i18n*/ {
-    id: '{count, plural, one {The two legs beside it can carry a beam over it. Your engineer sees this place in a list.} other {The two legs beside the first can carry a beam over it. Your engineer sees each place in a list.}}',
+    id: '{count, plural, one {A beam over it can stand on the two legs beside it: an engineer sizes it. Your engineer sees this place in a list.} other {A beam over the first can stand on the two legs beside it: an engineer sizes it. Your engineer sees each place in a list.}}',
   },
   stuckEnd: /*i18n*/ {
     id: '{count, plural, one {It stands at the row’s end: move the row in Panels.} other {The first stands at the row’s end: move the row in Panels.}}',
@@ -120,6 +120,7 @@ const RIBS = {
   fit: /*i18n*/ {
     id: '{count, plural, =0 {Fit to the ribs slides each row a few centimetres in Panels, with your yes: then every point has a rib.} other {Fit to the ribs slides each row a few centimetres in Panels, with your yes: # would still have no rib, so those rows take rails.}}',
   },
+  allOnRibs: /*i18n*/ { id: 'Every clamp point has a rib in the panel’s range.' },
   useRails: /*i18n*/ { id: 'Use rails' },
   fitIt: /*i18n*/ { id: 'Fit to the ribs' },
 } as const;
@@ -228,6 +229,7 @@ export function studioSteelKitsWords(t: T) {
       range: (value: string) => t(RIBS.range, { value }),
       points: (count: number) => t(RIBS.points, { count }),
       fit: (after: number) => t(RIBS.fit, { count: after }),
+      allOnRibs: t(RIBS.allOnRibs),
       useRails: t(RIBS.useRails),
       fitIt: t(RIBS.fitIt),
     },

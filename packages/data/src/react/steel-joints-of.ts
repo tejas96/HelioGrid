@@ -1,16 +1,11 @@
 import {
-  type BoltSize,
   boltDepthMm,
-  boltLongsFor,
-  CONCRETE_KG_M3,
+  concreteKgOf,
   type FootKind,
   MM_PER_M,
   PART_SCOPES,
-  STEEL_BOLT_COUNT,
   type SteelFloor,
   type SteelFoot,
-  type SteelFrame,
-  type SteelJoint,
   type SteelPick,
   type SteelStepEvent,
   type StructureFoot,
@@ -19,144 +14,36 @@ import {
 import {
   barCodeOf,
   FOOT_SPOT_KINDS,
-  legEndCode,
-  length3,
-  minus3,
-  NO_LINE,
-  pointOf,
   ROOF_RAIL_BARS,
   type SteelMade,
   type SteelSpotKind,
   spotCodeOf,
   spotKindOf,
-  type V3,
 } from '@heliogrid/domain/studio-kernel';
-import { CLAMP_NEAR_M } from './steel-joint-of';
+import { SPOT_JOINT } from './steel-joint-bolts';
 import { steelRowAt } from './steel-number-of';
 import { steelPartAt } from './steel-pick';
 import { STEEL_FEET_CHOICES, type SteelFeetChoice } from './steel-rows-moves-view';
 import { type RowsSource, scopeOf } from './steel-rows-of';
-import type { SteelBoltLine, SteelFeetView, SteelJointView } from './steel-rows-view';
+import type { SteelFeetView } from './steel-rows-view';
 
 /**
  * What the sheets of a joint and of a leg's feet show (`T-M05-005`): each
  * read off the steel the maker made at the part picked, so they say what stands there now.
  */
 
-/** The joint a small part's bolt fastens, by the part. */
-const SPOT_JOINT: Partial<Record<SteelSpotKind, SteelJoint>> = {
-  bolt: 'leg_rafter',
-  leg_cleat: 'leg_rafter',
-  cleat: 'rafter_purlin',
-  mid: 'clamp',
-  end: 'clamp',
-  panel_bolt: 'panel_bolt',
-  splice: 'bar_join',
-  anchor: 'anchor',
-};
+/** A joint's sheet never opens on a part that joins two bars: its bolts are the joint's own. */
+const NO_SHEET: ReadonlySet<SteelSpotKind> = new Set(['splice', 'sleeve']);
 /** The small parts whose sheet is the feet: what a leg stands on. */
 const FOOT_SPOTS: ReadonlySet<SteelSpotKind> = new Set(FOOT_SPOT_KINDS);
-/** A leg's top: its bolts, its cleat and the clamp near it make one joint. */
-const LEG_TOP: ReadonlySet<SteelJoint> = new Set(['leg_rafter', 'rafter_purlin', 'clamp']);
-const CLAMPS = new Set([spotCodeOf('mid'), spotCodeOf('end')]);
 const PERCENT = 100;
-/** A clamp's or a panel's own bolt comes small; the frame's in these. */
-const SMALL_BOLTS: readonly BoltSize[] = [8, 10];
-const FRAME_BOLTS: readonly BoltSize[] = [10, 12, 16];
-
 /** Which sheet a picked small part opens: its joint's bolts, or its leg's feet; `null`: its own pill. */
 export function spotSheetOf(pick: SteelPick): 'joint' | 'feet' | null {
   if (pick.part !== 'spot') return null;
   const kind = spotKindOf(pick.kind);
   if (kind === null) return null;
   if (FOOT_SPOTS.has(kind)) return 'feet';
-  return SPOT_JOINT[kind] !== undefined && kind !== 'splice' ? 'joint' : null;
-}
-
-/** The joint a small part's bolt fastens; `undefined` for a part no joint's bolt holds. */
-const jointOfSpot = (code: number): SteelJoint | undefined => {
-  const kind = spotKindOf(code);
-  return kind === null ? undefined : SPOT_JOINT[kind];
-};
-
-/** The clamp nearest a point within a joint's reach, by its place in the list; `null` with none. */
-function clampNear(made: SteelMade, range: readonly [number, number], here: V3): number | null {
-  let best: { readonly i: number; readonly far: number } | null = null;
-  for (let i = range[0]; i < range[1]; i++) {
-    if (!CLAMPS.has(made.spots.kind[i] as number)) continue;
-    const far = length3(minus3(pointOf(made.spots.at, i), here));
-    if (far < CLAMP_NEAR_M && (best === null || far < best.far)) best = { i, far };
-  }
-  return best?.i ?? null;
-}
-
-/**
- * The bolts at the joint of a picked part, each joint once, as the maker fastened them: a leg's top
- * names its bolts, its cleat and the clamp nearest it; any other part its own.
- */
-function boltsAt(made: SteelMade, pick: SteelPick): SteelBoltLine[] {
-  const at = steelPartAt(made, pick);
-  const row = made.rows[pick.row];
-  if (at === null || row === undefined) return [];
-  const { spots } = made;
-  const own = jointOfSpot(spots.kind[at] as number);
-  const top = own !== undefined && LEG_TOP.has(own);
-  const line = pick.line ?? NO_LINE;
-  const end = legEndCode(pick.end, pick.mid);
-  const found = new Map<SteelJoint, SteelBoltLine>();
-  const add = (i: number, joint: SteelJoint) => {
-    const bolt = made.bolts[spots.bolt[i] as number];
-    if (bolt !== undefined && !found.has(joint)) found.set(joint, { joint, bolt });
-  };
-  for (let i = row.spots[0]; i < row.spots[1]; i++) {
-    const joint = jointOfSpot(spots.kind[i] as number);
-    const mine = spots.line[i] === line && spots.end[i] === end;
-    if (joint !== undefined && (i === at || (top && mine && LEG_TOP.has(joint)))) add(i, joint);
-  }
-  const clamp = top ? clampNear(made, row.spots, pointOf(spots.at, at)) : null;
-  if (clamp !== null) add(clamp, 'clamp');
-  return [...found.values()];
-}
-
-/** What a bolt of a joint goes through: the frame's parts it holds together. */
-function throughOf(frame: SteelFrame | undefined, joint: SteelJoint | null) {
-  const parts = frame?.parts;
-  if (joint === 'anchor') return [];
-  if (joint === 'leg_rafter') return [parts?.leg ?? null, parts?.rafter ?? null];
-  if (joint === 'rafter_purlin') return [parts?.rafter ?? null, parts?.purlin ?? null];
-  return [parts?.purlin ?? null];
-}
-
-/** The bolts of a joint and the one open. */
-export function jointOf(
-  { document, made }: RowsSource,
-  foot: StructureFoot | null,
-): SteelJointView | null {
-  if (foot?.kind !== 'joint' || made === null) return null;
-  const bolts = boltsAt(made, foot.pick);
-  if (bolts.length === 0) return null;
-  const frame = steelRowAt(document, made, foot.pick.row)?.frame;
-  const clamp = bolts.find((one) => one.joint === 'clamp');
-  const line = bolts.find((one) => one.joint === foot.bolt);
-  const small = foot.bolt === 'clamp' || foot.bolt === 'panel_bolt';
-  const open =
-    line === undefined
-      ? null
-      : {
-          joint: line.joint,
-          bolt: line.bolt,
-          sizes: small ? SMALL_BOLTS : FRAME_BOLTS,
-          longs: boltLongsFor(line.bolt.d, throughOf(frame, line.joint), line.bolt.long),
-          most: STEEL_BOLT_COUNT.max,
-        };
-  return {
-    bolts,
-    clampNm: clamp?.bolt.torqueNm ?? null,
-    open,
-    scope: scopeOf(document, PART_SCOPES, foot.scope, (hand) =>
-      (hand.bolts ?? []).some((one) => one.joint === (foot.bolt ?? one.joint)),
-    ),
-  };
+  return SPOT_JOINT[kind] !== undefined && !NO_SHEET.has(kind) ? 'joint' : null;
 }
 
 const LEG = barCodeOf('leg');
@@ -177,15 +64,16 @@ function footAt(made: SteelMade, pick: SteelPick): SteelFoot | null {
   return null;
 }
 
-const blockKg = (mm: readonly number[]) =>
-  Math.round(((mm[0] ?? 0) * (mm[1] ?? 0) * (mm[2] ?? 0) * CONCRETE_KG_M3) / MM_PER_M ** 3);
+/** A block's concrete, in m³, from its sides in mm. */
+const blockM3 = (mm: readonly number[]) =>
+  ((mm[0] ?? 0) * (mm[1] ?? 0) * (mm[2] ?? 0)) / MM_PER_M ** 3;
 
 /** How many feet of a kind the steel stands on, and the blocks' (or caps') weight on the roof. */
 function countOf(made: SteelMade, kind: FootKind) {
   const blocks = new Set([spotCodeOf('block'), spotCodeOf('cap')]);
   const plate = spotCodeOf('plate');
   let feet = 0;
-  let kg = 0;
+  let m3 = 0;
   for (let i = 0; i < made.spots.count; i++) {
     const code = made.spots.kind[i] as number;
     const foot = made.feet[made.spots.key[i] as number];
@@ -194,9 +82,10 @@ function countOf(made: SteelMade, kind: FootKind) {
     feet += 1;
     const long = made.spots.long[i] as number;
     if (blocks.has(code))
-      kg += blockKg([long > 0 ? long * MM_PER_M : foot.sizeMm[0], foot.sizeMm[1], foot.sizeMm[2]]);
+      m3 += blockM3([long > 0 ? long * MM_PER_M : foot.sizeMm[0], foot.sizeMm[1], foot.sizeMm[2]]);
   }
-  return { feet, kg: kind === 'bolt' ? null : kg };
+  // Summed as m³ and weighed once, as the card's blocks note weighs them: one figure in both.
+  return { feet, kg: kind === 'bolt' ? null : concreteKgOf(m3) };
 }
 
 /** The column stub under a cap: its sides as the floor says them, and the start; `null`: no cap. */
@@ -231,7 +120,7 @@ export function feetOf(
     choices: onSlab ? STEEL_FEET_CHOICES : [],
     blocks: facts.foot.blocksMm.map((mm) => ({
       mm,
-      kg: blockKg(mm),
+      kg: concreteKgOf(blockM3(mm)),
       on: now.kind !== 'bolt' && mm.every((side, i) => side === now.sizeMm[i]),
     })),
     tiedBars: now.bars?.n ?? facts.foot.tiedBars.n,

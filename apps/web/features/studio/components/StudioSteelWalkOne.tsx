@@ -1,12 +1,7 @@
 'use client';
 import type { WalkEdgeChoice, WalkOneView } from '@heliogrid/data/react';
-import {
-  STEEL_WALK_HEIGHT_M,
-  STEEL_WALK_WIDTH_M,
-  WALK_UPS,
-  type WalkKindName,
-} from '@heliogrid/domain';
-import { Button, SegmentedControl, useFormat } from '@heliogrid/ui';
+import { WALK_UPS } from '@heliogrid/domain';
+import { Button, Checkbox, SegmentedControl, useFormat } from '@heliogrid/ui';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { FaultLine, KindChoice, MadeChoice, WalkNumber } from './StudioSteelWalkChoices';
 import type { WalksFacts } from './walks-facts';
@@ -18,8 +13,48 @@ import type { WalksFacts } from './walks-facts';
  * walkways* stays pinned above *Undo* and *Done*, and starts on this walkway each time.
  */
 
-const EDGE_CHOICES: readonly WalkEdgeChoice[] = ['none', 'rail', 'toe', 'lifeline'];
+/** An edge's switch: no rail, a rail, or the lifeline; a rail's toe board is its own tick under it. */
+const EDGE_CHOICES = ['none', 'rail', 'lifeline'] as const;
 const UPS = [...WALK_UPS, 'none'] as const;
+
+/** One edge: its switch, a rail's toe board, and the Panels step's rail where it stands on that side. */
+function EdgeChoice({
+  side,
+  one,
+  facts,
+}: {
+  side: 'left' | 'right';
+  one: WalkOneView;
+  facts: WalksFacts;
+}) {
+  const own = facts.words.steel.walks;
+  const { moves } = facts.walks;
+  const now = one.edges[side];
+  const railed = now === 'rail' || now === 'toe';
+  const options = EDGE_CHOICES.map((value) => ({
+    value,
+    label: { none: own.one.noRail, rail: own.one.rail, lifeline: own.one.lifeline }[value],
+  }));
+  return (
+    <div className="hg-walks-group">
+      <SegmentedControl
+        label={side === 'left' ? own.one.left : own.one.right}
+        value={railed ? 'rail' : now}
+        options={options}
+        fill
+        onChange={(choice) => moves.edge(side, choice as WalkEdgeChoice)}
+      />
+      {railed ? (
+        <Checkbox
+          label={own.one.toe}
+          checked={now === 'toe'}
+          onChange={(toe) => moves.edge(side, toe ? 'toe' : 'rail')}
+        />
+      ) : null}
+      {one.guarded[side] ? <span className="hg-panels-line">{own.one.guarded}</span> : null}
+    </div>
+  );
+}
 
 /** Each edge on its own, the ends of a raised one, and its way up with what the rule asks of it. */
 function EdgesAndUp({ one, facts }: { one: WalkOneView; facts: WalksFacts }) {
@@ -27,15 +62,6 @@ function EdgesAndUp({ one, facts }: { one: WalkOneView; facts: WalksFacts }) {
   const format = useFormat();
   const { moves } = facts.walks;
   const metres = (value: number) => format.steelLength(value, facts.units);
-  const edgeOptions = EDGE_CHOICES.map((value) => ({
-    value,
-    label: {
-      none: own.one.noRail,
-      rail: own.one.rail,
-      toe: own.one.toe,
-      lifeline: own.one.lifeline,
-    }[value],
-  }));
   const upOptions = UPS.map((value) => ({
     value,
     label: {
@@ -50,19 +76,12 @@ function EdgesAndUp({ one, facts }: { one: WalkOneView; facts: WalksFacts }) {
   return (
     <>
       {(['left', 'right'] as const).map((side) => (
-        <div key={side} className="hg-walks-group">
-          <SegmentedControl
-            label={side === 'left' ? own.one.left : own.one.right}
-            value={one.edges[side]}
-            options={edgeOptions}
-            onChange={(choice) => moves.edge(side, choice as WalkEdgeChoice)}
-          />
-          {one.guarded[side] ? <span className="hg-panels-line">{own.one.guarded}</span> : null}
-        </div>
+        <EdgeChoice key={side} side={side} one={one} facts={facts} />
       ))}
       {one.heightM === null ? null : (
         <SegmentedControl
           label={own.one.ends}
+          fill
           value={closed ? 'closed' : 'open'}
           options={[
             { value: 'closed', label: own.one.closed },
@@ -74,6 +93,7 @@ function EdgesAndUp({ one, facts }: { one: WalkOneView; facts: WalksFacts }) {
       <div className="hg-walks-group">
         <SegmentedControl
           label={own.one.up}
+          fill
           value={one.up?.kind ?? 'none'}
           options={upOptions}
           onChange={(value) => moves.up(WALK_UPS.find((up) => up === value) ?? null)}
@@ -126,10 +146,15 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
   const { moves } = walks;
   const title = own.one.title(one.number);
   const metres = (value: number) => format.steelLength(value, facts.units);
-  const { count } = one;
-  const kg = one.kind === 'path' ? null : format.withUnit(Math.round(count.kg), 'kg');
+  const { count, built } = one;
+  const kg = format.withUnit(Math.round(count.kg), 'kg');
   const grating = count.stringerLines > 0 || count.shortRails > 0 || count.clamps > 0;
-  const kindNow: WalkKindName = one.kind;
+  const length = metres(count.metres);
+  // A path on the floor names what is built on it; any other kind, its kilos counted.
+  const counted =
+    built !== null
+      ? own.one.built(length, built, kg)
+      : own.one.counted(length, one.kind === 'path' ? null : kg, grating);
   return (
     <section
       ref={footRef}
@@ -141,7 +166,7 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
         <div className="hg-panels-head">
           <span className="hg-panels-names">
             <span className="hg-panels-title">{title}</span>
-            <span className="hg-panels-line">{own.one.where(kindNow, one.where)}</span>
+            <span className="hg-panels-line">{own.one.where(one.said, one.where)}</span>
           </span>
         </div>
         <div className="hg-walks-scroll">
@@ -149,8 +174,7 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
           <MadeChoice one={one} facts={facts} />
           <WalkNumber
             label={own.one.width}
-            metres={one.widthM}
-            range={STEEL_WALK_WIDTH_M}
+            length={one.width}
             ticks={[
               { value: one.widths.rare, label: own.one.rare },
               { value: one.widths.busy, label: own.one.often },
@@ -158,11 +182,10 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
             onSet={moves.width}
             facts={facts}
           />
-          {one.heightM === null ? null : (
+          {one.height === null ? null : (
             <WalkNumber
               label={own.one.height}
-              metres={one.heightM}
-              range={STEEL_WALK_HEIGHT_M}
+              length={one.height}
               onSet={moves.height}
               facts={facts}
             />
@@ -170,6 +193,7 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
           {one.fixes.length > 1 ? (
             <SegmentedControl
               label={own.one.held}
+              fill
               value={one.fix}
               options={one.fixes.map((fix) => ({ value: fix, label: own.fix(fix) }))}
               onChange={(fix) => moves.fix(fix as WalkOneView['fix'])}
@@ -218,11 +242,7 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
           kind="walks"
           canUndo={facts.canUndo}
           words={words}
-          said={
-            <span className="hg-walks-counted">
-              {own.one.counted(metres(count.metres), kg, grating)}
-            </span>
-          }
+          said={<span className="hg-walks-counted">{counted}</span>}
           onUndo={facts.undo}
           onDone={moves.close}
         />

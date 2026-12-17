@@ -20,8 +20,8 @@ import type { PanelsCommit } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import {
+  firstOfferShown,
   firstOfferStands,
-  offersOwnFoot,
   type WalksAt,
   walksGatesOf,
   walksWaitOn,
@@ -136,8 +136,8 @@ function useWalkReads(input: WalksInput, gates: ReturnType<typeof walksGatesOf>)
   const read = { facts, latitude, made, steelFacts };
   const site = useWalkSite(gates.needed || firstStands ? document : null, read);
   const asked = gates.sheetOffers || firstStands;
-  const { offers, fresh, failed } = useWalkOffers(asked ? site : null, steelFacts, document?.steel);
-  return { look, site, offers, fresh, failed };
+  const asking = useWalkOffers(asked ? site : null, steelFacts, document?.steel);
+  return { look, site, ...asking };
 }
 
 /** The walkways' acts, made once, each reaching the newest render. */
@@ -210,8 +210,9 @@ export function useSteelWalks(input: WalksInput): {
       all: false,
     }));
   }, [footOpen]);
-  const { look, site, offers, fresh, failed } = useWalkReads(input, gates);
-  const firstShown = firstAsked && offersOwnFoot(offers);
+  const read = useWalkReads(input, gates);
+  const { look, site, offers, fresh, failed } = read;
+  const firstShown = firstOfferShown(firstAsked, read, look);
   const sheet: WalksSheet | null = footOpen ? page.sheet : firstShown ? { kind: 'offers' } : null;
   const { counts, faults } = useWalkChecks(site, document, steelFacts);
   const lineOf = atRest && !firstShown;
@@ -229,6 +230,7 @@ export function useSteelWalks(input: WalksInput): {
       facts: steelFacts,
       offers,
       fresh,
+      failed,
       counts,
       faults,
     },

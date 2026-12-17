@@ -1,13 +1,14 @@
 import { MM_PER_M } from '../format/measurement';
-import type { LegEnd, PartId, SteelBolt, SteelFoot, SteelSize } from './steel';
-import { SOIL_START_MM, STUB_START_MM } from './steel-ask-starts';
+import type { LegEnd, PartId, SteelBolt, SteelSize } from './steel';
+import { boltMadeOf, castBoltMadeOf, cleatPathsOf } from './steel-bolt-fit';
+import { CAST_FEET } from './steel-list-feet';
 import {
+  cross3,
   flat3,
   legEndCode,
   placeOn,
   plus3,
   raised3,
-  type SpotMore,
   type SteelNote,
   type SteelPieces,
   sizeB,
@@ -16,28 +17,30 @@ import {
   UP,
   type V3,
 } from './steel-maker';
-import { barCuts, joinSpots } from './steel-maker-bars';
-import { legCleatOf } from './steel-maker-cleat';
+import { barCuts, joinAt, joinSpots } from './steel-maker-bars';
+import { type LegCleat, legCleatOf } from './steel-maker-cleat';
+import { engineerDraws } from './steel-maker-fasten';
+import { floorAt } from './steel-maker-floor';
 import { boltFor, footFor, sizeFor } from './steel-maker-hand';
-import { floorAt, inRing, type SteelRoofSite, toRing } from './steel-maker-input';
-import { footPlace, ownLegs, type RunLine, slideOf } from './steel-maker-lines';
+import { capOn, footAnchors, raisedOver, stubUnder } from './steel-maker-leg-foot';
+import {
+  barTiltedOf,
+  barWayOf,
+  footPlace,
+  ownLegs,
+  type RunLine,
+  rafterOpenOf,
+  slideOf,
+} from './steel-maker-leg-place';
 import { type FrameRun, placeOf } from './steel-maker-run';
 
 /**
  * One leg line of a tilted frame (`T-M05-005`): its rafter, joined where it is longer than a bar; its
  * legs, each from the floor under its own foot up under the rafter, as many along the rafter as keep
  * its spans; each foot's plate, block, anchors, and the cleat plate and bolts of leg to rafter
- * (`legCleatOf`).
+ * (`legCleatOf`). A leg stands turned web to web with its rafter, so the cleat plate lies flat on the
+ * backs of both, and its braces along the row meet its two closed faces.
  */
-
-/** A column stub this near a foot becomes the foot: a cap is cast on it. */
-const STUB_NEAR_M = 0.3;
-/** A bolt through a tube is this much longer than the tube. */
-const THROUGH_MM = 30;
-const ROUND_MM = 10;
-const TUBES: readonly string[] = ['square', 'box', 'pipe'];
-/** Feet that stand on a block or a cap, its height lifting the plate. */
-const ON_BLOCK: readonly string[] = ['block', 'tied', 'raised', 'cap'];
 
 /** A leg as the braces and the feet read it. */
 export interface LegMade {
@@ -52,7 +55,11 @@ export interface LegMade {
   readonly frameTop: V3;
   /** The highest a brace's or a knee's hole may meet the leg: two and a half bolts under its cleat's. */
   readonly clear: number;
+  /** The cleat plate's lower edge, which a brace on the leg's back keeps clear of. */
+  readonly plateLow: number;
   readonly bar: number;
+  /** Its section: a brace's bolts go through it. */
+  readonly size: SteelSize;
 }
 
 /** A line as it was made: where it stands, and its legs front to back. */
@@ -61,13 +68,6 @@ export interface LineMade {
   readonly id: PartId | null;
   readonly index: number;
   readonly legs: readonly LegMade[];
-}
-
-/** A bolt of leg to rafter through a part: through a tube it is the tube's width and 30 mm long. */
-function throughOf(bolt: SteelBolt, part: SteelSize): SteelBolt {
-  if (!TUBES.includes(part.shape)) return bolt;
-  const long = Math.ceil((part.b + THROUGH_MM) / ROUND_MM) * ROUND_MM;
-  return long > bolt.long ? { ...bolt, long } : bolt;
 }
 
 /**
@@ -79,60 +79,105 @@ export const BOLT_IN_RAFTER = 1;
 /** A brace's hole keeps two and a half bolts under the cleat's lowest bolt in the leg (IS 800). */
 const CLEAR_BOLTS = 2.5;
 
+/** What a leg's top is made of: the joint's bolt, the leg's and the rafter's sections, the plate's thickness. */
+interface LegTopGiven {
+  readonly bolt: SteelBolt;
+  readonly leg: SteelSize;
+  readonly rafter: SteelSize;
+  readonly thickMm: number;
+}
+
 /**
- * A leg's top: the cleat plate, its `n` bolts through the leg under the rafter and its `n` through the
- * rafter's web on its middle line (`legCleatOf`); the leg's top under the rafter. `head` is the rafter's
- * middle line over the leg's middle.
+ * A leg's top: the cleat plate on the backs of the leg's and the rafter's webs, its `n` bolts through
+ * the leg under the rafter and its `n` through the rafter's web on its middle line (`legCleatOf`); the
+ * leg's top under the rafter. `head` is the rafter's middle line over the leg's middle. Each bolt is
+ * as long as what it goes through: the plate and the leg's web — a tube's both walls, a crush sleeve
+ * between — and the plate washer over the leg's slot; or the plate and the rafter's web.
  */
 function legTop(
   pieces: SteelPieces,
   run: FrameRun,
-  given: { readonly bolt: SteelBolt; readonly leg: SteelSize; readonly thickMm: number },
+  given: LegTopGiven,
   head: V3,
-  at: { readonly line: number; readonly end: number },
-): { readonly top: V3; readonly clear: number } {
-  const rafter = run.sizes.rafter;
-  const { u } = run.table;
+  at: { readonly line: number; readonly end: number; readonly notes: SteelNote[] },
+) {
+  const way = barWayOf(run);
+  const slot = run.ask.frame.slots.legMm;
   const cleat = legCleatOf(
     given.bolt,
-    run.ask.frame.slots.legMm,
-    { rafterMm: rafter.h, legMm: given.leg.b, thickMm: given.thickMm },
-    u[2],
+    slot,
+    { rafterMm: given.rafter.h, legDeepMm: given.leg.h, thickMm: given.thickMm },
+    way[2],
+    run.joints,
   );
-  // The bolts stand on the leg's face where the plate lies, between the leg and the rafter.
-  const face = plus3(head, times3(run.table.a, -sizeB(given.leg) / 2));
-  const ground = flat3(u);
-  const inLeg = pieces.boltKey(throughOf(given.bolt, given.leg));
-  const inRafter = pieces.boltKey(throughOf(given.bolt, rafter));
+  const lowest = cleat.legDrops.at(-1) ?? cleat.topDrop;
+  const clear = head[2] - lowest - (CLEAR_BOLTS * given.bolt.d) / MM_PER_M;
+  const plateLow = head[2] - cleat.middle.drop - cleat.mm[1] / MM_PER_M / 2;
+  const made = { top: raised3(head, -cleat.topDrop), clear, plateLow };
+  // A bar tilted with the panels meets a leg's flat plate only at its tilt: an engineer draws that joint.
+  if (barTiltedOf(run)) engineerDraws(at.notes, 'tilted');
+  else cleatPlate(pieces, run, given, cleat, { head, line: at.line, end: at.end });
+  return made;
+}
+
+/**
+ * A leg's cleat plate on the backs of the leg's and the rafter's webs, and its bolts: through the
+ * plate and the leg — a tube wall to wall, a crush sleeve between — with the plate washer over the
+ * leg's slot; and through the plate and the rafter's web.
+ */
+function cleatPlate(
+  pieces: SteelPieces,
+  run: FrameRun,
+  given: LegTopGiven,
+  cleat: LegCleat,
+  at: { readonly head: V3; readonly line: number; readonly end: number },
+) {
+  const way = barWayOf(run);
+  const { joints } = run;
+  const open = rafterOpenOf(run);
+  const place = { line: at.line, end: at.end };
+  // The bolts stand where the plate lies: on the leg's back, in the rafter web's plane.
+  const face = plus3(at.head, times3(open, -sizeB(given.leg) / 2));
+  const paths = cleatPathsOf({ ...given, plateMm: given.thickMm, slots: run.ask.frame.slots });
+  const inLeg = pieces.boltKey(boltMadeOf(given.bolt, [paths.leg], 1, joints));
+  const least = given.bolt.rafterLong ?? 0;
+  const inRafter = pieces.boltKey(boltMadeOf(given.bolt, [paths.rafter], 1, joints, least));
   for (const drop of cleat.legDrops)
-    pieces.spot('bolt', raised3(face, -drop), run.table.a, u, { ...at, bolt: inLeg });
+    pieces.spot('bolt', raised3(face, -drop), open, way, {
+      ...place,
+      bolt: inLeg,
+      side: BOLT_IN_LEG,
+    });
   for (const along of cleat.rafterAlong)
-    pieces.spot('bolt', plus3(face, times3(u, along)), run.table.a, u, {
-      ...at,
+    pieces.spot('bolt', plus3(face, times3(way, along)), open, way, {
+      ...place,
       bolt: inRafter,
       side: BOLT_IN_RAFTER,
     });
-  const middle = raised3(plus3(face, times3(ground, cleat.middle.along)), -cleat.middle.drop);
-  pieces.spot('leg_cleat', middle, run.table.a, UP, {
-    ...at,
-    key: pieces.plateKey(cleat.mm),
+  const thick = given.thickMm / MM_PER_M;
+  const middle = raised3(plus3(face, times3(flat3(way), cleat.middle.along)), -cleat.middle.drop);
+  pieces.spot('leg_cleat', plus3(middle, times3(open, -thick / 2)), open, UP, {
+    ...place,
+    key: pieces.plateKey({ mm: cleat.mm, holes: cleat.holes }),
     long: cleat.mm[1] / MM_PER_M,
   });
-  const lowest = cleat.legDrops.at(-1) ?? cleat.topDrop;
-  const clear = head[2] - lowest - (CLEAR_BOLTS * given.bolt.d) / MM_PER_M;
-  return { top: raised3(head, -cleat.topDrop), clear };
 }
 
 /** A rafter, in pieces of one bar where it is longer than one, joined a fifth of a span from a leg. */
-function rafter(pieces: SteelPieces, run: FrameRun, line: RunLine, index: number) {
+function rafter(
+  pieces: SteelPieces,
+  run: FrameRun,
+  line: RunLine,
+  index: number,
+  notes: SteelNote[],
+) {
   if (run.sideways) return;
   const { frame, hand } = run.ask;
   const size = sizeFor(frame, hand, 'rafter', placeOf(line.id)) ?? run.sizes.rafter;
   const legs = run.legsAt.map(({ s }) => s);
   const cuts = barCuts(run.sR0, run.sR1, joinSpots(legs, []), run.barM, [], [], run.least);
   const at = (s: number) => placeOn(run.table, line.x, s, run.hRaf);
-  const key = pieces.sizeKey(size);
-  const bolt = pieces.boltKey(boltFor(frame, hand, 'bar_join', placeOf(line.id)));
+  const bolt = boltFor(frame, hand, 'bar_join', placeOf(line.id));
   for (let i = 0; i + 1 < cuts.length; i++) {
     pieces.bar(
       'rafter',
@@ -142,71 +187,15 @@ function rafter(pieces: SteelPieces, run: FrameRun, line: RunLine, index: number
       run.table.n,
       index,
     );
-    if (i > 0) {
-      const place = at(cuts[i] as number);
-      pieces.spot('splice', place, run.table.n, run.table.u, { line: index, key, bolt });
-    }
+    if (i > 0)
+      joinAt(pieces, run, notes, {
+        size,
+        at: at(cuts[i] as number),
+        ways: [run.table.n, run.table.u],
+        bolt,
+        line: index,
+      });
   }
-}
-
-/** The anchors of a foot, evenly round its plate: four stand a sixth of the plate in from its edges. */
-function anchors(
-  pieces: SteelPieces,
-  run: FrameRun,
-  at: V3,
-  plate: number,
-  n: number,
-  more: SpotMore<'anchor'>,
-) {
-  const along = flat3(run.table.a);
-  const up = flat3(run.table.u);
-  const reach = (plate / 3) * Math.SQRT2;
-  for (let i = 0; i < n; i++) {
-    const turn = Math.PI / 4 + (2 * Math.PI * i) / n;
-    const off = plus3(times3(along, Math.cos(turn) * reach), times3(up, Math.sin(turn) * reach));
-    pieces.spot('anchor', plus3(at, off), UP, along, more);
-  }
-}
-
-/** What a person said of a roof's floor: its own, else its first side's. */
-const roofFloorOf = (roof: SteelRoofSite | undefined) =>
-  roof?.floors.find((one) => one.side === undefined) ?? roof?.floors[0];
-
-/**
- * A raised block on a roof garden: it stands on the slab and rises through the soil — its depth as the
- * floor says, else the start — to stand its own height over it, the plate on top in the dry.
- */
-export function raisedOver(roof: SteelRoofSite | undefined, foot: SteelFoot): SteelFoot {
-  if (foot.kind !== 'raised') return foot;
-  const soilMm = roofFloorOf(roof)?.soilMm?.value ?? SOIL_START_MM;
-  const [long, wide] = foot.sizeMm;
-  return { ...foot, sizeMm: [long, wide, soilMm + (foot.aboveSoilMm ?? 0)] };
-}
-
-/**
- * The cap cast on a column stub near a foot, which stands on it: the stub's sides as the floor says,
- * else the start (ours, confirm), as high as the pack's block, its J-bolts cast in it; the plate is the
- * leg's own.
- */
-function capOn(run: FrameRun, foot: SteelFoot): SteelFoot {
-  const floor = roofFloorOf(run.roof);
-  const long = floor?.stubLongMm?.value ?? STUB_START_MM;
-  const wide = floor?.stubWideMm?.value ?? STUB_START_MM;
-  const { highMm, jBolt } = run.cap;
-  return { kind: 'cap', sizeMm: [long, wide, highMm], anchorMm: jBolt.long, plateMm: foot.plateMm };
-}
-
-/** A column stub near a foot: it becomes the foot, a cap cast on it. */
-function stubNear(run: FrameRun, at: V3): string | null {
-  for (const stub of run.roof?.stubs ?? []) {
-    if (
-      inRing(stub.ring, at[0], at[1]) ||
-      toRing(stub.ring, at[0], at[1]) <= run.half + STUB_NEAR_M
-    ) {
-      return stub.id;
-    }
-  }
-  return null;
 }
 
 /** One leg and its foot. */
@@ -220,22 +209,26 @@ function leg(
 ): LegMade {
   const { frame, hand } = run.ask;
   const own = placeOf(line.id, place.end, place.end === 'middle' ? place.mid : undefined);
-  const head = footPlace(run, line.x, place.s);
+  const size = sizeFor(frame, hand, 'leg', own) ?? run.sizes.leg;
+  const rafterSize = sizeFor(frame, hand, 'rafter', placeOf(line.id)) ?? run.sizes.rafter;
+  const head = footPlace(run, line.x, place.s, { leg: size, rafter: rafterSize });
   const floor: V3 = [head[0], head[1], floorAt(run.roof, run.table.deck, head[0], head[1])];
-  const stub = stubNear(run, floor);
-  const given = footFor(frame, hand, own);
-  const foot = stub === null ? raisedOver(run.roof, given) : capOn(run, given);
-  const lift = ON_BLOCK.includes(foot.kind) ? foot.sizeMm[2] / MM_PER_M : 0;
+  const stub = stubUnder(run, floor);
+  const footGiven = footFor(frame, hand, own);
+  const foot = stub === null ? raisedOver(run.roof, footGiven) : capOn(run, footGiven);
+  const lift = CAST_FEET.includes(foot.kind) ? foot.sizeMm[2] / MM_PER_M : 0;
   const plate = foot.plateMm[0] / MM_PER_M;
   const base = raised3(floor, lift + foot.plateMm[2] / MM_PER_M);
-  const size = sizeFor(frame, hand, 'leg', own) ?? run.sizes.leg;
   const bolt = boltFor(frame, hand, 'leg_rafter', own);
   const end = legEndCode(place.end, place.mid);
   const at = { line: index, end };
   const thickMm = foot.plateMm[2];
-  const { top, clear } = legTop(pieces, run, { bolt, leg: size, thickMm }, head, at);
-  const bar = pieces.bar('leg', size, base, top, run.table.a, index, end);
-  const frameTop = raised3(head, sizeH(run.sizes.rafter) / 2);
+  const given = { bolt, leg: size, rafter: rafterSize, thickMm };
+  const { top, clear, plateLow } = legTop(pieces, run, given, head, { ...at, notes });
+  // Turned web to web with the rafter: its section's width runs the way the rafter opens.
+  const turned = cross3(UP, rafterOpenOf(run));
+  const bar = pieces.bar('leg', size, base, top, turned, index, end);
+  const frameTop = raised3(head, sizeH(rafterSize) / 2);
   const footKey = pieces.footKey(foot);
   pieces.spot('plate', raised3(floor, lift), UP, flat3(run.table.a), {
     ...at,
@@ -249,15 +242,17 @@ function leg(
       long: foot.sizeMm[0] / MM_PER_M,
     });
   // A cap's J-bolts are a block's: the leg's own where its foot is a block, else the pack's.
-  const castGiven = ON_BLOCK.includes(given.kind);
+  const castGiven = CAST_FEET.includes(footGiven.kind);
   const anchor =
     foot.kind === 'cap' && !castGiven ? run.cap.jBolt : boltFor(frame, hand, 'anchor', own);
-  anchors(pieces, run, raised3(floor, lift), plate, anchor.n, {
-    ...at,
-    bolt: pieces.boltKey(anchor),
-  });
+  // A J-bolt cast in a block or a cap takes a square washer over its wider hole.
+  const fitted = CAST_FEET.includes(foot.kind) ? castBoltMadeOf(anchor, run.joints) : anchor;
+  const where = { at: raised3(floor, lift), along: flat3(run.table.a), across: flat3(run.table.u) };
+  const check = { roof: run.roof, joints: run.joints, ...run.anchorRule, notes };
+  footAnchors(pieces, where, foot, anchor, { ...at, bolt: pieces.boltKey(fitted) }, check);
   if (stub !== null) notes.push({ kind: 'stub', line: index, end, thing: stub });
-  return { end: place.end, mid: place.mid, s: place.s, floor, base, top, frameTop, clear, bar };
+  const { s: along, mid } = place;
+  return { end: place.end, mid, s: along, floor, base, top, frameTop, clear, plateLow, bar, size };
 }
 
 /**
@@ -272,7 +267,7 @@ export function lineSteel(
   notes: SteelNote[],
   bare: ReadonlySet<number> = new Set(),
 ): LineMade {
-  rafter(pieces, run, line, index);
+  rafter(pieces, run, line, index, notes);
   const legs = ownLegs(run)
     .filter(({ end, mid }) => !bare.has(legEndCode(end, mid)))
     .map((place) => {

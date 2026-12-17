@@ -76,12 +76,13 @@ function footOf(made: SteelMade, bar: number): P2 {
 /**
  * The tape lengths of one cornered table: along the wall, in from it, on past its end, a diagonal. The
  * figures are the corner's own (`steelCornersOf`); each line ends on the leg's true foot. A length along
- * the wall lies on it here, with its place among the others: the screen stands each off the wall.
+ * the wall lies on it here, with its place among the others: the screen stands each off the wall; so it
+ * does lengths in from the wall that share one line.
  */
 function sizesOf(ground: SteelGround, made: SteelMade, corner: SteelCorner): SteelPlanSize[] {
   const { at, alongWay, row, legs } = corner;
   const on = (p: P2) => pointOn(ground, row, p);
-  const sizes: SteelPlanSize[] = [];
+  const sizes: (SteelPlanSize & { along?: number })[] = [];
   const alongs: number[] = [];
   const ins: number[] = [];
   for (const leg of legs) {
@@ -103,17 +104,40 @@ function sizesOf(ground: SteelGround, made: SteelMade, corner: SteelCorner): Ste
     if (!ins.some((m) => Math.abs(m - leg.in) < SAME_M)) {
       ins.push(leg.in);
       const wall = on(plus(at, alongWay, leg.along));
-      sizes.push({ a: wall, b: on(foot), metres: leg.in, kind: 'in', leg: leg.n });
+      sizes.push({
+        a: wall,
+        b: on(foot),
+        metres: leg.in,
+        kind: 'in',
+        leg: leg.n,
+        along: leg.along,
+      });
     }
   }
   const square = corner.square;
+  const withIns = inTiers(sizes);
   const p = legs.find((leg) => leg.n === square?.a);
   const q = legs.find((leg) => leg.n === square?.b);
   if (square !== null && p !== undefined && q !== undefined) {
     const [a, b] = [on(footOf(made, p.bar)), on(footOf(made, q.bar))];
-    sizes.push({ a, b, metres: square.m, kind: 'diagonal', leg: q.n, from: p.n });
+    withIns.push({ a, b, metres: square.m, kind: 'diagonal', leg: q.n, from: p.n });
   }
-  return sizes;
+  return withIns;
+}
+
+/**
+ * Lengths in from the wall to legs on one line: each its own line beside it, the shortest on the line
+ * itself, the next one place further off; a length alone on its line keeps it.
+ */
+function inTiers(sizes: readonly (SteelPlanSize & { readonly along?: number })[]): SteelPlanSize[] {
+  const ins = sizes.filter((size) => size.kind === 'in');
+  return sizes.map(({ along, ...size }) => {
+    if (size.kind !== 'in' || along === undefined) return size;
+    const line = ins.filter((other) => Math.abs((other.along ?? 0) - along) < SAME_M);
+    if (line.length < 2) return size;
+    const tier = line.filter((other) => other.metres < size.metres).length;
+    return { ...size, tier };
+  });
 }
 
 /** The tables a person steps through on the plan, by their row numbers: cornered or asking taps alike. */
@@ -136,7 +160,8 @@ export function steelPlanOf(
     const feet = legFeetOf(made, row);
     const camera = downOn(feet, [1, 0], (p) => pointOn(ground, row, p));
     const legs = feet.map((p, i) => ({ n: i + 1, at: pointOn(ground, row, p) }));
-    const plan = { ...base, corner: null, off: null, sizes: [], legs, start: null, taps: true };
+    const none = { corner: null, off: null, back: null, sizes: [], start: null, taps: true };
+    const plan = { ...base, ...none, legs };
     return camera === null ? null : { plan, camera };
   }
   const legs = corner.legs.map((leg) => ({
@@ -161,6 +186,8 @@ export function steelPlanOf(
     corner: { letter: corner.letter, at: pointOn(ground, row, corner.at) },
     // The lengths along the wall stand off it on the side away from the table.
     off: { east: -corner.inWay[0], north: -corner.inWay[1] },
+    // Lengths in from the wall on one line stand off it back towards the corner, away from the table.
+    back: { east: -corner.alongWay[0], north: -corner.alongWay[1] },
     sizes: sizesOf(ground, made, corner),
     legs,
     start,

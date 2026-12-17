@@ -19,8 +19,9 @@ import {
   type SteelSite,
   sideWideOf,
 } from './steel-maker-input';
+import type { RunLine } from './steel-maker-leg-place';
 import { type LineMade, lineSteel } from './steel-maker-legs';
-import { linesOf, mirrored, type RunLine } from './steel-maker-lines';
+import { linesOf, mirrored } from './steel-maker-lines';
 import {
   type FrameRun,
   frameRunOf,
@@ -120,8 +121,8 @@ function runSteel(
     lineSteel(pieces, run, line, numbers[i] ?? i, notes, bare.get(i) ?? new Set()),
   );
   for (const [i, line] of made.entries())
-    lineBraces(pieces, run, line, i === 0 || i === made.length - 1);
-  bayBraces(pieces, run, made);
+    lineBraces(pieces, run, line, i === 0 || i === made.length - 1, notes);
+  bayBraces(pieces, run, made, notes);
   runBars(pieces, run, lines, numbers, notes);
   beams(pieces, run, made);
   rods(pieces, run, lines);

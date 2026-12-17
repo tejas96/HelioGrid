@@ -1,6 +1,10 @@
 'use client';
 import type { SteelAskView, SteelRoofMoves } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
+import {
+  type MeasurementSystem,
+  STEEL_PANEL_FRAME_MM,
+  STEEL_PANEL_FRAME_START_MM,
+} from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { numberFieldWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -111,6 +115,26 @@ export function Beams({ ask, moves, words, units }: AskFacts) {
         onSet={moves.beams}
       />
       <p className="hg-steel-ask-quiet">{said.beamsLook}</p>
+    </>
+  );
+}
+
+/** The panel's frame height from its datasheet: its end clamps and their bolts follow it. */
+export function FrameHeight({ ask, moves, words }: AskFacts) {
+  const said = words.steel.roofs.sheets;
+  return (
+    <>
+      <StudioSteelAskNumber
+        {...namedOf(words)(said.frame)}
+        value={ask.frameMm ?? STEEL_PANEL_FRAME_START_MM}
+        min={STEEL_PANEL_FRAME_MM.min}
+        max={STEEL_PANEL_FRAME_MM.max}
+        step={1}
+        unit="mm"
+        digits={0}
+        onSet={moves.frameMm}
+      />
+      <p className="hg-steel-ask-quiet">{said.frameWhere}</p>
     </>
   );
 }

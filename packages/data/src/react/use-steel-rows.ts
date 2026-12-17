@@ -17,7 +17,8 @@ import { partActsOf } from './steel-acts-shown';
 import { STANDING } from './steel-card-keys';
 import type { RodFoot } from './steel-drawn';
 import { steelInHandOf } from './steel-in-hand';
-import { feetOf, jointOf } from './steel-joints-of';
+import { jointOf } from './steel-joint-bolts';
+import { feetOf } from './steel-joints-of';
 import { steelManyMoves } from './steel-many-moves';
 import { steelPartExtraMoves } from './steel-part-extra-moves';
 import { steelPartPullOf } from './steel-part-pull';
@@ -38,6 +39,12 @@ export function heatCOf(wire: SiteWeatherWire | null): HeatC | null {
   return heat.kind === 'known' && 'highC' in heat.value
     ? { lowC: heat.value.lowC, highC: heat.value.highC }
     : null;
+}
+
+/** How far the sea is from the site, km, where its weather says so; `null` farther than it looks or not known. */
+export function seaKmOf(wire: SiteWeatherWire | null): number | null {
+  const sea = weatherFactsOf(wire).sea_km;
+  return sea.kind === 'known' && 'km' in sea.value ? sea.value.km : null;
 }
 
 /** The design's own steel as the maker made it; `null` while the card stands or it is not in. */

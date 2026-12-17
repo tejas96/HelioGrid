@@ -1,4 +1,5 @@
 import {
+  type CleatSide,
   type PartScope,
   STEEL_SLAB_FEET,
   type SteelBolt,
@@ -29,9 +30,16 @@ export interface SteelRowsMoves {
   readonly braces: (way: SteelBracesWay) => void;
   readonly shield: (on: boolean) => void;
   /** A joint's bolt open, or back to them all. */
-  readonly openBolt: (joint: SteelJoint | null) => void;
-  /** A joint's bolt: its size, length and how many; its torque follows the pack's table. */
-  readonly bolt: (joint: SteelJoint, bolt: Pick<SteelBolt, 'd' | 'long' | 'n'>) => void;
+  /** One bolt of the joint open — leg to rafter by its side of the cleat plate — or back to them all. */
+  readonly openBolt: (joint: SteelJoint | null, side?: CleatSide) => void;
+  /**
+   * A joint's bolt: its size, length and how many — leg to rafter, `long` through the plate and the
+   * leg and `rafterLong` through the plate and the rafter; its torque follows the pack's table.
+   */
+  readonly bolt: (
+    joint: SteelJoint,
+    bolt: Pick<SteelBolt, 'd' | 'long' | 'n' | 'rafterLong'>,
+  ) => void;
   /** The feet; a block's size. */
   readonly foot: (choice: SteelFeetChoice, blockMm?: readonly [number, number, number]) => void;
   /** The slab's thickness, and whether cables or hollows run in it. */

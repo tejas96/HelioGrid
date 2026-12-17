@@ -33,6 +33,14 @@
   grid-area: 1 / 1;
 }
 
+/* Over steel that stands: the switch that keeps the rows changed by hand, then why feet start plain. */
+.hg-steel-foot-said {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+
 .hg-steel-foot-lead[data-making="true"] > :not(.hg-steel-making) {
   visibility: hidden;
 }

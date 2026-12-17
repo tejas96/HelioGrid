@@ -53,6 +53,15 @@ export const SAID_LINE = {
   overhang: /*i18n*/ { id: 'the panels hang past the posts farther than the start allows' },
   beams: /*i18n*/ { id: 'the pergola’s beams have no size' },
   drawn: /*i18n*/ { id: 'an engineer draws the frame' },
+  join: /*i18n*/ {
+    id: 'no smaller tube slides inside the tube bars, so an engineer draws their joins',
+  },
+  cleat: /*i18n*/ {
+    id: 'no angle of your steel holds the purlins by their middle line, so an engineer draws the purlin to rafter joints',
+  },
+  tilted: /*i18n*/ {
+    id: 'the long bars lie at the panels’ tilt, so no flat plate fits the legs: an engineer draws that joint, an angle cleat or a bent plate',
+  },
   sideOff: /*i18n*/ { id: 'a side of the roof gets no steel from this frame' },
   noSize: /*i18n*/ { id: 'your frame names no size for the {part}' },
   spacing: /*i18n*/ {
@@ -68,6 +77,9 @@ export const SAID_LINE = {
   overThing: /*i18n*/ { id: 'the pergola stands {m} over a stair room or a tank' },
   headOpen: /*i18n*/ { id: 'the pergola’s head room is not final' },
   boltDeep: /*i18n*/ { id: 'hanger bolts reach {mm} into the slab, past {most}' },
+  anchorDeep: /*i18n*/ { id: 'the feet’s anchors reach {mm} into the slab, past {most}' },
+  anchorEdge: /*i18n*/ { id: 'an anchor stands {mm} from the slab’s edge, nearer than {least}' },
+  stubOff: /*i18n*/ { id: 'a leg stands beside a column stub, not on it' },
   runLong: /*i18n*/ { id: 'a heat gap is due along the row' },
   sizeFrom: /*i18n*/ { id: 'the {part} take the section of the {from}: your frame names none' },
   noHoles: /*i18n*/ { id: 'the panel names no hole spacing' },
@@ -152,6 +164,9 @@ function sayLine(t: T, say: SteelMakerSaid, f: NoteFigures): TranslatedText {
           overhang: SAID_LINE.overhang,
           beams: SAID_LINE.beams,
           drawn: SAID_LINE.drawn,
+          join: SAID_LINE.join,
+          cleat: SAID_LINE.cleat,
+          tilted: SAID_LINE.tilted,
         }[say.why],
       );
     case 'side_off':
@@ -170,6 +185,10 @@ function sayLine(t: T, say: SteelMakerSaid, f: NoteFigures): TranslatedText {
       return t(SAID_LINE.headOpen);
     case 'bolt_deep':
       return t(SAID_LINE.boltDeep, { mm: f.mm ?? '', most: f.most ?? '' });
+    case 'anchor_deep':
+      return t(SAID_LINE.anchorDeep, { mm: f.mm ?? '', most: f.most ?? '' });
+    case 'anchor_edge':
+      return t(SAID_LINE.anchorEdge, { mm: f.mm ?? '', least: f.least ?? '' });
     default:
       return plainLine(t, say, m);
   }
@@ -216,6 +235,8 @@ function plainLine(t: T, say: SteelMakerSaid, m: string): TranslatedText {
       return t(say.why === 'drain' ? SAID_LINE.crossDrain : SAID_LINE.crossOpening);
     case 'block_margin':
       return t(SAID_LINE.blockMargin, { m });
+    case 'stub_off':
+      return t(SAID_LINE.stubOff);
     default:
       return t(SAID_LINE.railsInstead);
   }

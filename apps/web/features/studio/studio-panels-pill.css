@@ -30,8 +30,12 @@
       max-inline-size: none;
     }
 
+    /* A message that must not wait stands over the bar on its line, by the bar's measured height
+       (`use-chrome-room.ts`), never on its figures or acts. */
     > .hg-studio-bar[data-above-job="true"] {
+      grid-row: 2 / -1;
       grid-column: 1 / -1;
+      margin-block-end: calc(var(--hg-foot-room, 0px) + var(--studio-gap));
     }
   }
 }

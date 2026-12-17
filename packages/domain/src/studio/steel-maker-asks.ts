@@ -83,6 +83,7 @@ function bandOf(laid: Laid, side: number, at: { x: number; s: number }): SteelBa
     filled,
     panelKg: kind.spec.weightKg,
     holeSpacingM: holes === undefined || holes === null ? null : holes / MM_PER_M,
+    frameMm: kind.spec.frameMm ?? null,
     clamp: clampOf(kind),
   };
 }

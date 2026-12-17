@@ -1,5 +1,10 @@
 'use client';
-import { type SteelPlanView, type SteelPoint, steelPlanLaid } from '@heliogrid/data/react';
+import {
+  type SteelPlanSize,
+  type SteelPlanView,
+  type SteelPoint,
+  steelPlanLaid,
+} from '@heliogrid/data/react';
 import type { MarkAsk, MeasurementSystem, ScreenPoint } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { ThemePalette } from '@heliogrid/theme';
@@ -27,18 +32,33 @@ import {
  * What a view of the steel writes on the roof (`T-M05-005`): the leg plan's tape lengths from its corner
  * (`P04`) — along the wall, in from it, on past its end, a diagonal — the corner's letter, the start
  * block's star and each leg's number; and the walk's free height to the lowest steel (`P07`). The plan's
- * figures are laid by the studio's one placing rule (`steelPlanLaid`): none covers another or a bar; one
- * with no room hides. A leg's number names a point, so the cap on sizes never holds it back.
+ * figures are laid by the studio's one placing rule (`steelPlanLaid`): none covers another, a bar or a
+ * line; one laid away from its line draws a thin line back to it; one with no room hides. A leg's number
+ * names a point, so the cap on sizes never holds it back.
  */
 
-/** A figure's priority: the start block first, then the lengths, the diagonal, the leg numbers. */
-const PRIO = { start: 1, along: 2, in: 2, on: 2, diagonal: 3, leg: 6 } as const;
+/**
+ * A figure's priority, after the corner: each leg's number beside its dot, small and first, as the
+ * corner's letter; then the tape lengths; then the start block, which must show (`must`) and so takes a
+ * place clear of them and their lines; the diagonal last.
+ */
+const PRIO = { leg: 1, along: 2, in: 2, on: 2, start: 3, diagonal: 4 } as const;
 /**
  * The lengths along the wall stand off it by screen pixels, the first this far and each next one a
- * figure's height and its gaps further, so every figure keeps to its own line at any zoom.
+ * figure's height and its gaps further, so every figure keeps to its own line at any zoom. Lengths in
+ * from the wall on one line stand beside it by the same step, the shortest on the line itself.
  */
 const ALONG_FIRST_PX = 20;
 const ALONG_STEP_PX = 32;
+
+/** How far a length stands off its line, px: along the wall from it, in from it beside one another. */
+const offPxOf = (kind: SteelPlanSize['kind'], tier: number): number =>
+  kind === 'along' ? ALONG_FIRST_PX + ALONG_STEP_PX * tier : ALONG_STEP_PX * tier;
+/**
+ * A leg's number stands at most this far from its dot, px, on a line if it must: farther, its thin line
+ * would read as a length.
+ */
+const LEG_REACH_PX = 30;
 /** A metre shorter than this on the screen is no scale to stand lengths off by. */
 const LEAST_PX = 1e-3;
 
@@ -54,9 +74,12 @@ interface PlanMark {
   readonly b?: SteelPoint;
   readonly prio: number;
   readonly always?: boolean;
-  /** A length along the wall: its place off it. */
+  readonly must?: boolean;
+  /** A length that stands off its line: its place off it, and the way (`off` or `back`). */
   readonly tier?: number;
+  readonly sizeKind?: SteelPlanSize['kind'];
   readonly counted?: boolean;
+  readonly reach?: number;
 }
 
 function usePlanMarks(plan: SteelPlanView, words: Words, units: MeasurementSystem): PlanMark[] {
@@ -72,7 +95,7 @@ function usePlanMarks(plan: SteelPlanView, words: Words, units: MeasurementSyste
       a: size.a,
       b: size.b,
       prio: PRIO[size.kind],
-      ...(size.tier !== undefined && { tier: size.tier }),
+      ...(size.tier !== undefined && { tier: size.tier, sizeKind: size.kind }),
     }));
     if (plan.corner !== null)
       marks.push({
@@ -91,6 +114,8 @@ function usePlanMarks(plan: SteelPlanView, words: Words, units: MeasurementSyste
         kind: 'start',
         at: plan.start.at,
         prio: PRIO.start,
+        must: true,
+        counted: false,
       });
     }
     for (const leg of plan.legs)
@@ -101,6 +126,7 @@ function usePlanMarks(plan: SteelPlanView, words: Words, units: MeasurementSyste
         at: leg.at,
         prio: PRIO.leg,
         counted: false,
+        reach: LEG_REACH_PX,
       });
     return marks;
   }, [plan, words, units, format]);
@@ -132,8 +158,8 @@ function asksOf(
     if (anchor === null || a === null || b === null) continue;
     anchors.set(mark.id, anchor);
     const ends = b === undefined ? { a } : { a, b };
-    const { id, text, prio, always, counted } = mark;
-    asks.push({ id, text, ...ends, prio, always, counted });
+    const { id, text, prio, always, counted, must, reach } = mark;
+    asks.push({ id, text, ...ends, prio, always, counted, must, reach });
   }
   return { asks, anchors };
 }
@@ -160,21 +186,27 @@ function PlanMarks({
   const look = { lineWidth: lengthLook.widthPx, transparent: true, depthTest: false };
   // Dark lines read on the plain light floor the step draws, as a tape's lengths on a drawing.
   const ink = palette['scene-shade'];
-  // Each drawn frame stands the lengths along the wall off it by the screen's pixels, then lays the
-  // figures again from where the camera stands: none on another, none on a bar.
+  // Each drawn frame stands the lengths off their lines by the screen's pixels, then lays the figures
+  // again from where the camera stands: none on another, a bar or a line.
   useFrame(({ camera, size }) => {
     const at = group.current;
     if (at === null) return;
     const screen = screenOf(at.matrixWorld, camera, size, point);
     const perPx = metresAPixel(plan, screen);
-    const offM = (tier: number) => (ALONG_FIRST_PX + ALONG_STEP_PX * tier) * perPx;
-    const off = plan.off ?? { east: 0, north: 0 };
+    const none = { east: 0, north: 0 };
+    const wayOf = (kind: SteelPlanSize['kind']) =>
+      (kind === 'along' ? plan.off : plan.back) ?? none;
     for (const [i, node] of tiers.current) {
-      const k = offM(plan.sizes[i]?.tier ?? 0);
-      node.position.set(off.east * k, 0, -off.north * k);
+      const size = plan.sizes[i];
+      if (size === undefined) continue;
+      const way = wayOf(size.kind);
+      const k = offPxOf(size.kind, size.tier ?? 0) * perPx;
+      node.position.set(way.east * k, 0, -way.north * k);
     }
     const moved = (mark: PlanMark, p: SteelPoint) =>
-      mark.tier === undefined ? p : shifted(p, off, offM(mark.tier));
+      mark.tier === undefined || mark.sizeKind === undefined
+        ? p
+        : shifted(p, wayOf(mark.sizeKind), offPxOf(mark.sizeKind, mark.tier) * perPx);
     const { asks, anchors } = asksOf(marks, screen, moved);
     const keep = barsKept(size, free);
     const phone = phoneWide(size);

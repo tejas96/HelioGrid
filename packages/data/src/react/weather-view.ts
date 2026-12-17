@@ -120,6 +120,8 @@ export interface RainShown {
   readonly drains: number;
   /** A tap on a slab's floor sets a drain there: an editor, with a slab among the roofs. */
   readonly tapDrains: boolean;
+  /** Every slab here holds the most drains a roof keeps (that many): a tap sets no other; else `null`. */
+  readonly most: number | null;
   /** The last tap set no drain, and why; `null` once the design changes, or none was refused. */
   readonly refused: SteelTapRefusal | null;
 }
@@ -139,8 +141,10 @@ export interface WeatherMoves {
   readonly side: (side: number) => void;
   /** *Play*: the wind turns round the compass, side by side, until pressed again. */
   readonly play: () => void;
-  /** × in the chips' corner, on a phone and a laptop alike. */
+  /** × in the chips' corner, on a phone and a laptop alike: on All facts it goes back to the chips. */
   readonly close: () => void;
+  /** Esc (the phone's back): All facts goes back to the chips, `true`; `false` where it is not open. */
+  readonly back: () => boolean;
   /** A factory, a chemical plant or a power plant within 1 km: asked once, kept for the engineer. */
   readonly factory: (yes: boolean) => void;
   /** The land round the house (`SteelLand`): its class of the market's wind code, and a hill; kept for the engineer. */

@@ -11,11 +11,11 @@ import {
   type WalkKindName,
   type WalkPathChange,
   type WalkSite,
+  walkCarriersOf,
   walkChanged,
   walkFixFirst,
   walkGuardOf,
   walkHeightUnder,
-  walkLegsNear,
   walkMadeFirst,
   walkRaised,
   walkStartOf,
@@ -44,7 +44,7 @@ function raisedStartM(walk: SteelWalk, site: WalkSite): number {
 /** Another kind: its own fixing, a material it may be made of, a height for a raised one, closed rails. */
 export function kindChanged(walk: SteelWalk, kind: WalkKindName, site: WalkSite): SteelWalk {
   const parts = WALK_KIND_PARTS[kind];
-  const legsNear = walkLegsNear(walk.on, walk.line, site.legs);
+  const legsNear = walkCarriersOf(walk, site.legs).length > 0;
   const made =
     typeof walk.made === 'object' || (parts.made as readonly string[]).includes(walk.made)
       ? walk.made

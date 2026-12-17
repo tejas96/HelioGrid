@@ -1,3 +1,4 @@
+import type { TransportFailure } from '../format/transport-failure';
 import { type BasisPoints, basisPoints } from '../money/basis-points';
 
 /**
@@ -32,8 +33,10 @@ export function isPriceBookRateBasis(basis: string): basis is PriceBookRateBasis
 /**
  * The bases read but not offered yet: a new basis is read one release before the rate picker offers
  * it and a publish takes it (`CLAUDE.md` §8). None waits now: `per_kg_steel` is read since #528 and
- * offered in #529, and a phone build from before #528, which refuses a version holding one, is kept out
- * at that release by `MOBILE_MIN_VERSION` (`apps/api/src/common/client-version.ts`).
+ * offered in #529. A phone build from before #528 refuses a version holding one; it is kept out
+ * because the release ships a phone build from #528 or later with a version above 1.0 and sets the
+ * api's `MOBILE_MIN_VERSION` environment value to it before #529 deploys
+ * (`apps/api/src/common/client-version.ts`); a web tab from before reloads.
  */
 const RATE_BASES_NOT_OFFERED_YET = [] as const satisfies readonly PriceBookRateBasis[];
 export type OfferedRateBasis = Exclude<
@@ -61,13 +64,19 @@ export const STEEL_RATE_BASIS = 'per_kg_steel' satisfies PriceBookRateBasis;
 /**
  * Why a publish did not land, as the editor says it: a second price for a kg of steel (the rates'
  * names), a rate this app cannot show refused, another refusal that would come back the same, or no
- * answer — the one a person may try again.
+ * clear answer (`failed`) — the one a person may try again. `failed` carries why no readable answer
+ * came (`failure`) or the server's own code, so the words never claim the version was not saved
+ * when nobody knows (`F8-36`).
  */
 export type PriceBookPublishProblem =
   | { readonly kind: 'steel_twice'; readonly names: readonly string[] }
   | { readonly kind: 'unread' }
   | { readonly kind: 'refused' }
-  | { readonly kind: 'failed' };
+  | {
+      readonly kind: 'failed';
+      readonly failure: TransportFailure | null;
+      readonly code: string | null;
+    };
 
 /**
  * The bases the picker offers one rate of a version, `others` the bases of its other rates: a version

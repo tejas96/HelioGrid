@@ -121,7 +121,9 @@ const OUT = {
 } as const;
 
 const STAYS: Readonly<Record<LegOutRefused, { id: string }>> = {
-  end: /*i18n*/ { id: 'It holds the ends of the bars: without it they would hang a whole bay.' },
+  end: /*i18n*/ {
+    id: 'It stands under the ends of the bars: without it they would hang a whole bay.',
+  },
   too_long: /*i18n*/ { id: 'The bay left would be longer than any frame spans.' },
 };
 

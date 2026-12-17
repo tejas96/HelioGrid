@@ -248,24 +248,35 @@ export function steelFramedNew(before: StudioDocument, after: StudioDocument): S
 }
 
 /**
- * The design with each sum made by another method taken again, quietly: such a sum cannot say whether
- * its row changed, so it names nothing, and from now on the row is read by this method. The same
- * design where every sum is of this method.
+ * The design with each sum made by another method taken again, quietly, a row's and an engineer's
+ * mark's alike: such a sum cannot say whether its row changed, so it names nothing, and from now on the
+ * row is read by this method. The same design where every sum is of this method.
  */
 export function steelSumsRenewed(document: StudioDocument): StudioDocument {
   const steel = steelOf(document);
-  if (steel === null || !steel.rows.some((own) => laidByOther(own.laid))) return document;
+  const marks = steel?.byEngineer;
+  const otherMark = (marks ?? []).some((mark) => laidByOther(mark.laid));
+  if (steel === null || (!steel.rows.some((own) => laidByOther(own.laid)) && !otherMark))
+    return document;
   const { rows, kinds } = panelsOf(document);
   const specOf = new Map(kinds.map((kind) => [kind.id, kind.spec]));
   const byId = new Map(rows.map((row) => [row.id, row]));
   let changed = false;
-  const next = steel.rows.map((own) => {
-    const row = byId.get(own.row);
-    if (row === undefined || !laidByOther(own.laid)) return own;
+  /* A sum of another method, a row's or a mark's (an engineer draws it), taken again: a mark stands on
+     after a method change as the row's steel does. */
+  const renewed = <T extends { readonly row: string; readonly laid: SteelLaid }>(one: T): T => {
+    const row = byId.get(one.row);
+    if (row === undefined || !laidByOther(one.laid)) return one;
     changed = true;
-    return { ...own, laid: laidOf(row, specOf.get(row.kind)) };
-  });
-  return changed ? { ...document, steel: { ...steel, rows: next } } : document;
+    return { ...one, laid: laidOf(row, specOf.get(row.kind)) };
+  };
+  const next = steel.rows.map(renewed);
+  const nextMarks = marks?.map(renewed);
+  if (!changed) return document;
+  return {
+    ...document,
+    steel: { ...steel, rows: next, ...(nextMarks === undefined ? {} : { byEngineer: nextMarks }) },
+  };
 }
 
 /**

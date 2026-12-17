@@ -72,6 +72,8 @@ export type SteelTile = SteelTileFigures & {
         readonly waits: boolean;
         /** Its honest words: "Not on the purlins: MNRE asks it", "Needs the panels turned". */
         readonly says: readonly ReadyWord[];
+        /** Its sections are under the market's table for the rows' height: the table's name; `null`: not. */
+        readonly under: string | null;
       }
     | { readonly kind: 'own'; readonly id: string; readonly name: string; readonly past: number }
   );
@@ -97,6 +99,8 @@ export interface SteelCardLine extends SteelLineRoofs, SteelTileFigures {
   readonly none: ReadyNone | null;
   /** One of the three questions without which no steel is drawn waits. */
   readonly blocked: boolean;
+  /** A roof garden's wet soil: its depth (said, else the start), mm, and its kilos on a square metre. */
+  readonly soil: { readonly mm: number; readonly kgM2: number } | null;
 }
 
 /** The question the card puts first, the most serious one of every line. */

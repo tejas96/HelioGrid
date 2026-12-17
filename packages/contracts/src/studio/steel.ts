@@ -169,7 +169,10 @@ const rowShape = {
 };
 const steelRowSchema = z.object(rowShape).passthrough();
 
-/** A row an engineer draws the frame for: read one release before a page writes one (`CLAUDE.md` §8). */
+/**
+ * A row an engineer draws the frame for. Read and written from #529 on; a #526–#528 reader keeps the key
+ * because every steel object passes unknown keys through, and does not honour it.
+ */
 const byEngineerShape = { row: uuidSchema, laid: laidSchema };
 const byEngineerSchema = z.object(byEngineerShape).passthrough();
 

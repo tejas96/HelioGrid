@@ -129,7 +129,10 @@ function faultsOf(answer: SteelAnswer | null): readonly EngineerFault[] {
   if (answer === null) return [];
   return answer.faults.flatMap((fault): EngineerFault[] => {
     if (!('row' in fault) || fault.kind === 'low_edge') return [];
-    const leg = fault.kind === 'foot' || fault.kind === 'end_hang' ? fault.line + 1 : null;
+    const leg =
+      fault.kind === 'foot' || fault.kind === 'end_hang' || fault.kind === 'anchor_edge'
+        ? fault.line + 1
+        : null;
     const rows = answer.made.rows[fault.row]?.rows ?? [];
     return [{ fault, row: rowNameOf(fault.row), leg, rows }];
   });

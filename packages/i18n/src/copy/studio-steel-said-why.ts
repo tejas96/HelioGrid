@@ -18,6 +18,9 @@ const ASKED = {
   ribsWhy: /*i18n*/ { id: 'Until then each foot slides to the nearest crest on site.' },
   lapsWhy: /*i18n*/ { id: 'Never on a lap rib: move the bracket one rib.' },
   railMakerWhy: /*i18n*/ { id: 'Rails on a side over 60° are the rail maker’s to say.' },
+  frameWhy: /*i18n*/ {
+    id: 'End clamps and their bolts are listed for your panel’s frame height until you set it.',
+  },
 } as const;
 
 const WHY = {
@@ -26,7 +29,7 @@ const WHY = {
   },
   noFrame: /*i18n*/ { id: 'Pick another frame for it, or an engineer draws it.' },
   spreader: /*i18n*/ {
-    id: 'A spreader beam from beam to beam carries the legs: an engineer draws it.',
+    id: 'The legs stand on a spreader beam from beam to beam: an engineer draws it.',
   },
   noSize: /*i18n*/ { id: 'No steel stands here until the frame names one, in Your own frames.' },
   noFrameRows: /*i18n*/ {
@@ -37,6 +40,13 @@ const WHY = {
   overThing: /*i18n*/ { id: 'Keep the head room over it, or step the pergola up there.' },
   headOpen: /*i18n*/ { id: 'Its beams have no size yet: an engineer sizes them.' },
   boltDeep: /*i18n*/ { id: 'A shorter bolt: your engineer decides.' },
+  anchorDeep: /*i18n*/ { id: 'A shorter anchor, or blocks in its place: your engineer decides.' },
+  anchorEdge: /*i18n*/ {
+    id: 'Move the leg in from the edge, or the anchor maker’s own distance: your engineer decides.',
+  },
+  stubOff: /*i18n*/ {
+    id: 'Its line could not move onto the stub. Move the leg onto it and a cap is cast there; else its own foot stands beside it.',
+  },
   runLong: /*i18n*/ { id: 'Split it in the row’s sheet: two rows, a gap between them.' },
   checks: /*i18n*/ { id: 'Your engineer checks it.' },
   noHoles: /*i18n*/ {
@@ -44,7 +54,7 @@ const WHY = {
   },
   placeAgain: /*i18n*/ { id: 'It is left out: place it again.' },
   endShare: /*i18n*/ { id: 'The ends hang the frame’s share instead.' },
-  addPurlin: /*i18n*/ { id: 'Fewer clamps hold those panels: add a purlin in the row’s sheet.' },
+  addPurlin: /*i18n*/ { id: 'Those panels get fewer clamps: add a purlin in the row’s sheet.' },
   purlinsAgain: /*i18n*/ {
     id: 'They stand where the frame puts them: place them again in the row’s sheet.',
   },
@@ -57,7 +67,9 @@ const WHY = {
   gridWide: /*i18n*/ {
     id: 'Add a support between them, or a rail that spans it: your engineer decides.',
   },
-  hangLong: /*i18n*/ { id: 'More than a third of the spacing: add a support near the end.' },
+  hangLong: /*i18n*/ {
+    id: 'What it carries stands more than a third of the spacing past its last support: add a support near the end.',
+  },
   fitRibs: /*i18n*/ { id: 'Fit to the ribs, under More, slides the rows with your yes.' },
   splits: /*i18n*/ { id: 'The row splits there.' },
   moveRow: /*i18n*/ { id: 'Move the row in Panels.' },
@@ -81,6 +93,9 @@ const SAY_WHY: Readonly<Record<SteelMakerSaid['kind'], { id: string }>> = {
   over_thing: WHY.overThing,
   head_room_open: WHY.headOpen,
   bolt_deep: WHY.boltDeep,
+  anchor_deep: WHY.anchorDeep,
+  anchor_edge: WHY.anchorEdge,
+  stub_off: WHY.stubOff,
   run_long: WHY.runLong,
   size_from: WHY.checks,
   no_holes: WHY.noHoles,
@@ -110,6 +125,7 @@ function askedWhy(t: T, note: Extract<SteelSaidNote, { kind: 'asked' }>): Transl
   if (note.fact === 'ribs' || note.fact === 'rib_at') return t(ASKED.ribsWhy);
   if (note.fact === 'laps') return t(ASKED.lapsWhy);
   if (note.fact === 'rail_maker') return t(ASKED.railMakerWhy);
+  if (note.fact === 'frame_mm') return t(ASKED.frameWhy);
   return t(ASKED.start);
 }
 

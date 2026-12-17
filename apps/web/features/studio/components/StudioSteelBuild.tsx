@@ -6,25 +6,35 @@ import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { countOf } from './StudioSteelParts';
 
+type BuildWords = StudioCanvasWords['steel']['views']['build'];
+type Format = ReturnType<typeof useFormat>;
+
 /**
- * The step's own lines: what to do — legs on base plates with their weld, as each kind of fixing holds
- * them — the days the blocks cure, each torque, the coat the blocks cut.
+ * What a person does in the step: the blocks' days to cure; legs on base plates with their weld, a
+ * tube leg's vent and each kind of fixing; else the step's own line.
+ */
+function doesOf(build: SteelBuildView, own: BuildWords, format: Format): string[] {
+  if (build.step === 'blocks') return build.cureDays === null ? [] : [own.cure(build.cureDays)];
+  if (build.step !== 'legs' || build.fixings.length === 0) return [own.does(build.step)];
+  return [
+    ...(build.weld === null ? [] : [own.welded(build.weld)]),
+    ...build.vents.map((one) => own.vents(one.legs, format.withUnit(one.mm, 'mm'))),
+    ...build.fixings.map((one) => own.legs(one.cast, one.plates)),
+  ];
+}
+
+/**
+ * The step's own lines: what to do, a leg's height on the clamp of its slots, each torque (a bolt
+ * through a tube over its crush sleeve), the coat the blocks cut.
  */
 function useBuildLines(build: SteelBuildView, words: StudioCanvasWords): string[] {
   const format = useFormat();
   const own = words.steel.views.build;
-  const lines: string[] = [];
-  if (build.step === 'blocks') {
-    if (build.cureDays !== null) lines.push(own.cure(build.cureDays));
-  } else if (build.step === 'legs' && build.fixings.length > 0) {
-    if (build.weld !== null) lines.push(own.welded(build.weld));
-    for (const one of build.fixings) lines.push(own.legs(one.cast, one.plates));
-  } else {
-    lines.push(own.does(build.step));
-  }
+  const lines = doesOf(build, own, format);
+  if (build.slotted) lines.push(own.slotted);
   for (const one of build.tightens) {
     const nm = one.nm === null ? null : format.withUnit(one.nm, 'Nm');
-    lines.push(own.tighten(one.joint, one.bolt, nm));
+    lines.push(own.tighten(one.joint, one.sleeved ? own.sleeved(one.bolt) : one.bolt, nm));
   }
   if (build.coatCuts !== null) lines.push(own.coat(build.coatCuts));
   return lines;
@@ -68,13 +78,25 @@ function BuildCounts({
           {own.bolts(one.n, one.bolt)}
         </span>
       ))}
+      {build.washers.map((one) => (
+        <span key={`washer|${one.size}`} className="hg-steel-build-count">
+          <ShellGlyph name="nut" size="sm" tone="current" />
+          {own.washers(one.n, one.size)}
+        </span>
+      ))}
+      {build.sleeves.map((one) => (
+        <span key={`sleeve|${one.size}`} className="hg-steel-build-count">
+          <ShellGlyph name="nut" size="sm" tone="current" />
+          {own.sleeves(one.n, one.size)}
+        </span>
+      ))}
     </span>
   );
 }
 
 /**
  * How it is built (`T-M05-005`, `P06`): the order of work as steps on the 3D, each lighting its own
- * parts in the studio blue over the steps done, the camera close on a table. It counts each part as
+ * parts in the studio blue over the steps done, the camera on every table whole. It counts each part as
  * Parts does, says what a person does, the days the blocks cure, and the torque of each bolt it
  * tightens from the pack's table. Play steps through by itself; × leaves.
  */

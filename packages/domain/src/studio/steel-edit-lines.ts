@@ -105,14 +105,19 @@ export function rowHandChanged(
   return { ...document, steel: { ...steel, rows } };
 }
 
-/** The design with a table's lines changed: every line written down first. */
+/**
+ * The design with a table's lines changed: every line written down first. Where they cannot all be
+ * written (past the most lines or ids a row holds) nothing changes, and `refused` hears of it.
+ */
 export function linesChanged(
   document: StudioDocument,
   laid: SteelRowLines,
   change: (hand: Written) => SteelHand | null,
+  refused?: () => void,
 ): StudioDocument {
   return rowHandChanged(document, laid.row, (hand, was) => {
     const all = handWithLines(hand, was, laid.lines);
+    if (all === null && laid.lines.length > 0) refused?.();
     return all === null ? null : change(all);
   });
 }

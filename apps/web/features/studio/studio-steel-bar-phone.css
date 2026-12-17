@@ -30,7 +30,9 @@
   .hg-steel-bar {
     display: grid;
     flex: 1;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    /* A long name (legs and rafters of two kinds) wraps in its own column, at most under half the bar,
+       so the figures beside it stay whole. */
+    grid-template-columns: fit-content(45%) minmax(0, 1fr) auto;
     grid-template-areas:
       "steel figures next"
       "places places places";
@@ -39,6 +41,12 @@
 
   .hg-steel-bar > .hg-steel-bar-steel {
     grid-area: steel;
+    min-inline-size: 0;
+  }
+
+  .hg-steel-bar-name {
+    min-inline-size: 0;
+    line-height: 1.3;
   }
 
   .hg-steel-bar > .hg-steel-bar-figures {

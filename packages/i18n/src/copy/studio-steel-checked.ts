@@ -30,6 +30,8 @@ const FACT = {
   legShort: /*i18n*/ { id: 'a leg {m} long' },
   pieceLong: /*i18n*/ { id: 'a piece {m} long' },
   hold: /*i18n*/ { id: 'held in a way this roof does not allow' },
+  anchorDeep: /*i18n*/ { id: 'its feet’s anchors reach {m} into the slab' },
+  anchorEdge: /*i18n*/ { id: 'an anchor stands {m} from the slab’s edge' },
 } as const;
 
 const RULE = {
@@ -38,7 +40,7 @@ const RULE = {
   overOpening: /*i18n*/ { id: 'No bar over a skylight or a hatch' },
   lid: /*i18n*/ { id: 'A hatch’s lid swings up clear of the steel' },
   sagRod: /*i18n*/ { id: 'past {sag} the rule asks for a sag rod' },
-  most: /*i18n*/ { id: 'past {most}, the most the frame takes' },
+  most: /*i18n*/ { id: 'past {most}, the most the frame’s rule allows' },
   noLine: /*i18n*/ { id: 'Every panel stands over a line of legs' },
   headRoom: /*i18n*/ { id: 'Less than the free height the rule asks' },
   legShort: /*i18n*/ { id: 'Shorter than a block or a plate takes' },
@@ -47,6 +49,8 @@ const RULE = {
   },
   pieceCarry: /*i18n*/ { id: 'Longer than people carry up, {most}' },
   hold: /*i18n*/ { id: 'The roof’s table does not take this hold' },
+  anchorDeep: /*i18n*/ { id: 'An anchor reaches at most {most} into this slab' },
+  anchorEdge: /*i18n*/ { id: 'An anchor keeps at least {most} from the slab’s edge' },
 } as const;
 
 /** A mark's figures already in the reader's format: `m`, `most`, and the rule's `sag` length. */
@@ -79,6 +83,10 @@ function factOf(t: T, fault: RowFault, f: CheckedFigures): TranslatedText {
       return t(FACT.legShort, { m: f.m });
     case 'piece_long':
       return t(FACT.pieceLong, { m: f.m });
+    case 'anchor_deep':
+      return t(FACT.anchorDeep, { m: f.m });
+    case 'anchor_edge':
+      return t(FACT.anchorEdge, { m: f.m });
     default:
       return t(FACT.hold);
   }
@@ -108,6 +116,10 @@ function ruleOf(t: T, fault: RowFault, f: CheckedFigures, past: boolean): Transl
       return t(RULE.legShort);
     case 'piece_long':
       return t(fault.why === 'bar' ? RULE.pieceBar : RULE.pieceCarry, { most: f.most });
+    case 'anchor_deep':
+      return t(RULE.anchorDeep, { most: f.most });
+    case 'anchor_edge':
+      return t(RULE.anchorEdge, { most: f.most });
     default:
       return t(RULE.hold);
   }

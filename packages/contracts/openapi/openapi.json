@@ -245368,6 +245368,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245407,6 +245412,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245446,6 +245456,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245485,6 +245500,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245524,6 +245544,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245563,6 +245588,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245602,6 +245632,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245641,6 +245676,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -247819,6 +247859,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -247858,6 +247903,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -247897,6 +247947,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -247936,6 +247991,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -247975,6 +248035,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -248014,6 +248079,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -248053,6 +248123,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -248092,6 +248167,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -249864,6 +249944,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -249903,6 +249988,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -249942,6 +250032,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -249981,6 +250076,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -250020,6 +250120,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -250059,6 +250164,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -250098,6 +250208,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -250137,6 +250252,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -252371,6 +252491,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252410,6 +252535,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252449,6 +252579,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252488,6 +252623,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252527,6 +252667,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252566,6 +252711,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252605,6 +252755,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252644,6 +252799,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -254466,6 +254626,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254505,6 +254670,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254544,6 +254714,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254583,6 +254758,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254622,6 +254802,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254661,6 +254846,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254700,6 +254890,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254739,6 +254934,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -261183,6 +261383,12 @@
                                         "minimum": 200,
                                         "maximum": 2500,
                                         "nullable": true
+                                      },
+                                      "frameMm": {
+                                        "type": "number",
+                                        "minimum": 15,
+                                        "maximum": 80,
+                                        "nullable": true
                                       }
                                     },
                                     "required": [
@@ -263310,6 +263516,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263349,6 +263560,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263388,6 +263604,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263427,6 +263648,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263466,6 +263692,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263505,6 +263736,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263544,6 +263780,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263583,6 +263824,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -264250,6 +264496,11 @@
                                                   "minimum": 1,
                                                   "maximum": 400,
                                                   "nullable": true
+                                                },
+                                                "rafterLong": {
+                                                  "type": "number",
+                                                  "minimum": 10,
+                                                  "maximum": 400
                                                 }
                                               },
                                               "required": [
@@ -267928,6 +268179,12 @@
                                       "minimum": 200,
                                       "maximum": 2500,
                                       "nullable": true
+                                    },
+                                    "frameMm": {
+                                      "type": "number",
+                                      "minimum": 15,
+                                      "maximum": 80,
+                                      "nullable": true
                                     }
                                   },
                                   "required": [
@@ -270055,6 +270312,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270094,6 +270356,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270133,6 +270400,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270172,6 +270444,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270211,6 +270488,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270250,6 +270532,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270289,6 +270576,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270328,6 +270620,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270995,6 +271292,11 @@
                                                 "minimum": 1,
                                                 "maximum": 400,
                                                 "nullable": true
+                                              },
+                                              "rafterLong": {
+                                                "type": "number",
+                                                "minimum": 10,
+                                                "maximum": 400
                                               }
                                             },
                                             "required": [

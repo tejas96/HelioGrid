@@ -1,13 +1,7 @@
 import { MM_PER_M } from '../format/measurement';
 import type { RoofMaterial } from './roof-material';
-import {
-  type BoltKey,
-  placeOn,
-  type SteelNote,
-  type SteelPieces,
-  type SteelTable,
-} from './steel-maker';
-import { clampBolt, jointClamp } from './steel-maker-bars';
+import { placeOn, type SteelNote, type SteelPieces, type SteelTable } from './steel-maker';
+import { clampOn, jointClamp } from './steel-maker-bars';
 import { NOTHING, type TableMade } from './steel-maker-frame';
 import {
   bandWideOf,
@@ -221,8 +215,13 @@ function bandBrackets(
   ask: SteelRowAsk,
   table: SteelTable,
   plan: BandPlan,
-  how: { readonly spot: 'bracket' | 'seam_clamp'; readonly screws: number; readonly bolt: BoltKey },
+  how: {
+    readonly spot: 'bracket' | 'seam_clamp';
+    readonly screws: number;
+    readonly pastMm: number;
+  },
 ) {
+  const clamp = clampOn(pieces, ask, { frame: plan.band, pastMm: how.pastMm });
   for (const { point, x } of plan.points) {
     if (x === null) continue;
     const under = onRoof(table, ask.lowM, x, point.s);
@@ -230,7 +229,7 @@ function bandBrackets(
     for (let k = 0; k < how.screws; k++) pieces.spot('screw', under, table.n, table.u);
     const at = (offset: number) => placeOn(table, x, point.joint + offset, 0);
     const places = { l: point.l, r: point.r, gap: plan.band.gapM };
-    jointClamp(pieces, places, at, table.n, table.u, how.bolt);
+    jointClamp(pieces, places, at, table.n, table.u, clamp);
   }
 }
 
@@ -298,7 +297,7 @@ export function raillessSteel(
   const how = {
     spot: bracket.spot,
     screws: kit.screws[bracket.screws],
-    bolt: clampBolt(pieces, ask),
+    pastMm: site.fixingSizes.clampPastMm,
   };
   for (const plan of plans) bandBrackets(pieces, ask, table, plan, how);
   // The panels sit on the brackets: the row's low edge becomes the bracket's height.

@@ -38,11 +38,14 @@ export function steelBoltName(
   return bolt.finish === undefined ? size : `${size}, ${FINISH[bolt.finish]}`;
 }
 
+/** A section's shape mark alone ("RHS", "C"); a shape no table names yet by its own code. */
+export const steelSectionMark = (shape: string): string => MARK[shape] ?? shape.toUpperCase();
+
 /** The name of a section; a shape no table names yet is written by its own code. */
 export function steelSectionName(
   size: Pick<SteelSection, 'shape' | 'h' | 'b' | 't' | 'lip'>,
 ): string {
-  const mark = MARK[size.shape] ?? size.shape.toUpperCase();
+  const mark = steelSectionMark(size.shape);
   const t = thickness(size.t);
   if (size.shape === 'pipe') return `${mark} Ø${size.h}${BY}${t}`;
   const sides = size.lip === undefined ? [size.h, size.b] : [size.h, size.b, size.lip];

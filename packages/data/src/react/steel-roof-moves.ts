@@ -4,10 +4,12 @@ import {
   type FloorSaid,
   floorOn,
   panelClampSaid,
+  panelFrameSaid,
   type RoofMaterial,
   roofsMadeOf,
   rowsRaised,
   rowsSlidAlong,
+  type SteelCardNote,
   type SteelStepEvent,
   type StepInHand,
   type StudioDocument,
@@ -97,6 +99,14 @@ function noteRowsOf(document: StudioDocument) {
 const materialOn = (document: StudioDocument, line: CardLine, type: RoofMaterial) =>
   roofsMadeOf(document, line.roofs, type);
 
+/** The roof a note a person answers is about: an asked fact's first roof, else its first row's. */
+function noteRoofOf(document: StudioDocument, note: SteelCardNote): string | undefined {
+  if (note.kind === 'asked') return note.roofs[0];
+  return steelNoteIsSet(note.kind)
+    ? steelNoteRows(note.kind, noteRowsOf(document))[0]?.roof
+    : undefined;
+}
+
 /** The first table with a note of a kind, and that note. */
 function firstNote<Kind extends 'moved' | 'stuck'>(answer: SteelAnswer | null, kind: Kind) {
   for (const table of answer?.made.rows ?? []) {
@@ -160,6 +170,14 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       const kinds = [...new Set(rows.map((row) => row.kind))];
       void context.commitPanels((now) => panelClampSaid(now, kinds, fromMm, toMm));
     },
+    frameMm: (mm) => {
+      const line = asked();
+      const document = context.document();
+      if (line === undefined || document === null) return;
+      const rows = document.panels?.rows.filter((row) => line.rows.includes(row.id)) ?? [];
+      const kinds = [...new Set(rows.map((row) => row.kind))];
+      void context.commitPanels((now) => panelFrameSaid(now, kinds, mm));
+    },
     labPaper: (number) => {
       const line = asked();
       if (line === undefined) return;
@@ -189,12 +207,7 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       const document = context.document();
       if (document === null) return;
       const set = steelNoteSetOf(note);
-      const roof =
-        note.kind === 'asked'
-          ? note.roofs[0]
-          : steelNoteIsSet(note.kind)
-            ? steelNoteRows(note.kind, noteRowsOf(document))[0]?.roof
-            : undefined;
+      const roof = noteRoofOf(document, note);
       if (set === null || roof === undefined) return;
       if (set === 'floor') {
         context.setFloorRoof(roof);
@@ -203,7 +216,8 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       }
       const lines = cardLinesOf(document, cardFactsOf(context.source(), document));
       const line = lines.find((each) => each.roofIds.includes(roof));
-      if (line !== undefined) dispatch({ type: 'open_ask', line: line.key, ask: 'beams' });
+      const ask = set === 'frame' ? 'frame_mm' : 'beams';
+      if (line !== undefined) dispatch({ type: 'open_ask', line: line.key, ask });
     },
     floorRoof: (roof) => context.setFloorRoof(roof),
     floorSaid: (said) => {

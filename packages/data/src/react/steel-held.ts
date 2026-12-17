@@ -24,8 +24,8 @@ import { walkNumberOf } from './steel-walks-shown';
  * panel over a walkway, is held for one question, asked in the step where it was made; so is one a
  * step asks of itself, as a leg taken out that leaves a bay past the rule (`M17`). Held, it is
  * shown and not saved — nor is a system write saved over it: one rides on the held change and is
- * saved with the answer. The answer saves it, one Undo step for both; × puts the design back as it
- * was, keeping a quiet write made meanwhile. An Undo puts the question away as × does, and a Redo onto
+ * saved with the answer. The answer saves it, one Undo step for both; × is an Undo of the change,
+ * keeping a quiet write made meanwhile. An Undo puts the question away as × does, and a Redo onto
  * that change, never saved, asks it again, a quiet write since or not. Every step's change passes
  * here, so the Roof and Objects steps ask too. Steel a hand changed is asked of first; a walkway the
  * answer still leaves under glass asks next.
@@ -301,7 +301,9 @@ export function useSteelHeld(
     const asked = waiting();
     put(null);
     if (asked === null) return;
-    setHistory(asked.before);
+    // × is the change undone: Redo asks its question again (`unasked`), Undo goes on before it.
+    const future = [asked.shown.present, ...asked.shown.future];
+    setHistory({ ...asked.before, future, undone: true });
     // The design as it was saved, but for a quiet write made while the question waited: saved now.
     if (asked.wrote === true) queue.put(asked.before.present);
   }, [waiting, put, setHistory, queue]);

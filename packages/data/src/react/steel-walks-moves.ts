@@ -24,7 +24,13 @@ import {
   upChanged,
   widthChanged,
 } from './steel-walks-changes';
-import { PICK_M, roofTapped, type WalksMovesContext, walkTapped } from './steel-walks-page';
+import {
+  PICK_M,
+  roofTapped,
+  type WalksMovesContext,
+  walkPointed,
+  walkTapped,
+} from './steel-walks-page';
 import { walkShapeMovesOf } from './steel-walks-shape-moves';
 import type { WalksMoves, WalksSheet } from './steel-walks-view';
 
@@ -65,6 +71,7 @@ export function walksMovesOf(c: WalksMovesContext): WalksMoves {
       sheet,
       all: false,
       at: null,
+      cut: null,
       pulling: null,
       splitting: false,
       draft: null,
@@ -90,6 +97,15 @@ export function walksMovesOf(c: WalksMovesContext): WalksMoves {
         const unticked = new Set(page.unticked);
         if (unticked.has(key)) unticked.delete(key);
         else unticked.add(key);
+        return { ...page, unticked };
+      }),
+    tickAll: (keys, ticked) =>
+      c.set((page) => {
+        const unticked = new Set(page.unticked);
+        for (const key of keys) {
+          if (ticked) unticked.delete(key);
+          else unticked.add(key);
+        }
         return { ...page, unticked };
       }),
     addTicked: () => {
@@ -145,6 +161,12 @@ export function walksMovesOf(c: WalksMovesContext): WalksMoves {
       }
       const walk = walkTapped(document, c.scene, sight, walks);
       if (walk === undefined) return false;
+      // While one is shaped, a tap on it points where a split cuts it.
+      if (c.page.sheet?.kind === 'shape' && walk.id === sheetWalk) {
+        const at = walkPointed(document, c.scene, sight, walk);
+        c.set((page) => ({ ...page, cut: at }));
+        return true;
+      }
       c.set((page) => ({ ...page, sheet: { kind: 'one', walk: walk.id }, all: false }));
       if (!c.footOpen) c.dispatch({ type: 'open_walks' });
       return true;

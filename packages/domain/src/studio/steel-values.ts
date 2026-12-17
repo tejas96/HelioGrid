@@ -161,6 +161,10 @@ export const STEEL_LAP_EVERY_M: SteelRange = { min: 0.5, max: 2 };
 /** A panel's clamp range from its corner, and the spacing of its mounting holes. */
 export const STEEL_CLAMP_MM: SteelRange = { min: 0, max: 3_000 };
 export const STEEL_HOLE_SPACING_MM: SteelRange = { min: 200, max: 2_500 };
+/** How tall a panel's frame stands, from its datasheet: its end clamps and their bolts (ours, confirm). */
+export const STEEL_PANEL_FRAME_MM: SteelRange = { min: 15, max: 80 };
+/** The frame height the question shows before an answer: 35 mm, a usual frame (ours, confirm). */
+export const STEEL_PANEL_FRAME_START_MM = 35;
 export const STEEL_WALK_HEIGHT_M: SteelRange = { min: 0, max: 8 };
 
 /** The longest panel side with its gap: a row's length and a rafter's are counted in it. */

@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelJoint } from '@heliogrid/domain';
+import type { CleatSide, SteelJoint } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { studioSteelRowActsWords } from './studio-steel-row-acts';
 import { STEEL_ROW_NUMBER } from './studio-steel-sizes';
@@ -67,6 +67,12 @@ const BOLT = {
   back: /*i18n*/ { id: 'Back to the joint’s bolts' },
   change: /*i18n*/ { id: 'Change {bolt}' },
 } as const;
+
+/** A bolt of a leg's cleat plate by its side: through the plate and the leg, or the plate and the rafter. */
+const SIDE: Readonly<Record<CleatSide, { id: string }>> = {
+  leg: /*i18n*/ { id: '{bolt}, through the plate and the leg' },
+  rafter: /*i18n*/ { id: '{bolt}, through the plate and the rafter' },
+};
 
 const FEET = {
   /** The sheet's name; its one branch keeps it apart from the length unit "Feet" (`studio-length.ts`). */
@@ -189,6 +195,9 @@ export function studioSteelRowsWords(t: T) {
       count: t(BOLT.count),
       back: t(BOLT.back),
       change: (bolt: string) => t(BOLT.change, { bolt }),
+      /** A bolt of leg to rafter by its side of the cleat plate; any other bolt by its name. */
+      named: (bolt: string, side: CleatSide | undefined): TranslatedText | string =>
+        side === undefined ? bolt : t(SIDE[side], { bolt }),
     },
     feet: {
       /** The sheet's title: "Feet", on *This foot* too, as *Legs* is on *This leg*. */

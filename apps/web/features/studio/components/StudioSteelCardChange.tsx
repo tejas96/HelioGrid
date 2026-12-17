@@ -86,7 +86,7 @@ export function ChangeSpan({
       units={units}
       typing={steelLengthTypingOf(units)}
       words={{ ...words, marks: words.steel.marks }}
-      now={{ metres: span.now, label: words.steel.card.change.now }}
+      ticks={[{ value: span.now, label: words.steel.card.change.now }]}
       onSet={moves.cardSpan}
       onAuto={() => moves.cardSpan(null)}
     />
@@ -138,9 +138,9 @@ export function StormSaid({
 }
 
 /**
- * What the card says while a part of it is not in: the company's frames not read, so only ready frames
- * show (*Try again*); the storm facts still read, not read or not known, so block feet start plain
- * (*Try again* where they were not read); a frame the maker could not make, so the yes waits (*Try again*).
+ * What the card says while a part of it is not in, each with its *Try again*: the company's frames not
+ * read, so only ready frames show; the storm facts not read, so block feet start plain; a frame the
+ * maker could not make, so the yes waits. Storm facts still read or not known join the foot's line.
  */
 export function CardSaid({
   card,
@@ -166,17 +166,15 @@ export function CardSaid({
           </Button>
         </div>
       ) : null}
-      {card.storm === null ? null : (
+      {card.storm?.kind === 'failed' ? (
         <div className="hg-steel-notes-row" role="status">
-          <ShellGlyph name={card.storm.kind === 'failed' ? 'cloud-off' : 'wind'} size="md" />
+          <ShellGlyph name="cloud-off" size="md" />
           <StormSaid storm={card.storm} words={words} />
-          {card.storm.kind === 'failed' ? (
-            <Button variant="ghost" size="sm" onClick={moves.weatherAgain}>
-              {words.retry}
-            </Button>
-          ) : null}
+          <Button variant="ghost" size="sm" onClick={moves.weatherAgain}>
+            {words.retry}
+          </Button>
         </div>
-      )}
+      ) : null}
       {card.yesState === 'failed' ? (
         <div className="hg-steel-notes-row hg-steel-asks" role="alert">
           <ShellGlyph name="alert-triangle" size="md" tone="current" />

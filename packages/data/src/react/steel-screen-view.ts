@@ -2,6 +2,7 @@ import type {
   CardFrame,
   RoofMaterial,
   SteelCardNote,
+  SteelNoteAnswer,
   SteelOwnSheet,
   StructureFoot,
 } from '@heliogrid/domain';
@@ -28,6 +29,11 @@ export type { SteelCardView, SteelShown, SteelStorm, SteelTile } from './steel-r
 export interface SteelBarView {
   /** The kind of frame most rows stand on, by its real legs (`frameNamedBy`); `others` counts the other kinds. */
   readonly frame: CardFrame | null;
+  /**
+   * Its rafters' section mark ("RHS") where a hand gave its legs another kind than the frame's own:
+   * "Slotted strut legs, RHS rafters"; `null`: the frame is all of one kind.
+   */
+  readonly rafters: string | null;
   /** The material of the roof most of its rows stand on: a rail frame is named by it. */
   readonly material: RoofMaterial;
   readonly size: SteelShown | null;
@@ -99,7 +105,7 @@ export type SteelFootHeld =
       readonly kind: 'notes';
       readonly notes: readonly SteelCardNote[];
       readonly keys: readonly string[];
-      readonly sets: readonly ('floor' | 'beams' | null)[];
+      readonly sets: readonly (SteelNoteAnswer | null)[];
       /** Their steel is worked out again (`SteelNotesShown`). */
       readonly coming: boolean;
     }

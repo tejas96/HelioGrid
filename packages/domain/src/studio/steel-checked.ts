@@ -96,6 +96,22 @@ export type SteelFault =
     }
   /** A hold the roof does not allow. */
   | { readonly kind: 'hold'; readonly row: number }
+  /** A table's bolted feet: anchors deeper in the slab than its share allows, the deepest and the most, mm. */
+  | {
+      readonly kind: 'anchor_deep';
+      readonly row: number;
+      readonly mm: number;
+      readonly mostMm: number;
+    }
+  /** A bolted foot's anchor nearer the slab's edge than the anchor's edge distance: the nearest, the least, mm. */
+  | {
+      readonly kind: 'anchor_edge';
+      readonly row: number;
+      readonly line: number;
+      readonly end: number;
+      readonly mm: number;
+      readonly leastMm: number;
+    }
   | SteelWalkFault;
 
 export type SteelFaultKind = SteelFault['kind'];

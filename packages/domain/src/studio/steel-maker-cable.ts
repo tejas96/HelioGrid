@@ -2,12 +2,12 @@ import { MM_PER_M } from '../format/measurement';
 import type { RoofMaterial } from './roof-material';
 import { placeOn, SPOT_HALF_M, type SteelNote, type SteelPieces, UP, type V3 } from './steel-maker';
 import { cross2, type Laid, linesLaid, plan } from './steel-maker-cable-lines';
+import { floorAt } from './steel-maker-floor';
 import { NOTHING, type TableMade } from './steel-maker-frame';
 import { footClearOf } from './steel-maker-hand';
 import {
   bandWideOf,
   clashAt,
-  floorAt,
   inRing,
   leadOf,
   type P2,

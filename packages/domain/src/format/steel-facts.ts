@@ -10,8 +10,12 @@
  */
 
 import type { PackLabel } from './languages';
+import type { SteelFixingFacts } from './steel-fixing-facts';
+import type { SteelJointFacts } from './steel-joint-facts';
 import type { WalkwayBuild, WalkwayRule } from './walkway-build';
 
+export type { SteelFixingFacts } from './steel-fixing-facts';
+export type { SteelJointFacts } from './steel-joint-facts';
 export type { WalkwayBuild, WalkwayRule } from './walkway-build';
 
 /** A section's shape. Read as an open name: a later maker may carry another. */
@@ -199,6 +203,8 @@ export const STEEL_FACT_GROUPS = [
   'soilKgM2Per10Cm',
   'rules',
   'tieFromWindMs',
+  'joints',
+  'fixingSizes',
 ] as const satisfies readonly (keyof SteelMarketFacts)[];
 export type SteelFactGroup = (typeof STEEL_FACT_GROUPS)[number];
 
@@ -240,6 +246,8 @@ export interface SteelMarketFacts {
   };
   readonly slots: SteelSlots;
   readonly bolts: Readonly<Record<SteelKeptJoint, SteelBoltStart>>;
+  /** How the bolted joints are made: edge distances, plate washers, sleeves, vent holes. */
+  readonly joints: SteelJointFacts;
   readonly torque: { readonly source: string; readonly rows: readonly SteelTorqueRow[] };
   readonly coat: SteelCoat;
   readonly zinc: { readonly um: number; readonly choicesUm: readonly number[] };
@@ -265,6 +273,8 @@ export interface SteelMarketFacts {
   };
   /** Each fixing of a rail's foot on a sloped roof, by its size; a rail maker's own screws win. */
   readonly fixings: Readonly<Record<SteelFixing, SteelFixingSize>>;
+  /** Anchors' edge distance, hanger bolts, clamps' bolts and the nylon washer near the sea. */
+  readonly fixingSizes: SteelFixingFacts;
   readonly sheetRail: {
     readonly shortMm: number;
     readonly sheetLeastMm: number;

@@ -29,7 +29,7 @@ export function StudioSteelNumber({
   units,
   typing,
   words,
-  now,
+  ticks,
   onSet,
   onAuto,
 }: {
@@ -40,8 +40,8 @@ export function StudioSteelNumber({
   words: Pick<StudioCanvasWords, 'slideIt' | 'typeIt'> & {
     readonly marks: Marks;
   };
-  /** Where the steel stands now, marked on the track with its word (`M18`). */
-  now?: { readonly metres: number; readonly label: TranslatedText };
+  /** Places marked on the track with their words: where the steel stands now (`M18`), a start value. */
+  ticks?: readonly { readonly value: number; readonly label: TranslatedText }[];
   onSet: (metres: number) => void;
   onAuto: () => void;
 }) {
@@ -126,9 +126,7 @@ export function StudioSteelNumber({
             format={text}
             words={sliderWords(t)}
             {...(slid === null ? {} : { focusRequest: slid })}
-            {...(now === undefined
-              ? {}
-              : { ticks: [{ value: now.metres, label: now.label }], nudge: 'step' as const })}
+            {...(ticks === undefined ? {} : { ticks, nudge: 'step' as const })}
             onInput={setHeld}
             onCommit={set}
             onEnd={() => setHeld(null)}

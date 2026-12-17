@@ -8,9 +8,11 @@ import {
   sideGuarded,
   type WalkDraft,
   type WalkId,
+  type WalkLeg,
   type WalkMadeName,
   type WalkSite,
   walkAlongOf,
+  walkCarriersOf,
   walkLengthOf,
   walkNearestOn,
   walkRailHeightOf,
@@ -34,8 +36,6 @@ const SURFACE_M: Readonly<Record<WalkDrawn['look'], number>> = {
 };
 /** A rail where the market names no height. */
 const RAIL_START_M = 1;
-/** A leg this near the walkway carries a bracket. */
-const LEG_NEAR_M = 0.6;
 
 const lookOf = (kind: string): WalkDrawn['look'] => {
   if (kind === 'path' || kind === 'pavers' || kind === 'pads' || kind === 'steps') return kind;
@@ -67,14 +67,11 @@ function postsOf(
     return { at, top: line[i]?.up ?? 0, floor: floor[i] ?? 0 };
   };
   if (walk.fix === 'legs') {
-    return f.site.legs
-      .filter((leg) => leg.on === walk.on)
-      .map((leg) => walkNearestOn(walk.line, leg.at))
-      .filter((near) => near.off <= walk.widthM.metres / 2 + LEG_NEAR_M)
-      .map((near) => {
-        const at = up(near.m);
-        return { at: { ...at.at, up: at.top }, downM: 0 };
-      });
+    return walkCarriersOf(walk, f.site.legs).map((i) => {
+      const near = walkNearestOn(walk.line, (f.site.legs[i] as WalkLeg).at);
+      const at = up(near.m);
+      return { at: { ...at.at, up: at.top }, downM: 0 };
+    });
   }
   const count = Math.ceil(long / f.facts.walkway.build.stringerSpanM);
   return Array.from({ length: count + 1 }, (_, i) => {
@@ -143,6 +140,8 @@ export function walksDrawnOf(
     readonly picked: WalkId | null;
     readonly shaping: SteelWalk | null;
     readonly draft: { readonly on: string; readonly points: readonly GroundPoint[] } | null;
+    /** Where *Split here* cuts the walkway being shaped. */
+    readonly cut: GroundPoint | null;
   },
 ): WalksDrawn {
   const walks = [
@@ -180,10 +179,12 @@ export function walksDrawnOf(
               join: true,
             })),
         ];
-  const draft = input.draft;
+  const { draft, cut } = input;
   return {
     walks,
     handles,
     draft: draft === null ? null : draft.points.map((at) => lift(draft.on, at, 0)),
+    cut:
+      shaping === null || cut === null ? null : lift(shaping.on, cut, shaping.heightM?.metres ?? 0),
   };
 }

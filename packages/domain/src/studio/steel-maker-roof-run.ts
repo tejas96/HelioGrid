@@ -8,7 +8,7 @@ import {
   type SteelPieces,
   type SteelTable,
 } from './steel-maker';
-import { jointClamp } from './steel-maker-bars';
+import { type ClampHold, jointClamp } from './steel-maker-bars';
 import {
   type P2,
   pitchOf,
@@ -18,6 +18,7 @@ import {
   tierLowOf,
 } from './steel-maker-input';
 import type { RoofSide, SideGrid } from './steel-maker-roof-site';
+import { BAR_PAST_M } from './steel-maker-run';
 
 /**
  * One stretch of a table lying on a sloped roof (`T-M05-005`), as its rails and short rails read it:
@@ -54,8 +55,8 @@ export interface RoofRun {
   /** The longest piece a bar gives (`barMostOf`), and the shortest any bar is cut to. */
   readonly barM: number;
   readonly least: number;
-  /** The bolts of the clamps, of a rail's joint plates and of a rail's cleat on the rail under it. */
-  readonly bolts: { readonly clamp: BoltKey; readonly join: BoltKey; readonly cleat: BoltKey };
+  /** The clamps (by the band's frame height), and the bolts of a rail's joint plates and of its cleat on the rail under it. */
+  readonly bolts: { readonly clamp: ClampHold; readonly join: BoltKey; readonly cleat: BoltKey };
   readonly foot: RoofFoot;
   /** The side's grid of the foot, where a person gave it: rafters or seams along, purlins up. */
   readonly grid: SideGrid | null;
@@ -63,6 +64,8 @@ export interface RoofRun {
   readonly ribs: SideGrid | null;
   /** How far a clamp may stand off the frame's clamp share where a panel names no clamp range, m. */
   readonly clampSlackM: number;
+  /** A clamp's bolt reaches this far past the panel's frame height, mm. */
+  readonly clampPastMm: number;
   /** The market's short rail across a sheet's ribs: its length and its screws. */
   readonly sheetRail: SteelMakerSite['sheetRail'];
   /** The side's outline seen from above, and what each of its edges is: no bar crosses a ridge, valley or hip. */
@@ -162,3 +165,25 @@ export function clampsUp(run: RoofRun, x: number, p = columnOf(run.band, x)) {
 /** Where a clamp stands from the joint's far side: in the gap between two panels, else at the one's edge. */
 export const clampIn = (l: boolean, r: boolean, gap: number): number =>
   l && r ? gap / 2 : l ? gap : 0;
+
+/**
+ * A rail along the row over rafters or seams may run on to the next one past its last load, so nothing
+ * it carries hangs past a support: where its supports are sought, one spacing past its loads on a grid,
+ * else its own ends (`near`).
+ */
+export function reachAlong(
+  run: RoofRun,
+  loads: readonly [number, number],
+  near: readonly [number, number],
+) {
+  const every = run.spacing.every;
+  const gridded = run.grid !== null && run.foot.grid !== 'purlins';
+  return gridded ? ([loads[0] - every, loads[1] + every] as const) : near;
+}
+
+/** A rail's ends: its own (`near`), or a bar's allowance past its outermost supports where they stand farther out. */
+export const endsPast = (near: readonly [number, number], at: readonly number[]) =>
+  [
+    Math.min(near[0], (at[0] ?? near[0]) - BAR_PAST_M),
+    Math.max(near[1], (at.at(-1) ?? near[1]) + BAR_PAST_M),
+  ] as const;

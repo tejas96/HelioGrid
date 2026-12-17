@@ -87,6 +87,13 @@ export interface WalkSite {
   readonly guards: readonly WalkGuard[];
 }
 
+/** A place a person stands: a walkway's middle line and half its width. */
+export interface WalkStand {
+  readonly on: string;
+  readonly line: readonly GroundPoint[];
+  readonly halfM: number;
+}
+
 /** A walkway this near a way up, or another walkway, reaches it. */
 export const WALK_MEETS_M = 1;
 

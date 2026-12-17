@@ -108,7 +108,7 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
     waiting.delete(id);
     kinds.delete(id);
   };
-  /** The worker broke (or a send could not be made): said once, every ask out answered failed. */
+  /** The worker broke: said once, every ask out answered failed. */
   const stop = (why: string, event?: unknown) => {
     const failed = [...waiting.keys()].map((id) => kinds.get(id));
     console.error('site reader lane stopped: its asks failed', { why, failed, event });
@@ -121,13 +121,22 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
     worker = null;
     held = null;
   };
+  /** The ask being worked out is answered: the next one waiting behind it goes. */
+  const next = (id: number) => {
+    if (id !== working) return;
+    working = null;
+    const queued = behind.shift();
+    if (queued !== undefined) post(queued);
+  };
   const post = (ask: Ask) => {
     try {
       send(ask);
     } catch (error) {
-      // A send that cannot be made (DataCloneError) never wedges the lane: it fails, and the next ask
-      // starts a new worker.
-      stop(`send ${ask.kind}`, error);
+      // A send that cannot be copied (DataCloneError) fails only its own ask: the worker, the asks out
+      // on it and the queue go on.
+      console.error('site reader: an ask could not be sent, it fails', { kind: ask.kind, error });
+      answer(ask.id, failedOf());
+      next(ask.id);
     }
   };
   const send = (ask: Ask) => {
@@ -159,10 +168,7 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
       }
       const { id, answer: value, failed } = told;
       answer(id, failed ? failedOf() : value);
-      if (id !== working) return;
-      working = null;
-      const queued = behind.shift();
-      if (queued !== undefined) post(queued);
+      next(id);
     };
     started.onerror = (event) => stop('error', event);
     started.onmessageerror = (event) => stop('message error', event);

@@ -128,6 +128,28 @@ export function panelClampSaid(
 }
 
 /**
+ * The height of the panels' frame, mm, as a person typed it from the datasheet: on each panel kind named,
+ * joined to its facts filled in. End clamps and their bolts are sized by it.
+ */
+export function panelFrameSaid(
+  document: StudioDocument,
+  kindIds: readonly string[],
+  frameMm: number,
+): StudioDocument {
+  const panels = panelsOf(document);
+  const kinds = panels.kinds.map((kind) =>
+    kindIds.includes(kind.id)
+      ? {
+          ...kind,
+          spec: { ...kind.spec, frameMm: Math.round(frameMm) },
+          filledIn: [...new Set([...kind.filledIn, 'frameMm' as const])],
+        }
+      : kind,
+  );
+  return { ...document, panels: { ...panels, kinds } };
+}
+
+/**
  * *Put a beam over it*: the two legs beside a leg that has no free place carry a beam
  * from one to the other over the thing. The row's lines are written down first, so the beam stays on
  * its legs whatever the row does later. The same design where there is nothing to do (the row gone, no

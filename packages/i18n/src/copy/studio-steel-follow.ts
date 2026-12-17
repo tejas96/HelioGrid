@@ -54,11 +54,9 @@ const ASK = {
     id: '{count, plural, one {Row {rows} has steel you changed. Delete it with its panels?} other {Rows {rows} have steel you changed. Delete them with their panels?}}',
   },
   roof: /*i18n*/ { id: 'Delete the roof and the steel you changed on it?' },
-  legsHere: /*i18n*/ {
-    id: '{count, plural, one {You changed # leg here by hand.} other {You changed # legs here by hand.}}',
-  },
-  legsUnder: /*i18n*/ {
-    id: '{count, plural, one {# leg you moved by hand stands there.} other {# legs you moved by hand stand there.}}',
+  /** The same sentence in the Panels step and the Structure step. */
+  legs: /*i18n*/ {
+    id: '{count, plural, one {You changed # leg there by hand.} other {You changed # legs there by hand.}}',
   },
   handOnly: /*i18n*/ { id: 'You changed the steel there by hand.' },
   keep: /*i18n*/ { id: 'Keep them: only what has no panel over it goes.' },
@@ -121,10 +119,7 @@ function askTitle(t: T, lost: SteelLost, structure: boolean): TranslatedText {
 
 /** The question's lines: what a hand made there, what each answer keeps, and what × does. */
 function askLines(t: T, lost: SteelLost, structure: boolean): TranslatedText[] {
-  const hand =
-    lost.legs === 0
-      ? t(ASK.handOnly)
-      : t(structure ? ASK.legsHere : ASK.legsUnder, { count: lost.legs });
+  const hand = lost.legs === 0 ? t(ASK.handOnly) : t(ASK.legs, { count: lost.legs });
   if (lost.why !== 'changed') return [hand, t(ASK.goneBack)];
   const after = structure
     ? lost.others > 0

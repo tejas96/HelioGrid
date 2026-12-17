@@ -11,7 +11,11 @@ import { SheetChoice, type SheetStudio, StudioSteelSheetFrame } from './StudioSt
 export const boltName = (bolt: Pick<SteelBolt, 'd' | 'long'>): string =>
   `M${bolt.d} × ${bolt.long}`;
 
-/** One bolt open (`M20`): its thickness, its length — none too short for what it goes through — and how many. */
+/**
+ * One bolt open (`M20`): its thickness, its length — none too short for what it goes through — and how
+ * many. A bolt of a leg's cleat plate is open by its side: a length chosen there is that side's alone,
+ * the other side's length stays as it was.
+ */
 function BoltOpen({
   open,
   studio,
@@ -24,10 +28,19 @@ function BoltOpen({
   const format = useFormat();
   const own = words.steel.rows.bolt;
   const { moves } = studio.steel.hand;
-  const { bolt, joint } = open;
+  const { bolt, joint, side, stored } = open;
   const editable = studio.editing.kind === 'editor';
-  const set = (next: Partial<Pick<SteelBolt, 'd' | 'long' | 'n'>>) =>
-    moves.bolt(joint, { d: bolt.d, long: bolt.long, n: bolt.n, ...next });
+  const set = (next: Partial<Pick<SteelBolt, 'd' | 'long' | 'n'>>) => {
+    const { long = side === 'rafter' ? stored.long : bolt.long, ...size } = next;
+    const rafterLong = side === 'rafter' ? (next.long ?? stored.rafterLong) : stored.rafterLong;
+    moves.bolt(joint, {
+      d: bolt.d,
+      n: bolt.n,
+      ...size,
+      long,
+      ...(rafterLong === undefined ? {} : { rafterLong }),
+    });
+  };
   return (
     <>
       <div className="hg-steel-hand-field">
@@ -105,7 +118,7 @@ export function StudioSteelSheetJoint({
       <StudioSteelSheetFrame
         name="bolt"
         title={own.joint(open.joint)}
-        sub={boltName(open.bolt)}
+        sub={own.named(boltName(open.bolt), open.side)}
         scope={joint.scope}
         part={words.steel.rows.scope.joint}
         back={{ label: own.back, onPress: () => moves.openBolt(null) }}
@@ -126,14 +139,14 @@ export function StudioSteelSheetJoint({
       <div className="hg-steel-hand-list">
         {joint.bolts.map((line) => (
           <Pressable
-            key={line.joint}
+            key={`${line.joint}|${line.side ?? ''}`}
             className="hg-steel-more-item"
-            accessibilityLabel={own.change(boltName(line.bolt))}
-            onPress={() => moves.openBolt(line.joint)}
+            accessibilityLabel={own.change(own.named(boltName(line.bolt), line.side))}
+            onPress={() => moves.openBolt(line.joint, line.side)}
           >
             <ShellGlyph name="nut" size="md" tone="current" />
             <span className="hg-steel-more-said">
-              <b>{boltName(line.bolt)}</b>
+              <b>{own.named(boltName(line.bolt), line.side)}</b>
               <span>{`${own.line(line.joint, line.bolt.n)} · ${own.finish(line.bolt.finish)}`}</span>
             </span>
             <ShellGlyph name="chevron-right" size="md" tone="current" />

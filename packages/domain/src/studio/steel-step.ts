@@ -27,10 +27,22 @@ import {
 export * from './steel-answers';
 export * from './steel-ask-starts';
 export * from './steel-away';
+export {
+  type BoltPath,
+  type BoltPly,
+  boltLongsFor,
+  cleatPathsOf,
+  flatPly,
+  type JointParts,
+  jointPathOf,
+  plyOf,
+  type SteelPlateMm,
+} from './steel-bolt-fit';
 export * from './steel-build';
 export * from './steel-by-engineer';
 export * from './steel-card';
 export type * from './steel-checked';
+export * from './steel-code-sizes';
 export * from './steel-draw';
 export * from './steel-edit-leg-sizes';
 export * from './steel-edit-legs';

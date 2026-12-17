@@ -23,7 +23,7 @@ import { steelStormMissingOf, steelTiedOf } from './steel-tied';
 import type { PanelGround } from './use-panel-design';
 import { useSiteWeather } from './use-site-weather';
 import { useSteelAround } from './use-steel-around';
-import { heatCOf } from './use-steel-rows';
+import { heatCOf, seaKmOf } from './use-steel-rows';
 import { useSteelStep } from './use-steel-step';
 import type { StepsInHand } from './use-step-in-hand';
 import { useStudioWeather } from './use-studio-weather';
@@ -86,6 +86,7 @@ export function useStudioSteel(input: {
     tied,
     storm,
     heat,
+    seaKm: seaKmOf(weatherNow),
   });
   const weather = useStudioWeather({
     site,
@@ -108,8 +109,15 @@ export function useStudioSteel(input: {
     ...{ formats: input.formats, scene: input.scene, facts: input.facts },
     commit: panelsCommitOf(input, 'steel'),
   });
+  // The way back asks the weather first: Esc on All facts goes back to its chips, not out of the weather.
+  const stepMoves = steel.screen.moves;
+  const weatherBack = weather.back;
+  const moves = useMemo(
+    () => ({ ...stepMoves, back: () => weatherBack() || stepMoves.back() }),
+    [stepMoves, weatherBack],
+  );
   const screen = useMemo((): SteelScreen => {
-    const all = { ...steel.screen, weather: weather.screen, ...around.screen };
+    const all = { ...steel.screen, moves, weather: weather.screen, ...around.screen };
     const held = steelFootHeldOf(all);
     const footOpen = footHolds(held);
     return {
@@ -121,7 +129,7 @@ export function useStudioSteel(input: {
       // The rows that changed while the step was away count on the amber dot too.
       toCheck: steel.screen.toCheck + around.screen.follow.count,
     };
-  }, [steel.screen, weather.screen, around.screen]);
+  }, [steel.screen, moves, weather.screen, around.screen]);
   const marked = useSteelMarked(screen, steel.own.answer, steel.drawn.made);
   const drawn = useMemo(
     () => ({ ...steel.drawn, weather: weather.drawn, lit: around.lit, marked }),

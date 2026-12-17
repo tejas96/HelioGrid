@@ -1,14 +1,14 @@
 import { MM_PER_M } from '../format/measurement';
 import type { SteelBolt, SteelFrame, SteelJoint } from './steel';
 import { cutMmOf, type SteelCutPlan } from './steel-cuts';
-import { jointBolts } from './steel-list-bolts';
-import { feetOf, type SteelCivil, type Tally, tally } from './steel-list-feet';
+import { steelVentsOf } from './steel-holes';
+import { type JointTallies, jointBolts, jointsListed } from './steel-list-bolts';
+import { feetOf, type SteelCivil, tally } from './steel-list-feet';
 import { fixingsOf, type SteelFixings } from './steel-list-fixings';
+import { barKg, spotKg } from './steel-list-kg';
 import {
   barKindOf,
   barSizeKey,
-  footAt,
-  plateAt,
   type SizeKey,
   SPOT_LENGTHS,
   SPOT_MARKS,
@@ -17,19 +17,14 @@ import {
   type SteelRowMade,
   type SteelSpotKind,
   sizeAt,
-  spotCodeOf,
-  spotFootKey,
   spotKindOf,
-  spotPlateKey,
-  spotSizeKey,
 } from './steel-maker';
-import { LIP_PLATE_MM } from './steel-maker-braces';
-import { askFor, bandWideOf, type SteelMakerSite, type SteelRowAsk } from './steel-maker-input';
-import { CLEAT_M, JOIN_PLATE_M } from './steel-maker-joins';
+import { bandWideOf, type SteelMakerSite, type SteelRowAsk } from './steel-maker-input';
 import { makerPartsOf, type SteelKit, steelKitsOf } from './steel-maker-kits';
 import { STEEL_BAR_KINDS, type SteelBarKind } from './steel-parts';
 
 export type { SteelCivil } from './steel-list-feet';
+export { barKg, spotKg } from './steel-list-kg';
 
 /**
  * What to buy for the steel (`T-M05-005`): every part by its section and length, every bolt by its
@@ -38,35 +33,9 @@ export type { SteelCivil } from './steel-list-feet';
  * whole bars, what the yard sells. No money: the device computes none.
  */
 
-/** Steel weighs this much a cubic metre: a plate's kilos from its sides. */
-const STEEL_KG_M3 = 7_850;
 /** A cable clip each metre of a band of panels; two screws hold the shield at each line: ours, confirm. */
 const CLIP_EVERY_M = 1;
 const SHIELD_SCREWS_A_LINE = 2;
-
-const PLATE = spotCodeOf('plate');
-const CLEAT = spotCodeOf('cleat');
-const SPLICE = spotCodeOf('splice');
-const LIP = spotCodeOf('lip_plate');
-const LEG_CLEAT = spotCodeOf('leg_cleat');
-const plateKg = (mm: readonly number[]) =>
-  (((mm[0] ?? 0) * (mm[1] ?? 0) * (mm[2] ?? 0)) / MM_PER_M ** 3) * STEEL_KG_M3;
-
-/** The kilos of a small part, by its kind and key; 0 for what has no steel of its own here. */
-export function spotKg(made: SteelMade, i: number): number {
-  const kind = made.spots.kind[i] as number;
-  if (kind === PLATE) return plateKg(footAt(made, spotFootKey(made.spots, i))?.plateMm ?? []);
-  if (kind === LIP) return plateKg(LIP_PLATE_MM);
-  if (kind === LEG_CLEAT) return plateKg(plateAt(made, spotPlateKey(made.spots, i)) ?? []);
-  const kgM = sizeAt(made, spotSizeKey(made.spots, i))?.kgM ?? 0;
-  if (kind === CLEAT) return kgM * CLEAT_M;
-  if (kind === SPLICE) return kgM * JOIN_PLATE_M;
-  return 0;
-}
-
-/** A bar's kilos: its length at its section's weight a metre, from the table. */
-export const barKg = (made: SteelMade, i: number): number =>
-  (made.bars.long[i] as number) * (sizeAt(made, barSizeKey(made.bars, i))?.kgM ?? 0);
 
 /** One section: metres, kilos, pieces, and the whole bars its cut plans buy with their kilos. */
 export interface SteelListSection {
@@ -90,9 +59,32 @@ export interface SteelList {
   readonly sections: readonly SteelListSection[];
   /** Pieces longer than a stock bar gives: each bought on its own, at its length (the checker names them). */
   readonly over: readonly { readonly size: SizeKey; readonly mm: number; readonly n: number }[];
+  /** Each bolt by its joint, size, length and finish; `sleeved`: through a closed tube, a crush sleeve on it. */
   readonly bolts: readonly {
     readonly bolt: SteelBolt;
     readonly joint: SteelJoint;
+    readonly sleeved: boolean;
+    readonly n: number;
+  }[];
+  /** Tube legs welded to their base plates: the vent and drain hole each takes before the zinc, mm. */
+  readonly vents: readonly { readonly mm: number; readonly legs: number }[];
+  /**
+   * Crush sleeves, each round a bolt of size `d`, as long as the inside of the tube it stands in, mm:
+   * a steel tube, its bore the bolt's hole and its outside.
+   */
+  readonly sleeves: readonly {
+    readonly joint: SteelJoint;
+    readonly d: number;
+    readonly mm: number;
+    readonly boreMm: number;
+    readonly outMm: number;
+    readonly n: number;
+  }[];
+  /** Square plate washers, side and thickness in mm: under a nut on a slot, over a cast J-bolt's hole. */
+  readonly washers: readonly {
+    readonly joint: SteelJoint;
+    readonly d: number;
+    readonly mm: readonly [number, number];
     readonly n: number;
   }[];
   /** Base plates by their sides, and whether they sit on J-bolts cast in a block or on anchors in the slab. */
@@ -142,7 +134,6 @@ export interface SteelList {
   };
 }
 
-type Bolts = Tally<{ bolt: SteelBolt; joint: SteelJoint }>;
 /** More than there are kinds of bar, and longer than any piece with a section, mm: a piece's key is one number. */
 const KINDS = 64;
 const PIECE_MM_MOST = 100_000;
@@ -198,12 +189,7 @@ function barsOf(made: SteelMade) {
 }
 
 /** Each table's parts by kind, and the bolts its joints take. */
-function rowsCounted(
-  made: SteelMade,
-  frames: readonly SteelFrame[],
-  asks: readonly SteelRowAsk[],
-  bolts: Bolts,
-) {
+function rowsCounted(made: SteelMade, frames: readonly SteelFrame[], tallies: JointTallies) {
   const count: Partial<Record<SteelBarKind | SteelSpotKind, number>> = {};
   const metres: Partial<Record<SteelSpotKind, number>> = {};
   let shieldLines = 0;
@@ -216,7 +202,7 @@ function rowsCounted(
     }
     if (has('shield') > 0) shieldLines += row.lines.length;
     const frame = frames.find((one) => one.id === row.frame);
-    if (frame !== undefined) jointBolts(made, row, { frame, ask: askFor(asks, row) }, bolts);
+    if (frame !== undefined) jointBolts(made, row, { frame }, tallies);
   }
   return { count, metres, shieldLines };
 }
@@ -253,10 +239,11 @@ export function steelListOf(
   asks: readonly SteelRowAsk[],
   site: SteelMakerSite,
 ): SteelList {
-  const bolts: Bolts = tally();
-  const { count, metres, shieldLines } = rowsCounted(made, frames, asks, bolts);
+  const tallies: JointTallies = { bolts: tally(), sleeves: tally(), washers: tally() };
+  const { count, metres, shieldLines } = rowsCounted(made, frames, tallies);
   const bars = barsOf(made);
   const feet = feetOf(made);
+  const jointLines = jointsListed(tallies, site.joints);
   const { buy, over } = buyOf(made, cuts);
   const sections = [...bars.sections].map(([size, one]) => ({
     size,
@@ -271,7 +258,8 @@ export function steelListOf(
     pieces: bars.pieces,
     sections,
     over,
-    bolts: bolts.list(),
+    ...jointLines,
+    vents: steelVentsOf(made, site.joints),
     ...feet,
     castPlates: feet.anchors.some((one) => one.cast) ? 1 : 0,
     fixings: fixingsOf(made, asks, site),

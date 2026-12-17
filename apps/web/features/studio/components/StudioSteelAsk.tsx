@@ -1,8 +1,21 @@
 'use client';
-import { CABLE_ANCHORS, type ReadyAsk, ROOF_MATERIALS, TAKES_WEIGHTS } from '@heliogrid/domain';
+import {
+  CABLE_ANCHORS,
+  type ReadyAsk,
+  ROOF_MATERIALS,
+  STEEL_PANEL_FRAME_START_MM,
+  TAKES_WEIGHTS,
+} from '@heliogrid/domain';
 import { Button, IconButton, Input, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type ReactNode, type Ref, useState } from 'react';
-import { type AskFacts, Beams, Choice, ClampRange, Layers } from './StudioSteelAskParts';
+import {
+  type AskFacts,
+  Beams,
+  Choice,
+  ClampRange,
+  FrameHeight,
+  Layers,
+} from './StudioSteelAskParts';
 import { Purlins, Rafters, Ribs } from './StudioSteelAskSheet';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 
@@ -34,6 +47,8 @@ function Body(facts: AskFacts & { lab: string; onLab: (n: string) => void }) {
       return <Beams {...facts} />;
     case 'clamp_range':
       return <ClampRange {...facts} />;
+    case 'frame_mm':
+      return <FrameHeight {...facts} />;
     case 'takes_weights':
       return (
         <>
@@ -88,8 +103,9 @@ function Body(facts: AskFacts & { lab: string; onLab: (n: string) => void }) {
 /**
  * A question of the card (`T-M05-005`, `R02`, `R03`, `R09`, `R12`, `R15`, `R24`): its title, its own
  * numbers or choices, and at its foot *Undo* and *Done*. Each number released is one change, said of
- * every roof of its kind; *Done* also says a ribs number shown and not answered yet, as it stands; ×
- * means not now. The beams, a lab paper and what a roof is like are said with their own button.
+ * every roof of its kind; *Done* also says a ribs number or a frame height shown and not answered yet,
+ * as it stands; × means not now. The beams, a lab paper and what a roof is like are said with their own
+ * button.
  */
 export function StudioSteelAsk({
   ask,
@@ -119,6 +135,8 @@ export function StudioSteelAsk({
   // kept with this one tap, never a nudge of its slider (`R15`, `R19`).
   const done = () => {
     if (ask.shown !== null) moves.answer(ask.shown);
+    // The frame height shown and not said yet is kept as it stands, as a ribs number is.
+    if (ask.ask === 'frame_mm' && ask.frameMm === null) moves.frameMm(STEEL_PANEL_FRAME_START_MM);
     onClose();
   };
   let act: ReactNode = (

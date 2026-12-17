@@ -52,10 +52,10 @@ const SAID = {
 
 /** Why a tap kept nothing: said on the foot until the next tap. */
 const REFUSED = {
-  beams: /*i18n*/ { id: 'Not kept: too near or too far from the first beam' },
-  ribs: /*i18n*/ { id: 'Not kept: too near or too far from the first rib' },
+  beams: /*i18n*/ { id: 'Not kept: too near or too far from the first beam.' },
+  ribs: /*i18n*/ { id: 'Not kept: too near or too far from the first rib.' },
   most: /*i18n*/ {
-    id: '{count, plural, one {Not kept: a roof keeps at most # of these} other {Not kept: a roof keeps at most # of these}}',
+    id: '{count, plural, one {Not kept: a roof keeps at most # of these.} other {Not kept: a roof keeps at most # of these.}}',
   },
 } as const;
 

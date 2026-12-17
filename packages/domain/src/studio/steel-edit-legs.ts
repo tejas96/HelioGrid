@@ -141,26 +141,34 @@ export function steelLineAdded(
   copyOf: number | null = null,
 ): StudioDocument | null {
   let full = false;
-  const next = linesChanged(document, laid, (hand) => {
-    const at = toMm(atM);
-    if (
-      !lineFreeAt(
-        hand.lines.map((one) => one.at),
-        at,
+  const refused = () => {
+    full = true;
+  };
+  const next = linesChanged(
+    document,
+    laid,
+    (hand) => {
+      const at = toMm(atM);
+      if (
+        !lineFreeAt(
+          hand.lines.map((one) => one.at),
+          at,
+        )
       )
-    )
-      return null;
-    const id = hand.lines.length >= STEEL_LINES_MAX ? null : idsFrom(hand)();
-    if (id === null) {
-      full = true;
-      return null;
-    }
-    const from = copyOf === null ? undefined : lineIn(hand, laid, copyOf);
-    const { id: _id, at: _at, ...slides } = from ?? { id, at };
-    const line: SteelLine = { ...slides, id, at, hand: true };
-    const kept = from === undefined ? hand : withCopies(hand, from.id, id);
-    return { ...kept, lines: linesSorted([...hand.lines, line]), last: id };
-  });
+        return null;
+      const id = hand.lines.length >= STEEL_LINES_MAX ? null : idsFrom(hand)();
+      if (id === null) {
+        full = true;
+        return null;
+      }
+      const from = copyOf === null ? undefined : lineIn(hand, laid, copyOf);
+      const { id: _id, at: _at, ...slides } = from ?? { id, at };
+      const line: SteelLine = { ...slides, id, at, hand: true };
+      const kept = from === undefined ? hand : withCopies(hand, from.id, id);
+      return { ...kept, lines: linesSorted([...hand.lines, line]), last: id };
+    },
+    refused,
+  );
   return full ? null : next;
 }
 

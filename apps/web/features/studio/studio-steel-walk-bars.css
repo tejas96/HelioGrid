@@ -148,7 +148,8 @@
 }
 
 .hg-walks-join,
-.hg-walks-dot {
+.hg-walks-dot,
+.hg-walks-cut {
   position: absolute;
   border-radius: var(--r-pill);
   translate: -50% -50%;
@@ -176,6 +177,16 @@
   block-size: var(--sp-3);
   background: var(--accent);
   box-shadow: 0 0 0 var(--sp-0-5) var(--panel);
+}
+
+/* Where *Split here* cuts: larger than a drawn point, ringed so it reads on the grating and the floor. */
+.hg-walks-cut {
+  inline-size: var(--sp-4);
+  block-size: var(--sp-4);
+  background: var(--accent);
+  box-shadow:
+    0 0 0 var(--sp-0-5) var(--panel),
+    var(--e1);
 }
 
 @media (prefers-reduced-motion: no-preference) {

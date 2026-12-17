@@ -222,9 +222,11 @@ function rainSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   if (!('mm' in value)) {
     return plain(rain.noStation(km(say, value.withinKm)), { lines: [hourLine], said });
   }
-  const { litres, roofs, drains, tapDrains, refused } = screen.rain;
-  // A tap that set no drain says why in the place of how to set one, as the floor's own taps do.
-  const tapLine = refused === null ? rain.tap(drains) : rain.refused(refused);
+  const { litres, roofs, drains, tapDrains, most, refused } = screen.rain;
+  // A tap that set no drain says why in the place of how to set one, as the floor's own taps do; with
+  // every slab full, no tap is asked for.
+  const tapLine =
+    refused !== null ? rain.refused(refused) : most !== null ? rain.full(most) : rain.tap(drains);
   const lines = [
     ...(litres === null ? [] : [rain.litres(roofs, say.format.number(litres))]),
     ...(drains > 0 ? [rain.drains(drains)] : []),

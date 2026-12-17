@@ -1,13 +1,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type {
-  WalkFix,
-  WalkKindName,
-  WalkMadeName,
-  WalkMisfit,
-  WalkSide,
-  WalkWhere,
-} from '@heliogrid/domain';
+import type { WalkFix, WalkKindName, WalkMadeName, WalkMisfit, WalkWhere } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { studioSteelWalkShapeWords } from './studio-steel-walk-shape';
 
 type T = Translator['t'];
 
@@ -18,7 +12,7 @@ type T = Translator['t'];
  */
 
 const KIND: Readonly<Record<WalkKindName, { id: string }>> = {
-  path: /*i18n*/ { id: 'Free path' },
+  path: /*i18n*/ { id: 'On the floor' },
   pavers: /*i18n*/ { id: 'Pavers' },
   sheet: /*i18n*/ { id: 'On the sheet' },
   seam: /*i18n*/ { id: 'On the seams' },
@@ -29,6 +23,13 @@ const KIND: Readonly<Record<WalkKindName, { id: string }>> = {
   raised: /*i18n*/ { id: 'Raised grating' },
   under: /*i18n*/ { id: 'Inspection, under the frame' },
 };
+
+/** A path on the floor, named by what is built on it. */
+const SAID = {
+  path: /*i18n*/ { id: 'Free path' },
+  path_rails: /*i18n*/ { id: 'Path with hand rails' },
+  path_lifeline: /*i18n*/ { id: 'Path with a lifeline' },
+} as const;
 
 const MISFIT: Readonly<Record<WalkMisfit, { id: string }>> = {
   floor: /*i18n*/ { id: 'Needs a concrete floor' },
@@ -106,7 +107,7 @@ const ONE = {
   right: /*i18n*/ { id: 'Right edge' },
   noRail: /*i18n*/ { id: 'No rail' },
   rail: /*i18n*/ { id: 'Rail' },
-  toe: /*i18n*/ { id: 'Rail and toe board' },
+  toe: /*i18n*/ { id: 'Toe board' },
   lifeline: /*i18n*/ { id: 'Lifeline' },
   guarded: /*i18n*/ { id: "The Panels step's rail stands on this side" },
   ends: /*i18n*/ { id: 'Its ends' },
@@ -131,57 +132,15 @@ const ONE = {
   counted: /*i18n*/ { id: '{metres}, {kg} of grating, rails and stringers counted' },
   countedLaid: /*i18n*/ { id: '{metres}, {kg} counted' },
   nothing: /*i18n*/ { id: '{metres}, nothing to build' },
+  railed: /*i18n*/ {
+    id: '{metres}: hand rail {sides, select, both {both sides} one {on one side} other {at its ends}}{toe, select, both {, toe boards both sides} one {, a toe board on one side} other {}}, {posts, plural, one {# post} other {# posts}}, {kg}',
+  },
+  lined: /*i18n*/ { id: '{metres}: a lifeline along it' },
   onLegs: /*i18n*/ {
     id: '{count, plural, one {On # leg: {kg} on it} other {On # legs: {kg} on each}}',
   },
   path: /*i18n*/ { id: 'Change its path' },
   remove: /*i18n*/ { id: 'Delete' },
-} as const;
-
-const SIDE: Readonly<Record<WalkSide, { id: string }>> = {
-  left: /*i18n*/ { id: 'left side' },
-  right: /*i18n*/ { id: 'right side' },
-  start: /*i18n*/ { id: 'first end' },
-  end: /*i18n*/ { id: 'last end' },
-};
-
-const FAULT = {
-  railRoof: /*i18n*/ {
-    id: 'No rail on the {side}. A fall of {fall} to the roof here. {clause} asks a rail from {from}.',
-  },
-  railGround: /*i18n*/ {
-    id: 'No rail on the {side}. A fall of {fall} to the ground here. {clause} asks a rail from {from}.',
-  },
-  railEdge: /*i18n*/ {
-    id: 'No rail on the {side}, near an edge with a fall of {fall}. {clause} asks one there.',
-  },
-  noRule: /*i18n*/ { id: "A fall of {fall} here. Check your country's rule." },
-  fragile: /*i18n*/ {
-    id: 'Within {keep} of a fragile sheet: only a staging over the purlins stands here.',
-  },
-  underGlass: /*i18n*/ {
-    id: 'Under the panels of row {row}: a raised walkway stands outside their edge.',
-  },
-  headRoom: /*i18n*/ { id: 'Only {head} head room: {least} asked.' },
-  span: /*i18n*/ { id: 'The stringers span {span}: {most} at most. Give it its own posts.' },
-  noWayUp: /*i18n*/ { id: 'No way up reaches it.' },
-  loose: /*i18n*/ {
-    id: 'Loose pads in the windy edge strip: only welded, taped or bonded pads stand there.',
-  },
-} as const;
-
-const SHAPE = {
-  corners: /*i18n*/ { id: '{count, plural, one {# point} other {# points}}, {length}' },
-  joins: /*i18n*/ { id: 'Joins walkway {n} at T' },
-  add: /*i18n*/ { id: 'Add corner' },
-  split: /*i18n*/ { id: 'Split here' },
-  joinedBy: /*i18n*/ { id: 'Joined by' },
-  step: /*i18n*/ { id: 'A step' },
-  stairs: /*i18n*/ { id: 'Stairs' },
-  ladder: /*i18n*/ { id: 'A ladder' },
-  bridge: /*i18n*/ { id: 'A bridge' },
-  point: /*i18n*/ { id: 'Point {n}: pull it' },
-  join: /*i18n*/ { id: 'Joins another walkway here' },
 } as const;
 
 /** The words of a place with no row in them, by why a walkway runs there. */
@@ -204,9 +163,19 @@ function whereOf(t: T, named: TranslatedText, where: WalkWhere): TranslatedText 
     : t(ONE.whereTwo, { kind: named, a, b });
 }
 
+/** What a path on the floor builds, as its foot names it: its own rails and their posts, a lifeline. */
+export interface WalkBuiltSaid {
+  readonly rails: 'both' | 'one' | 'ends' | null;
+  readonly toe: 'both' | 'one' | null;
+  readonly posts: number;
+  readonly lifeline: boolean;
+}
+
 /** One walkway's words, joined into the walkways' own. */
 export function studioSteelWalkOneWords(t: T) {
   const kind = (name: WalkKindName) => t(KIND[name] ?? KIND.path);
+  const saidAs = (name: WalkKindName | keyof typeof SAID) =>
+    name in SAID ? t(SAID[name as keyof typeof SAID]) : kind(name as WalkKindName);
   const made = (name: WalkMadeName | 'own') =>
     name === 'own' ? t(ONE.own) : t(MADE[name] ?? MADE.frp);
   return {
@@ -219,7 +188,9 @@ export function studioSteelWalkOneWords(t: T) {
       t(WHAT[name] ?? WHAT.path, values),
     one: {
       title: (n: number) => t(ONE.title, { n }),
-      where: (name: WalkKindName, where: WalkWhere) => whereOf(t, kind(name), where),
+      /** Where it runs, after what it is: a path on the floor by what is built on it. */
+      where: (name: WalkKindName | keyof typeof SAID, where: WalkWhere) =>
+        whereOf(t, saidAs(name), where),
       kind: t(ONE.kind),
       otherKinds: t(ONE.otherKinds),
       made: t(ONE.made),
@@ -263,42 +234,14 @@ export function studioSteelWalkOneWords(t: T) {
         if (kg === null) return t(ONE.nothing, { metres });
         return t(grating ? ONE.counted : ONE.countedLaid, { metres, kg });
       },
+      /** A path on the floor's foot: its own rails and their posts, or the lifeline along it. */
+      built: (metres: string, built: WalkBuiltSaid, kg: string): TranslatedText => {
+        if (built.rails === null) return t(ONE.lined, { metres });
+        const toe = built.toe ?? 'none';
+        return t(ONE.railed, { metres, sides: built.rails, toe, posts: built.posts, kg });
+      },
       onLegs: (count: number, kg: string) => t(ONE.onLegs, { count, kg }),
     },
-    fault: {
-      rail: (
-        side: WalkSide,
-        fall: string,
-        toGround: boolean,
-        clause: string,
-        from: string | null,
-      ): TranslatedText => {
-        const at = t(SIDE[side]);
-        if (from === null) return t(FAULT.railEdge, { side: at, fall, clause });
-        return t(toGround ? FAULT.railGround : FAULT.railRoof, { side: at, fall, clause, from });
-      },
-      noRule: (fall: string) => t(FAULT.noRule, { fall }),
-      fragile: (keep: string) => t(FAULT.fragile, { keep }),
-      underGlass: (row: number) => t(FAULT.underGlass, { row }),
-      headRoom: (head: string, least: string) => t(FAULT.headRoom, { head, least }),
-      span: (span: string, most: string) => t(FAULT.span, { span, most }),
-      noWayUp: t(FAULT.noWayUp),
-      loose: t(FAULT.loose),
-    },
-    shape: {
-      corners: (count: number, length: string) => t(SHAPE.corners, { count, length }),
-      joins: (n: number) => t(SHAPE.joins, { n }),
-      add: t(SHAPE.add),
-      split: t(SHAPE.split),
-      joinedBy: t(SHAPE.joinedBy),
-      pieces: {
-        step: t(SHAPE.step),
-        stairs: t(SHAPE.stairs),
-        ladder: t(SHAPE.ladder),
-        bridge: t(SHAPE.bridge),
-      },
-      point: (n: number) => t(SHAPE.point, { n }),
-      join: t(SHAPE.join),
-    },
+    ...studioSteelWalkShapeWords(t),
   };
 }

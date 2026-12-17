@@ -47,7 +47,7 @@ function Fact({ fact, words }: { fact: FactRow; words: StudioWeatherWords }) {
 /**
  * All the facts of the place in one list (`W08`), each with its number, its source and its day, and the
  * questions the weather asks — a factory near the house, the land round it — kept for the engineer's
- * list, which *Engineer's list* at its foot opens. × closes the weather, in the same corner as the chips' ×. On a
+ * list, which *Engineer's list* at its foot opens. × goes back to the chips, in the same corner as the chips' ×. On a
  * phone the step's Undo stands first at its foot, as it does in the bar it stands in place of. An ask
  * again that failed stands first, with *Try again*; the facts it did not bring read as not read yet.
  */
@@ -88,7 +88,7 @@ export function StudioWeatherFacts({
             <span className="hg-panels-title">{words.all.title}</span>
             <span className="hg-panels-line">{words.all.sub(format.date(asOf))}</span>
           </span>
-          <IconButton label={words.close} variant="ghost" onClick={moves.close}>
+          <IconButton label={words.closeFacts} variant="ghost" onClick={moves.close}>
             <ShellGlyph name="close" size="md" />
           </IconButton>
         </div>

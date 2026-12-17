@@ -1,5 +1,6 @@
 import type {
   BoltSize,
+  CleatSide,
   FootKind,
   GroundBox,
   GroundPoint,
@@ -70,13 +71,18 @@ export interface SteelRowSheetView {
 /** A bolt of a joint: what it joins, and the bolt as it stands there. */
 export interface SteelBoltLine {
   readonly joint: SteelJoint;
+  /** As the maker fastened it there. */
   readonly bolt: SteelBolt;
+  /** Leg to rafter: its side of the cleat plate, through the leg or through the rafter. */
+  readonly side?: CleatSide;
 }
 
-/** One bolt open to change: the sizes and lengths it is offered in, and how many. */
-export interface SteelBoltOpen {
-  readonly joint: SteelJoint;
-  readonly bolt: SteelBolt;
+/**
+ * One bolt open to change: the sizes and lengths it is offered in, and how many; `stored`, the bolt a
+ * choice starts from at its place (a person's, else the frame's), whose other side's length stays.
+ */
+export interface SteelBoltOpen extends SteelBoltLine {
+  readonly stored: SteelBolt;
   readonly sizes: readonly BoltSize[];
   readonly longs: readonly number[];
   readonly most: number;
@@ -262,6 +268,11 @@ export interface SteelInHand {
   readonly lit: SteelLit;
   /** Kept in view by the smallest move as the room round it changes; `null`: the view stays the person's. */
   readonly near: SteelLit | null;
+  /**
+   * What `near` is, by the pick or the row itself: a steel made again (a number typed) may shift its
+   * bars' places but never this, so the camera is asked once per thing in hand.
+   */
+  readonly nearKey: string | null;
 }
 
 /** The changes by hand of rows, joints and feet, as the step shows them. */

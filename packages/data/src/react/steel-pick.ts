@@ -71,15 +71,15 @@ export function steelPartAt(made: SteelPartsDrawn, pick: SteelPick): number | nu
   return null;
 }
 
+/**
+ * A part as its pick names it — its table, line, end, place along, kind and which of several — never by
+ * its place in the maker's lists, which a steel made again may shift.
+ */
+export const pickKeyOf = (pick: SteelPick): string =>
+  [pick.row, pick.line, pick.end, pick.mid, pick.part, pick.kind, pick.nth ?? 0].join('|');
+
 /** Two picks name the same part. */
-export const samePick = (a: SteelPick, b: SteelPick): boolean =>
-  a.row === b.row &&
-  a.line === b.line &&
-  a.end === b.end &&
-  a.mid === b.mid &&
-  a.part === b.part &&
-  a.kind === b.kind &&
-  (a.nth ?? 0) === (b.nth ?? 0);
+export const samePick = (a: SteelPick, b: SteelPick): boolean => pickKeyOf(a) === pickKeyOf(b);
 
 /**
  * A bar's ends this far in, on the screen, belong to the joint, not to the bar: a brace or a rafter

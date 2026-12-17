@@ -36,7 +36,8 @@ export type ReadyAsk =
   | 'maker_letter'
   | 'takes_weights'
   | 'cable_anchor'
-  | 'maker';
+  | 'maker'
+  | 'frame_mm';
 
 /** The honest words on a frame's tile. */
 export type ReadyWord =

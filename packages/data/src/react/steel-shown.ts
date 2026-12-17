@@ -11,6 +11,7 @@ import {
   steelNotesOf,
   steelRowsByEngineer,
   steelSaidOf,
+  steelSectionMark,
 } from '@heliogrid/domain';
 import {
   barCodeOf,
@@ -194,8 +195,9 @@ export function codeOf(steel: StudioSteel | null): string | null {
 /**
  * What the steel is: the kind of frame most rows stand on, each frame named by its real legs as a hand
  * may have changed them (`frameNamedBy`: a tube frame given strut legs is a strut frame), never the
- * card's last pick; how many other kinds the steel has; and the material of the roof most of its rows
- * stand on: a rail frame is named by what its roof gives ("Rails on the purlins").
+ * card's last pick — and then its rafters' section too, which stay the frame's own; how many other
+ * kinds the steel has; and the material of the roof most of its rows stand on: a rail frame is named
+ * by what its roof gives ("Rails on the purlins").
  */
 function frameNamed(document: StudioDocument, steel: StudioSteel) {
   const rowsOf = new Map<string, number>();
@@ -207,8 +209,12 @@ function frameNamed(document: StudioDocument, steel: StudioSteel) {
   const [most] = [...rowsOf.entries()].sort((a, b) => b[1] - a[1]);
   const frame = CARD_FRAMES.find((kind) => kind === most?.[0]) ?? null;
   const named = steel.frames.filter((each) => kindOf.get(each.id) === frame);
+  // Legs a hand made another kind than the frame's own: its rafters stay the frame's, so both are named.
+  const first = named[0];
+  const rafter = first !== undefined && first.ready !== frame ? first.parts.rafter : null;
   return {
     frame,
+    rafters: rafter === null ? null : steelSectionMark(rafter.shape),
     size: shownOf(named[0]),
     others: Math.max(0, rowsOf.size - 1),
     material: frameMaterialOf(document, steel, named),

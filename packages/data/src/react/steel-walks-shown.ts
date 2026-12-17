@@ -1,5 +1,9 @@
 import {
+  type GroundPoint,
   ladderGuardOf,
+  STEEL_WALK_HEIGHT_M,
+  STEEL_WALK_WIDTH_M,
+  STEEL_WALKS_MAX,
   type SteelMarketFacts,
   type SteelUse,
   type SteelWalk,
@@ -17,13 +21,20 @@ import {
   walkAlongRidge,
   walkKindsOf,
   walkLengthOf,
+  walkOfferGroupOf,
   walkSlopeOf,
+  walkSplitAt,
   walkStartOf,
+  walksRoomOf,
 } from '@heliogrid/domain';
+import { steelLengthIn } from './steel-length-typing';
+import { offerLinesOf } from './steel-walks-offer-lines';
 import type {
+  WalkBuilt,
   WalkEdgeChoice,
   WalkOfferView,
   WalkOneView,
+  WalkSaidAs,
   WalkShapeView,
   WalksOffersView,
 } from './steel-walks-view';
@@ -66,6 +77,32 @@ function offerViewOf(
   };
 }
 
+/** What a walkway is, as it is named: a path on the floor by what is built on it. */
+export function walkSaidOf(walk: SteelWalk): WalkSaidAs {
+  const kind = walk.kind as WalkKindName;
+  if (kind !== 'path') return kind;
+  const group = walkOfferGroupOf(walk);
+  if (group === 'free') return 'path';
+  return walk.wires !== undefined && walk.edges.left !== 'rail' && walk.edges.right !== 'rail'
+    ? 'path_lifeline'
+    : 'path_rails';
+}
+
+/** What a walkway on the floor builds, as its foot names it: its own rails, toe boards, posts, a lifeline. */
+function builtOf(walk: SteelWalk, count: WalkCount, site: WalkSite): WalkBuilt | null {
+  if (walk.kind !== 'path') return null;
+  const own = (side: 'left' | 'right', sign: 1 | -1) =>
+    walk.edges[side] === 'rail' && !sideGuarded(walk, sign, site.guards);
+  const sides = Number(own('left', -1)) + Number(own('right', 1));
+  const rails = sides === 2 ? 'both' : sides === 1 ? 'one' : count.railM > 0 ? 'ends' : null;
+  const { toe: board } = walk.edges;
+  const toes = Number(own('left', -1) && board.left) + Number(own('right', 1) && board.right);
+  const toe = toes === 2 ? 'both' : toes === 1 ? 'one' : null;
+  const lifeline = walk.wires !== undefined;
+  if (rails === null && !lifeline) return null;
+  return { rails, toe, posts: count.railPosts, lifeline };
+}
+
 export function offersViewOf(input: {
   readonly offers: WalkOffers;
   readonly site: WalkSite;
@@ -79,14 +116,23 @@ export function offersViewOf(input: {
   readonly where: (walk: SteelWalk) => WalkWhere;
   /** The list is of a moment before: it stands, but nothing is added from it. */
   readonly refreshing: boolean;
+  /** The newer list could not be worked out: *Try again*; `null` otherwise. */
+  readonly failed: (() => void) | null;
 }): WalksOffersView {
   const { offers, site, facts, unticked, use } = input;
   const start = walkStartOf(use, facts.walkway);
   const anyRaised = offers.offers.some((offer) => offer.draft.heightM !== undefined);
+  const views = offers.offers.map((offer) => offerViewOf(offer, site, facts.walkway, unticked));
+  const lines = offerLinesOf(offers, views);
+  const out = Object.values(offers.out).reduce((sum, n) => sum + (n ?? 0), 0);
   return {
     look: offers.look,
     first: input.first,
-    offers: offers.offers.map((offer) => offerViewOf(offer, site, facts.walkway, unticked)),
+    lines,
+    found: views.length + out,
+    wayIn: views.some((view) => view.why === 'way_in'),
+    ticked: views.filter((view) => view.ticked).length,
+    most: STEEL_WALKS_MAX,
     panels: offers.panels,
     inFirst: offers.inFirst,
     inAll: offers.inAll,
@@ -95,15 +141,17 @@ export function offersViewOf(input: {
     start,
     raised: anyRaised ? { rails: input.raised.rails, up: input.raised.up ?? start.up } : null,
     noRule: facts.walkway.rule === null,
-    none: offers.offers.length === 0,
-    refreshing: input.refreshing,
+    none: lines.length === 0,
+    full: walksRoomOf(input.walks) === 0,
+    refreshing: input.refreshing && input.failed === null,
+    failed: input.failed,
     // The first offer stands for walkways not yet laid; from More, those laid come first.
     walks: input.first
       ? []
       : input.walks.map((walk) => ({
           id: walk.id,
           number: walkNumberOf(walk.id),
-          kind: walk.kind as WalkKindName,
+          said: walkSaidOf(walk),
           where: input.where(walk),
         })),
   };
@@ -136,10 +184,17 @@ export function oneViewOf(input: {
     id: walk.id,
     number: walkNumberOf(walk.id),
     kind,
+    said: walkSaidOf(walk),
+    built: builtOf(walk, input.count, site),
     kinds: [...kinds].sort((a, b) => Number(b.fits) - Number(a.fits)),
     made: typeof walk.made === 'object' ? walk.made : (walk.made as WalkMadeName),
     mades: parts.made,
     widthM: walk.widthM.metres,
+    width: steelLengthIn(walk.widthM.metres, false, STEEL_WALK_WIDTH_M, STEEL_WALK_WIDTH_M),
+    height:
+      walk.heightM === undefined
+        ? null
+        : steelLengthIn(walk.heightM.metres, false, STEEL_WALK_HEIGHT_M, STEEL_WALK_HEIGHT_M),
     widths: { rare: facts.walkway.widthM, busy: facts.walkway.busyWidthM },
     heightM: walk.heightM?.metres ?? null,
     fixes: parts.fixes,
@@ -171,11 +226,14 @@ export function oneViewOf(input: {
 
 export function shapeViewOf(input: {
   readonly walk: SteelWalk;
+  readonly walks: readonly SteelWalk[];
   readonly at: number | null;
+  readonly cut: GroundPoint | null;
   readonly splitting: boolean;
   readonly canAdd: boolean;
 }): WalkShapeView {
-  const { walk } = input;
+  const { walk, cut } = input;
+  const split = cut === null ? null : walkSplitAt(walk, cut, input.walks);
   return {
     id: walk.id,
     number: walkNumberOf(walk.id),
@@ -186,6 +244,7 @@ export function shapeViewOf(input: {
       .map((join) => walkNumberOf(join.walk)),
     at: input.at,
     splitting: input.splitting,
+    cut: split === null ? null : { refused: 'refused' in split ? split.refused : null },
     canAdd: input.canAdd,
   };
 }

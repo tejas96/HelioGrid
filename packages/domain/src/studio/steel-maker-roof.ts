@@ -1,7 +1,7 @@
 import type { RoofMaterial } from './roof-material';
 import { panelsInZones } from './roof-zones';
 import { dot3, placeOn, type SteelNote, type SteelPieces, UP } from './steel-maker';
-import { clampBolt } from './steel-maker-bars';
+import { clampOn } from './steel-maker-bars';
 import { cableSteel } from './steel-maker-cable';
 import { NOTHING, type TableMade } from './steel-maker-frame';
 import { boltFor, pieceLeastOf } from './steel-maker-hand';
@@ -191,8 +191,8 @@ function runBase(
   const onRibs = shortOnly || SHEETS.has(roof.material);
   const ribWait = onRibs ? ribsAsked(side) : null;
   if (ribWait !== null) said(notes, { kind: 'asks', fact: ribWait });
-  const bolt = (joint: 'clamp' | 'bar_join' | 'rafter_purlin') =>
-    joint === 'clamp' ? clampBolt(pieces, ask) : pieces.boltKey(boltFor(frame, hand, joint));
+  const bolt = (joint: 'bar_join' | 'rafter_purlin') => pieces.boltKey(boltFor(frame, hand, joint));
+  const clamp = clampOn(pieces, ask, { frame: null, pastMm: site.fixingSizes.clampPastMm });
   return {
     pieces,
     ask,
@@ -203,11 +203,12 @@ function runBase(
     footM: frame.rules.railFootM,
     barM: barMostOf(site, ask),
     least: pieceLeastOf(frame),
-    bolts: { clamp: bolt('clamp'), join: bolt('bar_join'), cleat: bolt('rafter_purlin') },
+    bolts: { clamp, join: bolt('bar_join'), cleat: bolt('rafter_purlin') },
     foot: shortOnly ? own : footOn(roof.material, own, side, notes),
     grid: shortOnly ? null : gridFor(own, side, notes),
     ribs: ribsOf(side),
     clampSlackM: site.clampSlackM,
+    clampPastMm: site.fixingSizes.clampPastMm,
     sheetRail: site.sheetRail,
     face,
     notes,
@@ -222,7 +223,9 @@ function bandRails(base: RunBase, roof: SteelRoofSite, band: SteelBand, shortOnl
     return false;
   }
   for (const one of runsOf([band])) {
-    const run: RoofRun = { ...base, band, x0: one.x0, x1: one.x1 };
+    const pastMm = base.clampPastMm;
+    const clamp = clampOn(base.pieces, base.ask, { frame: band, pastMm });
+    const run: RoofRun = { ...base, bolts: { ...base.bolts, clamp }, band, x0: one.x0, x1: one.x1 };
     railsOf(run, shortOnly, roof.shape === 'curved');
     earths(base.pieces, base.ask, band, one.x0, one.x1);
     const long = longRunOf(base.ask.frame, band, one.x0, one.x1);

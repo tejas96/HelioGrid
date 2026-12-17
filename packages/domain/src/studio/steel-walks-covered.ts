@@ -192,8 +192,11 @@ function cutStretch(
 ): Cutting {
   const { document, first, end } = cutting;
   if (document === null || first === null) return cutting;
-  const split = (now: StudioDocument, at: WalkId, m: number) =>
-    walkSplit(now, at, alongOf(walk.line, m).at, 'step');
+  // A cut the walkway cannot take (too near an end, no room for the stretch past it) is no cut.
+  const split = (now: StudioDocument, at: WalkId, m: number) => {
+    const made = walkSplit(now, at, alongOf(walk.line, m).at, 'step');
+    return 'refused' in made ? null : made;
+  };
   const past = end - to >= PIECE_LEAST_M ? split(document, first, to) : null;
   const now = past?.document ?? document;
   const kept = past === null || past.id === null ? cutting.kept : [...cutting.kept, past.id];

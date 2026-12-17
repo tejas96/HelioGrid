@@ -81,6 +81,8 @@ const CARD = {
 
 const BAR = {
   andMore: /*i18n*/ { id: '{name} and {count, plural, one {# more} other {# more}}' },
+  /** A frame whose legs a hand made another kind: "Slotted strut legs, RHS rafters". */
+  mixed: /*i18n*/ { id: '{legs} legs, {rafters} rafters' },
   bars: /*i18n*/ { id: '{count, plural, one {# bar of {bar}} other {# bars of {bar}}}' },
   choose: /*i18n*/ { id: 'Choose another steel: {name}' },
   sizes: /*i18n*/ { id: 'Sizes' },
@@ -172,6 +174,9 @@ export function studioSteelWords(t: T) {
       holds === null
         ? t(CARD.pickKg, { frame: name, kg })
         : t(CARD.pick, { frame: name, kg, legs: holds }),
+    /** "Slotted strut legs, RHS rafters": the legs' frame by name, the rafters by their section mark. */
+    mixedName: (legs: TranslatedText, rafters: string): TranslatedText =>
+      t(BAR.mixed, { legs, rafters }),
     /** "C section and 1 more": the name most rows have, and how many other frames there are. */
     barName: (name: TranslatedText, others: number): TranslatedText =>
       others === 0 ? name : t(BAR.andMore, { name, count: others }),

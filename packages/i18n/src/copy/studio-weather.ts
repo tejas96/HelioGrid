@@ -35,6 +35,8 @@ const WAY: Readonly<Record<WindWay, { id: string }>> = {
 const VIEW = {
   chips: /*i18n*/ { id: 'Weather facts' },
   close: /*i18n*/ { id: 'Close the weather' },
+  /** × on All facts: back to the chips, the weather stays open. */
+  closeFacts: /*i18n*/ { id: 'Close all facts' },
   getting: /*i18n*/ { id: 'Getting the weather for this place…' },
   failed: /*i18n*/ { id: 'Could not load the weather' },
   failedWhy: /*i18n*/ { id: 'Your steel is saved. The weather needs the internet.' },
@@ -170,6 +172,7 @@ export function studioWeatherWords(t: T) {
     },
     chips: t(VIEW.chips),
     close: t(VIEW.close),
+    closeFacts: t(VIEW.closeFacts),
     getting: t(VIEW.getting),
     failed: t(VIEW.failed),
     failedWhy: t(VIEW.failedWhy),

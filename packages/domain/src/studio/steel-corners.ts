@@ -18,9 +18,9 @@ import {
 export type { SteelCornerLeg } from './steel-corners-diagonals';
 
 import { MM_PER_M } from '../format/measurement';
+import { floorAt } from './steel-maker-floor';
 import {
   askFor,
-  floorAt,
   type P2,
   type SteelRoofSite,
   type SteelRowAsk,

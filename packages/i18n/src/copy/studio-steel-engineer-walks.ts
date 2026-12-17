@@ -5,8 +5,8 @@ type T = Translator['t'];
 
 /**
  * The walkways in the engineer's list (`T-M05-005`, `E25`, plan §7.6): the loads the codes give, the
- * rule, how often people come, what a lifeline anchor holds and the earth question once; then each
- * walkway's kilos, the legs that carry it, the fall at each edge and its grating. A person stands
+ * rule, how often people come, what the rule asks of a lifeline anchor and the earth question once; then
+ * each walkway's kilos, the legs it stands on, the fall at each edge and its grating. A person stands
  * there: the app does not check that weight.
  */
 
@@ -16,17 +16,21 @@ const WALKS = {
   legs: /*i18n*/ {
     id: '{count, plural, one {On # leg, {kg} on it} other {On # legs, {kg} on each}}',
   },
-  noLegs: /*i18n*/ { id: 'On the roof: no leg carries it' },
+  noLegs: /*i18n*/ { id: 'On the roof: it stands on no leg' },
   person: /*i18n*/ { id: 'A person stands on it: the app does not check that weight' },
   loads: /*i18n*/ { id: 'Loads for the engineer: {area} on the floor, {point} at a point' },
-  rail: /*i18n*/ { id: 'A rail takes {kg} at any point' },
+  rail: /*i18n*/ {
+    id: 'The rule asks a rail to take {kg} at any point: its rating, from the rail maker’s table',
+  },
   loadsNone: /*i18n*/ { id: 'Loads for the engineer: the code’s, not in this market’s pack' },
   rule: /*i18n*/ { id: 'Rule: {source}' },
   ruleNone: /*i18n*/ { id: 'Check your country’s rule' },
   use: /*i18n*/ { id: 'People come {days} days a year, {hours} hours a day' },
   useNone: /*i18n*/ { id: 'How often people come: not said' },
   useFrom: /*i18n*/ { id: 'Asked once on the walkways: it sets the width and the way up' },
-  anchor: /*i18n*/ { id: 'Each lifeline anchor holds {kn} a person' },
+  anchor: /*i18n*/ {
+    id: 'The rule asks each lifeline anchor to take {kn} a person: its rating, from its maker',
+  },
   anchorMore: /*i18n*/ {
     id: 'How many people use it, and how a hurt person is brought down: your engineer’s',
   },
@@ -46,11 +50,11 @@ export function studioSteelEngineerWalksWords(t: T) {
     group: t(WALKS.group),
     /** "Walkway 2: 84 kg": `kg` already in the reader's format. */
     walk: (number: number, kg: string) => t(WALKS.walk, { number, kg }),
-    /** The legs that carry it and the kilos on each; none, it stands on the roof. */
+    /** The legs it stands on and the kilos on each; none, it stands on the roof. */
     legs: (count: number, kg: string | null) =>
       count === 0 || kg === null ? t(WALKS.noLegs) : t(WALKS.legs, { count, kg }),
     person: t(WALKS.person),
-    /** The codes' loads, already in the reader's units; and what a rail takes, where the rule names it. */
+    /** The codes' loads, already in the reader's units; and what the rule asks of a rail, where it names it. */
     loads: (area: string, point: string) => t(WALKS.loads, { area, point }),
     rail: (kg: string) => t(WALKS.rail, { kg }),
     loadsNone: t(WALKS.loadsNone),

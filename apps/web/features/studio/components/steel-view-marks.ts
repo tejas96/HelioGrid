@@ -1,5 +1,5 @@
 import type { SteelPoint } from '@heliogrid/data/react';
-import type { ScreenBox, ScreenPoint } from '@heliogrid/domain';
+import type { MarkPlaced, ScreenBox, ScreenPoint } from '@heliogrid/domain';
 import type { Camera, Matrix4, Vector3 } from 'three';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { sceneAt } from './scene-point';
@@ -46,17 +46,38 @@ export const barsKept = (size: ScreenSize, free: ChromeRoom): ScreenBox[] => [
   { x: 0, y: size.height - free.bottom, w: size.width, h: free.bottom },
 ];
 
-/** A figure moved from the point it hangs on to the box it was laid in; hidden with none. */
+/** A thin line shorter than this, px, from a figure's edge to its point is not drawn. */
+const LEAD_LEAST_PX = 4;
+/** A share of the way smaller than this is none: the edge lies past it at any size. */
+const NO_SHARE = 1e-9;
+
+/**
+ * A figure moved from the point it hangs on to the box it was laid in, hidden with none; laid away from
+ * its point, a thin line runs from its edge back to it (`--hg-lead-*`, the stylesheet draws it).
+ */
 export function moveFigure(
   node: HTMLElement,
-  box: ScreenBox | undefined,
+  placed: Pick<MarkPlaced, 'box' | 'from' | 'far'> | undefined,
   anchor: ScreenPoint | undefined,
 ) {
-  node.dataset.hidden = String(box === undefined || anchor === undefined);
-  if (box === undefined || anchor === undefined) return;
-  const dx = Math.round(box.x + box.w / 2 - anchor.x);
-  const dy = Math.round(box.y + box.h / 2 - anchor.y);
+  node.dataset.hidden = String(placed === undefined || anchor === undefined);
+  if (placed === undefined || anchor === undefined) return;
+  const { box, from, far } = placed;
+  const middle = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const dx = Math.round(middle.x - anchor.x);
+  const dy = Math.round(middle.y - anchor.y);
   node.style.transform = `translate(${dx}px, ${dy}px)`;
+  const [lx, ly] = [from.x - middle.x, from.y - middle.y];
+  const long = Math.hypot(lx, ly);
+  const [ux, uy] = long === 0 ? [0, 0] : [Math.abs(lx / long), Math.abs(ly / long)];
+  // From the middle, the box's edge lies this far along the way to the point.
+  const edge = Math.min(box.w / 2 / Math.max(ux, NO_SHARE), box.h / 2 / Math.max(uy, NO_SHARE));
+  const lead = far ? long - edge : 0;
+  node.dataset.far = String(lead >= LEAD_LEAST_PX);
+  if (lead < LEAD_LEAST_PX) return;
+  node.style.setProperty('--hg-lead-turn', `${Math.atan2(ly, lx)}rad`);
+  node.style.setProperty('--hg-lead-edge', `${edge}px`);
+  node.style.setProperty('--hg-lead-long', `${lead}px`);
 }
 
 /** The way across a length, on the floor, a tick's half long. */

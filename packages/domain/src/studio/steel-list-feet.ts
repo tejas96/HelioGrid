@@ -22,7 +22,7 @@ const GROUT_M = 0.025;
 /** A tied block's bar stays this far inside the block's top. */
 const BAR_COVER_M = 0.05;
 /** Feet cast on a block or a cap on a column stub, their J-bolts in its concrete. */
-const CAST: readonly string[] = ['block', 'tied', 'raised', 'cap'];
+export const CAST_FEET: readonly string[] = ['block', 'tied', 'raised', 'cap'];
 
 export interface SteelCivil {
   readonly blocks: number;
@@ -99,7 +99,7 @@ function platesOf(made: SteelMade, civil: Civil) {
   const plates = tally<{ mm: readonly [number, number, number]; cast: boolean }>();
   for (const [key, n] of byFoot) {
     const foot = footAt(made, key) as SteelFoot;
-    const cast = CAST.includes(foot.kind);
+    const cast = CAST_FEET.includes(foot.kind);
     plates.add(`${foot.plateMm.join('x')}|${cast}`, { mm: foot.plateMm, cast }, n);
     if (foot.kind === 'bolt')
       civil.groutL +=
@@ -117,7 +117,7 @@ export function castAnchorsOf(made: SteelMade): ReadonlySet<number> {
   for (let i = 0; i < made.spots.count; i++) {
     if (made.spots.kind[i] !== PLATE) continue;
     const foot = footAt(made, spotFootKey(made.spots, i));
-    if (foot !== undefined && CAST.includes(foot.kind)) castAt.add(placeKey(made, i));
+    if (foot !== undefined && CAST_FEET.includes(foot.kind)) castAt.add(placeKey(made, i));
   }
   const cast = new Set<number>();
   for (let i = 0; i < made.spots.count; i++)

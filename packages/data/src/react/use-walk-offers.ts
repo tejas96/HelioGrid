@@ -5,12 +5,15 @@ import { SiteReaderContext } from './site-readers';
 
 /**
  * The paths offered, and whether they answer the walkways as they stand now (`fresh`); `failed` with
- * its *Try again* when the last ask could not be worked out, `null` while asking or answered.
+ * its *Try again* when the newest ask could not be worked out — the first, or one after a list was in,
+ * whose list then stands not fresh — and `null` while asking or answered.
  */
 export interface WalkOffersRead {
   readonly offers: WalkOffers | null;
   readonly fresh: boolean;
   readonly failed: (() => void) | null;
+  /** *Try again* was pressed and its answer is not in yet. */
+  readonly retrying: boolean;
 }
 
 /**
@@ -37,6 +40,7 @@ export function useWalkOffers(
   );
   const [failed, setFailed] = useState<WalkAsk | null>(null);
   const [tries, setTries] = useState(0);
+  const [retrying, setRetrying] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new try asks the same walkways again
   useEffect(() => {
     // Nothing asked: an answer kept from before never stands for the next ask.
@@ -47,6 +51,7 @@ export function useWalkOffers(
     let current = true;
     void readers.walks(ask).then((answer) => {
       if (!current || answer === null) return;
+      setRetrying(false);
       if ('failed' in answer) setFailed(ask);
       else {
         setGot({ for: ask, offers: answer });
@@ -63,11 +68,13 @@ export function useWalkOffers(
       failed === ask
         ? () => {
             setFailed(null);
+            setRetrying(true);
             setTries((n) => n + 1);
           }
         : null;
-    return { offers: got?.offers ?? null, fresh: got !== null && got.for === ask, failed: retry };
-  }, [ask, got, failed]);
+    const fresh = got !== null && got.for === ask;
+    return { offers: got?.offers ?? null, fresh, failed: retry, retrying };
+  }, [ask, got, failed, retrying]);
 }
 
-const NOT_ASKED: WalkOffersRead = { offers: null, fresh: false, failed: null };
+const NOT_ASKED: WalkOffersRead = { offers: null, fresh: false, failed: null, retrying: false };

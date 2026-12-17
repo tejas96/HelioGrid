@@ -143,7 +143,7 @@ function partsOf(ready: BandFrame, facts: SteelMarketFacts, band: SteelHeightBan
 export function steelBoltOf(
   facts: SteelMarketFacts,
   joint: SteelKeptJoint,
-  start: SteelBoltStart,
+  start: SteelBoltStart & Pick<SteelBolt, 'rafterLong'>,
 ): SteelBolt {
   const row = facts.torque.rows.find((each) => each.d === start.d && each.finish === start.finish);
   const torqueNm = joint === 'anchor' ? null : (row?.nm ?? null);
@@ -196,13 +196,14 @@ export function readyFrameOf(
   const metres = (value: number) => ({ metres: value, ...SYSTEM });
   // J-bolts cast in a block, or anchors set in the slab under a bolted plate.
   const anchor = hold === 'blocks' || garden ? facts.bolts.anchor : facts.foot.bolt.anchor;
-  const bolts = Object.fromEntries(
-    STEEL_KEPT_JOINTS.map((joint) => [
-      joint,
-      steelBoltOf(facts, joint, joint === 'anchor' ? anchor : facts.bolts[joint]),
-    ]),
-  ) as Record<SteelKeptJoint, SteelBolt>;
   const aluminium = parts.rail?.mat === 'aluminium';
+  // An aluminium frame's posts take an SS-304 bolt as a panel's own do (MNRE: SS-304 on aluminium), one a joint.
+  const post = aluminium ? { ...facts.bolts.panel_bolt, n: 1 } : facts.bolts.leg_rafter;
+  const startOf = (joint: SteelKeptJoint) =>
+    joint === 'anchor' ? anchor : joint === 'leg_rafter' ? post : facts.bolts[joint];
+  const bolts = Object.fromEntries(
+    STEEL_KEPT_JOINTS.map((joint) => [joint, steelBoltOf(facts, joint, startOf(joint))]),
+  ) as Record<SteelKeptJoint, SteelBolt>;
   return {
     id,
     ready,

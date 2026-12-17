@@ -114,8 +114,9 @@ export interface SteelPlanSize {
   readonly from?: number;
   /**
    * A length along the wall is drawn on the wall and stands off it, the way the plan's `off` says, one
-   * place further for each length before it: the screen sets how far a place is, so every length keeps
-   * room for its figure.
+   * place further for each length before it; lengths in from the wall to legs on one line stand beside
+   * it, the way the plan's `back` says, the shortest on the line itself. The screen sets how far a place
+   * is, so every length has its own line and room for its figure.
    */
   readonly tier?: number;
 }
@@ -131,6 +132,8 @@ export interface SteelPlanView {
   readonly corner: { readonly letter: string; readonly at: SteelPoint } | null;
   /** The way out from the wall, on the floor, that the lengths along it stand off; `null` with no corner. */
   readonly off: GroundPoint | null;
+  /** The way back along the wall to the corner, that lengths in from it on one line stand off; `null` with none. */
+  readonly back: GroundPoint | null;
   readonly sizes: readonly SteelPlanSize[];
   readonly legs: readonly { readonly n: number; readonly at: SteelPoint }[];
   /** The block set first, every other levelled to it with a string line; `null` with no block. */
@@ -163,6 +166,13 @@ export interface SteelBuildView {
   readonly panels: number | null;
   /** The bolts it puts in, one line for each bolt as it is bought, however many joints take it. */
   readonly bolts: readonly { readonly bolt: string; readonly n: number }[];
+  /** The square plate washers and the crush sleeves its bolts take, one line for each as it is bought. */
+  readonly washers: readonly { readonly size: string; readonly n: number }[];
+  readonly sleeves: readonly { readonly size: string; readonly n: number }[];
+  /** The rafters' step, with legs on slots: their height rests on the clamp of their bolts alone. */
+  readonly slotted: boolean;
+  /** The legs' step: each welded tube leg's vent and drain hole before the zinc, mm, and how many legs. */
+  readonly vents: readonly { readonly mm: number; readonly legs: number }[];
   /**
    * The legs' step: how many legs stand on base plates over J-bolts cast in their blocks (`cast`), and
    * how many have their anchors set in the slab; none for another step.
@@ -176,6 +186,8 @@ export interface SteelBuildView {
     /** As it is bought: `M12 × 30, SS 304`. */
     readonly bolt: string;
     readonly nm: number | null;
+    /** Through a closed tube: each over its crush sleeve. */
+    readonly sleeved: boolean;
   }[];
   /** Days a block cast on site cures before steel stands on it; for the blocks' step alone. */
   readonly cureDays: number | null;
@@ -268,8 +280,8 @@ export interface SteelViewDrawn {
   /** Glass in the step; solid in the walk and for the customer; none while the build has not reached them. */
   readonly panels: 'glass' | 'solid' | 'none';
   /**
-   * How it is built: the steps done in zinc, the step shown lit in the studio blue, and the table the
-   * camera goes close on — the first with a part lit, whole, at its parts' middle height.
+   * How it is built: the steps done in zinc, the step shown lit in the studio blue, and the ground the
+   * camera frames — every table whole, at its parts' middle height; `null` with nothing lit.
    */
   readonly build: {
     readonly done: SteelPartsDrawn;

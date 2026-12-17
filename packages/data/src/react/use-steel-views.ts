@@ -22,9 +22,10 @@ import { useStableMoves } from './stable-moves';
 import { buildDrawnOf, buildStepsOf, steelBuildOf } from './steel-build-of';
 import { STANDING } from './steel-card-keys';
 import { steelGroundOf, steelPlanOf } from './steel-ground-of';
-import { steelPartLinesOf, steelPartsOf, steelWalkPartsOf } from './steel-parts-of';
+import { steelPartLinesOf, steelPartsOf } from './steel-parts-of';
 import { panelsIn } from './steel-shown';
 import type { SteelViewDrawn, SteelViewsScreen } from './steel-views-view';
+import { steelWalkPartsOf } from './steel-walk-parts-of';
 import { steelWalkStartOf } from './steel-walk-start';
 import type { WalkCounted } from './steel-walks-view';
 import { useSession } from './use-session';
@@ -54,6 +55,8 @@ export function useSteelViews(input: {
   readonly commitPanels: PanelsCommit;
   /** Each walkway's count: Parts lists their parts too. */
   readonly walks: readonly WalkCounted[];
+  /** How far the sea is, km; `null`: not known. */
+  readonly seaKm: number | null;
 }): { readonly views: SteelViewsScreen; readonly open: boolean } {
   const { document, foot, formats, editable } = input;
   const kind = foot?.kind ?? null;
@@ -78,7 +81,9 @@ export function useSteelViews(input: {
   const prices = useMemo(() => can(roles ?? [], 'onboarding.manage_catalog'), [roles]);
   const concrete = formats.steel.foot.block.concrete;
   const weld = formats.steel.weld;
-  const said = useMemo(() => ({ concrete, weld }), [concrete, weld]);
+  const seaWasherKm = formats.steel.fixingSizes.seaWasherKm;
+  const nearSea = input.seaKm !== null && input.seaKm <= seaWasherKm;
+  const said = useMemo(() => ({ concrete, weld, nearSea }), [concrete, weld, nearSea]);
   const byEngineer = document?.steel?.byEngineer;
   const panels = document?.panels;
   const marked = useMemo(() => byEngineerStanding(byEngineer, panels), [byEngineer, panels]);

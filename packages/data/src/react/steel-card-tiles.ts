@@ -2,13 +2,21 @@ import {
   type CardFrame,
   type CardLine,
   type CardOffer,
+  type CodeSizes,
+  floorOn,
   lineBlocked,
   offerWaits,
+  type SteelMarketFacts,
+  type StudioDocument,
   type StudioSteel,
+  soilKgM2Of,
+  steelCodeSizesOf,
 } from '@heliogrid/domain';
 import {
+  FEWER,
   leadKeyOf,
   linePickOf,
+  STANDING,
   type SteelKey,
   type SteelLightest,
   tileKey,
@@ -22,8 +30,8 @@ import { type SteelFigures, shownOf } from './steel-shown';
 /**
  * The open line's frames on the card (`T-M05-005`, `A1`, `R01`): each ready frame and company frame a
  * tile with its section, its figures, whether they are still worked out or could not be made, and the
- * lightest marked once every weight is in. Pure: the card hands it the maker's figures, and the lightest
- * chosen before.
+ * lightest marked once every weight is in — only among frames that meet the market's sizes for their
+ * height. Pure: the card hands it the maker's figures, and the lightest chosen before.
  */
 
 /** What the card's tiles are worked out from. */
@@ -47,7 +55,49 @@ export interface CardTilesInput {
   readonly ownPicked: Readonly<Record<string, string>>;
   /** The lightest the card showed last (`SteelCardView.lightest`): it stays while weights are made. */
   readonly lightestWas: SteelLightest | null;
+  /**
+   * Each steel against the market's table of sizes for its rows' height (`steelCodeSizesOf`), by key:
+   * *Lightest* goes only to one that meets it. `code`: the table's name, `null` where the market has none.
+   */
+  readonly sized: ReadonlyMap<SteelKey, CodeSizes>;
+  readonly code: string | null;
 }
+
+/**
+ * Each steel the card asks for against the market's sizes for its rows' height — and the design's own
+ * (`STANDING`), which *As now* weighs — and the table's name.
+ */
+export function cardSizedOf(
+  offers: ReadonlyMap<SteelKey, StudioSteel>,
+  document: StudioDocument,
+  facts: SteelMarketFacts,
+): Pick<CardTilesInput, 'sized' | 'code'> {
+  const own: [SteelKey, StudioSteel][] =
+    document.steel === undefined ? [] : [[STANDING, document.steel]];
+  const sized = new Map(
+    [...offers, ...own].map(([key, steel]) => [key, steelCodeSizesOf(steel, document, facts)]),
+  );
+  return { sized, code: facts.bandsSource };
+}
+
+/**
+ * A roof garden line's wet soil: its depth as its floor says, else the start (`startMm`), and its kilos
+ * on a square metre at the pack's kilos for each 10 cm (`soilKgM2Of`, the engineer's list's own figure).
+ */
+export function lineSoilOf(
+  document: StudioDocument,
+  line: CardLine,
+  startMm: number,
+  facts: SteelMarketFacts,
+): { readonly mm: number; readonly kgM2: number } | null {
+  if (line.material !== 'roof_garden') return null;
+  const mm = floorOn(document, line.roofIds[0] ?? '')?.soilMm?.value ?? startMm;
+  return { mm, kgM2: soilKgM2Of(mm, facts.soilKgM2Per10Cm) };
+}
+
+/** A steel the card may call *Lightest*: one that meets the market's sizes for its height. */
+const meets = (input: CardTilesInput, key: SteelKey): boolean =>
+  (input.sized.get(key) ?? 'meets') === 'meets';
 
 /** Where a steel's figures stand: it could not be made, is still worked out, or is in. */
 export const madeOf = (failed: boolean, coming: boolean): SteelTileFigures['made'] =>
@@ -148,7 +198,10 @@ export function lightestKeyOf(
   line: CardLine,
   leads: readonly LeadWeight[],
 ): SteelLightest | null {
-  const open = shownOffers(input, line).filter((offer) => offer.off === null && !offerWaits(offer));
+  const open = shownOffers(input, line).filter(
+    (offer) =>
+      offer.off === null && !offerWaits(offer) && meets(input, tileKey(line.key, offer.ready)),
+  );
   const frames = open.map((offer): Weighed => {
     const key = tileKey(line.key, offer.ready);
     const { kg, made } = figuresOn(input, key);
@@ -156,7 +209,9 @@ export function lightestKeyOf(
   });
   const weights = [
     ...frames,
-    ...leads.map(({ lead, kg, coming }) => ({ key: leadKeyOf(line.key, lead), kg, coming })),
+    ...leads
+      .filter(({ lead }) => meets(input, lead === 'now' ? STANDING : FEWER))
+      .map(({ lead, kg, coming }) => ({ key: leadKeyOf(line.key, lead), kg, coming })),
   ];
   return lightestOf(weights, input.lightestWas);
 }
@@ -185,6 +240,7 @@ export function tilesOf(
       // A line that blocks all steel makes none for its tiles: each waits on the answer.
       waits: offerWaits(offer) || blocked,
       says: offer.says,
+      under: input.sized.get(keyOf(offer)) === 'under' ? input.code : null,
     };
   });
   return [...ready, ...ownTilesOf(input, line)];

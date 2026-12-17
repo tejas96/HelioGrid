@@ -1,6 +1,11 @@
 'use client';
 import type { SteelRoofMoves, SteelScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem, SteelCardNote, SteelNoteKind } from '@heliogrid/domain';
+import type {
+  MeasurementSystem,
+  SteelCardNote,
+  SteelNoteAnswer,
+  SteelNoteKind,
+} from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
 import type { Ref } from 'react';
@@ -45,7 +50,7 @@ function SetIt({
 }: {
   note: SteelCardNote;
   /** Where it is answered; `null`: it only says something. */
-  set: 'floor' | 'beams' | null;
+  set: SteelNoteAnswer | null;
   editable: boolean;
   moves: NotesMoves;
   roofs: SteelRoofMoves;
@@ -89,7 +94,7 @@ export function StudioSteelNotes({
   /** Each note's own key, in the notes' order. */
   keys: readonly string[];
   /** Where each note is answered, in the notes' order. */
-  sets: readonly ('floor' | 'beams' | null)[];
+  sets: readonly (SteelNoteAnswer | null)[];
   /** Their steel is worked out again. */
   coming: boolean;
   moves: NotesMoves;

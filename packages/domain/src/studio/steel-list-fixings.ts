@@ -1,5 +1,9 @@
+import { MM_PER_M } from '../format/measurement';
 import { STEEL_FIXINGS, type SteelFixing, type SteelFixingSize } from '../format/steel-facts';
+import type { HangerInto } from '../format/steel-fixing-facts';
 import type { RoofMaterial } from './roof-material';
+import { boltOnSaleMm } from './steel-bolt-fit';
+import { type Tally, tally } from './steel-list-feet';
 import {
   barKindOf,
   type SteelMade,
@@ -14,7 +18,10 @@ import { askFor, type SteelMakerSite, type SteelRowAsk } from './steel-maker-inp
  * table's rain column asks with them: a sealing washer (EPDM) under each screw or bolt through a sheet,
  * a shingle's flashing or a tile's crown; an EPDM pad under each roof foot and short rail on a
  * trapezoidal or corrugated sheet (a corrugated sheet's hanger feet take the washer, not a pad).
- * A tile laid back over its hook, a slab's hanger in resin and a seam clamp seal themselves.
+ * A tile laid back over its hook, a slab's hanger in resin and a seam clamp seal themselves. Each hanger
+ * bolt by its size: as deep into what it is set in as the pack says (a slab's, the frame's anchor depth),
+ * through the tile and screed over a slab, and up past the rail's underside, with its resin where it is
+ * set in resin. And the clamps that stand on zinc steel: near the sea each takes a nylon washer.
  */
 
 /** One fixing as it is bought: its kind, its size as the trade writes it, and how many. */
@@ -24,8 +31,19 @@ export interface SteelFixingLine {
   readonly n: number;
 }
 
+/** Hanger bolts of one size: the thread and length, mm, and whether each is set in resin. */
+export interface SteelHangerLine {
+  readonly dMm: number;
+  readonly longMm: number;
+  readonly resin: boolean;
+  readonly n: number;
+}
+
 export interface SteelFixings {
   readonly lines: readonly SteelFixingLine[];
+  readonly hangers: readonly SteelHangerLine[];
+  /** Aluminium clamps standing on zinc steel: near the sea each takes a nylon washer. */
+  readonly zincClamps: number;
   /** Sealing washers (EPDM), one under each screw or bolt through the roof's cover. */
   readonly washers: number;
   /** EPDM pads, one under each roof foot and each short rail on a metal sheet. */
@@ -67,43 +85,98 @@ function washed(kind: SteelSpotKind, material: RoofMaterial): boolean {
   return kind === 'hanger' && HANGER_THROUGH.has(material);
 }
 
-/** A running count of the fixings by kind, and of the seals under them. */
+/** What each roof's hanger bolts are set in. */
+const HANGER_INTO: Partial<Record<RoofMaterial, HangerInto>> = {
+  rcc: 'slab',
+  tiles_on_rcc: 'slab',
+  corrugated_gi: 'purlin',
+  puf_panel: 'purlin',
+  fibre_cement: 'purlin',
+  country_tile: 'board',
+};
+/** The holds whose clamps stand on the frame's own steel purlins. */
+const ON_STEEL: readonly string[] = ['blocks', 'bolted', 'walk_under'];
+
+/** A running count of the fixings by kind, of the seals under them, the hangers and the clamps on zinc. */
 interface Counted {
   readonly fixings: Map<SteelFixing, number>;
+  readonly hangers: Tally<Omit<SteelHangerLine, 'n'>>;
   washers: number;
   pads: number;
+  zincClamps: number;
 }
 
-/** One table's fixings and seals, on a roof of this material, added to the count. */
-function rowCounted(made: SteelMade, row: SteelRowMade, material: RoofMaterial, out: Counted) {
-  const padded = PADDED.has(material);
+type Site = Pick<SteelMakerSite, 'roofs' | 'fixings' | 'fixingSizes'>;
+
+/** A table's hanger bolt: by what it is set in, how deep, through the tile and screed, up to the rail. */
+function hangerOf(ask: SteelRowAsk, material: RoofMaterial, site: Site) {
+  const into = HANGER_INTO[material];
+  if (into === undefined) return null;
+  const start = site.fixingSizes.hanger[into];
+  const floors = site.roofs[ask.roof]?.floors ?? [];
+  const floor = floors.find((one) => one.side === undefined) ?? floors[0];
+  const tile = material === 'tiles_on_rcc' ? (floor?.tileMm?.value ?? 0) : 0;
+  const railMm = ask.frame.parts.rail?.h ?? 0;
+  const up = Math.max(0, ask.lowM * MM_PER_M - railMm) + site.fixingSizes.hangerPastMm;
+  const longMm = boltOnSaleMm((start.intoMm ?? ask.frame.foot.anchorMm) + tile + up);
+  return { dMm: start.dMm, longMm, resin: start.resin };
+}
+
+/** One part of a table, on a roof of this material, added to the count: a fixing, its seal, a hanger, a clamp on zinc. */
+function partCounted(kind: SteelSpotKind, on: RowOn, out: Counted) {
+  if (isFixing(kind)) out.fixings.set(kind, (out.fixings.get(kind) ?? 0) + 1);
+  if (washed(kind, on.material)) out.washers += 1;
+  if (on.padded && kind === 'roof_foot') out.pads += 1;
+  if (kind === 'hanger' && on.hanger !== null)
+    out.hangers.add(`${on.hanger.dMm}|${on.hanger.longMm}|${on.hanger.resin}`, on.hanger);
+  if (on.zinc && (kind === 'mid' || kind === 'end')) out.zincClamps += 1;
+}
+
+/** What a table's roof and frame say of its parts' fixings. */
+interface RowOn {
+  readonly material: RoofMaterial;
+  readonly padded: boolean;
+  readonly hanger: Omit<SteelHangerLine, 'n'> | null;
+  /** Its clamps stand on the frame's zinc steel. */
+  readonly zinc: boolean;
+}
+
+/** One table's fixings and seals, on its roof's material, added to the count. */
+function rowCounted(
+  made: SteelMade,
+  row: SteelRowMade,
+  ask: SteelRowAsk,
+  site: Site,
+  out: Counted,
+) {
+  const material = site.roofs[ask.roof]?.material;
+  if (material === undefined) return;
+  const on: RowOn = {
+    material,
+    padded: PADDED.has(material),
+    hanger: hangerOf(ask, material, site),
+    zinc: ON_STEEL.includes(ask.hold) && ask.frame.parts.purlin?.mat === 'steel',
+  };
   for (let i = row.spots[0]; i < row.spots[1]; i++) {
     const kind = spotKindOf(made.spots.kind[i] as number);
-    if (kind === null) continue;
-    if (isFixing(kind)) out.fixings.set(kind, (out.fixings.get(kind) ?? 0) + 1);
-    if (washed(kind, material)) out.washers += 1;
-    if (padded && kind === 'roof_foot') out.pads += 1;
+    if (kind !== null) partCounted(kind, on, out);
   }
-  if (!padded) return;
+  if (!on.padded) return;
   for (let i = row.bars[0]; i < row.bars[1]; i++)
     if (barKindOf(made.bars.kind[i] as number) === 'short_rail') out.pads += 1;
 }
 
-/** Every fixing of the steel by its kind and size, and the seals under them. */
-export function fixingsOf(
-  made: SteelMade,
-  asks: readonly SteelRowAsk[],
-  site: Pick<SteelMakerSite, 'roofs' | 'fixings'>,
-): SteelFixings {
-  const out: Counted = { fixings: new Map(), washers: 0, pads: 0 };
+/** Every fixing of the steel by its kind and size, the seals under them, the hangers and the clamps on zinc. */
+export function fixingsOf(made: SteelMade, asks: readonly SteelRowAsk[], site: Site): SteelFixings {
+  const out: Counted = { fixings: new Map(), hangers: tally(), washers: 0, pads: 0, zincClamps: 0 };
   for (const row of made.rows) {
     const ask = askFor(asks, row);
-    const material = ask === undefined ? undefined : site.roofs[ask.roof]?.material;
-    if (material !== undefined) rowCounted(made, row, material, out);
+    if (ask !== undefined) rowCounted(made, row, ask, site, out);
   }
   const lines = STEEL_FIXINGS.flatMap((kind) => {
     const n = out.fixings.get(kind) ?? 0;
     return n > 0 ? [{ kind, name: steelFixingName(kind, site.fixings[kind]), n }] : [];
   });
-  return { lines, washers: out.washers, pads: out.pads };
+  const { washers, pads, zincClamps } = out;
+  return { lines, hangers: out.hangers.list(), washers, pads, zincClamps };
 }

@@ -19,7 +19,7 @@ import { steelTapFirst } from './steel-marks-tap';
 /**
  * The ends and corners of the walkway being shaped, over the 3D (`T-M05-005`, `K07`): each a round
  * handle a finger reaches (44 px), pulled across the roof at the walkway's own height; a *T* where it joins
- * another; the points tapped while one is drawn. They keep to the walkway as the view moves, placed each
+ * another; the point a split cuts at; the points tapped while one is drawn. They keep to the walkway as the view moves, placed each
  * frame without a render. The arrow keys move a handle 5 cm, with Shift 1 cm; each release is one Undo,
  * and a pull the phone takes away puts the point back.
  */
@@ -37,7 +37,7 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 interface Spot {
   readonly key: string;
   readonly at: ModelPoint;
-  readonly kind: 'handle' | 'join' | 'dot';
+  readonly kind: 'handle' | 'join' | 'dot' | 'cut';
   readonly index: number;
 }
 
@@ -70,6 +70,9 @@ export function StudioSteelWalkHandles({
         kind: 'dot' as const,
         index,
       })),
+      ...(drawn.cut === null
+        ? []
+        : [{ key: 'cut', at: drawn.cut, kind: 'cut' as const, index: -1 }]),
     ],
     [drawn],
   );
@@ -160,7 +163,10 @@ export function StudioSteelWalkHandles({
             {kind === 'join' ? (
               <span className="hg-walks-join" role="img" aria-label={own.join} />
             ) : (
-              <span className="hg-walks-dot" aria-hidden="true" />
+              <span
+                className={kind === 'cut' ? 'hg-walks-cut' : 'hg-walks-dot'}
+                aria-hidden="true"
+              />
             )}
           </span>
         ),

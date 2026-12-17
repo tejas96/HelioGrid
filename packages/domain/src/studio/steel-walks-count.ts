@@ -1,5 +1,6 @@
 import type { SteelSectionFact, WalkwayBuild } from '../format/steel-facts';
-import type { GroundPoint } from './ground';
+import { type GroundPoint, ringBox } from './ground';
+import { inBox } from './objects-found-reads';
 import type { SteelWalk } from './steel-ground';
 import { GRATING_WALKS, type WalkKindName, type WalkMadeName } from './steel-walks-kinds';
 import {
@@ -117,8 +118,8 @@ export interface WalkCountFacts {
   readonly guards: readonly WalkGuard[];
 }
 
-/** A leg this near the walkway's side carries a bracket. */
-const LEG_NEAR_M = 0.6;
+/** A leg standing this far past a walkway's side, or nearer, carries a bracket under it. */
+const BRACKET_REACH_M = 0.6;
 /** A rail of the Panels step this near a side guards it. */
 const GUARD_NEAR_M = 0.6;
 /** A rail: a top bar and a middle one. */
@@ -150,13 +151,20 @@ export function sideGuarded(
 }
 
 /**
- * The legs that carry a walkway on brackets, by their place in `legs`: each leg on its roof near enough
- * its line. The count, the kilos on each and a leg's foot all read this one choice.
+ * The legs that carry a walkway on brackets, by their place in `legs`: each leg on its roof within
+ * reach of its side. The first offer's fixing, the count, the kilos on each, a leg's foot and the 3D's
+ * brackets all read this one choice.
  */
-export function walkCarriersOf(walk: SteelWalk, legs: readonly WalkLeg[]): number[] {
-  const half = walk.widthM.metres / 2;
+export function walkCarriersOf(
+  walk: Pick<SteelWalk, 'on' | 'line' | 'widthM'>,
+  legs: readonly WalkLeg[],
+): number[] {
+  const reach = walk.widthM.metres / 2 + BRACKET_REACH_M;
+  const box = ringBox(walk.line, reach);
   return legs.flatMap((leg, i) =>
-    leg.on === walk.on && nearestOn(walk.line, leg.at).off <= half + LEG_NEAR_M ? [i] : [],
+    leg.on === walk.on && inBox(leg.at, box) && nearestOn(walk.line, leg.at).off <= reach
+      ? [i]
+      : [],
   );
 }
 

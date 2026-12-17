@@ -1,4 +1,5 @@
 import type { SteelFloor } from './steel';
+import type { SteelPlateMm } from './steel-bolt-fit';
 import { STEEL_NOTE_ORDER, type SteelCardNote, steelNoteKeyOf } from './steel-notes';
 
 /**
@@ -30,8 +31,10 @@ export type EngineerNote =
     }
   /** An in-roof kit: heat behind the panels, and the maker's test papers. */
   | { readonly kind: 'in_roof'; readonly maker: string }
-  /** A pergola whose beams no source sizes. */
+  /** A pergola whose beams no source sizes, nor the joints on them. */
   | { readonly kind: 'pergola' }
+  /** Raised blocks on a roof garden stand loose on the slab: their weight alone keeps the frame down. */
+  | { readonly kind: 'raised' }
   /** Panels held by bolts through their own holes: only the holes their maker allows. */
   | { readonly kind: 'holes' }
   /**
@@ -40,7 +43,7 @@ export type EngineerNote =
    */
   | {
       readonly kind: 'cleats';
-      readonly plates: readonly (readonly [number, number, number])[];
+      readonly plates: readonly SteelPlateMm[];
       readonly bolts: number;
       readonly d: number;
     }

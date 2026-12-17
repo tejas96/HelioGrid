@@ -160,9 +160,12 @@ type OfferedRates = (SentRates[number] & { readonly basis: OfferedRateBasis })[]
 
 /**
  * A publish takes only a basis the picker offers (`PRICE_BOOK_RATE_BASES_OFFERED`). The wire takes any
- * short text so a page of a later release's reader can send a rate it could not read back as read; a
- * page sends no other. `per_kg_steel` is offered in the release after the one that first reads it
- * (#528 reads, #529 offers); a phone build older than both is kept out by `MOBILE_MIN_VERSION`.
+ * text as a basis (the contract sets no length bound) so a page of a later release's reader can send a
+ * rate it could not read back as read; a page sends no other. `per_kg_steel` is offered in the release
+ * after the one that first reads it (#528 reads, #529 offers). A phone build older than both is kept
+ * out because the release ships a phone build from #528 or later with a version above 1.0 and sets
+ * `MOBILE_MIN_VERSION` (an api environment value) to it before #529 deploys; a web tab from before
+ * reloads.
  */
 function refuseBasisNotOffered(rates: SentRates): asserts rates is OfferedRates {
   const refused = rates.flatMap((rate, index) =>

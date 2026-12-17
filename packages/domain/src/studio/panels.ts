@@ -81,6 +81,11 @@ export interface PanelFacts {
   readonly clampToMm?: number | null;
   readonly clampShortSide?: boolean | null;
   readonly holeSpacingMm?: number | null;
+  /**
+   * How tall the panel's frame stands, mm, from its datasheet (`T-M05-005`): its end clamps and their
+   * bolts are sized by it. A design from before it has none: a person types it once on the card.
+   */
+  readonly frameMm?: number | null;
 }
 
 /**

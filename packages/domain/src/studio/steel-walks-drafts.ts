@@ -1,7 +1,7 @@
 import type { SteelMarketFacts } from '../format/steel-facts';
-import { type GroundPoint, ringBox } from './ground';
-import { inBox } from './objects-found-reads';
+import type { GroundPoint } from './ground';
 import type { SteelUse, SteelWalk } from './steel-ground';
+import { walkCarriersOf } from './steel-walks-count';
 import {
   type WalkKindName,
   walkFixFirst,
@@ -12,14 +12,12 @@ import {
   walkStartOf,
 } from './steel-walks-kinds';
 import type { WalkLane } from './steel-walks-lanes';
-import type { WalkStand } from './steel-walks-reach';
 import { walkGuardOf } from './steel-walks-rules';
 import {
   apart,
-  nearestOn,
-  type WalkLeg,
   type WalkRoof,
   type WalkSite,
+  type WalkStand,
   type WalkUp,
 } from './steel-walks-site';
 
@@ -52,8 +50,6 @@ export const walkLookAsks = (look: WalkOffersLook): boolean => look !== 'floor';
 /** A raised walkway's grating stands this far under the low edge of the row it serves: ours, confirm. */
 const UNDER_LOW_M = 0.3;
 const STEP_M = 0.05;
-/** A leg this near the walkway's line can carry a bracket. */
-const LEG_NEAR_M = 1;
 const TILE_LIKE = new Set(['slate', 'asphalt_shingle']);
 
 export const systemMetres = (metres: number) => ({ metres, setBy: 'system' as const });
@@ -62,18 +58,6 @@ const floorDown = (metres: number) => Math.max(0, Math.floor(metres / STEP_M) * 
 /** A raised walkway's height to start: under the low edge of the row it serves; 0 with no row. */
 export const walkHeightUnder = (lowM: number | null): number =>
   floorDown((lowM ?? UNDER_LOW_M) - UNDER_LOW_M);
-
-/** A leg of the steel stands beside some stretch of the line, near enough to carry a bracket. */
-export function walkLegsNear(
-  on: string,
-  line: readonly GroundPoint[],
-  legs: readonly WalkLeg[],
-): boolean {
-  const box = ringBox(line, LEG_NEAR_M);
-  return legs.some(
-    (leg) => leg.on === on && inBox(leg.at, box) && nearestOn(line, leg.at).off <= LEG_NEAR_M,
-  );
-}
 
 export function walkLookOf(roof: WalkRoof, tall: boolean): WalkOffersLook {
   if (tall) return 'tall';
@@ -149,7 +133,8 @@ export function walkDraftOf(
 ): WalkDraft {
   const raised = walkRaised(kind);
   const heightM = raised ? walkHeightUnder(extra.lowM) : null;
-  const legsNear = walkLegsNear(roof.id, line, facts.site.legs);
+  const widthM = systemMetres(extra.widthM);
+  const legsNear = walkCarriersOf({ on: roof.id, line, widthM }, facts.site.legs).length > 0;
   const handRails = extra.wayIn !== null && facts.walkway.rule?.wayIn?.rails === true;
   const up = upOf(facts, roof, line, heightM, extra.wayIn);
   return {
@@ -157,7 +142,7 @@ export function walkDraftOf(
     line,
     kind,
     made: walkMadeFirst(kind),
-    widthM: systemMetres(extra.widthM),
+    widthM,
     ...(heightM === null ? {} : { heightM: systemMetres(heightM) }),
     fix: walkFixFirst(kind, legsNear),
     edges: edgesOf(raised, handRails),

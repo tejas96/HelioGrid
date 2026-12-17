@@ -29,6 +29,23 @@ export interface WalksAt {
 export const offersOwnFoot = (offers: WalkOffers | null): boolean =>
   offers !== null && offers.offers.length > 0 && walkLookAsks(offers.look);
 
+/**
+ * The first offer stands by itself: asked, with its paths in, or — on a site whose look asks for one —
+ * saying it could not work them out, and waiting there while *Try again* asks.
+ */
+export const firstOfferShown = (
+  asked: boolean,
+  read: {
+    readonly offers: WalkOffers | null;
+    readonly failed: unknown;
+    readonly retrying: boolean;
+  },
+  look: WalkLookSite | null,
+): boolean =>
+  asked &&
+  (offersOwnFoot(read.offers) ||
+    (read.offers === null && (read.failed !== null || read.retrying) && firstOfferStands(look)));
+
 /** The first offer may stand by itself on this site: its look asks a walkway to every row. */
 export const firstOfferStands = (site: WalkLookSite | null): boolean =>
   site !== null && walkLookAsks(walkOffersLookOf(site));

@@ -65,7 +65,7 @@ export const READY_SAYS: Readonly<Record<ReadyWord, { id: string }>> = {
   old_shake: /*i18n*/ { id: 'Older than 15 years? Plan a new roof first' },
   no_hook_fits: /*i18n*/ { id: 'No standard hook fits a hand-made tile' },
   sealed_by_roofer: /*i18n*/ { id: 'A roofer seals each one' },
-  soil_weight: /*i18n*/ { id: 'Wet soil weighs 120 kg a square metre or more' },
+  soil_weight: /*i18n*/ { id: 'Wet soil weighs about {kg} a square metre, {depth} deep' },
   gravel_cleared: /*i18n*/ { id: 'Clear the gravel under each tray' },
   bolt_in_brick: /*i18n*/ {
     id: 'A 100 mm bolt ends in the brick. Open one spot and measure, or use blocks',
@@ -107,7 +107,11 @@ export const READY_ASK: Readonly<Record<ReadyAsk, { id: string }>> = {
   takes_weights: /*i18n*/ { id: 'Can this roof carry weights? Your engineer says' },
   cable_anchor: /*i18n*/ { id: 'Where do the cables pull?' },
   maker: /*i18n*/ { id: 'Add your maker first' },
+  frame_mm: /*i18n*/ { id: 'How tall is the panel’s frame?' },
 };
+
+/** A frame on legs whose sections are smaller than the market's table for its height (`codeSizesOf`). */
+const UNDER_CODE = /*i18n*/ { id: 'Sizes from its maker, under {code}’s for this height' };
 
 export const ASK_SAID = {
   waits: /*i18n*/ { id: 'Not known yet: set it before your yes.' },
@@ -199,7 +203,11 @@ export function studioSteelRoofsWords(t: T) {
     /** "Roof 1", "Stair room". */
     roofName: (name: RoofName) => roofNameWord(t, name),
     roofFrame,
-    says: (word: ReadyWord) => t(READY_SAYS[word]),
+    /** A frame's honest words; the wet soil's figures already in the reader's format. */
+    says: (word: ReadyWord, soil?: { readonly kg: string; readonly depth: string }) =>
+      t(READY_SAYS[word], soil ?? {}),
+    /** "Sizes from its maker, under MNRE 318/17/2024’s for this height": `code` as the pack names it. */
+    underCode: (code: string) => t(UNDER_CODE, { code }),
     off: (off: ReadyOff) => t(READY_OFF[off]),
     ask: (ask: ReadyAsk) => t(READY_ASK[ask]),
     /** The second line of a question on the card: it waits, it blocks, or what the steel takes meanwhile. */

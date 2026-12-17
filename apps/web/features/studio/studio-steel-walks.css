@@ -12,14 +12,19 @@
   min-block-size: 0;
 }
 
-/* Everything between the title and the foot scrolls inside; the scope and the foot stay under the thumb. */
+/* Everything between the title and the foot scrolls inside; the scope and the foot stay under the thumb.
+   Its inline padding holds the reach of a button's touch target, as a question's body does, and a
+   slider's wider − and + reach is clipped: it never scrolls sideways. */
 .hg-walks-scroll {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
   min-block-size: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-inline: max(0px, calc((var(--touch-min) - var(--studio-tool)) / 2));
+  margin-inline: min(0px, calc((var(--studio-tool) - var(--touch-min)) / 2));
 }
 
 .hg-walks-offers,
@@ -165,6 +170,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
+}
+
+/* A chip a sheet of the step picks takes the step's own pick (`hg-steel-size`, `hg-steel-tile`): white,
+   the studio's blue round the one picked. */
+.hg-steel-ask-chips .hg-chip,
+.hg-walks-chips .hg-chip {
+  /* biome-ignore lint/plugin/raw-white-css: a pick is a chip on the glass, as a size's chip is */
+  background: var(--surface);
+}
+
+.hg-steel-ask-chips .hg-chip[data-active="true"],
+.hg-walks-chips .hg-chip[data-active="true"] {
+  box-shadow: inset 0 0 0 var(--sp-0-5) var(--accent);
 }
 
 .hg-walks-group,

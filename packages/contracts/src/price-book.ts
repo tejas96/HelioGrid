@@ -55,8 +55,9 @@ const defaultMarginPctSchema = percentSchema.refine((pct) => {
  * amount. The basis is a set that grows (`per_kg_steel` came with the studio's steel), so a read
  * carries it open: a build from this release on leaves a basis a later release added out of every
  * list (`priceBookRatesSplit`) and sends it back as read. A build from before #528 reads the closed
- * four and refuses a version holding a steel rate: it is kept out at #529's release by
- * `MOBILE_MIN_VERSION`.
+ * four and refuses a version holding a steel rate. What keeps it out: the release ships a phone build
+ * made from #528 or later with a version above 1.0, and the api's `MOBILE_MIN_VERSION` (an
+ * environment value) is set to that version before #529 deploys; a web tab from before reloads.
  */
 export const priceBookRateSchema = z.object({
   name: labelSchema,

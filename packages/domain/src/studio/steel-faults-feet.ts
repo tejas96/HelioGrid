@@ -22,9 +22,9 @@ import {
   spotKindOf,
   type V3,
 } from './steel-maker';
+import { floorAt } from './steel-maker-floor';
 import { footClearOf } from './steel-maker-hand';
 import {
-  floorAt,
   groundRing,
   type SteelKeepOff,
   type SteelRoofSite,
@@ -114,6 +114,15 @@ const SMALL_FEET: ReadonlySet<SteelSpotKind> = new Set<SmallFoot>([
 const isSmallFoot = (kind: SteelSpotKind | null): kind is SmallFoot =>
   kind !== null && SMALL_FEET.has(kind);
 
+/**
+ * A cap's plate stands where the cap is cast, on a column stub: it meets nothing the stub does not, and
+ * one standing on no stub stands on the roof's floor, a thing it must not be.
+ */
+function capFault(feet: Feet, p: V3, at: { readonly line: number; readonly end: number }) {
+  const on = feet.roof.stubs.some((stub) => pointInside(ground(p), groundRing(stub.ring)));
+  if (!on) feet.out.push({ kind: 'foot', row: feet.row.index, why: 'thing', part: 'plate', ...at });
+}
+
 /** The plates and the mats of a table, each by its foot's size, and the small feet a roof holds. */
 function plateFaults(feet: Feet) {
   const { spots } = feet.made;
@@ -126,6 +135,10 @@ function plateFaults(feet: Feet) {
     }
     const foot = footAt(feet.made, spotFootKey(spots, i));
     if ((kind !== 'plate' && kind !== 'mat') || foot === undefined) continue;
+    if (foot.kind === 'cap') {
+      capFault(feet, pointOf(spots.at, i), at);
+      continue;
+    }
     const plated = kind === 'plate' && (foot.kind === 'bolt' || foot.kind === 'roof');
     const side = plated ? foot.plateMm[0] : foot.sizeMm[0];
     footFault(feet, pointOf(spots.at, i), side / MM_PER_M / 2 + feet.clear, at, kind);

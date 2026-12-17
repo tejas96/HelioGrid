@@ -164,8 +164,14 @@ export function StudioSteelRibs({
         </>
       }
     >
-      <p className="hg-steel-ask-quiet">{said.points(ribs.points)}</p>
-      <p className="hg-steel-ask-quiet">{said.fit(ribs.after)}</p>
+      {ribs.points === 0 ? (
+        <p className="hg-steel-ask-quiet">{said.allOnRibs}</p>
+      ) : (
+        <>
+          <p className="hg-steel-ask-quiet">{said.points(ribs.points)}</p>
+          <p className="hg-steel-ask-quiet">{said.fit(ribs.after)}</p>
+        </>
+      )}
       <SteelTapButton
         tap="rib"
         said={facts.words.steel.taps.tapped(ribs.ribTapped)}

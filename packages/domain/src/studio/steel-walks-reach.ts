@@ -13,6 +13,7 @@ import {
   type WalkRoof,
   type WalkRow,
   type WalkSite,
+  type WalkStand,
   type WalkThing,
 } from './steel-walks-site';
 
@@ -21,13 +22,6 @@ import {
  * a walkway's edge, or of the floor round its own row where a person may stand on it (a concrete floor,
  * never a sheet, a fragile roof or a cover). A tall frame's panels stand out of reach from the floor.
  */
-
-/** A place a person stands: a walkway's middle line and half its width. */
-export interface WalkStand {
-  readonly on: string;
-  readonly line: readonly GroundPoint[];
-  readonly halfM: number;
-}
 
 /** Floor round a row is stood on this far out from its edge, a sample every this far. */
 const FLOOR_OUT_M = 0.3;

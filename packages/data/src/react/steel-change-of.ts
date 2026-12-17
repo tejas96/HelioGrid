@@ -135,6 +135,40 @@ function leadsShownOf(
 }
 
 /**
+ * Each line's figures over steel that stands while *As now* or *Fewer legs* is picked: that lead's own
+ * share of the line's rows, as the lead's tile on an open line weighs them, so a line never names a
+ * frame's own figures the yes would not write. With one line, the whole steel, as the bar weighs it.
+ * `null` with no lead picked: each line says its picked frame's figures.
+ */
+export function leadLinesOf(
+  document: StudioDocument | null,
+  steels: StepSteels,
+  lines: readonly CardLine[],
+  change: SteelChangeMade | null,
+): ReadonlyMap<string, SteelTileFigures> | null {
+  const steel = document?.steel;
+  const lead = change?.lead ?? null;
+  if (document === null || steel === undefined || lead === null) return null;
+  const key = lead === 'now' ? STANDING : FEWER;
+  const made = madeOf(steels.answers.get(key) === 'failed', steels.coming.has(key));
+  const one = lines.length === 1;
+  return new Map(
+    lines.map((line) => {
+      const shown = leadsShownOf(document, steel, steels, one ? null : line);
+      const said = shown.fewer.shown;
+      const { size, kg, legs, rails } =
+        lead === 'now'
+          ? shown.now
+          : {
+              size: shown.fewerSize,
+              ...{ kg: said?.kg ?? null, legs: said?.legs ?? null, rails: said?.rails ?? null },
+            };
+      return [line.key, { size, kg, legs, rails, made }];
+    }),
+  );
+}
+
+/**
  * The design's own steel's figures are its own answer's: while a change of it is made they are its last
  * answer's, which its tile shows with the working mark, never what picks *As now* or names the legs.
  */

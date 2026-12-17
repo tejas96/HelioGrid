@@ -4,7 +4,6 @@ import { rowMovedTo, rowReplaced, rowSplit } from './panel-row-edit';
 import type { RowLay } from './panel-rows';
 import type { PanelRow } from './panels';
 import { rowsMoved } from './panels-edit';
-import type { SteelSection } from './steel';
 import { steelRelaid } from './steel-edit';
 
 /**
@@ -136,33 +135,6 @@ export function steelSplitAtJoint(
     rowsMoved(split, moved),
     moved.map((piece) => piece.id),
   );
-}
-
-/** Bolt lengths a joint is offered in, mm (ISO 4017's usual lengths). */
-const BOLT_LONGS_MM = [20, 30, 40, 50, 60, 80, 100, 120, 150, 200, 300] as const;
-/** Past the parts it holds, a bolt takes its nut, two washers and a thread or two: its size and this. */
-const BOLT_PAST_MM = 6;
-/** The section shapes a bolt goes all the way through: a closed one, wall and hollow and wall. */
-const CLOSED: readonly string[] = ['square', 'box', 'pipe'];
-
-/** How much of a part a bolt goes through, mm: a closed section whole, an open one its web. */
-const gripOf = (size: Pick<SteelSection, 'shape' | 'b' | 't'> | null): number =>
-  size === null ? 0 : CLOSED.includes(size.shape) ? size.b : size.t;
-
-/**
- * The lengths a bolt of size `d` is offered in through these parts: one too short for what it
- * goes through is not offered — a square tube of 50 mm starts at 80 mm. The length it has now stays
- * in the list.
- */
-export function boltLongsFor(
-  d: number,
-  through: readonly (Pick<SteelSection, 'shape' | 'b' | 't'> | null)[],
-  now: number,
-  count = 4,
-): number[] {
-  const least = through.reduce((sum, size) => sum + gripOf(size), 0) + d + BOLT_PAST_MM;
-  const fit = BOLT_LONGS_MM.filter((long) => long >= least).slice(0, count);
-  return [...new Set([...fit, now])].sort((a, b) => a - b);
 }
 
 /** How deep a slab bolt goes: its own length, at most this share of the slab. */

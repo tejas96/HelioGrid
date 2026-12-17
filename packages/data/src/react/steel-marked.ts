@@ -1,5 +1,5 @@
 import type { SteelFault } from '@heliogrid/domain';
-import { barCodeOf, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import { barCodeOf, type SteelAnswer, spotCodeOf } from '@heliogrid/domain/studio-kernel';
 import type { SteelMarkedDrawn } from './steel-drawn';
 
 /**
@@ -53,12 +53,25 @@ interface Marked {
   readonly spots: Set<number>;
 }
 
+const FEET: ReadonlySet<number> = new Set((['plate', 'anchor'] as const).map(spotCodeOf));
+
+/** A table's feet: every plate and anchor of it. */
+function feetPlace(made: Made, table: number, out: Marked) {
+  const row = made.rows[table];
+  if (row === undefined) return;
+  for (let i = row.spots[0]; i < row.spots[1]; i++)
+    if (FEET.has(made.spots.kind[i] as number)) out.spots.add(i);
+}
+
 /** Where one fault is drawn. */
 function faultPlace(made: Made, fault: SteelFault, out: Marked) {
   if (!('row' in fault)) return;
   switch (fault.kind) {
     case 'foot':
+    case 'anchor_edge':
       return legPlace(made, fault.row, fault.line, fault.end, out);
+    case 'anchor_deep':
+      return feetPlace(made, fault.row, out);
     case 'end_hang':
     case 'rafter_span':
       return linePlace(made, fault.row, fault.line, out);

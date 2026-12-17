@@ -5,6 +5,7 @@ import {
   rodMovedBy,
   rowsWithLines,
   STEEL_FALL_IN,
+  type SteelBolt,
   type SteelFrame,
   type SteelJoint,
   type SteelStepEvent,
@@ -149,27 +150,15 @@ export function steelRowMoves(context: {
         const to = rowsTo(source);
         return to === null ? now : steelShieldSet(now, to, on);
       }),
-    openBolt: (joint) => dispatch({ type: 'open_bolt', joint }),
+    openBolt: (joint, side) =>
+      dispatch({ type: 'open_bolt', joint, ...(side === undefined ? {} : { side }) }),
     bolt: (joint, size) =>
       commit((now, source) => {
         const to = boltTo(partTo(source), joint);
         const row = foot?.kind === 'joint' ? foot.pick.row : -1;
         const frame = steelRowAt(source.document, source.made, row)?.frame;
         if (to === null || frame === undefined) return now;
-        // A count is whole: a typed 2.5 is kept as the nearest whole bolt count.
-        const bolt = steelBoltOf(source.facts, joint, {
-          ...size,
-          n: Math.round(size.n),
-          finish: frame.bolts[joint].finish,
-        });
-        // A clamp takes the value the panel makers share, an anchor its maker's: never the table's.
-        const torqueNm =
-          joint === 'clamp'
-            ? source.facts.clamp.torqueNm
-            : joint === 'anchor'
-              ? null
-              : bolt.torqueNm;
-        return steelBoltSet(now, to, joint, { ...bolt, torqueNm });
+        return steelBoltSet(now, to, joint, boltChosen(source.facts, joint, frame, size));
       }),
     foot: (choice, blockMm) =>
       commit((now, source) => {
@@ -291,5 +280,28 @@ function boltTo(to: PartTo | null, joint: SteelJoint): PartTo | null {
 }
 
 /** The roof a row stands on, by its id. */
+/**
+ * The bolt a person chose for a joint, in the frame's finish: a count is whole (a typed 2.5 is kept
+ * as the nearest whole count); leg to rafter keeps its length through the rafter. Its torque is the
+ * table's — a clamp's the value the panel makers share, an anchor's its maker's, never the table's.
+ */
+function boltChosen(
+  facts: RowsSource['facts'],
+  joint: SteelJoint,
+  frame: SteelFrame,
+  size: Pick<SteelBolt, 'd' | 'long' | 'n' | 'rafterLong'>,
+): SteelBolt {
+  const { rafterLong, ...start } = size;
+  const bolt = steelBoltOf(facts, joint, {
+    ...start,
+    n: Math.round(size.n),
+    finish: frame.bolts[joint].finish,
+    ...(joint === 'leg_rafter' && rafterLong !== undefined ? { rafterLong } : {}),
+  });
+  const torqueNm =
+    joint === 'clamp' ? facts.clamp.torqueNm : joint === 'anchor' ? null : bolt.torqueNm;
+  return { ...bolt, torqueNm };
+}
+
 const leadRoof = (document: StudioDocument, row: string | undefined): string | null =>
   document.panels?.rows.find((one) => one.id === row)?.on ?? null;

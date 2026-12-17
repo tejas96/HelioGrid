@@ -3,7 +3,9 @@ import {
   LENGTH_STEP,
   lengthTypedOf,
   type MeasurementSystem,
+  type SteelRange,
 } from '@heliogrid/domain';
+import type { SteelLengthView } from './steel-sizes-view';
 
 /**
  * How a person types a length of the steel (`T-M05-005`): the box's words for a length,
@@ -32,5 +34,24 @@ export function steelLengthTypingOf(units: MeasurementSystem): SteelLengthTyping
       return `${whole}′ ${inches}″`;
     },
     read: (text) => lengthTypedOf(text, units),
+  };
+}
+
+/**
+ * A length as a sheet holds it: one range for the slider, the box and the range said while typing — the
+ * usual stretch, widened to hold the length now, inside what a reader takes. Nothing typed goes past the
+ * slider's ends.
+ */
+export function steelLengthIn(
+  metres: number,
+  hand: boolean,
+  reader: SteelRange,
+  usual: SteelRange,
+): SteelLengthView {
+  return {
+    metres,
+    hand,
+    min: Math.max(reader.min, Math.min(usual.min, metres)),
+    max: Math.min(reader.max, Math.max(usual.max, metres)),
   };
 }

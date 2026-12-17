@@ -28,7 +28,7 @@ export {
   steelFaultsOf,
 } from './steel-faults';
 export { type SteelFootLoad, type SteelTableLoad, steelFeetOf } from './steel-feet';
-export { type HoleSide, type SteelHole, steelHolesOf } from './steel-holes';
+export { type HoleSide, type SteelHole, type SteelHoles, steelHolesOf } from './steel-holes';
 export {
   type SteelTapGrid,
   type SteelTapLine,
@@ -50,11 +50,11 @@ export * from './steel-maker';
 export { type SteelOverEnd, steelLowestEndsOf, steelMadeOf } from './steel-maker-all';
 export { type SteelAnswer, type SteelAsk, steelAnswerOf } from './steel-maker-answer';
 export { steelAsksOf } from './steel-maker-asks';
+export { floorAt } from './steel-maker-floor';
 export type { TableMade } from './steel-maker-frame';
-export { walkUnderFreeOf } from './steel-maker-hand';
+export { boltFor, walkUnderFreeOf } from './steel-maker-hand';
 export {
   clashAt,
-  floorAt,
   makerSiteOf,
   type P2,
   type SteelBand,
@@ -67,6 +67,8 @@ export {
   type SteelSite,
 } from './steel-maker-input';
 export { CLEAT_M, JOIN_PLATE_M } from './steel-maker-joins';
+export { BOLT_IN_LEG, BOLT_IN_RAFTER } from './steel-maker-legs';
 export { SPAN_SLACK_M, stationsOf } from './steel-maker-lines';
 export { steelPiecesOf } from './steel-maker-pieces';
+export { placeOf } from './steel-maker-run';
 export { steelSiteOf } from './steel-maker-site';

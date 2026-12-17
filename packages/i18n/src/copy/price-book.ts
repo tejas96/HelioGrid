@@ -9,6 +9,7 @@ import {
   type PriceBookRateBasis,
 } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { attemptFailureMessageId, INTERNAL_ERROR } from './api-error';
 import { catalogTableWords } from './catalog-words';
 import { FILTER_PANEL } from './filter-panel';
 import { numberFieldWords } from './number-field';
@@ -75,7 +76,6 @@ export const PRICE_BOOK = {
   cancel: /*i18n*/ { id: 'Cancel' },
   close: /*i18n*/ { id: 'Close' },
   saved: /*i18n*/ { id: 'Version {number} is in force' },
-  saveFailed: /*i18n*/ { id: "The version wasn't saved. Nothing changed — try again." },
   steelTwice: /*i18n*/ {
     id: "The version wasn't saved: it holds one price for a kg of steel, and {names} is a second. Give it another basis.",
   },
@@ -140,7 +140,11 @@ export function priceBookProblemOf(t: Translator['t'], problem: PriceBookPublish
     case 'refused':
       return t(PRICE_BOOK.refused);
     case 'failed':
-      return t(PRICE_BOOK.saveFailed);
+      /* No clear answer: the attempt's own words, which never claim nothing changed (`F8-36`). */
+      return t(
+        attemptFailureMessageId({ failure: problem.failure, code: problem.code ?? undefined }) ??
+          INTERNAL_ERROR,
+      );
   }
 }
 

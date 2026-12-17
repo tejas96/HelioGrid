@@ -76,12 +76,18 @@ const NOTE = {
   cableUnknown: /*i18n*/ { id: 'What takes the pull: not known' },
   inRoof: /*i18n*/ { id: '{maker}: heat behind the panels' },
   inRoofFrom: /*i18n*/ { id: 'The maker’s test papers' },
-  pergola: /*i18n*/ { id: 'An engineer sizes the pergola’s beams' },
+  pergola: /*i18n*/ {
+    id: 'An engineer sizes the pergola’s beams, and their joints: post to beam, beam to purlin, the knees across',
+  },
   pergolaFrom: /*i18n*/ { id: 'No source sizes them' },
+  raised: /*i18n*/ {
+    id: 'The raised blocks stand loose on the slab, nothing set into it: only their weight holds the frame down',
+  },
+  raisedFrom: /*i18n*/ { id: 'An engineer checks it' },
   holes: /*i18n*/ { id: 'Bolts through the panel: use only the holes the panel maker allows' },
   holesFrom: /*i18n*/ { id: 'The panel maker’s manual' },
   cleats: /*i18n*/ {
-    id: '{count, plural, one {Each leg meets its rafter through a cleat plate {plates}, with # bolt {bolt}} other {Each leg meets its rafter through a cleat plate {plates}, with # bolts {bolt}}}',
+    id: '{count, plural, one {Each leg meets its rafter through a cleat plate {plates}, with # bolt {bolt}. The leg’s height rests on the clamp of the bolts in its slots alone, each under a plate washer and tightened to the table’s value} other {Each leg meets its rafter through a cleat plate {plates}, with # bolts {bolt}. The leg’s height rests on the clamp of the bolts in its slots alone, each under a plate washer and tightened to the table’s value}}',
   },
   cleatsFrom: /*i18n*/ {
     id: 'HelioGrid’s own joint: the plate, its holes and its bolts, to confirm',
@@ -192,6 +198,8 @@ function noteSaid(t: T, note: ExtraNote, said: Readonly<Record<string, string>>)
       return [t(NOTE.inRoof, { maker: note.maker }), t(NOTE.inRoofFrom)];
     case 'pergola':
       return [t(NOTE.pergola), t(NOTE.pergolaFrom)];
+    case 'raised':
+      return [t(NOTE.raised), t(NOTE.raisedFrom)];
     case 'holes':
       return [t(NOTE.holes), t(NOTE.holesFrom)];
     case 'cleats':

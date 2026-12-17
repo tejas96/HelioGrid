@@ -37,17 +37,31 @@ const saved = (line: readonly GroundPoint[]) => line.map(savedPoint);
 const walkKeyOf = (on: string, line: readonly GroundPoint[]) =>
   `${on}|${line.map((p) => `${p.east},${p.north}`).join(';')}`;
 
-/** The next `count` ids, past the highest a walkway of the design holds. */
-function freshIds(walks: readonly SteelWalk[], count: number): WalkId[] | null {
-  const top = walks.reduce((most, walk) => {
+/** The highest id number a walkway of the design holds; 0 with none. */
+const topIdOf = (walks: readonly SteelWalk[]): number =>
+  walks.reduce((most, walk) => {
     const n = Number.parseInt(walk.id.slice(1), 10);
     return isWalkId(walk.id) && n > most ? n : most;
   }, 0);
+
+/**
+ * How many walkways the design can still take: each new one takes the next id past the highest it
+ * holds, up to the most a design keeps.
+ */
+export const walksRoomOf = (walks: readonly SteelWalk[]): number =>
+  Math.max(0, Math.min(STEEL_WALKS_MAX - walks.length, STEEL_WALKS_MAX - topIdOf(walks)));
+
+/** The next `count` ids, past the highest a walkway of the design holds. */
+function freshIds(walks: readonly SteelWalk[], count: number): WalkId[] | null {
+  const top = topIdOf(walks);
   const ids = Array.from({ length: count }, (_, i) => walkIdOf(top + 1 + i));
   return ids.every((id): id is WalkId => id !== null) ? ids : null;
 }
 
-/** The walkways offered or drawn, each with its own id: the ids given, in their order. */
+/**
+ * The walkways offered or drawn, each with its own id: `ids` are those of the walkways added, in the
+ * order given, past any already laid (those are left out and get no id).
+ */
 export function walksAdded(
   document: StudioDocument,
   given: readonly WalkDraft[],
@@ -59,7 +73,7 @@ export function walksAdded(
   const laid = new Set(walks.map((walk) => walkKeyOf(walk.on, walk.line)));
   const drafts = given.filter((draft) => !laid.has(walkKeyOf(draft.on, saved(draft.line))));
   if (given.length > 0 && drafts.length === 0) return { document, ids: [] };
-  if (drafts.length === 0 || walks.length + drafts.length > STEEL_WALKS_MAX) return null;
+  if (drafts.length === 0 || drafts.length > walksRoomOf(walks)) return null;
   const ids = freshIds(walks, drafts.length);
   if (ids === null) return null;
   const made = drafts.map(
@@ -170,25 +184,50 @@ function cutAt(line: readonly GroundPoint[], m: number): readonly [GroundPoint[]
 
 const centimetres = (m: number) => Math.round(m * 100) / 100;
 
+/** Each stretch of a split is at least this long. */
+export const WALK_SPLIT_LEAST_M = 0.5;
+
+/** Why a walkway is not split where a person points: too near an end, or the design takes no more. */
+export type WalkSplitRefusal = 'near_end' | 'most';
+
+/**
+ * Where *Split here* cuts a walkway, metres along it: the point of its line nearest `at`; a refusal
+ * where a stretch would be shorter than `WALK_SPLIT_LEAST_M`, or the design has no room for the
+ * second stretch.
+ */
+export function walkSplitAt(
+  walk: SteelWalk,
+  at: GroundPoint,
+  walks: readonly SteelWalk[],
+): { readonly m: number } | { readonly refused: WalkSplitRefusal } {
+  const { m } = nearestOn(walk.line, at);
+  if (m < WALK_SPLIT_LEAST_M || lengthOf(walk.line) - m < WALK_SPLIT_LEAST_M)
+    return { refused: 'near_end' };
+  return walksRoomOf(walks) < 1 ? { refused: 'most' } : { m };
+}
+
 /**
  * *Split here*: the walkway cut at the point of its line nearest `at`, into two stretches with their own
  * choices, joined by `piece` (a step, stairs, a ladder or a bridge, counted). The second stretch takes the
- * next id; the way up stays with the stretch it stands at, and each join with the stretch it lies on.
+ * next id; the way up stays with the stretch it stands at, and each join with the stretch it lies on. The
+ * same design with no id where the walkway is gone; the refusal where it cannot be cut there.
  */
 export function walkSplit(
   document: StudioDocument,
   id: WalkId,
   at: GroundPoint,
   piece: Piece,
-): { readonly document: StudioDocument; readonly id: WalkId | null } | null {
+):
+  | { readonly document: StudioDocument; readonly id: WalkId | null }
+  | { readonly refused: WalkSplitRefusal } {
   const walks = document.steel?.walks ?? [];
   const walk = walks.find((one) => one.id === id);
   if (walk === undefined) return { document, id: null };
-  const { m } = nearestOn(walk.line, at);
-  // Each stretch is a walk long at least: a split at an end is no split, and nothing to do.
-  if (m < SPLIT_LEAST_M || lengthOf(walk.line) - m < SPLIT_LEAST_M) return { document, id: null };
+  const cut = walkSplitAt(walk, at, walks);
   const [second] = freshIds(walks, 1) ?? [];
-  if (second === undefined || walks.length >= STEEL_WALKS_MAX) return null;
+  if ('refused' in cut) return cut;
+  if (second === undefined) return { refused: 'most' };
+  const { m } = cut;
   const [firstLine, secondLine] = cutAt(walk.line, m);
   const { up, joins = [], ...rest } = walk;
   const upFirst =
@@ -216,8 +255,6 @@ export function walkSplit(
   );
   return { document: made, id: second };
 }
-/** Each stretch of a split is at least this long. */
-const SPLIT_LEAST_M = 0.5;
 
 /** Two walkways joined at a T where `b`'s nearest end meets `a`: their rails open there, the grating counted once. */
 export function walksJoined(document: StudioDocument, a: WalkId, b: WalkId): StudioDocument | null {

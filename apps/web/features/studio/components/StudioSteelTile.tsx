@@ -1,5 +1,5 @@
 'use client';
-import type { SteelTile, SteelTileFigures } from '@heliogrid/data/react';
+import type { SteelCardLine, SteelTile, SteelTileFigures } from '@heliogrid/data/react';
 import type { CardFrame } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, useFormat } from '@heliogrid/ui';
@@ -138,14 +138,39 @@ export function useTileSaid(words: Words) {
   };
 }
 
-/** A ready frame's honest words: the first its roof says of it, in amber. */
-export function TileSays({ tile, words }: { tile: SteelTile; words: Words }) {
+/**
+ * A ready frame's honest words, in amber: under the market's sizes for its height, it says so first;
+ * else the first its roof says of it — a roof garden's wet soil with its kilos at its depth (`soil`).
+ */
+export function TileSays({
+  tile,
+  words,
+  soil,
+}: {
+  tile: SteelTile;
+  words: Words;
+  soil: SteelCardLine['soil'];
+}) {
+  const format = useFormat();
   if (tile.kind !== 'ready' || tile.off !== null) return null;
   const [said] = tile.says;
-  if (said === undefined) return null;
+  const soilSaid =
+    soil === null
+      ? undefined
+      : {
+          kg: format.withUnit(Math.round(soil.kgM2), 'kg'),
+          depth: format.withUnit(soil.mm, 'mm'),
+        };
+  const line =
+    tile.under !== null
+      ? words.roofs.underCode(tile.under)
+      : said === undefined
+        ? null
+        : words.roofs.says(said, soilSaid);
+  if (line === null) return null;
   return (
     <span className="hg-steel-tile-says" data-tone="warns">
-      {words.roofs.says(said)}
+      {line}
     </span>
   );
 }

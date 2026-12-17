@@ -127,7 +127,9 @@ outlines and eaves, the picture line-up, the skyline and the sunlight —; the o
 their shade; the Panels step's fill, checker and what a hand does to a row; the Structure step's
 steel maker — every bar, foot and bolt, the sloped roofs' frames and kits, the roof's wind zones
 (`roof-zones`) — with its cut plan, the weight on each foot, the checker, the parts list and the
-holes, and the walkways it offers with their lanes and reach; and the one shape library it
+holes, and the walkways it offers and the panels each brings in reach (`steel-walks-offers`,
+`steel-walks-reach`) — what they are asked with and what comes back stay on the index
+(`steel-walks-asked`), as do the lanes a walkway drawn by hand snaps to; and the one shape library it
 hides. The index never reaches it and the phone app never imports it
 (`roof-kernel-has-its-own-entry`), since the phone opens the studio as a page of the web app.
 Extension point: one folder per module slice (audit/, auth/, authz/, branding/, calling/, catalog/, certification/, commerce/, crm/, customer-link/, dashboards/, files/, format/, import/, market/, messaging/, money/, notifications/, payments/, pricing/, projects/, proposals/, rails/, search/, shell/, subject/, subsidy/, tasks/, tax/, tenancy/ today); each

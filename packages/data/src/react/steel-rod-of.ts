@@ -9,7 +9,7 @@ import {
   type StructureFoot,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { steelLengthIn } from './steel-number-of';
+import { steelLengthIn } from './steel-length-typing';
 import type { SteelRodActs } from './steel-rod-view';
 
 /**
