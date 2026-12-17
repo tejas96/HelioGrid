@@ -1,4 +1,4 @@
-import { PRICE_BOOK_RATE_BASES, type PriceBookRateBasis } from '@heliogrid/domain';
+import { PRICE_BOOK_RATE_BASES_OFFERED, type PriceBookRateBasis } from '@heliogrid/domain';
 import { useState } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { useOwnWidth } from '../../primitives/use-own-width';
@@ -112,7 +112,7 @@ function RatesFound({ props, wide }: { props: CatalogRatesProps; wide: boolean }
           <Chip density="functional" active={bases.length === 0} onClick={() => setBases([])}>
             {words.allBases}
           </Chip>
-          {PRICE_BOOK_RATE_BASES.map((basis) => (
+          {PRICE_BOOK_RATE_BASES_OFFERED.map((basis) => (
             <Chip
               key={basis}
               density="functional"

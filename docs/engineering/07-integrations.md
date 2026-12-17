@@ -82,6 +82,7 @@ into pure domain functions.
 | RoofModelPort | Claude (Anthropic API) | another model, after the 10-roof test | **ai_roof_detections** |
 | DemPort | Copernicus GLO-30 | SRTM, drone DTM import | no |
 | PlaceSource | Google Places (New) + Geocoding, called by the api | — | no |
+| WeatherSource | NASA POWER (wind rose only), NOAA GSOD + GHCN-Daily, Meteostat, USGS, called by the api | — | no |
 
 ---
 
@@ -561,6 +562,41 @@ available, and typed coordinates still set the place.
 `/embed/site-map`: the web draws its tiles in place, and the phone app shows that page in a web
 view, so web, iOS and Android draw one map and hold one key. The page and the app speak the
 versioned messages of `packages/contracts/src/studio/site-map-bridge.ts`.
+
+---
+
+## 16. WeatherSource — the weather at a site
+
+```ts
+// apps/api/src/modules/studio/internal/weather-source.ts
+interface WeatherSource {
+  ask(place: Place, now: Date): Promise<KeptAnswer>; // Place: the pin rounded to 0.1°, made by placeOf alone
+}
+```
+
+`GET /designs/:id/weather` (`T-M05-005`) follows §1's keyless, no-durable-job pattern for four
+outside services, each a `WeatherSource` adapter in `modules/studio/internal/weather-source.*.ts`:
+NASA POWER (`power.larc.nasa.gov`), asked for its wind rose alone, never for sunlight — §1's scope
+binding stands, PVGIS is the only energy source; NOAA's GSOD and GHCN-Daily station records
+(`ncei.noaa.gov/access/services`, the station search read page by page); Meteostat's measured hours
+(`bulk.meteostat.net`, CC BY, unpacked as they arrive); and USGS's past quakes
+(`earthquake.usgs.gov/fdsnws`). Each is asked for the pin rounded to 0.1°, the only point that leaves
+us, at most five asks at a time for the process, and each answer is checked and kept a year by place
+and source in the global `site_weather`. A station a source lists but holds no file for is left out and
+logged; a timeout or any other failure keeps nothing, and the source is asked again ten minutes later.
+
+The cyclones (IBTrACS, NOAA) and the coast (OpenStreetMap's coast file, ODbL 1.0) are loaded into
+`storm_point` and `coastline` by Temporal steps in the api (`studio.weather.activities.ts`), so those
+facts are read from the exact pin on our own server and nothing of the site is sent for them. Each load
+keeps its day in `weather_table_load`, which the facts name; a load that would write nothing fails and
+leaves the table as it was. The weekly refresh of the last three years refuses until the history since
+1980 is loaded.
+
+**Failure/degradation:** a source that is down leaves its fact not known — or shows what was kept, with
+its day — and the answer says `asking` while a source or a table load is still running. No key is
+needed; a service that later asks for an account is the owner's question.
+
+**Under test:** no source is asked; every outside fact is not known.
 
 ---
 

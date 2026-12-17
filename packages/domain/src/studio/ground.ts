@@ -67,6 +67,48 @@ export function groundOf(origin: Coordinate, point: Coordinate): GroundPoint {
   };
 }
 
+const METRES_A_KM = 1000;
+
+/** A point's longitude moved by whole turns to the side of `origin`, so the date line splits nothing. */
+const besideOrigin = (origin: Coordinate, point: Coordinate): Coordinate => ({
+  latitude: point.latitude,
+  longitude: point.longitude + 360 * Math.round((origin.longitude - point.longitude) / 360),
+});
+
+/** How far the origin of a site's ground is from the straight line between two of its points. */
+function metresFromOriginTo(a: GroundPoint, b: GroundPoint): number {
+  const east = b.east - a.east;
+  const north = b.north - a.north;
+  const length = east * east + north * north;
+  const along =
+    length === 0 ? 0 : Math.min(1, Math.max(0, -(a.east * east + a.north * north) / length));
+  return Math.hypot(a.east + along * east, a.north + along * north);
+}
+
+/**
+ * How far `origin` is from the nearest of some lines on the globe — a coast, as points in order — in
+ * kilometres; `null` for no line. Measured on the ground round `origin` (`groundOf`), so the error
+ * grows with the distance and the latitude: under 0.5 % out to 100 km below 50°, 1 to 2 % at 300 km,
+ * and up to 4 % at 600 km at 60°.
+ */
+export function distanceToLinesKm(
+  origin: Coordinate,
+  lines: readonly (readonly Coordinate[])[],
+): number | null {
+  let best = Number.POSITIVE_INFINITY;
+  for (const line of lines) {
+    const ground = line.map((point) => groundOf(origin, besideOrigin(origin, point)));
+    ground.forEach((point, at) => {
+      best = Math.min(best, metresFromOriginTo(ground[at - 1] ?? point, point));
+    });
+  }
+  return best === Number.POSITIVE_INFINITY ? null : best / METRES_A_KM;
+}
+
+/** How far a point on the globe is from `origin`, in kilometres, measured as `distanceToLinesKm` does. */
+export const distanceKm = (origin: Coordinate, point: Coordinate): number =>
+  distanceToLinesKm(origin, [[point]]) ?? 0;
+
 /** The point on the globe a spot of the ground of a site pinned at `origin` stands on. */
 export function coordinateOf(origin: Coordinate, ground: GroundPoint): Coordinate {
   return {

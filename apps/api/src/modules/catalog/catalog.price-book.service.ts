@@ -13,13 +13,18 @@ import {
 } from '@heliogrid/contracts';
 import {
   basisPointsToPercent,
+  isOfferedRateBasis,
+  type MinorUnits,
   minorUnitsOfDecimal,
   PLATFORM_DEFAULT_MARGIN,
+  type PriceBookRateBasis,
+  STEEL_RATE_BASIS,
 } from '@heliogrid/domain';
 import { minorUnitsToDecimal } from '@heliogrid/domain/server';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
+import { ContractException } from '../../common/errors/contract-exception';
 import {
   CatalogPriceBookRepository,
   type StoredRate,
@@ -27,6 +32,13 @@ import {
 } from './catalog.price-book.repository';
 import { CatalogService } from './catalog.service';
 import { admitWrite, amountAtScale } from './internal/write-checks';
+
+/** The company's price for a kg of steel, in minor units of its price book's currency. */
+export interface SteelRate {
+  readonly currencyCode: string;
+  readonly minorUnitDigits: number;
+  readonly perKg: MinorUnits;
+}
 
 /**
  * The price book (`M01-48`): a tenant's non-catalog rates as immutable versions, the newest in
@@ -89,6 +101,22 @@ export class CatalogPriceBookService {
     };
   }
 
+  /**
+   * The company's price for a kg of steel (`T-M05-005`): the one `per_kg_steel` rate of the version
+   * in force; `null` before the first publish or with no such rate.
+   */
+  async steelRate(tenantId: string, now: number): Promise<SteelRate | null> {
+    const newest = await this.book.newest(tenantId);
+    const rate = newest?.rates.find((each) => each.basis === STEEL_RATE_BASIS);
+    if (newest === null || rate === undefined) return null;
+    const digits = (await this.catalog.scopeOf(tenantId, now)).resolve.minorUnitDigits;
+    return {
+      currencyCode: newest.version.currencyCode,
+      minorUnitDigits: digits,
+      perKg: minorUnitsOfDecimal(rate.amount, digits),
+    };
+  }
+
   /** A new version, now the one in force: the whole rate set, scaled to the company's currency. */
   async publish(
     tenantId: string,
@@ -98,6 +126,8 @@ export class CatalogPriceBookService {
     act: Act,
   ): Promise<PriceBookVersionHeadWire> {
     admitWrite(roles);
+    refuseBasisNotOffered(body.rates);
+    refuseSecondSteelRate(body.rates);
     const scope = await this.catalog.scopeOf(tenantId, act.now);
     const digits = scope.resolve.minorUnitDigits;
     const rates = body.rates.map((rate, index) => ({
@@ -121,6 +151,48 @@ export class CatalogPriceBookService {
     if (found === null) throw new Error('a published price-book version reads back as absent');
     return headWire(found.version);
   }
+}
+
+type RateBases = readonly { readonly name: string; readonly basis: PriceBookRateBasis }[];
+
+/**
+ * A publish takes only a basis the picker offers (`PRICE_BOOK_RATE_BASES_OFFERED`). Every basis is
+ * read a release before it is offered, so no page in use meets a rate it cannot read; the wire takes
+ * every read basis only so a page sends a rate it did not change back as it was read.
+ */
+function refuseBasisNotOffered(rates: RateBases): void {
+  const refused = rates.flatMap((rate, index) =>
+    isOfferedRateBasis(rate.basis)
+      ? []
+      : [{ path: `rates.${index}.basis`, issue: `a publish does not take ${rate.basis} yet` }],
+  );
+  if (refused.length === 0) return;
+  throw new ContractException(
+    'VALIDATION_FAILED',
+    'A publish does not take this rate’s basis yet.',
+    HttpStatus.BAD_REQUEST,
+    refused,
+  );
+}
+
+/**
+ * A version holds one price for a kg of steel (`T-M05-005`): the studio finds the steel's price by
+ * its basis, so a second one would leave it to guess. Refused naming every steel rate after the first.
+ */
+function refuseSecondSteelRate(rates: RateBases): void {
+  const steel = rates.flatMap((rate, index) =>
+    rate.basis === STEEL_RATE_BASIS ? [{ name: rate.name, index }] : [],
+  );
+  if (steel.length <= 1) return;
+  throw new ContractException(
+    'CONFLICT',
+    `A version holds one price for a kg of steel: ${steel.map(({ name }) => name).join(', ')}.`,
+    HttpStatus.CONFLICT,
+    steel.slice(1).map(({ name, index }) => ({
+      path: `rates.${index}.basis`,
+      issue: `a second price for a kg of steel: ${name}`,
+    })),
+  );
 }
 
 function headWire(version: VersionSummary): PriceBookVersionHeadWire {

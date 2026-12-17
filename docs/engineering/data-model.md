@@ -1011,7 +1011,11 @@ with every number the maker used copied in, what a hand changed on each row (leg
 the row, so they ride with it), and what a person said of each roof's floor, its walkways and its
 pergolas. The steel itself is worked out each time and never stored. Its sections and their weight a
 metre are market facts (`pack.formats.steel`), so there is no profile table: no company edits them, and
-the studio reads them without a call.
+the studio reads them without a call. A company's own frames are the tenant table `steel_frame` (`0078`):
+the frame as `jsonb` (its limits inside it, once), its name, a `version` a change names (`If-Match`), who
+signed it, their number, the day and the member who typed them (all or none, never blank, `0079`), and
+`archived_at` — never deleted. A design copies a frame whole, so nothing done to the row moves a design
+that took it. The steel's price is the price book's one `per_kg_steel` rate of a version.
 
 ### 4.8 Proposals, sales execution & voice
 
@@ -1033,8 +1037,12 @@ appends its record. `proposal_share`, `saved_part` (the company's cable, electri
 parts; each change an audit entry, `saved_parts.*`, `0069`) and the global `energy_estimate` (the
 energy source's twelve monthly yields per kWp for a point) and `energy_plane_yield` (its year for one
 tilt and direction at a point, `0076`), both readable reference data, are tables the diagram does not
-draw. The lead gains its site (address, area, district), its sanctioned load and
-its supply phase; the proposal template gains its cover picture.
+draw; nor are the studio's weather tables (`0077`, readable reference data): `site_weather` (what an
+outside source answered for a place, the pin rounded to 0.1°, kept a year), `storm_point` (IBTrACS's
+cyclone tracks since 1980, by one-degree cell), `coastline` (OpenStreetMap's coast in cells at two
+levels) and `weather_table_load` (when each of those two was last loaded, `0079`). The lead gains its
+site (address, area, district), its sanctioned load and its supply phase; the proposal template gains
+its cover picture.
 
 ```mermaid
 erDiagram

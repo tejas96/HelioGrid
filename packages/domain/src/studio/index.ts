@@ -292,3 +292,4 @@ export * from './view-moves';
 export { edgeDepthAhead, groundReachPerMetre, type ViewSpread } from './view-reach';
 export * from './views';
 export * from './vocabulary';
+export * from './weather';

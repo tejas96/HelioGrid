@@ -37,7 +37,9 @@ import {
 import { saveSiteSchema } from './site';
 import { siteDataSchema } from './site-data';
 import { skyGroundSchema } from './sky-ground';
+import { steelCostQuerySchema, steelCostSchema } from './steel-cost';
 import { sunYieldSchema } from './sun-yield';
+import { siteWeatherSchema } from './weather';
 
 const c = initContract();
 
@@ -216,6 +218,23 @@ export const studioContract = c.router({
     summary:
       'What 1 kWp makes in a year at the design’s site, and how that changes with the tilt and the direction of the panels — and whether more of it is still being asked',
     responses: { 200: sunYieldSchema, 401: unauthenticatedEnvelope, 404: notFound },
+  },
+  weather: {
+    method: 'GET',
+    path: '/designs/:id/weather',
+    pathParams: designParamsSchema,
+    summary:
+      'The weather at the design’s site, one fact at a time with its source and its day — and whether outside sources are still being asked',
+    responses: { 200: siteWeatherSchema, 401: unauthenticatedEnvelope, 404: notFound },
+  },
+  steelCost: {
+    method: 'GET',
+    path: '/designs/:id/steel-cost',
+    pathParams: designParamsSchema,
+    query: steelCostQuerySchema,
+    summary:
+      'What weights of the design’s steel cost at the company’s price for a kg of steel — or that it has none',
+    responses: { 200: steelCostSchema, 401: unauthenticatedEnvelope, 404: notFound },
   },
 });
 

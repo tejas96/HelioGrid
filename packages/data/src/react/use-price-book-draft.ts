@@ -5,7 +5,12 @@ import type {
   PriceBookRateWire,
   PriceBookVersionHeadWire,
 } from '@heliogrid/contracts';
-import { PRICE_BOOK_RATE_BASES, type PriceBookRateBasis, percentWireOf } from '@heliogrid/domain';
+import {
+  type OfferedRateBasis,
+  PRICE_BOOK_RATE_BASES_OFFERED,
+  type PriceBookRateBasis,
+  percentWireOf,
+} from '@heliogrid/domain';
 import { useRef, useState } from 'react';
 import type { Action } from './action';
 import { usePublishPriceBookVersion } from './use-price-book';
@@ -14,6 +19,10 @@ import { usePublishPriceBookVersion } from './use-price-book';
 export interface DraftRate {
   readonly key: string;
   readonly name: string;
+  /**
+   * Any basis a stored rate has, sent back as read while no one changes it; the sheet sets only one
+   * the picker offers.
+   */
   readonly basis: PriceBookRateBasis;
   readonly amount: string;
   /** The version in force's amount for this rate; `null` for a rate added here. */
@@ -52,7 +61,7 @@ export interface PriceBookDraft {
   /** Opens the rate sheet on a new rate. */
   addRate(): void;
   setEditName(name: string): void;
-  setEditBasis(basis: PriceBookRateBasis): void;
+  setEditBasis(basis: OfferedRateBasis): void;
   /** Keeps the sheet's edits; waits while the rate has no name. */
   doneEdit(): void;
   cancelEdit(): void;
@@ -90,12 +99,6 @@ export function usePriceBookDraft(): PriceBookDraft {
     margin.trim() !== '' && rows.every((rate) => named(rate) && rate.amount.trim() !== '');
   const incomplete = note.trim() === '' || !ratesReady;
 
-  const body = (): PriceBookPublish => ({
-    note: note.trim(),
-    defaultMarginPct: percentWireOf(margin),
-    rates: rows.map(wireRateOf),
-  });
-
   return {
     open,
     from,
@@ -132,7 +135,13 @@ export function usePriceBookDraft(): PriceBookDraft {
     },
     addRate: () =>
       setEdited({
-        rate: { key: keyOf(), name: '', basis: PRICE_BOOK_RATE_BASES[0], amount: '', was: null },
+        rate: {
+          key: keyOf(),
+          name: '',
+          basis: PRICE_BOOK_RATE_BASES_OFFERED[0],
+          amount: '',
+          was: null,
+        },
         added: true,
       }),
     setEditName: (name) => patchEdited((rate) => ({ ...rate, name })),
@@ -154,18 +163,22 @@ export function usePriceBookDraft(): PriceBookDraft {
     },
     async publish() {
       if (incomplete) return null;
+      const body: PriceBookPublish = {
+        note: note.trim(),
+        defaultMarginPct: percentWireOf(margin),
+        rates: rows.map(wireRateOf),
+      };
       /* The number the server gave the version this publish put in force. */
-      const answer = await publishing.run(body());
+      const answer = await publishing.run(body);
       return answer.kind === 'done' ? answer.output.number : null;
     },
   };
 }
 
-/** The rate as the wire takes it, its name and amount trimmed. */
+/**
+ * The rate as a publish takes it, its name and amount trimmed and its basis as it stands: one this
+ * app cannot offer goes back as it was read.
+ */
 function wireRateOf(rate: DraftRate): PriceBookRateWire {
-  return {
-    name: rate.name.trim(),
-    basis: rate.basis,
-    amount: rate.amount.trim(),
-  };
+  return { name: rate.name.trim(), basis: rate.basis, amount: rate.amount.trim() };
 }

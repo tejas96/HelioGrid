@@ -22,6 +22,7 @@ const c = initContract();
  * than a list of names.
  */
 
+/** Every basis a stored rate may have: what a read carries, and a publish sends back as read. */
 export const priceBookRateBasisSchema = z.enum(PRICE_BOOK_RATE_BASES);
 
 /** A request-size bound on one version's rates; the drawn rates panel holds eleven. */
@@ -88,7 +89,12 @@ export const priceBookActiveSchema = z.object({
 });
 export type PriceBookActiveWire = z.infer<typeof priceBookActiveSchema>;
 
-/** The publish act: the whole rate set, its default margin and the publisher's note. */
+/**
+ * The publish act: the whole rate set, its default margin and the publisher's note. A rate the page
+ * did not change goes back as it was read, whatever its basis, so an app a release behind still
+ * publishes a version that holds a basis it cannot offer; the api refuses a basis the picker does not
+ * offer yet (`PRICE_BOOK_RATE_BASES_OFFERED`), a 400 at that rate's `basis`.
+ */
 export const priceBookPublishSchema = z.object({
   note: lineSchema,
   defaultMarginPct: defaultMarginPctSchema,
@@ -135,6 +141,8 @@ export const priceBookContract = c.router({
     responses: {
       201: priceBookVersionHeadSchema,
       ...guarded,
+      /** Two rates for a kg of steel in one version: each after the first is named in `details`. */
+      409: errorEnvelope(baseError('CONFLICT')),
       422: errorEnvelope(z.enum([IDEMPOTENCY_KEY_REUSED])),
     },
   },

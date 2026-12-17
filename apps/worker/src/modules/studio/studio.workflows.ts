@@ -1,10 +1,15 @@
 import type {
   CAD_PLAN_READ_QUEUE,
   CadPlanReadActivities,
+  coastlineLoadedWorkflow,
   DesignPlanReadActivities,
   DesignPlanReadResult,
   designPlanReadWorkflow,
+  SiteWeatherLoadActivities,
+  stormsLoadedWorkflow,
+  stormsRefreshedWorkflow,
   WorkflowInput,
+  WorkflowResult,
 } from '@heliogrid/contracts/workflows';
 import { ActivityFailure, proxyActivities } from '@temporalio/workflow';
 
@@ -70,4 +75,47 @@ export async function designPlanRead(
     if (error instanceof ActivityFailure) return endDesignPlanRead(step);
     throw error;
   }
+}
+
+const { loadStorms } = proxyActivities<SiteWeatherLoadActivities>({
+  // A 145 MB file read into the table in one transaction; past this it is stuck.
+  startToCloseTimeout: '30 minutes',
+  // Bounded: a source or database down past these leaves the table as it was, and a later view
+  // that finds the history missing starts the load again. A refresh refused while the history is
+  // missing is not tried again.
+  retry: { maximumAttempts: 3 },
+});
+
+const { loadCoastline } = proxyActivities<SiteWeatherLoadActivities>({
+  // The 930 MB coast fetched, cut into cells at two levels and written in one transaction.
+  startToCloseTimeout: '2 hours',
+  retry: { maximumAttempts: 3 },
+});
+
+/**
+ * The weather's storm table loaded (`T-M05-005`): every basin since 1980, started by the api while
+ * the table does not hold that history. The exported names ARE the workflow types;
+ * `studio.public.ts` asserts them.
+ */
+export async function stormsLoaded(
+  _input: WorkflowInput<typeof stormsLoadedWorkflow>,
+): Promise<WorkflowResult<typeof stormsLoadedWorkflow>> {
+  return loadStorms({ file: 'since1980' });
+}
+
+/**
+ * The weekly refresh from IBTrACS's last three years, through the `storms-refreshed` schedule; its
+ * step refuses for good until the history is loaded.
+ */
+export async function stormsRefreshed(
+  _input: WorkflowInput<typeof stormsRefreshedWorkflow>,
+): Promise<WorkflowResult<typeof stormsRefreshedWorkflow>> {
+  return loadStorms({ file: 'last3years' });
+}
+
+/** The coastline loaded at its two levels, started by the api while the table is empty. */
+export async function coastlineLoaded(
+  _input: WorkflowInput<typeof coastlineLoadedWorkflow>,
+): Promise<WorkflowResult<typeof coastlineLoadedWorkflow>> {
+  return loadCoastline();
 }

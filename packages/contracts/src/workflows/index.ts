@@ -121,6 +121,14 @@ export type {
   WorkflowResult,
 } from './registry';
 export { defineWorkflow, TASK_QUEUES } from './registry';
+export type { SiteWeatherLoadActivities, StormFile } from './site-weather';
+export {
+  coastlineLoadedWorkflow,
+  STORM_FILES,
+  STORMS_REFRESHED_SCHEDULE_ID,
+  stormsLoadedWorkflow,
+  stormsRefreshedWorkflow,
+} from './site-weather';
 export type {
   StorageGaugeActivities,
   StorageGaugePage,

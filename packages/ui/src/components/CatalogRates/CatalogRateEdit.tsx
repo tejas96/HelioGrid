@@ -1,4 +1,4 @@
-import { PRICE_BOOK_RATE_BASES } from '@heliogrid/domain';
+import { PRICE_BOOK_RATE_BASES_OFFERED } from '@heliogrid/domain';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button';
 import { Input } from '../Input';
@@ -20,10 +20,10 @@ export function CatalogRateEdit(props: CatalogRateEditProps) {
         label={props.basisLabel}
         value={props.basis}
         onChange={(value) => {
-          const next = PRICE_BOOK_RATE_BASES.find((each) => each === value);
+          const next = PRICE_BOOK_RATE_BASES_OFFERED.find((each) => each === value);
           if (next !== undefined) props.onBasis(next);
         }}
-        options={PRICE_BOOK_RATE_BASES.map((basis) => ({
+        options={PRICE_BOOK_RATE_BASES_OFFERED.map((basis) => ({
           value: basis,
           label: props.bases[basis],
         }))}

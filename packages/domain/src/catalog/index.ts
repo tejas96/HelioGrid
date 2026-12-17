@@ -142,8 +142,15 @@ export {
   optionalFolded,
   optionalPathsOf,
 } from './item-draft';
-export type { PriceBookRateBasis } from './price-book';
-export { MAX_MARGIN, PLATFORM_DEFAULT_MARGIN, PRICE_BOOK_RATE_BASES } from './price-book';
+export type { OfferedRateBasis, PriceBookRateBasis } from './price-book';
+export {
+  isOfferedRateBasis,
+  MAX_MARGIN,
+  PLATFORM_DEFAULT_MARGIN,
+  PRICE_BOOK_RATE_BASES,
+  PRICE_BOOK_RATE_BASES_OFFERED,
+  STEEL_RATE_BASIS,
+} from './price-book';
 export type {
   CatalogReleaseSnapshot,
   CatalogReleaseSnapshotEnvelope,

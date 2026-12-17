@@ -41,6 +41,7 @@ import { projectsContract } from './projects/projects';
 import { proposalsContract } from './proposals/proposals';
 import { savedPartsContract } from './proposals/saved-parts';
 import { searchContract } from './search';
+import { steelFramesContract } from './studio/steel-frames';
 import { placesContract, studioContract } from './studio/studio';
 import { tenantContract } from './tenant';
 import { tenantSettingsContract } from './tenant-settings';
@@ -155,9 +156,12 @@ export * from './studio/site';
 export * from './studio/site-data';
 export * from './studio/site-map-bridge';
 export * from './studio/sky-ground';
+export * from './studio/steel-cost';
+export * from './studio/steel-frames';
 export * from './studio/studio';
 export * from './studio/sun-yield';
 export * from './studio/vocabulary';
+export * from './studio/weather';
 export * from './studio/web-view-bridge';
 // The tenant (`T-M01-025`): signup, the tenant facts, the roster, the request-to-join steer.
 export * from './tenant';
@@ -251,8 +255,14 @@ const proposalRouters = c.router(
   ROOT_OPTIONS,
 );
 
-/** The design studio (`M05`): a lead's designs and their site, and the search that finds a site's place. */
-const studioRouters = c.router({ places: placesContract, studio: studioContract }, ROOT_OPTIONS);
+/**
+ * The design studio (`M05`): a lead's designs and their site, the search that finds a site's place,
+ * and the company's own steel frames.
+ */
+const studioRouters = c.router(
+  { places: placesContract, steelFrames: steelFramesContract, studio: studioContract },
+  ROOT_OPTIONS,
+);
 
 export type ApiContract = typeof platformRouters &
   typeof crmRouters &
