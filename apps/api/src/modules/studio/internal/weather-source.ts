@@ -1,4 +1,5 @@
 import { type Coordinate, WEATHER_ROSE_SIDES } from '@heliogrid/domain';
+import { Agent } from 'undici';
 import { z } from 'zod';
 
 /**
@@ -134,6 +135,23 @@ export class SourceRefused extends Error {
 const NOT_FOUND = 404;
 
 /**
+ * How long each of a source's addresses is tried before the next. Node's own 250 ms is shorter
+ * than a handshake with a far server — NOAA's, from India, takes about 570 ms — so every address
+ * timed out in turn and the ask failed though the server was up. Only the weather sources' asks
+ * wait this long: every other connection the api opens keeps Node's own wait.
+ */
+const CONNECT_ATTEMPT_MS = 2_500;
+
+/**
+ * The connections of the weather sources' asks. undici 6, the major Node 22's own `fetch` is built
+ * on, so `fetch` takes it as its `dispatcher`; the wait applies only with `autoSelectFamily` set.
+ */
+const farSources = new Agent({
+  autoSelectFamily: true,
+  autoSelectFamilyAttemptTimeout: CONNECT_ATTEMPT_MS,
+});
+
+/**
  * One outbound ask of a weather source or one of its files; any answer but a 2xx rejects with
  * `SourceRefused`. `timeoutMs` holds the body too, so a file is given time to arrive whole.
  */
@@ -143,7 +161,11 @@ export async function askOf(
   headers: Record<string, string> = {},
 ): Promise<Response> {
   // biome-ignore lint/style/noRestrictedGlobals: an outbound call to a public weather service, not our wire; no typed client exists for it
-  const answer = await fetch(address, { headers, signal: AbortSignal.timeout(timeoutMs) });
+  const answer = await fetch(address, {
+    headers,
+    signal: AbortSignal.timeout(timeoutMs),
+    dispatcher: farSources,
+  });
   if (!answer.ok) throw new SourceRefused(new URL(address).host, answer.status);
   return answer;
 }
