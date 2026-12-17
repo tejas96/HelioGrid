@@ -1,9 +1,12 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
+import type { Roof } from './document';
 import type { GroundPoint } from './ground';
 import type { KnownHold, RowDraft } from './panel-layout';
 import { panelSizeOf, panelsInRows } from './panel-rows';
 import type { PanelHold, PanelKind } from './panels';
-import type { RoofMounting } from './roof-material';
+import { roofMaterialNow } from './roof-levels';
+import { isRoofMaterial, type RoofMaterial, type RoofMounting } from './roof-material';
+import type { SteelFloor } from './steel-ground';
 
 /**
  * How a roof holds its panels (`T-M05-004`): the ways its material allows, the first one the start.
@@ -24,9 +27,36 @@ const FLAT_HOLDS: Readonly<Record<RoofMounting, readonly KnownHold[]>> = {
   none: [],
 };
 
-/** The ways a roof may hold its panels, the first one its start. */
-export const holdsFor = (mounting: RoofMounting, sloped: boolean): readonly KnownHold[] =>
-  sloped && mounting !== 'none' ? ['flat_on'] : FLAT_HOLDS[mounting];
+/**
+ * What a roof holds its panels as: its own material, and a roof of `other` the material a person said
+ * it is like (`SteelFloor.like`, on the roof's own floor, else on one of its sides'), once said. The
+ * Panels step and the Structure step both read this one, so a hold one offers the other allows.
+ */
+export function roofMaterialLike(
+  roof: Roof,
+  floors: readonly Pick<SteelFloor, 'on' | 'side' | 'like'>[] | undefined,
+): RoofMaterial {
+  const own = roofMaterialNow(roof);
+  if (own !== 'other') return own;
+  const mine = (floors ?? []).filter((floor) => floor.on === roof.id);
+  const like = (mine.find((floor) => floor.side === undefined) ?? mine[0])?.like;
+  return like !== undefined && isRoofMaterial(like) ? like : own;
+}
+
+/**
+ * The ways a roof may hold its panels, the first one its start, by its mounting family and its
+ * material as `roofMaterialLike` reads it: a stone slab is never drilled (it takes little bending), and
+ * a roof garden's plants need its floor, so on a slope nothing lies on it — an engineer draws its frame.
+ */
+export function holdsFor(
+  mounting: RoofMounting,
+  sloped: boolean,
+  material: RoofMaterial,
+): readonly KnownHold[] {
+  if (material === 'roof_garden' && sloped) return [];
+  const holds = sloped && mounting !== 'none' ? (['flat_on'] as const) : FLAT_HOLDS[mounting];
+  return material === 'stone_slab' ? holds.filter((hold) => hold !== 'bolted') : holds;
+}
 
 /** A roof that slopes less than this is as good as level. */
 const LEVEL_DEG = 1;
@@ -39,9 +69,10 @@ export const liesOnSlope = (hold: PanelHold, slopeDeg: number): boolean =>
 export function holdOn(
   mounting: RoofMounting,
   sloped: boolean,
+  material: RoofMaterial,
   asked: PanelHold | null,
 ): KnownHold | null {
-  const holds = holdsFor(mounting, sloped);
+  const holds = holdsFor(mounting, sloped, material);
   return holds.find((hold) => hold === asked) ?? holds[0] ?? null;
 }
 
@@ -85,13 +116,16 @@ const kindOf = (row: RowDraft, kinds: readonly PanelKind[]) =>
   kinds.find(({ id }) => id === row.kind)?.spec ?? null;
 
 /**
- * The low edge of the table a row stands in: a table of two ways is saved as two rows on one plane, and
- * the one behind starts where the first ends.
+ * The row a row stands behind in one table: a table of two ways is saved as two rows on one plane, and
+ * the one behind starts where the first ends. `undefined` for a row that leads its table, or stands alone.
  */
-function tableLowM(row: RowDraft, { kinds, among }: TallFacts): number {
+export function tableFrontOf<Row extends RowDraft>(
+  row: RowDraft,
+  { kinds, among }: Pick<TallFacts, 'kinds'> & { readonly among: readonly Row[] },
+): Row | undefined {
   const low = row.low.metres;
   const slant = Math.sin(row.tilt.degrees * RADIANS);
-  const front = among.find((each) => {
+  return among.find((each) => {
     if (each === row || each.on !== row.on || each.way === row.way) return false;
     if (Math.abs(each.turnDeg - row.turnDeg) > 0.1 || each.tilt.degrees !== row.tilt.degrees)
       return false;
@@ -105,8 +139,11 @@ function tableLowM(row: RowDraft, { kinds, among }: TallFacts): number {
       apart < Math.max(deepM, row.across * size.alongM)
     );
   });
-  return front?.low.metres ?? low;
 }
+
+/** The low edge of the table a row stands in: the front row's, for the row behind it. */
+const tableLowM = (row: RowDraft, tall: TallFacts): number =>
+  tableFrontOf(row, tall)?.low.metres ?? row.low.metres;
 
 /** The holds that stand a row on legs of its own. */
 const STANDING: readonly KnownHold[] = ['blocks', 'bolted', 'weights'];

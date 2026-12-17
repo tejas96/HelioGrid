@@ -204,7 +204,10 @@ export function emptyPlaceOf(work: OfferWork, asked: EmptyAsk): EmptyPlace | nul
   if (rooms.none !== null)
     return said(found({ kind: 'none', why: rooms.none }, [shapeOf(roof.corners)]));
   const room = roomUnder(work, rooms.roof, asked.at);
-  const hold = room === null ? null : holdOn(rooms.mounting, room.side !== null, asked.ask.hold);
+  const hold =
+    room === null
+      ? null
+      : holdOn(rooms.mounting, room.side !== null, rooms.material, asked.ask.hold);
   if (room === null || hold === null) return null;
   const rows = asked.rows.filter((row) => row.on === asked.on);
   const read: Read = { work, asked, rooms, room, roof, hold, rows };

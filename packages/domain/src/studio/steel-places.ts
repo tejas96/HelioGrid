@@ -36,8 +36,8 @@ const barsGrown = (bars: SteelBarsAt, lengthBy: number | undefined): SteelBarsAt
 
 /** A floor with its places moved, its two ways turned and its measured bars grown. */
 function floorPlaced(floor: SteelFloor, { place, turnDeg, lengthBy }: PanelsMove): SteelFloor {
-  const { side, drains, joints, ends, start, lapAt, beams, fallTo, fragile, lowBars, rafters } =
-    floor;
+  const { side, drains, joints, ends, start, lapAt, ribAt, beams, fallTo, fragile } = floor;
+  const { lowBars, rafters } = floor;
   return {
     ...floor,
     ...(side === undefined ? {} : { side: place(side) }),
@@ -48,6 +48,7 @@ function floorPlaced(floor: SteelFloor, { place, turnDeg, lengthBy }: PanelsMove
       ? {}
       : { start: start.map((one) => ({ ...one, at: place(one.at), toward: place(one.toward) })) }),
     ...(lapAt === undefined ? {} : { lapAt: place(lapAt) }),
+    ...(ribAt === undefined ? {} : { ribAt: place(ribAt) }),
     ...(beams === undefined
       ? {}
       : { beams: { ...beams, from: place(beams.from), deg: turned(beams.deg, turnDeg) } }),

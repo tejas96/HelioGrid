@@ -1,7 +1,7 @@
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
-import { holdOn } from './panel-holds';
+import { holdOn, holdsFor, roofMaterialLike } from './panel-holds';
 import type { KnownHold, RoofTakesNone } from './panel-layout';
 import { type RoomBlock, type RoomInput, roomBlocksOf, sideBlocksOf } from './panel-room-blocks';
 import { LEVEL_GROUND, type RowGround } from './panel-rows';
@@ -10,8 +10,13 @@ import { openStretchesOn } from './panel-way-edges';
 import { movedIn, type Plane, planeOf } from './roof-cuts';
 import type { FaceEdge } from './roof-faces';
 import { carvedOutOf, roofKindOf } from './roof-kind';
-import { type RoofFacts, roofMaterialNow, roofShapeNow } from './roof-levels';
-import { isRoofFixedLike, materialMounting, type RoofMounting } from './roof-material';
+import { type RoofFacts, roofMaterialNow, roofShapeNow, roofSloped } from './roof-levels';
+import {
+  isRoofFixedLike,
+  materialMounting,
+  type RoofMaterial,
+  type RoofMounting,
+} from './roof-material';
 import { parapetInM, parapetNow } from './roof-open-edges';
 import { farFromEdge } from './roof-polygons';
 import type { SceneFace } from './roof-scene';
@@ -43,6 +48,11 @@ export interface RoofRooms {
   readonly roof: number;
   readonly on: string;
   readonly mounting: RoofMounting;
+  /**
+   * What it holds its panels as (`roofMaterialLike`): some materials take fewer holds than their
+   * family (`holdsFor`).
+   */
+  readonly material: RoofMaterial;
   readonly none: RoofTakesNone | null;
   readonly rooms: readonly PanelRoom[];
 }
@@ -64,7 +74,9 @@ export function startHoldOf(
 ): KnownHold | null {
   const roof = document.roofs.find(({ id }) => id === on);
   const asked = document.panels?.setups.find((setup) => setup.on === on)?.hold ?? null;
-  return roof === undefined ? null : holdOn(roofMountingOf(roof), sloped, asked);
+  return roof === undefined
+    ? null
+    : holdOn(roofMountingOf(roof), sloped, roofMaterialLike(roof, document.steel?.floors), asked);
 }
 
 /** The rooms asked for otherwise than the roofs are now. */
@@ -84,8 +96,12 @@ const spareOf =
 
 /** Why a roof holds no panel; `null` where it does. */
 function noPanelsOn(input: RoomAsk, index: number, roof: Roof): RoofTakesNone | null {
-  if (roofMountingOf(roof) === 'none') return 'material';
+  const mounting = roofMountingOf(roof);
+  if (mounting === 'none') return 'material';
   if (roofShapeNow(roof, input.facts) === 'dome') return 'shape';
+  // No hold lies on it, as a sloped roof garden: an engineer draws its frame.
+  const material = roofMaterialLike(roof, input.document.steel?.floors);
+  if (holdsFor(mounting, roofSloped(roof, input.facts), material).length === 0) return 'engineer';
   if (roofKindOf(roof) !== 'stair_room') return null;
   // Panels on a stair room are a person's own choice: their card holds it.
   const asked = input.document.panels?.setups.some((setup) => setup.on === roof.id) === true;
@@ -198,6 +214,7 @@ export function panelRoomsOf(design: RoomInput, as: RoomsAs = {}): readonly Roof
         roof: index,
         on: roof.id,
         mounting: roofMountingOf(roof),
+        material: roofMaterialLike(roof, input.document.steel?.floors),
         none,
         rooms: none === null ? roomsOn(input, index, roof) : [],
       },

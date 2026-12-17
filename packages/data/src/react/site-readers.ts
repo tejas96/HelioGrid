@@ -31,6 +31,8 @@ import {
   roofDataReadsOf,
   roofSunMapsOf,
   roofsSunlightOf,
+  type SteelAnswer,
+  type SteelAsk,
   type StreetBox,
   type StreetSunlightBand,
   type SunBlockers,
@@ -38,6 +40,7 @@ import {
   scanMeshOf,
   siteBlockersOf,
   siteGridsOf,
+  steelAnswerOf,
   streetSunlightOf,
   yearSunSamples,
 } from '@heliogrid/domain/studio-kernel';
@@ -149,9 +152,24 @@ export interface SitePanelsReader {
   check(input: PanelCheck): Promise<readonly PanelFault[] | null>;
 }
 
+/** The steel could not be worked out: the screen says so, and a new ask tries again. */
+export interface SteelFailed {
+  readonly failed: true;
+}
+export const STEEL_FAILED: SteelFailed = { failed: true };
+
+/**
+ * The steel of the rows (`T-M05-005`), off the page's thread: every bar and small part as typed
+ * arrays handed over, never copied; the weight on each foot, the checker's marks and, when every row
+ * is asked, the cut plan and the parts list. An ask of the rows in sight goes ahead of an ask of every
+ * row that still waits. `null` where a newer ask of its scope passed it by; `STEEL_FAILED` where the
+ * maker failed. It never rejects.
+ */
+export type SiteSteelReader = (input: SteelAsk) => Promise<SteelAnswer | SteelFailed | null>;
+
 /**
  * The site's readers: each drawn roof on the height map, the roofs' sunlight, the scan's fits,
- * the studio's own line-up, the scan's mesh and the panel maths.
+ * the studio's own line-up, the scan's mesh, the panel maths and the steel.
  */
 export interface SiteReaders {
   readonly roofs: SiteRoofReader;
@@ -161,6 +179,7 @@ export interface SiteReaders {
   readonly scan: SiteScanReader;
   readonly street: SiteStreetReader;
   readonly panels: SitePanelsReader;
+  readonly steel: SiteSteelReader;
   /** The device the readers run on: a small one works Sunlight on the roofs alone (S2.6). */
   readonly device: DeviceHints;
 }
@@ -219,6 +238,15 @@ export const readSiteInPlace: SiteReaders = {
     why: async (input) => emptyPlaceOf(panelWorkFor(input), input),
     roofSuns: async (input) => roofSunMapsOf(panelWorkFor(input)),
     check: async (input) => panelsCheckedOf(input),
+  },
+  steel: async (input) => {
+    try {
+      return steelAnswerOf(input);
+    } catch (error) {
+      // The screen says the steel could not be made; the error's words and stack stay for whoever reads.
+      console.error('The steel could not be made', error);
+      return STEEL_FAILED;
+    }
   },
   device: { cores: null, memoryGb: null },
 };

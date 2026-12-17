@@ -1,4 +1,9 @@
-import type { DrawnOnPiece, PanelAsk, SiteReaders } from '@heliogrid/data/react/studio';
+import {
+  type DrawnOnPiece,
+  type PanelAsk,
+  type SiteReaders,
+  STEEL_FAILED,
+} from '@heliogrid/data/react/studio';
 import { imageOf } from '../components/ground-picture-build';
 import { deviceHintsNow } from './use-device-hints';
 
@@ -13,8 +18,8 @@ export type DecodedPiece = DrawnOnPiece & { readonly bitmap?: ImageBitmap };
  * is answered empty at once (its asker has moved on). The panel maths is asked for several layouts
  * of one design, so there only an ask of an older design is passed. The worker is kept — stopping it on each ask
  * made a fast run of nudges start worker after worker, and one that failed to load read as the
- * scan failing. A worker that breaks answers every ask out with its lane's empty answer, and the
- * next ask starts a new one. The site's height map goes to each worker once per site answer.
+ * scan failing. A worker that breaks answers every ask out as failed — its lane's empty answer, where
+ * the lane has no failed one of its own — and the next ask starts a new one. The site's height map goes to each worker once per site answer.
  */
 type Kind =
   | 'roofs'
@@ -28,7 +33,8 @@ type Kind =
   | 'ways'
   | 'why'
   | 'roof_suns'
-  | 'check';
+  | 'check'
+  | 'steel';
 
 interface Ask {
   readonly id: number;
@@ -67,7 +73,17 @@ function mapOf(input: unknown): SiteMap | null {
 type Order = 'each' | ((newer: Ask, waits: Ask) => boolean);
 const NEWEST: Order = () => true;
 
-function lane(order: Order, empty: () => unknown) {
+/**
+ * A heavy lane's other answers: what a failed ask gets (its empty answer where it has none of its
+ * own), and the asks that go ahead of the waiting asks that are not.
+ */
+interface LaneMore {
+  readonly failed?: () => unknown;
+  readonly ahead?: (ask: Ask) => boolean;
+}
+
+function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
+  const failedOf = more.failed ?? empty;
   let worker: Worker | null = null;
   let asked = 0;
   const waiting = new Map<number, (answer: unknown) => void>();
@@ -81,7 +97,7 @@ function lane(order: Order, empty: () => unknown) {
     waiting.delete(id);
   };
   const stop = () => {
-    for (const each of waiting.values()) each(empty());
+    for (const each of waiting.values()) each(failedOf());
     waiting.clear();
     working = null;
     behind = [];
@@ -114,7 +130,7 @@ function lane(order: Order, empty: () => unknown) {
       message: MessageEvent<{ id: number; answer?: unknown; failed?: true }>,
     ) => {
       const { id, answer: value, failed } = message.data;
-      answer(id, failed ? empty() : value);
+      answer(id, failed ? failedOf() : value);
       if (id !== working) return;
       working = null;
       const queued = behind.shift();
@@ -133,9 +149,12 @@ function lane(order: Order, empty: () => unknown) {
         post(ask);
         return;
       }
-      // One is being worked out: this one waits behind it, and each one it passes is answered.
+      // One is being worked out: this one waits behind it — or ahead of the waiting ones that may
+      // not go ahead — and each one it passes is answered.
       const passed = behind.filter((waits) => order(ask, waits));
-      behind = [...behind.filter((waits) => !passed.includes(waits)), ask];
+      const kept = behind.filter((waits) => !passed.includes(waits));
+      const at = more.ahead?.(ask) === true ? kept.findIndex((waits) => !more.ahead?.(waits)) : -1;
+      behind = at < 0 ? [...kept, ask] : [...kept.slice(0, at), ask, ...kept.slice(at)];
       for (const { id } of passed) answer(id, empty());
     });
 }
@@ -166,6 +185,17 @@ const streetLane = lane(NEWEST, () => null);
 const panelLane = lane(panelPassed, () => null);
 /** The check of the placed panels, in every step: never behind a layout that takes seconds. */
 const checkLane = lane(NEWEST, () => null);
+/**
+ * The steel (`T-M05-005`): a newer ask passes by an older one of its own scope that still waits, and an
+ * ask of the rows in sight goes ahead of a waiting ask of every row, so the first answer of a drag
+ * never waits for a whole site. A failed ask is answered `STEEL_FAILED`, never the `null` of one passed by.
+ */
+const inSight = (ask: Ask) => (ask.input as { rows?: readonly string[] }).rows !== undefined;
+const steelLane = lane(
+  (newer, waits) => inSight(newer) === inSight(waits),
+  () => null,
+  { failed: () => STEEL_FAILED, ahead: inSight },
+);
 
 /**
  * A piece the worker can read: a `data:` picture as sent, else the page decodes it — Google's
@@ -197,6 +227,7 @@ export const workerSiteReaders: SiteReaders = {
     roofSuns: (input) => panelLane('roof_suns', numberedDesign(input)),
     check: (input) => checkLane('check', input),
   },
+  steel: (input) => steelLane('steel', input),
   // A small device works Sunlight on the roofs alone (S2.6).
   device: deviceHintsNow(),
 };

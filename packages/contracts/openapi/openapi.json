@@ -252789,6 +252789,26 @@
                                     ],
                                     "additionalProperties": false
                                   },
+                                  "ribAt": {
+                                    "type": "object",
+                                    "properties": {
+                                      "east": {
+                                        "type": "number",
+                                        "minimum": -2000,
+                                        "maximum": 2000
+                                      },
+                                      "north": {
+                                        "type": "number",
+                                        "minimum": -2000,
+                                        "maximum": 2000
+                                      }
+                                    },
+                                    "required": [
+                                      "east",
+                                      "north"
+                                    ],
+                                    "additionalProperties": false
+                                  },
                                   "ribWideMm": {
                                     "type": "object",
                                     "properties": {
@@ -252889,6 +252909,14 @@
                                     ]
                                   },
                                   "takesWeights": {
+                                    "type": "string",
+                                    "enum": [
+                                      "yes",
+                                      "no",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "solidBoard": {
                                     "type": "string",
                                     "enum": [
                                       "yes",
@@ -253292,6 +253320,15 @@
                                           "type": "number",
                                           "minimum": 0,
                                           "maximum": 4000
+                                        },
+                                        "piece": {
+                                          "type": "string",
+                                          "enum": [
+                                            "step",
+                                            "stairs",
+                                            "ladder",
+                                            "bridge"
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -259400,6 +259437,26 @@
                                   ],
                                   "additionalProperties": false
                                 },
+                                "ribAt": {
+                                  "type": "object",
+                                  "properties": {
+                                    "east": {
+                                      "type": "number",
+                                      "minimum": -2000,
+                                      "maximum": 2000
+                                    },
+                                    "north": {
+                                      "type": "number",
+                                      "minimum": -2000,
+                                      "maximum": 2000
+                                    }
+                                  },
+                                  "required": [
+                                    "east",
+                                    "north"
+                                  ],
+                                  "additionalProperties": false
+                                },
                                 "ribWideMm": {
                                   "type": "object",
                                   "properties": {
@@ -259500,6 +259557,14 @@
                                   ]
                                 },
                                 "takesWeights": {
+                                  "type": "string",
+                                  "enum": [
+                                    "yes",
+                                    "no",
+                                    "unknown"
+                                  ]
+                                },
+                                "solidBoard": {
                                   "type": "string",
                                   "enum": [
                                     "yes",
@@ -259903,6 +259968,15 @@
                                         "type": "number",
                                         "minimum": 0,
                                         "maximum": 4000
+                                      },
+                                      "piece": {
+                                        "type": "string",
+                                        "enum": [
+                                          "step",
+                                          "stairs",
+                                          "ladder",
+                                          "bridge"
+                                        ]
                                       }
                                     },
                                     "required": [

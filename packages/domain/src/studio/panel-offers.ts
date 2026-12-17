@@ -122,7 +122,7 @@ const kindsWith = ({ input }: OfferWork, kind: PanelKind): readonly PanelKind[] 
 /** One room laid, its rows standing. */
 function laidIn(work: OfferWork, rooms: RoofRooms, room: PanelRoom, ask: RoofAsk, kind: PanelKind) {
   const { panel } = work.input;
-  const hold = holdOn(rooms.mounting, room.side !== null, ask.hold);
+  const hold = holdOn(rooms.mounting, room.side !== null, rooms.material, ask.hold);
   if (hold === null) return [];
   const flatOn = hold === 'flat_on';
   const turnDeg = turnOn(work.input, room, ask.lie, flatOn);
@@ -213,6 +213,7 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
   const hold = holdOn(
     rooms.mounting,
     rooms.rooms.some((room) => room.side !== null),
+    rooms.material,
     ask.hold,
   );
   const { sides, standing: laid } = roomsLaid(work, rooms, ask, kind);

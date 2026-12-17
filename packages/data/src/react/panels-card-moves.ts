@@ -51,7 +51,9 @@ export function cardMoves(context: {
     pickHold: (hold) =>
       choose(
         flat
-          .filter(({ roof }) => holdsFor(roofMountingOf(roof), false).includes(hold))
+          .filter(({ roof, material }) =>
+            holdsFor(roofMountingOf(roof), false, material).includes(hold),
+          )
           .map(({ roof }) => roof.id),
         { hold },
       ),

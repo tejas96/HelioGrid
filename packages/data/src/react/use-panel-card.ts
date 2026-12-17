@@ -237,7 +237,9 @@ const statusOf = ({ reads, layout }: Counted): PanelCardView['status'] =>
 function holdsShown(framed: readonly RoofToLay[]): PanelCardView['holds'] {
   const [first] = framed;
   if (first === undefined || first.hold === null) return null;
-  const options = framed.flatMap(({ roof }) => holdsFor(roofMountingOf(roof), false));
+  const options = framed.flatMap(({ roof, material }) =>
+    holdsFor(roofMountingOf(roof), false, material),
+  );
   return { now: first.hold, options: [...new Set(options)], flat: false };
 }
 
