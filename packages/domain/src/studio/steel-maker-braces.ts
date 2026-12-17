@@ -1,6 +1,7 @@
 import type { LegEnd, PartId, SteelSize } from './steel';
 import { boltMadeOf, flatPly, plyOf } from './steel-bolt-fit';
 import {
+  dot3,
   flat3,
   minus3,
   placeOn,
@@ -61,7 +62,8 @@ interface BraceBolted {
 
 /**
  * A brace from hole to hole, its steel 25 mm past each, and its bolts at each hole: through the brace
- * and the leg there — a tube wall to wall, a crush sleeve between — or the cleat a knee ends on.
+ * and the leg there — a tube wall to wall, a crush sleeve between — or the cleat a knee ends on. Its
+ * `up` points away from the face it is bolted to: an angle lies with its flat leg against that face.
  */
 function brace(
   pieces: SteelPieces,
@@ -221,7 +223,9 @@ export function lineBraces(
     { leg: front, deep: 'b' },
     { leg: back, deep: 'b' },
   ] as const;
-  const part = { kind: 'cross', size, up: run.table.a } as const;
+  // Along the row, away from the legs' backs it stands on, so its flat leg lies on them.
+  const up = times3(run.table.a, Math.sign(dot3(onBack, run.table.a)) || 1);
+  const part = { kind: 'cross', size, up } as const;
   const at = [plus3(holes[0], onBack), plus3(holes[1], onBack)] as const;
   brace(pieces, run, part, at, { ends, id: line.id, line: line.index });
 }
@@ -269,14 +273,16 @@ function bayCross(pieces: SteelPieces, run: FrameRun, lines: readonly [LineMade,
   const face = times3(flat3(run.table.u), sizeH(run.sizes.leg) / 2 + sizeB(size) / 2);
   const low = (leg: LegMade) => raised3(leg.base, BRACE_LOW_M);
   const high = (leg: LegMade) => highOn(leg);
-  const part = { kind: 'brace', size, up: run.table.u } as const;
+  // Each brace's `up` points away from the faces it stands on, so its flat leg lies on them.
+  const part = (up: V3) => ({ kind: 'brace', size, up }) as const;
   const on = (leg: LegMade) => ({ leg, deep: 'h' }) as const;
   const id = lines[0].id;
-  brace(pieces, run, part, [plus3(low(l), face), plus3(high(r), face)], {
+  brace(pieces, run, part(run.table.u), [plus3(low(l), face), plus3(high(r), face)], {
     ends: [on(l), on(r)],
     id,
   });
-  brace(pieces, run, part, [minus3(low(r), face), minus3(high(l), face)], {
+  const otherFace = times3(run.table.u, -1);
+  brace(pieces, run, part(otherFace), [minus3(low(r), face), minus3(high(l), face)], {
     ends: [on(r), on(l)],
     id,
   });

@@ -273,6 +273,8 @@ const FAMILY: Partial<Record<SteelSpotKind, SpotFamily>> = {
   mat: 'block',
   plate: 'plate',
   roof_foot: 'plate',
+  leg_cleat: 'flat',
+  cleat: 'angle',
   bolt: 'bolt',
   brace_bolt: 'bolt',
   anchor: 'bolt',

@@ -5,11 +5,11 @@ import type { FocusAfter } from '../../primitives/FocusAfter';
 import { Text } from '../../primitives/Text/Text.native';
 import { CardRows } from '../CardRows/CardRows.native';
 import { EmptyState } from '../EmptyState/EmptyState.native';
-import { useFormat } from '../MarketProvider/market-context';
 import { renderPending } from '../PendingAction/PendingAction.native';
 import { CatalogItemRow } from './CatalogItemRow.native';
-import { catalogRowPending } from './CatalogItems.rows';
+import { catalogRowPending, rowAmountsOf } from './CatalogItems.rows';
 import type { CatalogItemsProps } from './CatalogItems.types';
+import { useCatalogFormats } from './use-catalog-formats';
 
 /**
  * The phone's list (direction A): its name and summary as a section head, then ONE glass card
@@ -26,7 +26,8 @@ export function CatalogItemList({
   foot: ReactNode;
 }) {
   const { words, rows, rowStates } = props;
-  const format = useFormat();
+  const formats = useCatalogFormats();
+  const prices = rowAmountsOf(rows);
   return (
     <View style={styles.list}>
       <View style={styles.head}>
@@ -50,7 +51,7 @@ export function CatalogItemList({
                 props={props}
                 pending={renderPending(catalogRowPending(status, words, focusAfter))}
                 waiting={status?.state === 'saving'}
-                money={(amount) => format.money(amount)}
+                money={(amount) => formats.money(amount, prices)}
                 first={index === 0}
               />
             );

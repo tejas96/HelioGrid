@@ -150,36 +150,44 @@ export function RateGroups({
   rates: readonly CatalogRate[];
   bases: Readonly<Record<PriceBookRateBasis, string>>;
 }) {
-  const formats = useCatalogFormats();
   return (
     <div className="hg-cat-rate-groups">
       {ratesByBasis(rates).map((group) => (
-        <section key={group.basis} className="hg-cat-rate-group" aria-label={bases[group.basis]}>
-          <span className="hg-cat-rate-group-head">
-            <Text as="span" variant="overline" color="secondary">
-              {bases[group.basis]}
-            </Text>
-            <Text as="span" variant="caption" color="secondary">
-              {String(group.rates.length)}
-            </Text>
-          </span>
-          <Card density="functional">
-            <ul className="hg-cat-rate-rows">
-              {group.rates.map((rate) => (
-                <li key={rate.key} className="hg-cat-rate-row">
-                  <Text as="span" variant="body-sm">
-                    {rate.name}
-                  </Text>
-                  <Text as="span" variant="mono" bold>
-                    {formats.money(rate.amount)}
-                  </Text>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </section>
+        <RateGroup key={group.basis} rates={group.rates} name={bases[group.basis]} />
       ))}
     </div>
+  );
+}
+
+/** One way of charging: its word and count over its tile; its amounts share one form. */
+function RateGroup({ rates, name }: { rates: readonly CatalogRate[]; name: string }) {
+  const formats = useCatalogFormats();
+  const amounts = rates.map((rate) => rate.amount);
+  return (
+    <section className="hg-cat-rate-group" aria-label={name}>
+      <span className="hg-cat-rate-group-head">
+        <Text as="span" variant="overline" color="secondary">
+          {name}
+        </Text>
+        <Text as="span" variant="caption" color="secondary">
+          {String(rates.length)}
+        </Text>
+      </span>
+      <Card density="functional">
+        <ul className="hg-cat-rate-rows">
+          {rates.map((rate) => (
+            <li key={rate.key} className="hg-cat-rate-row">
+              <Text as="span" variant="body-sm">
+                {rate.name}
+              </Text>
+              <Text as="span" variant="mono" bold>
+                {formats.money(rate.amount, amounts)}
+              </Text>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }
 
@@ -194,6 +202,7 @@ function RatesTable({
   words: CatalogRatesWords;
 }) {
   const formats = useCatalogFormats();
+  const amounts = rates.map((rate) => rate.amount);
   return (
     <DataTable<CatalogRate>
       {...words.table}
@@ -222,7 +231,7 @@ function RatesTable({
           numeric: true,
           render: (rate) => (
             <Text as="span" variant="mono" bold>
-              {formats.money(rate.amount)}
+              {formats.money(rate.amount, amounts)}
             </Text>
           ),
         },

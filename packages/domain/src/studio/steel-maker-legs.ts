@@ -140,7 +140,8 @@ function cleatPlate(
   const face = plus3(at.head, times3(open, -sizeB(given.leg) / 2));
   const paths = cleatPathsOf({ ...given, plateMm: given.thickMm, slots: run.ask.frame.slots });
   const inLeg = pieces.boltKey(boltMadeOf(given.bolt, [paths.leg], 1, joints));
-  const least = given.bolt.rafterLong ?? 0;
+  // A length a person chose before the two sides were apart is both sides' least, as it was then.
+  const least = given.bolt.rafterLong ?? given.bolt.long;
   const inRafter = pieces.boltKey(boltMadeOf(given.bolt, [paths.rafter], 1, joints, least));
   for (const drop of cleat.legDrops)
     pieces.spot('bolt', raised3(face, -drop), open, way, {

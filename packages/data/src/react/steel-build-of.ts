@@ -146,6 +146,7 @@ export function partsKept(made: SteelPartsDrawn, bar: Kept, spot: Kept): SteelPa
   return {
     sizes: made.sizes,
     feet: made.feet,
+    plates: made.plates,
     bars: {
       count: bars.at.length,
       kind: cut(b.kind, bars.at),

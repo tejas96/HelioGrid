@@ -29,7 +29,6 @@ export interface SteelRowsMoves {
   readonly purlins: (by: 1 | -1) => void;
   readonly braces: (way: SteelBracesWay) => void;
   readonly shield: (on: boolean) => void;
-  /** A joint's bolt open, or back to them all. */
   /** One bolt of the joint open — leg to rafter by its side of the cleat plate — or back to them all. */
   readonly openBolt: (joint: SteelJoint | null, side?: CleatSide) => void;
   /**

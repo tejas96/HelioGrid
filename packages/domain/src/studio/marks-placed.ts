@@ -112,6 +112,8 @@ const SLANT = 0.7;
 const FAR_PX = 12;
 /** A line end this near a box is on it. */
 const END_PX = 2;
+/** Two points this near are one: a figure laid before already names it. */
+const SAME_PX = 2;
 
 /** A mark placed past `most`, or on a line where no clear place is left. */
 const mustShow = (mark: MarkAsk): boolean =>
@@ -158,6 +160,8 @@ interface Laying {
   readonly edge: number;
   readonly ends: readonly ScreenPoint[];
   readonly lines: readonly MarkAsk[];
+  /** The marks laid so far, in order. */
+  readonly placed: readonly MarkPlaced[];
 }
 
 const onScreen = (box: ScreenBox, { w, h, edge }: Laying) =>
@@ -215,14 +219,34 @@ const PASSES = [
   { tidy: false, leadClear: false },
 ] as const;
 
-/** The first place a mark fits, pass by pass. */
+/** The figure laid before that names a point mark's own point (a leg's number under its start block). */
+const namedBefore = (mark: MarkAsk, { placed }: Laying): MarkPlaced | undefined =>
+  mark.b === undefined
+    ? placed.find(
+        (one) =>
+          one.b === undefined && Math.hypot(one.a.x - mark.a.x, one.a.y - mark.a.y) < SAME_PX,
+      )
+    : undefined;
+
+/** The point of a box nearest to a point. */
+const nearestOn = (box: ScreenBox, x: number, y: number): ScreenPoint => ({
+  x: Math.min(Math.max(x, box.x), box.x + box.w),
+  y: Math.min(Math.max(y, box.y), box.y + box.h),
+});
+
+/**
+ * The first place a mark fits, pass by pass. Where a figure laid before names the mark's own point, its
+ * thin line goes to that figure's nearest edge: it points at it, and never runs behind it.
+ */
 function placeOne(mark: MarkAsk, laying: Laying): MarkPlaced | null {
   const tw = mark.w ?? markWidthOf(mark.text);
   const th = mark.h ?? MARK_H;
   const spots = spotsOf(mark, tw);
+  const named = namedBefore(mark, laying);
   for (const { tidy, leadClear } of mustShow(mark) ? PASSES : PASSES.slice(0, 1)) {
-    for (const [cx, cy, from] of spots) {
+    for (const [cx, cy, point] of spots) {
       const box = { x: Math.round(cx - tw / 2), y: Math.round(cy - th / 2), w: tw, h: th };
+      const from = named === undefined ? point : nearestOn(named.box, cx, cy);
       const far = Math.hypot(cx - from.x, cy - from.y) > FAR_PX + th / 2;
       if (fits(box, mark, laying, tidy) && !(leadClear && far && leadMeets(box, from, laying)))
         return { ...mark, box, from, far };
@@ -261,7 +285,9 @@ export function marksPlacedOf(
   for (const box of screen.keep ?? []) room.lay(box, null);
   const lines = marks.filter((mark) => mark.b !== undefined);
   const ends = lines.flatMap((mark) => (mark.b === undefined ? [] : [mark.a, mark.b]));
-  const laying: Laying = { room, w: screen.w, h: screen.h, edge: screen.edge ?? 6, ends, lines };
+  const out: MarkPlaced[] = [];
+  const edge = screen.edge ?? 6;
+  const laying: Laying = { room, w: screen.w, h: screen.h, edge, ends, lines, placed: out };
   const most = screen.most ?? 40;
   const order = [...marks].sort(
     (p, q) =>
@@ -269,7 +295,6 @@ export function marksPlacedOf(
       p.prio - q.prio ||
       (p.near ?? 0) - (q.near ?? 0),
   );
-  const out: MarkPlaced[] = [];
   let hidden = 0;
   let sizes = 0;
   for (const mark of order) {

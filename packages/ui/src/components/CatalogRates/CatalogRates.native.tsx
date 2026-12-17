@@ -153,6 +153,7 @@ export function RateGroups({
       {PRICE_BOOK_RATE_BASES.map((basis) => {
         const group = rates.filter((rate) => rate.basis === basis);
         if (group.length === 0) return null;
+        const amounts = group.map((rate) => rate.amount);
         return (
           <View key={basis} style={styles.group}>
             <View style={styles.groupHead}>
@@ -171,7 +172,7 @@ export function RateGroups({
                       {rate.name}
                     </Text>
                     <Text variant="mono" bold>
-                      {formats.money(rate.amount)}
+                      {formats.money(rate.amount, amounts)}
                     </Text>
                   </View>
                 ))}

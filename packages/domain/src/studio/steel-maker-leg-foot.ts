@@ -42,6 +42,15 @@ const roofFloorOf = (roof: SteelRoofSite | undefined) =>
   roof?.floors.find((one) => one.side === undefined) ?? roof?.floors[0];
 
 /**
+ * How deep an anchor may reach into a roof's slab: the pack's share of the thickness a person gave,
+ * mm; `null` while none is given. The maker's notes and the checker read this one rule.
+ */
+export function anchorMostMmOf(roof: SteelRoofSite | undefined, share: number): number | null {
+  const slab = roofFloorOf(roof)?.slabMm?.value;
+  return slab === undefined ? null : Math.round(slab * share);
+}
+
+/**
  * A raised block on a roof garden: it stands on the slab and rises through the soil — its depth as the
  * floor says, else the start — to stand its own height over it, the plate on top in the dry.
  */
@@ -167,8 +176,7 @@ function worstNote(
 function slabSays(check: AnchorCheck, foot: SteelFoot, holes: readonly V3[]) {
   const { roof } = check;
   if (foot.kind !== 'bolt' || roof === undefined) return;
-  const slab = roofFloorOf(roof)?.slabMm?.value;
-  const mostMm = slab === undefined ? null : Math.round(slab * check.depthShare);
+  const mostMm = anchorMostMmOf(roof, check.depthShare);
   if (mostMm !== null && foot.anchorMm > mostMm)
     worstNote(check.notes, { kind: 'anchor_deep', mm: foot.anchorMm, mostMm });
   const nearMm = Math.min(...holes.map((p) => toRing(roof.ring, p[0], p[1]) * MM_PER_M));

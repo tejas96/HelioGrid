@@ -3,7 +3,9 @@ import { MM_PER_M } from '@heliogrid/domain';
 import { type BufferGeometry, type InstancedMesh, Matrix4 } from 'three';
 import { type RowCost, type RowLooks, showsAny, showsTrue } from './steel-detail';
 import {
+  angleCleatOf,
   barMatrixOf,
+  cleatMatrixOf,
   plainBarOf,
   sectionBarOf,
   spotMatrixOf,
@@ -13,7 +15,8 @@ import {
 
 /**
  * The steel's meshes, filled by the looks (`T-M05-005`): each section's true bars, the plain boxes,
- * and the small parts — the feet stay on a plain box's table, a bolt or a clamp only on a true one.
+ * and the small parts — the feet stay on a plain box's table, a bolt or a clamp only on a true one. A
+ * cleat cut from an angle is a short piece of that section, so it joins its section's own mesh.
  */
 
 /** A plain box with no section of its own (a shield strip): its width and height, in metres. */
@@ -23,7 +26,15 @@ const STRIP_THIN_M = 0.002;
 const BOX_TRIANGLES = 12;
 /** At most this many sections take a draw of their own at once; the rest join the plain boxes. */
 const SECTIONS_DRAWN = 10;
-export const FAMILIES: readonly SpotFamily[] = ['block', 'plate', 'bolt', 'clamp', 'small'];
+export const FAMILIES: readonly SpotFamily[] = [
+  'block',
+  'plate',
+  'flat',
+  'angle',
+  'bolt',
+  'clamp',
+  'small',
+];
 /** The small parts a plain box's table still shows: the feet, which stand far larger than a bolt. */
 const FAR_FAMILIES: ReadonlySet<SpotFamily> = new Set(['block', 'plate']);
 
@@ -60,34 +71,55 @@ export function shapesOf(parts: SteelPartsDrawn, families: readonly SpotFamily[]
   for (let i = 0; i < parts.spots.count; i++) {
     const row = parts.spots.row[i] as number;
     const family = families[parts.spots.kind[i] as number] ?? 'small';
-    cost.true[row] = (cost.true[row] ?? 0) + spot[family];
+    const angle = angleCleatOf(parts, families, i);
+    cost.true[row] = (cost.true[row] ?? 0) + (angle === null ? spot[family] : (each[angle] ?? 0));
     if (FAR_FAMILIES.has(family)) cost.box[row] = (cost.box[row] ?? 0) + spot[family];
   }
   return { sections, plain, spots, rowCost: cost };
 }
 
-/** How many bars each section holds, and how many small parts each family. */
+/**
+ * How many bars and angle cleats each section holds, and how many small parts each family — an angle
+ * cleat counted in its family too, where it stands while its section has no draw of its own.
+ */
 export function roomsOf(parts: SteelPartsDrawn, families: readonly SpotFamily[]) {
   const sections = parts.sizes.map(() => 0);
   for (let i = 0; i < parts.bars.count; i++) {
     const size = parts.bars.size[i] as number;
     if (size < sections.length) sections[size] = (sections[size] ?? 0) + 1;
   }
-  const spots: Record<SpotFamily, number> = { block: 0, plate: 0, bolt: 0, clamp: 0, small: 0 };
+  const spots = Object.fromEntries(FAMILIES.map((family) => [family, 0])) as Record<
+    SpotFamily,
+    number
+  >;
   for (let i = 0; i < parts.spots.count; i++) {
     const family = families[parts.spots.kind[i] as number] ?? 'small';
     spots[family] += 1;
+    const angle = angleCleatOf(parts, families, i);
+    if (angle !== null) sections[angle] = (sections[angle] ?? 0) + 1;
   }
   return { sections, spots };
 }
 
-/** The sections that keep a draw of their own: the ones with the most true bars in sight, at most ten. */
-function drawnSections(parts: SteelPartsDrawn, looks: RowLooks): ReadonlySet<number> {
+/**
+ * The sections that keep a draw of their own: the ones with the most true bars and angle cleats in
+ * sight, at most ten.
+ */
+function drawnSections(
+  parts: SteelPartsDrawn,
+  families: readonly SpotFamily[],
+  looks: RowLooks,
+): ReadonlySet<number> {
   const seen = parts.sizes.map(() => 0);
-  const { bars } = parts;
+  const { bars, spots } = parts;
   for (let i = 0; i < bars.count; i++) {
     const size = bars.size[i] as number;
     if (showsTrue(looks, bars.row[i] as number)) seen[size] = (seen[size] ?? 0) + 1;
+  }
+  for (let i = 0; i < spots.count; i++) {
+    const angle = angleCleatOf(parts, families, i);
+    if (angle !== null && showsTrue(looks, spots.row[i] as number))
+      seen[angle] = (seen[angle] ?? 0) + 1;
   }
   const most = seen
     .map((count, size) => ({ count, size }))
@@ -101,11 +133,16 @@ function drawnSections(parts: SteelPartsDrawn, looks: RowLooks): ReadonlySet<num
  * Each section's true bars and the plain boxes; how many went to each. A plain box takes its bar's
  * size, widened to its table's least, so a bar far off thins to no less than a line on the screen.
  */
-function fillBars(parts: SteelPartsDrawn, looks: RowLooks, meshes: SteelMeshes, matrix: Matrix4) {
+function fillBars(
+  parts: SteelPartsDrawn,
+  looks: RowLooks,
+  meshes: SteelMeshes,
+  drawn: ReadonlySet<number>,
+  matrix: Matrix4,
+) {
   const counts = parts.sizes.map(() => 0);
   let plain = 0;
   const { bars, sizes } = parts;
-  const drawn = drawnSections(parts, looks);
   for (let i = 0; i < bars.count; i++) {
     const row = bars.row[i] as number;
     const size = bars.size[i] as number;
@@ -129,12 +166,37 @@ function fillBars(parts: SteelPartsDrawn, looks: RowLooks, meshes: SteelMeshes, 
   return { counts, plain };
 }
 
-/** The small parts: the feet on every table drawn, a bolt or a clamp only on a true one. */
+/** The sections that keep a draw of their own, and how many each holds so far. */
+interface SectionsFilled {
+  readonly drawn: ReadonlySet<number>;
+  readonly counts: number[];
+}
+
+/** Small part `i` laid in its section's own mesh when it is an angle cleat that has one; `false` else. */
+function fillAngle(
+  parts: SteelPartsDrawn,
+  i: number,
+  angle: number | null,
+  { meshes, sections }: { readonly meshes: SteelMeshes; readonly sections: SectionsFilled },
+  matrix: Matrix4,
+): boolean {
+  const own = angle === null || !sections.drawn.has(angle) ? null : meshes.sections[angle];
+  if (angle === null || own == null) return false;
+  own.setMatrixAt(sections.counts[angle] ?? 0, cleatMatrixOf(parts, i, matrix));
+  sections.counts[angle] = (sections.counts[angle] ?? 0) + 1;
+  return true;
+}
+
+/**
+ * The small parts: the feet on every table drawn, a bolt or a clamp only on a true one; an angle
+ * cleat in its section's mesh after its bars (`sections`, the counts each holds so far).
+ */
 function fillSpots(
   parts: SteelPartsDrawn,
   families: readonly SpotFamily[],
   looks: RowLooks,
   meshes: SteelMeshes,
+  sections: SectionsFilled,
   matrix: Matrix4,
 ) {
   const counts: Partial<Record<SpotFamily, number>> = {};
@@ -142,9 +204,11 @@ function fillSpots(
   for (let i = 0; i < spots.count; i++) {
     const family = families[spots.kind[i] as number] ?? 'small';
     const row = spots.row[i] as number;
-    const mesh = meshes.spots[family];
     const shown = showsTrue(looks, row) || (showsAny(looks, row) && FAR_FAMILIES.has(family));
-    if (mesh == null || !shown) continue;
+    const angle = shown ? angleCleatOf(parts, families, i) : null;
+    if (!shown || fillAngle(parts, i, angle, { meshes, sections }, matrix)) continue;
+    const mesh = meshes.spots[family];
+    if (mesh == null) continue;
     const n = counts[family] ?? 0;
     mesh.setMatrixAt(n, spotMatrixOf(parts, i, family, matrix));
     counts[family] = n + 1;
@@ -168,8 +232,9 @@ export function fill(
   meshes: SteelMeshes,
 ) {
   const matrix = new Matrix4();
-  const bars = fillBars(parts, looks, meshes, matrix);
-  const spots = fillSpots(parts, families, looks, meshes, matrix);
+  const drawn = drawnSections(parts, families, looks);
+  const bars = fillBars(parts, looks, meshes, drawn, matrix);
+  const spots = fillSpots(parts, families, looks, meshes, { drawn, counts: bars.counts }, matrix);
   for (const [size, mesh] of meshes.sections.entries()) filled(mesh, bars.counts[size] ?? 0);
   filled(meshes.plain, bars.plain);
   for (const family of FAMILIES) filled(meshes.spots[family], spots[family] ?? 0);

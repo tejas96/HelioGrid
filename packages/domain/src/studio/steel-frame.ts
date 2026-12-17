@@ -108,9 +108,9 @@ export interface SteelBolt extends SteelBoltStart {
    */
   readonly torqueNm: number | null;
   /**
-   * Leg to rafter only: the length a person chose for the bolts through the cleat plate and the
-   * rafter, mm; `long` is then the bolts' through the plate and the leg. Absent: as long as the plate
-   * and the rafter ask. A release before it keeps it and reads `long` for both.
+   * Leg to rafter only: the least length for the bolts through the cleat plate and the rafter, mm;
+   * `long` is then the least through the plate and the leg. Absent: `long` for both, as a release
+   * before it wrote and reads them; the joint sheet writes it with every leg to rafter bolt.
    */
   readonly rafterLong?: number;
 }

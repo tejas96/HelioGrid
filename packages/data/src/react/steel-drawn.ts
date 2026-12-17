@@ -53,6 +53,8 @@ export interface SteelPartsDrawn {
     readonly sizeMm: readonly [number, number, number];
     readonly plateMm: readonly [number, number, number];
   }[];
+  /** The flat plates a small part's `key` names (a leg's cleat): width, length and thickness, mm. */
+  readonly plates: readonly { readonly mm: readonly [number, number, number] }[];
   readonly bars: SteelBarsDrawn;
   readonly spots: SteelSpotsDrawn;
   /** Each table's range of bars and of small parts. */
@@ -68,8 +70,12 @@ export interface SteelMarkedDrawn {
   readonly spots: readonly number[];
 }
 
-/** How the page draws a small part: a block, a plate, a bolt, a clamp, or any other small piece. */
-export type SpotFamily = 'block' | 'plate' | 'bolt' | 'clamp' | 'small';
+/**
+ * How the page draws a small part: a block, a foot's plate on its base, a flat plate about its middle
+ * (its sides in `plates`), a cleat cut from its angle (its section in `sizes`), a bolt, a clamp, or any
+ * other small piece.
+ */
+export type SpotFamily = 'block' | 'plate' | 'flat' | 'angle' | 'bolt' | 'clamp' | 'small';
 
 export interface SteelDrawn {
   /** The Structure step is in hand: the panels go to glass and the house under the roof fades. */

@@ -33,6 +33,15 @@
   grid-area: 1 / 1;
 }
 
+/* A phone's foot: what leads it takes its own whole line over Undo and the yes, so where the sizes come
+   from reads in two or three lines across the card, never a narrow column beside the yes. */
+@media (width < 968px) {
+  .hg-steel-foot-lead {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
+
 /* Over steel that stands: the switch that keeps the rows changed by hand, then why feet start plain. */
 .hg-steel-foot-said {
   display: flex;

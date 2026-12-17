@@ -279,7 +279,6 @@ function boltTo(to: PartTo | null, joint: SteelJoint): PartTo | null {
   return ON_LINE.has(joint) ? { at: { ...to.at, end: null, mid: 0 } } : { rows: [to.at.row] };
 }
 
-/** The roof a row stands on, by its id. */
 /**
  * The bolt a person chose for a joint, in the frame's finish: a count is whole (a typed 2.5 is kept
  * as the nearest whole count); leg to rafter keeps its length through the rafter. Its torque is the
@@ -303,5 +302,6 @@ function boltChosen(
   return { ...bolt, torqueNm };
 }
 
+/** The roof a row stands on, by its id. */
 const leadRoof = (document: StudioDocument, row: string | undefined): string | null =>
   document.panels?.rows.find((one) => one.id === row)?.on ?? null;

@@ -1,5 +1,6 @@
 import type { FloatList, SpotFamily, SteelPartsDrawn } from '@heliogrid/data/react';
 import { MM_PER_M } from '@heliogrid/domain';
+import { CLEAT_M } from '@heliogrid/domain/studio-kernel';
 import {
   BoxGeometry,
   type BufferGeometry,
@@ -46,16 +47,33 @@ export function sectionBarOf(size: SteelPartsDrawn['sizes'][number]): BufferGeom
 /** A plain bar: a unit box, 1 m long along +z. */
 export const plainBarOf = (): BufferGeometry => new BoxGeometry(1, 1, 1).translate(0, 0, HALF);
 
-/** The small parts' shapes: a block or a plate stands on its base, a bolt along its own axis. */
+/**
+ * The small parts' shapes: a block or a foot's plate stands on its base, a flat plate lies about its
+ * middle, a bolt along its own axis. A cleat cut from an angle is drawn by its section's own bar
+ * (`cleatMatrixOf`); its shape here is the small piece any other cleat is.
+ */
 export function spotShapesOf(): Readonly<Record<SpotFamily, BufferGeometry>> {
   const based = () => new BoxGeometry(1, 1, 1).translate(0, HALF, 0);
   return {
     block: based(),
     plate: based(),
+    flat: new BoxGeometry(1, 1, 1),
+    angle: new BoxGeometry(1, 1, 1),
     clamp: based(),
     bolt: new CylinderGeometry(HALF, HALF, 1, BOLT_SIDES),
     small: new BoxGeometry(1, 1, 1),
   };
+}
+
+/** A cleat cut from an angle: its section's place in `sizes`; `null` for any other small part. */
+export function angleCleatOf(
+  parts: SteelPartsDrawn,
+  families: readonly SpotFamily[],
+  i: number,
+): number | null {
+  if (families[parts.spots.kind[i] as number] !== 'angle') return null;
+  const size = parts.spots.key[i] as number;
+  return parts.sizes[size]?.shape === 'angle' ? size : null;
 }
 
 /** The triangles one geometry draws. */
@@ -104,6 +122,28 @@ export function barMatrixOf(
     .setPosition(from);
 }
 
+/** A small part's sides across `x`, up `y` and along `z`, m, as its family draws it. */
+function spotSidesOf(
+  parts: SteelPartsDrawn,
+  i: number,
+  family: SpotFamily,
+): readonly [number, number, number] {
+  const key = parts.spots.key[i] as number;
+  const foot = parts.feet[key];
+  const long = parts.spots.long[i] as number;
+  const m = (mm: number) => mm / MM_PER_M;
+  if (family === 'block' && foot !== undefined)
+    return [m(foot.sizeMm[1]), m(foot.sizeMm[2]), long > 0 ? long : m(foot.sizeMm[0])];
+  if (family === 'plate' && foot !== undefined)
+    return [m(foot.plateMm[1]), m(foot.plateMm[2]), m(foot.plateMm[0])];
+  // A flat plate's width lies across, its thickness up its face's way, its length along.
+  const plate = family === 'flat' ? parts.plates[key] : undefined;
+  if (plate !== undefined) return [m(plate.mm[0]), m(plate.mm[2]), m(plate.mm[1])];
+  if (family === 'bolt') return [BOLT.across, BOLT.long, BOLT.across];
+  if (family === 'clamp') return [CLAMP.across, CLAMP.high, CLAMP.long];
+  return [SMALL, SMALL, SMALL];
+}
+
 /** Small part `i`, as its family draws it: a block's and a plate's size from the frame's foot. */
 export function spotMatrixOf(
   parts: SteelPartsDrawn,
@@ -114,25 +154,28 @@ export function spotMatrixOf(
   const { spots } = parts;
   scene(spots.at, i, from);
   basisOf(scene(spots.up, i, new Vector3()), scene(spots.along, i, new Vector3()));
-  const foot = parts.feet[spots.key[i] as number];
-  const long = spots.long[i] as number;
-  const [x, y, z] =
-    family === 'block' && foot !== undefined
-      ? [
-          foot.sizeMm[1] / MM_PER_M,
-          foot.sizeMm[2] / MM_PER_M,
-          long > 0 ? long : foot.sizeMm[0] / MM_PER_M,
-        ]
-      : family === 'plate' && foot !== undefined
-        ? [foot.plateMm[1] / MM_PER_M, foot.plateMm[2] / MM_PER_M, foot.plateMm[0] / MM_PER_M]
-        : family === 'bolt'
-          ? [BOLT.across, BOLT.long, BOLT.across]
-          : family === 'clamp'
-            ? [CLAMP.across, CLAMP.high, CLAMP.long]
-            : [SMALL, SMALL, SMALL];
+  const [x, y, z] = spotSidesOf(parts, i, family);
   return out
     .makeBasis(side.multiplyScalar(x), up.multiplyScalar(y), way.multiplyScalar(z))
     .setPosition(from);
+}
+
+/**
+ * Cleat `i`, a piece of its angle `CLEAT_M` long, drawn by its section's unit bar: its heel at its
+ * place, its lying leg along `along` on the bar under it and its standing leg up `up` against the bar
+ * it holds — as the maker places it and its holes are read — its length across both, about its place.
+ * The outline's heel is its lower left, half its width and height from its middle (`steel-outline`).
+ */
+export function cleatMatrixOf(parts: SteelPartsDrawn, i: number, out = new Matrix4()): Matrix4 {
+  const { spots } = parts;
+  const size = parts.sizes[spots.key[i] as number];
+  scene(spots.at, i, from);
+  basisOf(scene(spots.up, i, new Vector3()), scene(spots.along, i, new Vector3()));
+  const [b, h] = size === undefined ? [0, 0] : [size.b / MM_PER_M, size.h / MM_PER_M];
+  from.addScaledVector(way, b * HALF).addScaledVector(up, h * HALF);
+  from.addScaledVector(side, CLEAT_M * HALF);
+  // Its length runs back across `side`, so the three ways keep their turn and its faces stay out.
+  return out.makeBasis(way, up, side.multiplyScalar(-CLEAT_M)).setPosition(from);
 }
 
 /** Each table's middle in the scene, for its distance from the camera. */
