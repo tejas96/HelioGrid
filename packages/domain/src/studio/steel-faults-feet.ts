@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { GroundPoint } from './ground';
 import { distanceToSegment, pointInside } from './roof-shape';
 import type { SteelFault, SteelFootPart } from './steel-faults-kinds';
@@ -37,8 +38,6 @@ import { segmentOver } from './steel-maker-segments';
  * of the roofs, on the shared ring maths (`roof-shape.ts`), not the maker's — so a slip in the maker's
  * test shows here.
  */
-
-const MM = 1_000;
 
 const ground = ([east, north]: V3): GroundPoint => ({ east, north });
 
@@ -129,7 +128,7 @@ function plateFaults(feet: Feet) {
     if ((kind !== 'plate' && kind !== 'mat') || foot === undefined) continue;
     const plated = kind === 'plate' && (foot.kind === 'bolt' || foot.kind === 'roof');
     const side = plated ? foot.plateMm[0] : foot.sizeMm[0];
-    footFault(feet, pointOf(spots.at, i), side / MM / 2 + feet.clear, at, kind);
+    footFault(feet, pointOf(spots.at, i), side / MM_PER_M / 2 + feet.clear, at, kind);
   }
 }
 

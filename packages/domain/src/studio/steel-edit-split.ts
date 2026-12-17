@@ -5,6 +5,7 @@ import type { RowLay } from './panel-rows';
 import type { PanelRow } from './panels';
 import { rowsMoved } from './panels-edit';
 import type { SteelSection } from './steel';
+import { steelRelaid } from './steel-edit';
 
 /**
  * A row split where the slab under it has a joint (`T-M05-005`, `E04`): the two halves of the house
@@ -102,7 +103,8 @@ export function slabJointCutOf(
 /**
  * *Split it*: the row as two at `cut.first` columns, by the Panels step's split — each half takes its
  * own steel — then each half moved only as far as the gap needs, so the stretch the cut names stands in
- * it with half of `apartM` clear each side. `null` past the rows a design holds.
+ * it with half of `apartM` clear each side, its steel in step with it. `null` past the rows a design
+ * holds.
  */
 export function steelSplitAtJoint(
   document: StudioDocument,
@@ -129,7 +131,11 @@ export function steelSplitAtJoint(
       north: piece.at.north + u.north * way,
     });
   });
-  return rowsMoved(split, moved);
+  // The step's own move: the halves' steel stays in step with them, so neither reads as changed away.
+  return steelRelaid(
+    rowsMoved(split, moved),
+    moved.map((piece) => piece.id),
+  );
 }
 
 /** Bolt lengths a joint is offered in, mm (ISO 4017's usual lengths). */

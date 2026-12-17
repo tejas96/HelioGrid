@@ -14,15 +14,19 @@ import type { SteelTap } from './steel-taps';
  * events here.
  */
 
+/**
+ * What a person picked on one line of the card: a ready frame, or a company frame by its row id —
+ * never both, so a line on a company frame never follows a ready pick.
+ */
+export type CardLinePick = { readonly ready: CardFrame } | { readonly own: string };
+
 export interface SteelRoofsState {
   readonly foot: StructureFoot | null;
-  /** The frame picked on each line of the card, by the line's key; a line with none takes its first. */
-  readonly picks: Readonly<Record<string, CardFrame>>;
   /**
-   * A company frame picked on a line of the card, by the line's key: its row id. It stands in for the
-   * line's ready pick while it suits the line; a ready frame picked there puts it down.
+   * The pick on each line of the card, by the line's key; a line with none, or with a company frame
+   * that no longer suits it, takes its first.
    */
-  readonly ownPicks: Readonly<Record<string, string>>;
+  readonly picks: Readonly<Record<string, CardLinePick>>;
   /** The line of the card whose frames stand open; `null`: the lines, or the one line's frames. */
   readonly line: string | null;
   /** The legs moved off a thing or with no free place were looked at, until the next yes. */
@@ -80,14 +84,15 @@ export function steelRoofsAfter<State extends SteelRoofsState>(
 ): State {
   switch (event.type) {
     case 'pick': {
-      const { [event.line]: had, ...ownPicks } = state.ownPicks;
-      if (state.picks[event.line] === event.ready && had === undefined) return state;
-      return { ...state, picks: { ...state.picks, [event.line]: event.ready }, ownPicks };
+      const had = state.picks[event.line];
+      if (had !== undefined && 'ready' in had && had.ready === event.ready) return state;
+      return { ...state, picks: { ...state.picks, [event.line]: { ready: event.ready } } };
     }
-    case 'pick_own':
-      return state.ownPicks[event.line] === event.own
-        ? state
-        : { ...state, ownPicks: { ...state.ownPicks, [event.line]: event.own } };
+    case 'pick_own': {
+      const had = state.picks[event.line];
+      if (had !== undefined && 'own' in had && had.own === event.own) return state;
+      return { ...state, picks: { ...state.picks, [event.line]: { own: event.own } } };
+    }
     case 'open_line':
       return state.line === event.line ? state : { ...state, line: event.line };
     case 'open_ask':

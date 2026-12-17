@@ -12,7 +12,8 @@
  * the studio's Web Worker alone.
  *
  * The Structure step's steel maker lives here too (`T-M05-005`): from the rows to every bar, foot and
- * bolt, the cut plan, the weight on each foot and the checker — run by the studio's Web Worker.
+ * bolt, the cut plan, the weight on each foot and the checker — run by the studio's Web Worker. So do
+ * the walkways it offers, with their lanes and the panels each brings in reach (`walkOffersOf`).
  *
  * Belongs here: pure roof and site geometry. Never here: a reducer, a view model, anything a screen of the
  * phone app needs.
@@ -310,3 +311,4 @@ export { type UtmPoint, type UtmZone, utmOf, utmZoneOfEpsg } from './studio/site
 export { type JoinDrop, joinDropOf } from './studio/steel-cuts-hand';
 export * from './studio/steel-kernel';
 export * from './studio/steel-maker-kernel';
+export { walkOffersOf } from './studio/steel-walks-offers';

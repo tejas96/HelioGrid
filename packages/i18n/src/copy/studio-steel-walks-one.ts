@@ -1,5 +1,12 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { WalkFix, WalkKindName, WalkMadeName, WalkMisfit, WalkSide } from '@heliogrid/domain';
+import type {
+  WalkFix,
+  WalkKindName,
+  WalkMadeName,
+  WalkMisfit,
+  WalkSide,
+  WalkWhere,
+} from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];
@@ -76,6 +83,12 @@ const ONE = {
   title: /*i18n*/ { id: 'Walkway {n}' },
   where: /*i18n*/ { id: '{kind}, by row {row}' },
   whereTwo: /*i18n*/ { id: '{kind}, between rows {a} and {b}' },
+  whereDoor: /*i18n*/ { id: '{kind}, from the roof door' },
+  whereUp: /*i18n*/ { id: '{kind}, from the way up' },
+  whereFront: /*i18n*/ { id: '{kind}, in front of row {row}' },
+  whereBehind: /*i18n*/ { id: '{kind}, behind row {row}' },
+  whereRidge: /*i18n*/ { id: '{kind}, along the ridge' },
+  whereBeside: /*i18n*/ { id: '{kind}, down beside the rows' },
   kind: /*i18n*/ { id: 'Kind' },
   otherKinds: /*i18n*/ { id: 'Other kinds' },
   made: /*i18n*/ { id: 'Made of' },
@@ -171,6 +184,26 @@ const SHAPE = {
   join: /*i18n*/ { id: 'Joins another walkway here' },
 } as const;
 
+/** The words of a place with no row in them, by why a walkway runs there. */
+function placeOf(where: WalkWhere): { id: string } | null {
+  if (where.why === 'way_in') return where.door ? ONE.whereDoor : ONE.whereUp;
+  if (where.why === 'beside') return ONE.whereBeside;
+  return where.why === 'behind' && where.ridge ? ONE.whereRidge : null;
+}
+
+/** Where a walkway runs, as the offer named it; one drawn by hand, by the rows beside it. */
+function whereOf(t: T, named: TranslatedText, where: WalkWhere): TranslatedText {
+  const place = placeOf(where);
+  if (place !== null) return t(place, { kind: named });
+  const [a, b] = where.rows;
+  if (a === undefined) return named;
+  if (where.why === 'front') return t(ONE.whereFront, { kind: named, row: a });
+  if (where.why === 'behind') return t(ONE.whereBehind, { kind: named, row: a });
+  return b === undefined
+    ? t(ONE.where, { kind: named, row: a })
+    : t(ONE.whereTwo, { kind: named, a, b });
+}
+
 /** One walkway's words, joined into the walkways' own. */
 export function studioSteelWalkOneWords(t: T) {
   const kind = (name: WalkKindName) => t(KIND[name] ?? KIND.path);
@@ -186,13 +219,7 @@ export function studioSteelWalkOneWords(t: T) {
       t(WHAT[name] ?? WHAT.path, values),
     one: {
       title: (n: number) => t(ONE.title, { n }),
-      where: (name: WalkKindName, rows: readonly number[]): TranslatedText => {
-        const [a, b] = rows;
-        if (a === undefined) return kind(name);
-        return b === undefined
-          ? t(ONE.where, { kind: kind(name), row: a })
-          : t(ONE.whereTwo, { kind: kind(name), a, b });
-      },
+      where: (name: WalkKindName, where: WalkWhere) => whereOf(t, kind(name), where),
       kind: t(ONE.kind),
       otherKinds: t(ONE.otherKinds),
       made: t(ONE.made),

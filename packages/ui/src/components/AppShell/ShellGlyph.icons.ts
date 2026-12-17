@@ -236,8 +236,10 @@ export const SHELL_GLYPHS = {
   retry: Lucide.RotateCwIcon,
   ring: Lucide.CircleIcon,
   ruler: Lucide.RulerIcon,
-  /** A length between two points: Measure. */
-  measure: Lucide.RulerDimensionLineIcon,
+  /** A length between two points: Measure, a plain ruler, never a dimension line. */
+  measure: Lucide.RulerIcon,
+  /** The sizes written on the parts (the Structure step's *Sizes*): a dimension line. */
+  sizes: Lucide.RulerDimensionLineIcon,
   rupee: Lucide.IndianRupeeIcon,
   /** A dish on its arm: a satellite dish's mark on the studio's plan. */
   'satellite-dish': Lucide.SatelliteDishIcon,

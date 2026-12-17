@@ -10,23 +10,20 @@ import {
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, type MarketFormat, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
-import {
-  EngineerGroup,
-  EngineerLine,
-  EngineerNotes,
-  EngineerPlace,
-  lookOf,
-} from './StudioSteelEngineerLines';
+import { StudioSteelEngineerFaults } from './StudioSteelEngineerFaults';
+import { EngineerGroup, EngineerLine, EngineerNotes, lookOf } from './StudioSteelEngineerLines';
+import { EngineerPlace } from './StudioSteelEngineerPlace';
+import { EngineerWalks } from './StudioSteelEngineerWalks';
 import { frameNameOf } from './steel-frame-name';
+import { kmhShown, speed } from './weather-units';
 
 /**
- * More → *For the engineer* (`T-M05-005`, `E25`): the list to check, in groups, each line a fact and
+ * More → *For the engineer* (`T-M05-005`, `E25`): the list to check, in groups — the checker's marks
+ * first, orange on the steel while it is open — each line a fact and
  * where it comes from, and a tap on it flies to its place. It says nothing is safe or enough; who signs,
  * and printing or sending the papers, are the Result step's (every print and export lives there), so
  * this view only shows the list, with the disclaimer at its foot.
  */
-
-const KMH_PER_MS = 3.6;
 
 /** A limit's figure in the reader's format; `null` where the frame's source names none. */
 function limitFigure(
@@ -43,9 +40,7 @@ function limitFigure(
     case 'ground':
       return limits.ground ?? null;
     case 'windMs':
-      return limits.windMs === null
-        ? null
-        : format.withUnit(Math.round(limits.windMs * KMH_PER_MS), 'km/h');
+      return limits.windMs === null ? null : speed({ format }, kmhShown(limits.windMs));
     case 'tiltDeg':
       return limits.tiltDeg === undefined ? null : format.roofSlope(limits.tiltDeg, units);
     default: {
@@ -92,34 +87,6 @@ function EngineerWeight({
   );
 }
 
-/** Each walkway: its kilos, the legs that carry it and the kilos on each; a person stands there. */
-function EngineerWalks({
-  engineer,
-  words,
-}: {
-  engineer: EngineerScreen;
-  words: StudioCanvasWords;
-}) {
-  const format = useFormat();
-  const said = words.steel.follow.engineer.walks;
-  if (engineer.walks.length === 0) return null;
-  const kg = (value: number) => format.withUnit(Math.round(value), 'kg');
-  return (
-    <EngineerGroup head={said.group}>
-      {engineer.walks.map(({ number, count }) => (
-        <EngineerLine
-          key={number}
-          glyph="walkway"
-          fact={said.walk(number, kg(count.kg))}
-          more={said.legs(count.legs, count.legKg === null ? null : kg(count.legKg))}
-          from={said.person}
-          onLook={lookOf(engineer, { kind: 'walk', number })}
-        />
-      ))}
-    </EngineerGroup>
-  );
-}
-
 export function StudioSteelEngineer({
   engineer,
   words,
@@ -158,6 +125,7 @@ export function StudioSteelEngineer({
           </IconButton>
         </div>
         <div className="hg-steel-engineer-body">
+          <StudioSteelEngineerFaults engineer={engineer} words={words} units={units} />
           <EngineerGroup head={said.group.frames}>
             {list.frames.map((frame) => (
               <EngineerLine
@@ -187,7 +155,7 @@ export function StudioSteelEngineer({
           <EngineerNotes engineer={engineer} words={words} units={units} />
           <EngineerPlace engineer={engineer} words={words} />
           <EngineerWeight engineer={engineer} words={words} />
-          <EngineerWalks engineer={engineer} words={words} />
+          <EngineerWalks engineer={engineer} words={words} units={units} />
         </div>
         <p className="hg-steel-engineer-foot">{said.disclaimer}</p>
       </div>

@@ -1,4 +1,6 @@
+import type { SteelTapRefusal } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { tapRefusedOf } from './studio-steel-taps';
 
 type T = Translator['t'];
 
@@ -33,6 +35,8 @@ export function studioWeatherRainWords(t: T) {
     drains: (count: number) => t(RAIN.drains, { count }),
     /** How to set a drain: the first, or one more beside those set. */
     tap: (drains: number) => t(drains === 0 ? RAIN.tapFirst : RAIN.tapMore),
+    /** Why the last tap set no drain, as the floor's own drain taps say it. */
+    refused: (refusal: SteelTapRefusal) => tapRefusedOf(t, 'drains', refusal),
     source: (source: string, station: string, day: string) =>
       t(RAIN.source, { source, station, day }),
     hour: (mm: string, years: number, source: string) => t(RAIN.hour, { mm, years, source }),

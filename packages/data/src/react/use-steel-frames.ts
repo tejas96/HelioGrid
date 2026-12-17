@@ -66,7 +66,7 @@ function companyShown(
   approver: boolean,
 ): OwnFrameShown[] {
   const steel = document?.steel;
-  const counts = steel === undefined ? new Map() : rowsOnFrames(steel);
+  const counts = document === null ? new Map() : rowsOnFrames(document);
   return rows.map((row) => {
     const copy = steel?.frames.find((frame) => frame.own === row.id);
     const lines = limitLinesOf(row.frame.limits, here);
@@ -90,8 +90,8 @@ function companyShown(
 /** The design's frames as the list names them, each with the rows on it. */
 function designShown(document: StudioDocument | null): DesignFrameShown[] {
   const steel = document?.steel;
-  if (steel === undefined) return [];
-  const counts = rowsOnFrames(steel);
+  if (document === null || steel === undefined) return [];
+  const counts = rowsOnFrames(document);
   return steel.frames.map((frame) => ({
     id: frame.id,
     ready: frame.ready,

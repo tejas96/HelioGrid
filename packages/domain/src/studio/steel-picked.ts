@@ -2,9 +2,9 @@ import type { PanelMarketFacts } from '../format/panel-facts';
 import { sameContent } from '../format/same-content';
 import type { SteelMarketFacts } from '../format/steel-facts';
 import type { StudioDocument } from './document';
-import { lowOf } from './panel-holds';
+import { lowOf, roofMaterialLike } from './panel-holds';
 import { PANEL_HOLDS } from './panel-layout';
-import { rowLowSet } from './panel-row-edit';
+import { rowHeldOn, rowLowSet } from './panel-row-edit';
 import type { PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
 import {
@@ -19,7 +19,7 @@ import {
   type StudioSteel,
   steelFrameIdOf,
 } from './steel';
-import { type CardLine, rowFrameOf } from './steel-card';
+import { type CardLine, rowFrameOf, rowHoldOnFrame } from './steel-card';
 import { toMm } from './steel-edit';
 import {
   type CardFrame,
@@ -108,17 +108,21 @@ export function steelSame(a: StudioSteel, b: StudioSteel): boolean {
   });
 }
 
-/** One frame of a kind for rows of one hold and height; `null` where the pack or the maker lacks a part. */
+/**
+ * One frame of a kind for rows of one hold and height; `null` where the pack or the maker lacks a part.
+ * `garden`: the rows stand on a roof garden, on raised blocks.
+ */
 function frameMade(
   ready: CardFrame,
   row: PanelRow,
   facts: SteelMarketFacts,
   id: SteelFrame['id'],
-  kits: PickKits,
+  kits: PickKits & { readonly garden: boolean },
 ): SteelFrame | null {
   if (frameOnLegs(ready)) {
     const band = ready === 'weights' ? 0 : heightBandOf(facts, row.low.metres);
-    const frame = spaced(readyFrameOf(ready, facts, row.hold, band, id), kits.spanM ?? null);
+    const made = readyFrameOf(ready, facts, row.hold, band, id, kits.garden);
+    const frame = spaced(made, kits.spanM ?? null);
     if (frame === null || !kits.tied || frame.foot.kind !== 'block') return frame;
     return { ...frame, foot: { ...frame.foot, kind: 'tied', bars: facts.foot.tiedBars } };
   }
@@ -132,10 +136,13 @@ function frameMade(
   });
 }
 
-/** The key rows share a frame by: its kind, the hold, and the height band a frame on legs reads. */
-function keyOf(ready: CardFrame, row: PanelRow, facts: SteelMarketFacts): string {
+/**
+ * The key rows share a frame by: its kind, the hold, the height band a frame on legs reads, and whether
+ * it stands on a roof garden.
+ */
+function keyOf(ready: CardFrame, row: PanelRow, facts: SteelMarketFacts, garden: boolean): string {
   const band = frameOnLegs(ready) || ready === 'pergola' ? heightBandOf(facts, row.low.metres) : 0;
-  return `${ready}|${row.hold}|${band}`;
+  return `${ready}|${row.hold}|${band}|${garden}`;
 }
 
 /**
@@ -152,15 +159,22 @@ export function steelPickedOf(
   const { rows, kinds } = panelsOf(document);
   const byId = new Map(rows.map((row) => [row.id, row]));
   const handOf = new Map((document.steel?.rows ?? []).map((row) => [row.row, row.hand]));
+  const floors = document.steel?.floors;
+  const gardens = new Set(
+    document.roofs
+      .filter((roof) => roofMaterialLike(roof, floors) === 'roof_garden')
+      .map((roof) => roof.id),
+  );
   const frames: SteelFrame[] = [];
   const made = new Map<string, SteelFrame | null>();
-  /** A row's frame of a kind: made once a kind, hold and band, no more than a design keeps. */
+  /** A row's frame of a kind: made once a kind, hold, band and garden, no more than a design keeps. */
   const frameFor = (kind: CardFrame, row: PanelRow): SteelFrame | null => {
-    const key = keyOf(kind, row, facts);
+    const garden = gardens.has(row.on);
+    const key = keyOf(kind, row, facts, garden);
     const had = made.get(key);
     if (had !== undefined) return had;
     const id = frames.length < STEEL_FRAMES_MAX ? steelFrameIdOf(frames.length + 1) : null;
-    const frame = id === null ? null : frameMade(kind, row, facts, id, kits);
+    const frame = id === null ? null : frameMade(kind, row, facts, id, { ...kits, garden });
     if (frame !== null) frames.push(frame);
     made.set(key, frame);
     return frame;
@@ -168,7 +182,7 @@ export function steelPickedOf(
   const steelRows = picks.flatMap(({ line, ready }) =>
     line.rows.flatMap((id): SteelRow[] => {
       const row = byId.get(id);
-      const kind = row === undefined ? null : rowFrameOf(line, ready, row.hold);
+      const kind = row === undefined ? null : rowFrameOf(line, ready, row);
       const frame = row === undefined || kind === null ? null : frameFor(kind, row);
       if (row === undefined || frame === null) return [];
       const panel = kinds.find((each) => each.id === row.kind)?.spec;
@@ -186,23 +200,29 @@ export function steelPickedOf(
 }
 
 /**
- * The design with the chosen steel, in one change: a row on a rail-less bracket or in an in-roof kit
- * takes the low edge its frame asks, and a row that leaves them for a framed frame gets its hold's own
- * back (`rowLowSet`); each row's sum is taken again after it.
+ * The design with the chosen steel, in one change: a row whose hold its roof does not take is held as
+ * its frame is offered (`rowHeldOn`); a row on a rail-less bracket or in an in-roof kit takes the low
+ * edge its frame asks, and a row that leaves them for a framed frame gets its hold's own back
+ * (`rowLowSet`); each row's sum is taken again after it.
  */
 export function steelPickUsed(
   document: StudioDocument,
   steel: StudioSteel,
   panelFacts: PanelMarketFacts,
+  lines: readonly CardLine[],
 ): StudioDocument {
   const panels = panelsOf(document);
   const frameOf = new Map(steel.frames.map((frame) => [frame.id, frame]));
   const was = new Map((document.steel?.frames ?? []).map((frame) => [frame.id, frame]));
   const wasOn = new Map((document.steel?.rows ?? []).map((row) => [row.row, row.frame]));
   const onFrame = new Map(steel.rows.map((row) => [row.row, frameOf.get(row.frame)]));
-  const rows = panels.rows.map((row) => {
-    const frame = onFrame.get(row.id);
-    if (frame === undefined) return row;
+  const strayOn = new Map(lines.flatMap((line) => line.strays.map((id) => [id, line] as const)));
+  const rows = panels.rows.map((given) => {
+    const frame = onFrame.get(given.id);
+    if (frame === undefined) return given;
+    const line = strayOn.get(given.id);
+    const row =
+      line === undefined ? given : rowHeldOn(given, rowHoldOnFrame(line, frame.ready, given));
     const low = frameLowM(frame);
     if (low !== null) return rowLowSet(row, low);
     const before = wasOn.get(row.id);

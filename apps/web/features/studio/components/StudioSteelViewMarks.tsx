@@ -63,12 +63,10 @@ function usePlanMarks(plan: SteelPlanView, words: Words, units: MeasurementSyste
   const format = useFormat();
   return useMemo(() => {
     const length = (metres: number) => format.steelLength(metres, units);
+    // Each line its plain length: the legs' numbers stand on their own dots.
     const marks: PlanMark[] = plan.sizes.map((size, i) => ({
       id: `size-${i}`,
-      text:
-        size.kind === 'on' && size.from !== undefined
-          ? words.plan.on(size.from, length(size.metres))
-          : length(size.metres),
+      text: length(size.metres),
       kind: 'size',
       at: middleOf(size.a, size.b),
       a: size.a,

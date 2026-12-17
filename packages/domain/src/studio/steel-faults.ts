@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import { STEEL_SPAN_M } from '../format/steel-ranges';
 import type { KnownHold } from './panel-layout';
 import type { SteelFrame } from './steel';
@@ -34,7 +35,6 @@ export type {
  * not the maker's (`steel-faults-feet.ts`). It never marks strength: no word of it says a frame holds.
  */
 
-const MM = 1_000;
 /** The shortest leg a block or a plate takes: ours, confirm. */
 const LEG_LEAST_M = 0.15;
 /** The holds a tilted frame on legs is made for: their lines, ends and rafters are checked. */
@@ -66,13 +66,18 @@ function pieceFaults(
 ) {
   const { bars, sizes } = input.made;
   const most = {
-    bar: frame.barM.metres - frame.rules.sawRestMm / MM,
+    bar: frame.barM.metres - frame.rules.sawRestMm / MM_PER_M,
     carry: carryOf(frame, input.site.carryM),
   };
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
     if (sizes[barSizeKey(bars, i)] === undefined) continue;
     const leg = barKindOf(bars.kind[i] as number) === 'leg';
-    pieceFault(frame, { row: row.index, bar: i, m: cutMmOf(input.made, i) / MM, leg }, most, out);
+    pieceFault(
+      frame,
+      { row: row.index, bar: i, m: cutMmOf(input.made, i) / MM_PER_M, leg },
+      most,
+      out,
+    );
   }
 }
 

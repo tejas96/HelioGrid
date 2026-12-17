@@ -21,7 +21,7 @@ import {
   stepperOff,
   ticksOnTrack,
 } from './slider-math';
-import { useHeldValue } from './use-held-value';
+import { useSlide } from './use-slide';
 
 interface NativeSliderProps extends SliderProps {
   style?: StyleProp<ViewStyle>;
@@ -56,14 +56,16 @@ function StepButton({ disabled, glyph, label, onPress }: StepButtonProps) {
 }
 
 /**
- * Slider with stepper buttons. The step-wide law (MS3-27): a drag reports live via `onInput` and
- * commits exactly once via `onCommit`, so one drag is one undo entry. Stepper buttons flank the
+ * Slider with stepper buttons. The step-wide law (MS3-27): a drag reports live via `onInput`,
+ * commits exactly once via `onCommit` and ends via `onEnd` (`useSlide`, as the web half), so one
+ * drag is one undo entry and a tap that moves nothing commits nothing. Stepper buttons flank the
  * track because a gloved thumb cannot land a 1 degree change on a roof.
  */
 export function Slider({
   value = 0,
   onInput,
   onCommit,
+  onEnd,
   min = 0,
   max = 100,
   step = 1,
@@ -89,26 +91,19 @@ export function Slider({
     if (focusRequest === undefined || focusRequest === 0) return;
     focusScreenReaderOn(() => track.current);
   }, [focusRequest]);
-  const held = useHeldValue(value);
-  const percent = fillPercent(held.shown, min, max);
-  const shown = formatValue(held.shown, unit, format);
+  const slide = useSlide({ value, onInput, onCommit, onEnd });
+  const percent = fillPercent(slide.shown, min, max);
+  const shown = formatValue(slide.shown, unit, format);
   /* A props object or a bare tier — `Provenance`'s own resolver decides, at the
      12px type floor. `"unmarked"` comes back null and the slot collapses. */
   const provenanceNode = renderProvenance(provenance, { size: 12 });
 
-  const live = (next: number) => {
-    if (held.hold(next)) onInput?.(next);
-  };
-  const commit = (next: number) => {
-    held.let();
-    onCommit?.(next);
-  };
   const nextOf = (direction: -1 | 1) => stepped(value, direction, { ticks, nudge, min, max, step });
   const press = (direction: number) => {
     const next = nextOf(direction < 0 ? -1 : 1);
     if (next === null) return;
-    live(next);
-    commit(next);
+    slide.live(next);
+    slide.keep();
   };
   const off = (direction: -1 | 1) =>
     stepperOff(direction, value, min, max, disabled) || nextOf(direction) === null;
@@ -142,13 +137,9 @@ export function Slider({
           label={label}
           max={max}
           min={min}
-          onCommit={commit}
-          onLive={live}
-          onLet={() => {
-            const was = held.shown;
-            held.let();
-            if (was !== value) onInput?.(value);
-          }}
+          onLift={slide.keep}
+          onLive={slide.live}
+          onLet={slide.drop}
           onNudge={press}
           percent={percent}
           mark={markPercent(mark, min, max)}

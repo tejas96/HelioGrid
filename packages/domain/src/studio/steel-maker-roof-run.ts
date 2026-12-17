@@ -1,3 +1,4 @@
+import type { SteelFixing } from '../format/steel-facts';
 import type { FaceEdgeKind } from './roof-scene';
 import type { SteelSize } from './steel';
 import {
@@ -33,7 +34,9 @@ export interface RoofFoot {
   readonly spot: RoofFootSpot;
   /** Rafters or seams the supports stand on, along the eave; purlins up the slope; or anywhere. */
   readonly grid: 'rafters' | 'seams' | 'purlins' | null;
+  /** How many fixings each one takes, and of what kind. */
   readonly screws: number;
+  readonly fixing: SteelFixing;
 }
 
 /** One stretch of a table with its panels, and everything its rails read. */

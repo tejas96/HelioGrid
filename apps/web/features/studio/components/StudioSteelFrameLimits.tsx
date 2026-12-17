@@ -3,6 +3,7 @@ import type { OwnFrameShown } from '@heliogrid/data/react';
 import type { LimitLine, MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { type MarketFormat, useFormat } from '@heliogrid/ui';
+import { kmhShown, speed } from './weather-units';
 
 /**
  * A company frame's signed limits beside this roof's own facts (`T-M05-005`, `E20`): two numbers side by
@@ -10,11 +11,9 @@ import { type MarketFormat, useFormat } from '@heliogrid/ui';
  * said so; a fact not known here is said so too, never guessed.
  */
 
-const KMH_PER_MS = 3.6;
-
 /**
  * A number of a limit's own kind, in the reader's format: a length as the steel's own, in m or ft; the
- * house's height in whole metres as it is signed for, or in feet as the steel's.
+ * house's height in metres to a tenth, or in feet as the steel's.
  */
 function figureOf(
   key: LimitLine['key'],
@@ -26,7 +25,7 @@ function figureOf(
     case 'tiltDeg':
       return format.roofSlope(value, units);
     case 'windMs':
-      return format.withUnit(Math.round(value * KMH_PER_MS), 'km/h');
+      return speed({ format }, kmhShown(value));
     case 'houseM':
       return units === 'metric'
         ? format.withUnit(value, 'm', { maximumFractionDigits: 1 })

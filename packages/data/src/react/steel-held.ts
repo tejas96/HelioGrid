@@ -1,12 +1,14 @@
 'use client';
 import {
   type History,
+  historyEveryState,
   type LegBayRule,
   type SteelLost,
   type StudioDocument,
   steelFramedNew,
   steelLostAnswered,
   steelLostOf,
+  steelMarkedHere,
   steelWalksCoveredOf,
   type WalksCovered,
   walkCutAtGlass,
@@ -23,9 +25,10 @@ import { walkNumberOf } from './steel-walks-shown';
  * step asks of itself, as a leg taken out that leaves a bay past the rule (`M17`). Held, it is
  * shown and not saved — nor is a system write saved over it: one rides on the held change and is
  * saved with the answer. The answer saves it, one Undo step for both; × puts the design back as it
- * was. An Undo puts the question away as × does, and a Redo onto that change, never saved, asks it
- * again. Every step's change passes here, so the Roof and Objects steps ask too. Steel a hand changed
- * is asked of first; a walkway the answer still leaves under glass asks next.
+ * was, keeping a quiet write made meanwhile. An Undo puts the question away as × does, and a Redo onto
+ * that change, never saved, asks it again, a quiet write since or not. Every step's change passes
+ * here, so the Roof and Objects steps ask too. Steel a hand changed is asked of first; a walkway the
+ * answer still leaves under glass asks next.
  */
 
 /** A question a step asks of its own change: a leg taken out left a bay past the rule (`M17`). */
@@ -51,9 +54,14 @@ export interface SteelHeld {
   readonly before: History<StudioDocument>;
   /** The change as made, with what rides on it: what an answer saves. */
   readonly shown: History<StudioDocument>;
+  /** A quiet write went into `before` while the question waited: × saves it. */
+  readonly wrote?: true;
 }
 
-/** What becomes of a change: on its way, held for its question, or refused while one waits. */
+/**
+ * What becomes of a change: on its way, handed back unsaved by an Undo past a question, held, or
+ * refused while one waits.
+ */
 export type SteelGuarded =
   | { readonly kind: 'go'; readonly history: History<StudioDocument> }
   /** Shown and not saved: an Undo past a waiting question hands back the design as it was saved. */
@@ -115,7 +123,7 @@ export interface SteelGuard {
   readonly ride: (next: History<StudioDocument>) => boolean;
 }
 
-/** An Undo or a Redo: it hands back a design as it was saved. */
+/** An Undo or a Redo: a step along the history, never a new change. */
 const undone = (before: History<StudioDocument>, next: History<StudioDocument>) =>
   next.present === before.past.at(-1) || next.present === before.future[0];
 
@@ -134,21 +142,49 @@ export function steelGuarded(
   if (undone(before, next)) {
     // An Undo goes first, even while a question waits: it puts the question away as × does. The
     // change it held stays next for a Redo, never saved; the design it hands back is the one saved,
-    // so, as ×, it saves nothing.
-    if (held !== null)
-      return { kind: next.present === held.before.present ? 'back' : 'go', history: next };
+    // so, as ×, it saves nothing — but a quiet write made while the question waited.
+    if (held !== null) {
+      const saved = next.present === held.before.present && held.wrote !== true;
+      return { kind: saved ? 'back' : 'go', history: next };
+    }
     // A Redo onto a change put away unasked asks its question again, and saves nothing.
     if (unasked !== null && next.present === unasked.shown.present)
       return { kind: 'held', held: { ask: unasked.ask, before, shown: next } };
     return { kind: 'go', history: next };
   }
   if (held !== null) return { kind: 'wait' };
-  const framed = steelFramedNew(before.present, next.present);
+  // A row this page changed is marked so, so the step's note never says an older app took its steel.
+  const framed = steelMarkedHere(before.present, steelFramedNew(before.present, next.present));
   const shown = framed === next.present ? next : { ...next, present: framed };
   const ask = questionOf(before.present, shown.present) ?? asks ?? null;
   return ask === null
     ? { kind: 'go', history: shown }
     : { kind: 'held', held: { ask, before, shown } };
+}
+
+/**
+ * Where a quiet write into every state of a history (*Not now* on a walkway offer, a note's new sums)
+ * took each state of it: the state at its place in the history the write left; one it does not hold
+ * stays as it was.
+ */
+function movedBy(
+  from: History<StudioDocument>,
+  to: History<StudioDocument>,
+): (state: StudioDocument) => StudioDocument {
+  const was = [...from.past, from.present, ...from.future];
+  const now = [...to.past, to.present, ...to.future];
+  return (state) => {
+    const at = was.length === now.length ? was.indexOf(state) : -1;
+    return at < 0 ? state : (now[at] ?? state);
+  };
+}
+
+/** A held change as a quiet write into every state left it: the same where it left it as it was. */
+function heldMoved(held: SteelHeld, move: (state: StudioDocument) => StudioDocument): SteelHeld {
+  const before = historyEveryState(held.before, move);
+  const shown = historyEveryState(held.shown, move);
+  if (before === held.before && shown === held.shown) return held;
+  return { ...held, before, shown, ...(before === held.before ? {} : { wrote: true as const }) };
 }
 
 /** What the change from `before` to `after` asks first: steel a hand changed, then a covered walkway. */
@@ -225,12 +261,18 @@ export function useSteelHeld(
       hold: put,
       ride: (next) => {
         const asked = waiting();
+        // The write went into every state: the change put away unasked, and the design × goes back
+        // to, follow it, so a Redo onto that change still asks, and × keeps the write.
+        const at = latest.current;
+        const move = at === null ? null : movedBy(at, next);
+        if (move !== null && unasked.current !== null)
+          unasked.current = heldMoved(unasked.current, move);
         if (asked === null) return false;
-        put({ ...asked, shown: next });
+        put({ ...(move === null ? asked : heldMoved(asked, move)), shown: next });
         return true;
       },
     }),
-    [waiting, put],
+    [waiting, put, latest],
   );
   const answer = useCallback(
     (yes: boolean) => {
@@ -258,8 +300,11 @@ export function useSteelHeld(
   const back = useCallback(() => {
     const asked = waiting();
     put(null);
-    if (asked !== null) setHistory(asked.before);
-  }, [waiting, put, setHistory]);
+    if (asked === null) return;
+    setHistory(asked.before);
+    // The design as it was saved, but for a quiet write made while the question waited: saved now.
+    if (asked.wrote === true) queue.put(asked.before.present);
+  }, [waiting, put, setHistory, queue]);
   const shown = held !== null && latest.current === held.shown ? held : null;
   const ask = useMemo(
     () => (shown === null ? null : askOf(shown, answer, back)),

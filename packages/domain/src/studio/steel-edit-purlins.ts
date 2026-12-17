@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { StudioDocument } from './document';
 import { type PanelSize, panelSizeOf } from './panel-rows';
 import type { PanelFacts, PanelRow } from './panels';
@@ -12,8 +13,6 @@ import { frameOfRow, type RowsTo, steelFramesChanged, steelHandsChanged } from '
  * or for these rows, and the places a hand writes them down at, each with an id it keeps, so a join on
  * a purlin and a purlin pulled by hand stay on it.
  */
-
-const MM = 1_000;
 
 /**
  * Where the purlins under one tier of panels stand, metres up the table from its low edge: under a bolted upright panel's own holes, else between the frame's clamp shares, `n` of them.
@@ -42,7 +41,7 @@ export function purlinPlacesOf(
 ): number[] | null {
   const size = spec === undefined ? null : panelSizeOf(spec, row.way);
   if (size === null || spec === undefined) return null;
-  const holes = spec.holeSpacingMm == null ? null : spec.holeSpacingMm / MM;
+  const holes = spec.holeSpacingMm == null ? null : spec.holeSpacingMm / MM_PER_M;
   const pitch = size.upM + row.gap.metres;
   return Array.from({ length: row.up }, (_, tier) =>
     purlinsUnderTier(frame, size, holes, tier * pitch, n),

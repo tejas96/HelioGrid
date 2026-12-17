@@ -44,6 +44,8 @@ export interface WeatherCaption {
   readonly coming: boolean;
   /** The site has no district: one link to its details. */
   readonly toSite: boolean;
+  /** An ask again failed before the fact came: *Try again* under the lines. */
+  readonly retry: boolean;
 }
 
 /** The sources of a caption, each once, in the order named. */
@@ -52,15 +54,6 @@ const sourcesOf = (...sources: readonly (string | null | undefined)[]): string |
   return named.length === 0 ? null : named.join('. ');
 };
 
-const coming = (say: Say): WeatherCaption => ({
-  title: say.words.getting,
-  lines: [],
-  source: null,
-  said: null,
-  coming: true,
-  toSite: false,
-});
-
 const plain = (title: string, extra: Partial<WeatherCaption> = {}): WeatherCaption => ({
   title,
   lines: [],
@@ -68,13 +61,20 @@ const plain = (title: string, extra: Partial<WeatherCaption> = {}): WeatherCapti
   said: null,
   coming: false,
   toSite: false,
+  retry: false,
   ...extra,
 });
+
+/** A fact not in yet: still asked, or an ask again failed before it came (never not known). */
+const coming = (say: Say, screen: WeatherScreen): WeatherCaption =>
+  screen.failed === null
+    ? plain(say.words.getting, { coming: true })
+    : plain(say.words.failed, { lines: [say.words.failedWhy], retry: true });
 
 function windSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   const { words } = say;
   const read = screen.facts.wind_rose;
-  if (read.kind === 'coming') return coming(say);
+  if (read.kind === 'coming') return coming(say, screen);
   const wind = screen.wind;
   if (wind === null) return plain(words.wind.unknown, { source: read.said?.source ?? null });
   const { said } = wind;
@@ -180,7 +180,7 @@ function codeOrWhy(
 function stormsSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   const { cyclones, gust } = screen.facts;
   const code = screen.codeWind;
-  if (code.kind === 'coming' || cyclones.kind === 'coming') return coming(say);
+  if (code.kind === 'coming' || cyclones.kind === 'coming') return coming(say, screen);
   const source = sourcesOf(
     code.kind === 'bands' ? sourcesOf(code.code, code.said.source) : null,
     cyclones.kind === 'known' ? cyclones.said.source : null,
@@ -212,7 +212,7 @@ function rainSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   const { rain } = say.words;
   const day = screen.facts.rain_day;
   const hour = screen.facts.rain_hour;
-  if (day.kind === 'coming') return coming(say);
+  if (day.kind === 'coming') return coming(say, screen);
   const hourLine =
     hour.kind === 'known'
       ? rain.hour(mm(say, hour.value.mm), hour.value.years, hour.value.source)
@@ -222,17 +222,20 @@ function rainSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   if (!('mm' in value)) {
     return plain(rain.noStation(km(say, value.withinKm)), { lines: [hourLine], said });
   }
-  const { litres, roofs, drains, tapDrains } = screen.rain;
+  const { litres, roofs, drains, tapDrains, refused } = screen.rain;
+  // A tap that set no drain says why in the place of how to set one, as the floor's own taps do.
+  const tapLine = refused === null ? rain.tap(drains) : rain.refused(refused);
   const lines = [
     ...(litres === null ? [] : [rain.litres(roofs, say.format.number(litres))]),
     ...(drains > 0 ? [rain.drains(drains)] : []),
-    ...(tapDrains ? [rain.tap(drains)] : []),
+    ...(tapDrains ? [tapLine] : []),
     hourLine,
   ];
   const source = rain.source(said.source, value.station, say.format.date(value.day));
   return plain(rain.title(mm(say, value.mm)), {
     lines,
-    source: said.oneSource ? sourcesOf(source, say.words.oneSource) : source,
+    // The source's sentence ends with its own stop: the next one follows after a space.
+    source: said.oneSource ? `${source} ${say.words.oneSource}` : source,
     said,
   });
 }
@@ -240,7 +243,7 @@ function rainSaid(say: Say, screen: WeatherScreen): WeatherCaption {
 function heatSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   const { heat } = say.words;
   const read = screen.facts.heat;
-  if (read.kind === 'coming') return coming(say);
+  if (read.kind === 'coming') return coming(say, screen);
   if (read.kind === 'unknown') return plain(heat.unknown);
   const { value, said } = read;
   if (!('highC' in value)) return plain(heat.noStation(km(say, value.withinKm)), { said });
@@ -263,7 +266,7 @@ function heatSaid(say: Say, screen: WeatherScreen): WeatherCaption {
 function snowSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   const { snow } = say.words;
   const read = screen.facts.snow;
-  if (read.kind === 'coming') return coming(say);
+  if (read.kind === 'coming') return coming(say, screen);
   if (read.kind === 'unknown') return plain(snow.unknown);
   const { value, said } = read;
   if ('none' in value) {

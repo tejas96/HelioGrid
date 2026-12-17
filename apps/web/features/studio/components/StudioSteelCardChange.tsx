@@ -42,7 +42,7 @@ export function useChangeLeads(
     name: said.asNow,
     frame: now.frame,
     figures: now,
-    picked: change.asNow,
+    picked: change.lead === 'now',
     off: null,
     waits: false,
     lightest: change.lightest === 'now',
@@ -57,7 +57,7 @@ export function useChangeLeads(
       name: said.respaced(fewer.legsAre, format.steelLength(fewer.metres, units)),
       frame: now.frame,
       figures: fewer,
-      picked: fewer.picked,
+      picked: change.lead === 'fewer',
       off: fewer.off === null ? null : fewer.off === 'fewest' ? said.fewest : said.same,
       waits: false,
       lightest: change.lightest === 'fewer',
@@ -177,7 +177,7 @@ export function CardSaid({
           ) : null}
         </div>
       )}
-      {card.failed ? (
+      {card.yesState === 'failed' ? (
         <div className="hg-steel-notes-row hg-steel-asks" role="alert">
           <ShellGlyph name="alert-triangle" size="md" tone="current" />
           <span className="hg-steel-notes-said">

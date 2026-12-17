@@ -8,10 +8,10 @@ import {
   type SizeSpot,
   type SteelSpotKind,
 } from './steel-maker-kinds';
-import type { SteelNote } from './steel-maker-notes';
 import type { SteelBarKind } from './steel-parts';
+import type { SteelNote } from './steel-said';
 
-export type { SteelClash, SteelNote } from './steel-maker-notes';
+export type { SteelClash, SteelNote } from './steel-said';
 
 /**
  * What the steel maker gives (`T-M05-005`): every bar and every small part of the rows, as typed
@@ -30,6 +30,11 @@ export const minus3 = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[
 export const times3 = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
 export const dot3 = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const length3 = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
+export const cross3 = (a: V3, b: V3): V3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
 export const unit3 = (a: V3): V3 => times3(a, 1 / (length3(a) || 1));
 export const raised3 = (a: V3, up: number): V3 => [a[0], a[1], a[2] + up];
 /** A way laid flat: its east and north, made one long. */
@@ -38,8 +43,9 @@ export const flat3 = (a: V3): V3 => unit3([a[0], a[1], 0]);
 /** Straight up. */
 export const UP: V3 = [0, 0, 1];
 
-// The kinds of every small part and the sets they are read by, kept apart: one list, read from here.
-// The bars' own list is on the index (`steel-parts.ts`), and is read from there alone.
+// The small parts' kinds, and the codes and sets bars and small parts are read by, kept apart: one
+// list, read from here. The bars' own list is on the index (`steel-parts.ts`), and is read from there
+// alone.
 export {
   barCodeOf,
   barKindOf,

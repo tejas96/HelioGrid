@@ -164,9 +164,9 @@
   outline-offset: var(--sp-0-5);
 }
 
-.hg-steel-shape svg {
-  inline-size: var(--sp-10);
-  block-size: var(--sp-10);
+/* Each shape as a short bar with its true end in front, as the card's tiles draw a section. */
+.hg-steel-shape .hg-steel-art {
+  block-size: var(--sp-12);
 }
 
 /* A shape's sizes, and *Your own size*, as round chips a finger can take. */
@@ -211,40 +211,8 @@
   justify-self: end;
 }
 
-.hg-steel-height-ends {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-secondary);
-  font-size: var(--fs-caption);
-}
-
-.hg-steel-height-row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-block-size: var(--touch-min);
-  border-block-start: var(--hg-studio-line) solid var(--line-soft);
-  font-size: var(--fs-body-sm);
-}
-
-.hg-steel-height-row > span:nth-child(2) {
-  flex: 1;
-  min-inline-size: 0;
-}
-
-.hg-steel-height-row > b {
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--fw-semibold);
-}
-
-.hg-steel-height-under {
-  margin: 0;
-  color: var(--warning-text);
-  font-size: var(--fs-caption);
-}
-
 /* A leg taken out: what its bay passes, and the blue button that puts the legs back (`M17`). On a
-   laptop the card is as wide as the board's, about 560 px: its two lines read as one thought. */
+   laptop the card is about 560 px wide: its two lines read as one thought. */
 .hg-steel-out-why {
   margin: 0;
   color: var(--text-secondary);
@@ -277,8 +245,10 @@
     grid-area: name;
   }
 
+  /* Done stands as far in from the pill's end as the part's glyph does from its start. */
   .hg-steel-picked > .hg-steel-picked-end {
     grid-area: end;
+    padding-inline-end: var(--sp-2);
   }
 
   .hg-steel-picked > .hg-steel-picked-look {

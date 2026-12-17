@@ -9,10 +9,12 @@ import type {
   StudioDocument,
   StudioView,
 } from '@heliogrid/domain';
+import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { type DesignChange, panelsCommitOf } from './panels-commit';
 import { useSameData } from './same-data';
-import type { SteelDrawn } from './steel-drawn';
+import type { SteelDrawn, SteelMarkedDrawn } from './steel-drawn';
+import { steelFaultsMarked, steelStuckMarked } from './steel-marked';
 import type { SteelStorm } from './steel-roofs-view';
 import { footHolds, type SteelScreen } from './steel-screen-view';
 import { steelFootHeldOf } from './steel-step-shown';
@@ -122,9 +124,31 @@ export function useStudioSteel(input: {
       toCheck: steel.screen.toCheck + around.screen.follow.count,
     };
   }, [steel.screen, weather.screen, around.screen]);
+  const marked = useSteelMarked(screen, steel.own.answer, steel.drawn.made);
   const drawn = useMemo(
-    () => ({ ...steel.drawn, weather: weather.drawn, lit: around.lit }),
-    [steel.drawn, weather.drawn, around.lit],
+    () => ({ ...steel.drawn, weather: weather.drawn, lit: around.lit, marked }),
+    [steel.drawn, weather.drawn, around.lit, marked],
   );
   return { screen, drawn };
+}
+
+const NO_MARKED: SteelMarkedDrawn = { bars: [], spots: [] };
+
+/**
+ * Orange on the steel: the checker's marks while the engineer's list names them, else the legs with no
+ * free place while their note holds the foot — only over the design's own steel as drawn.
+ */
+function useSteelMarked(
+  screen: SteelScreen,
+  answer: SteelAnswer | null,
+  made: SteelDrawn['made'],
+): SteelMarkedDrawn {
+  const listOpen = screen.engineer !== null;
+  const stuckShown = screen.held?.kind === 'roofs' && screen.roofs.feet?.stuck != null;
+  const own = answer !== null && made === answer.made ? answer : null;
+  return useMemo((): SteelMarkedDrawn => {
+    if (own === null) return NO_MARKED;
+    if (listOpen) return steelFaultsMarked(own);
+    return stuckShown ? steelStuckMarked(own) : NO_MARKED;
+  }, [own, listOpen, stuckShown]);
 }

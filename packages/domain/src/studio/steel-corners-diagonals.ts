@@ -10,7 +10,7 @@ export interface SteelCornerLeg {
   readonly bar: number;
   readonly along: number;
   readonly in: number;
-  /** Its number on the leg plan, from 1. */
+  /** Its number on its table's leg plan, from 1. */
   readonly n: number;
   /** Past the wall's end: measured on from leg `n`, `more` metres along. */
   readonly from?: { readonly n: number; readonly more: number };

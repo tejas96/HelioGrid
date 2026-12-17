@@ -93,13 +93,13 @@ export function StudioSteelPergola({
         name={own.span}
         typeIt={facts.words.typeIt(own.span)}
         slideIt={facts.words.slideIt(own.span)}
-        done={facts.words.steel.marks.done}
+        marks={facts.words.steel.marks}
         value={pergola.spanM}
         min={STEEL_PERGOLA_SPAN_M.min}
         max={STEEL_PERGOLA_SPAN_M.max}
         step={0.1}
         unit="m"
-        length={{ units, marks: facts.words.steel.marks }}
+        length={units}
         digits={2}
         onSet={(spanM) => facts.moves.pergolaSaid({ spanM })}
       />

@@ -31,7 +31,9 @@ openapi/openapi.json        emitted, committed, checked by `pnpm check:openapi` 
   to compile.
 - **A set that GROWS with the slices (Law 9) — audit events, notification types — is
   `extensibleEnum(...)` where a RESPONSE carries it**, its reader keeps a fallback, and the closed
-  `z.enum` stays beside it for writes and the pgEnum mirror. A FIXED set stays closed on both sides.
+  `z.enum` stays beside it for writes and the pgEnum mirror. A write that sends back what it read
+  (the price book's publish) carries the extensible set too, and the api refuses a value it does
+  not take. A FIXED set stays closed on both sides.
 - Every route declares its error union via `errorEnvelope(z.enum([...]))`; codes are UPPER_SNAKE.
   The shared 400, 403 and 500 reach every route from `sharedRefusals`; a route's own entry for one
   of those statuses REPLACES the shared one, so it names the shared code beside its own.

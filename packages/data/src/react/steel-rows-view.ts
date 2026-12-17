@@ -14,11 +14,12 @@ import type {
   SteelReady,
   SteelTiedWhy,
 } from '@heliogrid/domain';
+import type { SteelPartPull } from './steel-pull-view';
 import type { SteelRailMoves, SteelRailsView } from './steel-rails-view';
 import type { SteelRodActs } from './steel-rod-view';
 import type { SteelStormSaid } from './steel-roofs-view';
 import type { SteelBracesWay, SteelFeetChoice, SteelRowsMoves } from './steel-rows-moves-view';
-import type { SteelLengthView, SteelShown, WorldPoint } from './steel-sizes-view';
+import type { SteelLengthView, SteelShown } from './steel-sizes-view';
 
 /**
  * What the Structure step shows of the changes by hand to rows, joints and feet (`T-M05-005`):
@@ -37,6 +38,7 @@ export interface SteelScopeView {
   readonly keep: number;
 }
 
+export type { SteelPartPull, SteelPullWay } from './steel-pull-view';
 export type { SteelLengthView } from './steel-sizes-view';
 
 /** A row's sheet, or the rows picked in All steel. */
@@ -113,6 +115,10 @@ export interface SteelFeetView {
     readonly anchorMm: number;
     readonly sharePct: number;
   } | null;
+  /** A cap on a column stub: the stub's long and wide sides as said (`null`: the start stands). */
+  readonly stub: { readonly sides: readonly (number | null)[]; readonly startMm: number } | null;
+  /** A garden's raised block: how far it rises over the soil; `null` for any other foot. */
+  readonly aboveSoilMm: number | null;
   /** Its roof, by id: the slab is said of its floor. */
   readonly roof: string;
   /** Blocks on the roof and their weight; on bolts, how many and how much longer the legs are. */
@@ -232,24 +238,6 @@ export type SteelBarActs =
     }
   /** A lightning rod on its own foot. */
   | SteelRodActs;
-
-/**
- * What a drag of the picked purlin, join or lightning rod reads (`T-M05-005`): what moves with it
- * — a purlin's bars in the maker's lists, a join's small part, a rod's top (a finger anywhere on it,
- * from its foot up, takes it) —, a point on it whose height the floor under the finger is read at, and
- * the ways it goes — a purlin up its panel, a join along the row, a rod along the row or across it —
- * each a unit way in the world, and how far back and on it may go along each (a rod: to its roof's edge).
- */
-export type SteelPartPull = {
-  readonly at: WorldPoint;
-  readonly ways: readonly WorldPoint[];
-  /** Back (≤ 0) and on (≥ 0), in metres, one pair for each way. */
-  readonly reach: readonly (readonly [number, number])[];
-} & (
-  | { readonly kind: 'purlin'; readonly bars: readonly number[] }
-  | { readonly kind: 'join'; readonly spot: number }
-  | { readonly kind: 'rod'; readonly top: WorldPoint }
-);
 
 /** How much a row grows from the coldest night to steel in the sun. */
 export interface SteelHeatView {

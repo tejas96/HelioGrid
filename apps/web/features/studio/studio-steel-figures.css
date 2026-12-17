@@ -49,7 +49,7 @@
 }
 
 @media (width < 968px) {
-  /* Four figures in a row, as the board draws them: each as wide as its big figure, the words under it
+  /* Four figures in a row: each as wide as its big figure, the words under it
      wrapping to that and the room left shared out. A sum too long for the row takes a row of its own,
      whole: money is never cut, nor rounded to fit. */
   .hg-steel-figures[data-priced="true"] {

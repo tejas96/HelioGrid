@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { SteelSize } from './steel';
 import {
   dot3,
@@ -27,7 +28,6 @@ import { placeOf } from './steel-maker-run';
 /** A post moves in from the outer face, and off what it meets, in steps this long, at most this far. */
 const IN_STEP_M = 0.05;
 const IN_MOST_M = 2;
-const MM = 1_000;
 
 /** What every post of a pergola reads. */
 export interface PostRun {
@@ -74,7 +74,7 @@ export function post(
   const inward = at.end === 'front' ? away : times3(away, -1);
   const place = placeOf(null, at.end);
   const foot = footFor(frame, hand, place);
-  const half = foot.plateMm[0] / MM / 2 + footClearOf(frame);
+  const half = foot.plateMm[0] / MM_PER_M / 2 + footClearOf(frame);
   const head = placeOn(table, at.x, at.s, run.hBeam);
   const floorZ = floorAt(roof, table.deck, head[0], head[1]);
   const moved = footIn(roof, [head[0], head[1], floorZ], inward, half);
@@ -84,13 +84,13 @@ export function post(
   const upPlan = Math.hypot(table.u[0], table.u[1]) || 1;
   const ds = dot3(minus3(moved.at, [head[0], head[1], floorZ]), away) / upPlan;
   const top = raised3(placeOn(table, at.x, at.s + ds, run.hBeam), -run.beamH / 2);
-  const base = raised3(moved.at, foot.plateMm[2] / MM);
+  const base = raised3(moved.at, foot.plateMm[2] / MM_PER_M);
   const size = sizeFor(frame, hand, 'leg', place) ?? run.leg;
   pieces.bar('leg', size, base, top, table.a, at.line, end);
   pieces.spot('plate', moved.at, UP, flat3(table.a), {
     ...spot,
     key: pieces.footKey(foot),
-    long: foot.plateMm[0] / MM,
+    long: foot.plateMm[0] / MM_PER_M,
   });
   const anchor = boltFor(frame, hand, 'anchor', place);
   const bolt = pieces.boltKey(anchor);

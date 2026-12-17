@@ -3,7 +3,9 @@ import type { SteelScreen, StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, Pressable, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
 import { type ReactNode, type Ref, type RefObject, useEffect, useRef } from 'react';
+import { focusFor, useKeyLast } from '../hooks/use-key-last';
 import { useRadioPanel } from '../hooks/use-radio-panel';
+import { WaitingCount, Working } from './StudioSteelTile';
 
 export type MoreStudio = Pick<
   StudioScreen,
@@ -157,6 +159,7 @@ function MoreList({
 }) {
   const { steel } = studio;
   const notes = steel.more?.notes ?? 0;
+  const coming = steel.more?.coming ?? false;
   const editable = studio.editing.kind === 'editor';
   const views = words.steel.views.more;
   const { hand } = steel;
@@ -171,11 +174,7 @@ function MoreList({
             <span>{words.steel.notesTook}</span>
           </span>
           {/* The orange count is what waits on an editor; a reader who may only look reads the notes. */}
-          {editable ? (
-            <span className="hg-steel-count" aria-hidden="true">
-              {notes}
-            </span>
-          ) : null}
+          {editable ? <WaitingCount count={notes} coming={coming} /> : coming ? <Working /> : null}
           <ShellGlyph name="chevron-right" size="md" tone="current" />
         </Pressable>
       ) : null}
@@ -288,9 +287,10 @@ export function StudioSteelMorePop({
   words: StudioCanvasWords;
   panel: RefObject<HTMLElement | null>;
 }) {
+  const keyed = useKeyLast();
   useEffect(() => {
-    panel.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
-  }, [panel]);
+    focusFor(panel.current?.querySelector<HTMLElement>('button:not(:disabled)'), keyed.current);
+  }, [panel, keyed]);
   return (
     <section
       ref={panel}

@@ -1,3 +1,5 @@
+import { MM_PER_M } from '../format/measurement';
+
 /*
  * What the weather view of the Structure step works out from the facts of a place (`T-M05-005`): the
  * wind in km/h and the side it mostly comes from, the code's wind bands, the litres a wet day brings to
@@ -100,7 +102,6 @@ export const codeWindKmhOf = (bands: readonly { readonly ms: readonly number[] }
 export const STEEL_GROWS_PER_C = 12e-6;
 /** Metal in the summer sun stands this far over the air, °C (EN 1991-1-5). */
 export const SUN_ON_METAL_C = 30;
-const MM_PER_M = 1_000;
 
 /** Steel in the summer sun, from the hottest air, °C. */
 export const steelInSunC = (highC: number): number => highC + SUN_ON_METAL_C;

@@ -54,7 +54,7 @@
   stroke: var(--warning);
 }
 
-/* A mark: its number on a dark pill; the weight on a foot on a white one, as the boards draw it. */
+/* A mark: its number on a dark pill; the weight on a foot on a white one. */
 .hg-steel-mark {
   position: absolute;
   display: flex;
@@ -145,15 +145,9 @@
   }
 }
 
-/* *Sizes* on the bar is a switch: on, it stands tinted, as the boards draw it. */
-.hg-steel-place[aria-pressed="true"] {
-  background: var(--accent-subtle);
-  color: var(--accent-text);
-}
-
 /* A steel number's value in the sans face, its figures in step: the mono face spreads ′ and ″ away from
    their figures and a long feet-and-inches value wraps its name on a phone (`M19`). The value and its
-   keyboard stand at the row's end, as the boards draw them, so the name keeps one line beside them. */
+   keyboard stand at the row's end, so the name keeps one line beside them. */
 .hg-steel-number .hg-sheet-number-value {
   font-family: var(--font-sans);
   font-weight: var(--fw-semibold);
@@ -211,23 +205,25 @@
 }
 
 @media (hover: none) {
-  .hg-steel-number .hg-steel-number-range {
+  :is(.hg-steel-number, .hg-steel-ask-number) .hg-steel-number-range {
     display: none;
   }
 
-  .hg-steel-number .hg-steel-number-range-short {
+  :is(.hg-steel-number, .hg-steel-ask-number) .hg-steel-number-range-short {
     display: block;
   }
 }
 
-/* *Done* beside the box stands only while the phone's keyboard is up: a laptop sets with Enter. */
+/* *Done* beside the box stands only while the phone's keyboard is up: a laptop sets with Enter. It is
+   as tall as the box beside it, a whole finger. */
 .hg-steel-typed-done {
   display: none;
   flex: none;
+  --hg-studio-act: var(--touch-min);
 }
 
 /* The phone's keyboard is up over a steel number being typed (`M24`): its sheet or card
-   shrinks to that one row above the keyboard, as the board draws it — its name, the box and *Done*, the
+   shrinks to that one row above the keyboard: its name, the box and *Done*, the
    range under the box. Every part that neither holds the row nor lies inside it goes; in the row, its
    value and its keyboard button go. */
 .hg-studio[data-keyboard="true"]

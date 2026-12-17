@@ -55,8 +55,8 @@ export interface FieldKept<Value> {
 /**
  * A field: on a phone a tap shrinks the sheet to it, with its *Next* or *Done* beside it. Esc in it
  * takes back what was typed there since it was entered, and leaves the form open: a field set as it
- * is typed is put back by `kept`; a field with its own draft takes the draft back itself. With
- * nothing typed to take back, Esc goes on to the form.
+ * is typed is put back by `kept`; a draft the field holds itself (a length out of range) is taken back
+ * there. In a `kept` field with nothing typed, Esc goes on to the form.
  */
 export function FrameField<Value>({
   field,

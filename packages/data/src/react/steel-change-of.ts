@@ -7,8 +7,9 @@ import {
   type StudioSteel,
 } from '@heliogrid/domain';
 import { tableRailsOf, tablesKgOf } from '@heliogrid/domain/studio-kernel';
-import { FEWER, PICKED } from './steel-card-keys';
+import { FEWER, PICKED, STANDING } from './steel-card-keys';
 import { type CardLeads, steelOnLine } from './steel-card-leads';
+import { madeOf } from './steel-card-tiles';
 import type { SteelChangeMade } from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';
 import { steelLengthOf } from './steel-number-of';
@@ -78,7 +79,11 @@ function lineShareOf(got: SteelGot | undefined, line: CardLine): LeadFigures | n
  * the line and its frames' tiles weigh them — so every tile of the open line is one roof's.
  */
 interface LeadsShown {
-  readonly now: Omit<SteelTileFigures, 'coming' | 'failed'> & { readonly frame: CardFrame | null };
+  /**
+   * The steel as it is; while it is made again, the figures it stood on, shown with its working mark
+   * and never decided on (`ownIn`).
+   */
+  readonly now: Omit<SteelTileFigures, 'made'> & { readonly frame: CardFrame | null };
   /** *Fewer legs*'s figures once its own answer is in, and what its tile says meanwhile. */
   readonly fewer: { readonly made: LeadFigures | null; readonly shown: LeadFigures | null };
   readonly fewerSize: SteelShown | null;
@@ -93,22 +98,24 @@ function leadsShownOf(
   line: CardLine | null,
 ): LeadsShown {
   const fewerSteel = steels.offers?.get(FEWER);
+  // While *Fewer legs* is made again its tile says the figures it stood on: nothing decides on them.
+  const fewerIn = !steels.coming.has(FEWER);
   if (line === null) {
     const bar = steelBarOf(document, steel, steels.own, false);
-    const made = steels.tiles.get(FEWER) ?? null;
+    const said = steels.tiles.get(FEWER) ?? null;
     return {
       now: {
         ...{ frame: bar.frame, size: bar.size, kg: bar.kg, legs: bar.legs },
         rails: bar.rails,
       },
-      fewer: { made, shown: made ?? steels.before.get(FEWER) ?? null },
+      fewer: { made: fewerIn ? said : null, shown: said ?? steels.before.get(FEWER) ?? null },
       fewerSize: shownOf(fewerSteel?.frames[0]),
       onLegs: true,
     };
   }
   const bar = steelBarOf(document, steelOnLine(steel, line), null, false);
-  const share = lineShareOf(steels.answers.get('steel'), line);
-  const made = lineShareOf(steels.answers.get(FEWER), line);
+  const share = lineShareOf(steels.answers.get(STANDING), line);
+  const said = lineShareOf(steels.answers.get(FEWER), line);
   const respaced =
     fewerSteel === undefined
       ? null
@@ -118,11 +125,20 @@ function leadsShownOf(
       ...{ frame: bar.frame, size: bar.size },
       ...{ kg: share?.kg ?? null, legs: share?.legs ?? null, rails: share?.rails ?? null },
     },
-    fewer: { made, shown: made ?? lineShareOf(steels.drawn.get(FEWER), line) },
+    fewer: {
+      made: fewerIn ? said : null,
+      shown: said ?? lineShareOf(steels.drawn.get(FEWER), line),
+    },
     fewerSize: respaced?.size ?? null,
     onLegs: bar.frame !== null && frameOnLegs(bar.frame),
   };
 }
+
+/**
+ * The design's own steel's figures are its own answer's: while a change of it is made they are its last
+ * answer's, which its tile shows with the working mark, never what picks *As now* or names the legs.
+ */
+const ownIn = (steels: StepSteels): boolean => !steels.coming.has(STANDING);
 
 /** Two steels' figures a person cannot tell apart: as many legs, and the same kilos to the kilo. */
 const figuresAlike = (
@@ -142,14 +158,14 @@ const figuresAlike = (
 function fewerViewOf(
   steels: StepSteels,
   leads: CardLeads,
-  card: { readonly spanM: number | null; readonly same: boolean; readonly picked: boolean },
+  card: { readonly spanM: number | null; readonly same: boolean },
   shown: LeadsShown,
 ): SteelFewerView | null {
   const metres = leads.fewerM;
   if (metres === null || !shown.onLegs) return null;
   // Its tile says what it showed before while its changed steel is made again; nothing decides on it.
   const { made, shown: said } = shown.fewer;
-  const nowLegs = shown.now.legs;
+  const nowLegs = ownIn(steels) ? shown.now.legs : null;
   const set = card.spanM !== null;
   const fewest =
     !set && (leads.fewerSame || (made !== null && nowLegs !== null && made.legs >= nowLegs));
@@ -160,9 +176,7 @@ function fewerViewOf(
     kg: said?.kg ?? null,
     legs: said?.legs ?? null,
     rails: said?.rails ?? null,
-    coming: steels.coming.has(FEWER),
-    failed: steels.answers.get(FEWER) === 'failed',
-    picked: card.picked,
+    made: madeOf(steels.answers.get(FEWER) === 'failed', steels.coming.has(FEWER)),
     off: fewest ? 'fewest' : card.same ? 'same' : null,
   };
 }
@@ -210,32 +224,33 @@ export function changeOf(
   const bar = steelBarOf(document, steel, steels.own, false);
   const nowM = spanNowOf(steel);
   const set = card.spanM === null ? undefined : { metres: card.spanM, setBy: 'person' as const };
-  const figures = steels.tiles.get(FEWER) ?? null;
+  const figures = steels.coming.has(FEWER) ? null : (steels.tiles.get(FEWER) ?? null);
   // A spacing set that makes the steel as it stands is *As now*: nothing would change, so the yes waits.
-  const same = card.spanM !== null && leads.lead === 'fewer' && figuresAlike(figures, bar);
-  const lead = same ? 'now' : leads.lead;
+  // Both steels' own answers decide it; until both are in, *Fewer legs* stays picked.
+  const same =
+    card.spanM !== null && leads.lead === 'fewer' && ownIn(steels) && figuresAlike(figures, bar);
   const shown = leadsShownOf(document, steel, steels, card.line);
-  const fewer = fewerViewOf(
-    steels,
-    leads,
-    { spanM: card.spanM, same, picked: lead === 'fewer' },
-    shown,
-  );
+  const fewer = fewerViewOf(steels, leads, { spanM: card.spanM, same }, shown);
+  // *Fewer legs* leads only from its own open tile: grey or not shown, its steel is a frame's own tile's.
+  const lead = same
+    ? 'now'
+    : leads.lead === 'fewer' && (fewer === null || fewer.off !== null)
+      ? null
+      : leads.lead;
   const changed = steel.rows.filter((row) => row.hand !== undefined).length;
   return {
     now: {
       ...shown.now,
-      coming: steels.coming.has('steel'),
       // The design's own steel could not be made: *As now* says so, and the other frames stay to pick.
-      failed: steels.answers.get('steel') === 'failed',
+      made: madeOf(steels.answers.get(STANDING) === 'failed', steels.coming.has(STANDING)),
     },
-    asNow: lead === 'now',
+    lead,
     fewer,
     yes: changeYesOf(
       lead,
       { keepOwn: card.keepOwn, changed },
-      bar.legs,
-      steels.tiles.get(PICKED)?.legs ?? null,
+      ownIn(steels) ? bar.legs : null,
+      steels.coming.has(PICKED) ? null : (steels.tiles.get(PICKED)?.legs ?? null),
     ),
     span: { ...steelLengthOf('span', set, nowM), now: nowM },
   };

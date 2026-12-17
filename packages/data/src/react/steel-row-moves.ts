@@ -187,6 +187,17 @@ export function steelRowMoves(context: {
         const slabMm = mm === null ? null : { value: Math.round(mm), setBy: 'person' as const };
         return steelFloorsSaid(now, [roof], { slabMm, ...(has !== undefined && { slabHas: has }) });
       }),
+    stub: (side, mm) =>
+      commit((now, source) => {
+        const roof = foot?.kind === 'feet' ? leadRoof(now, leadOf(source, foot.pick.row)) : null;
+        if (roof === null) return now;
+        const value = { value: Math.round(mm), setBy: 'person' as const };
+        return steelFloorsSaid(
+          now,
+          [roof],
+          side === 'long' ? { stubLongMm: value } : { stubWideMm: value },
+        );
+      }),
     openSlope: (roof) => dispatch({ type: 'open_slope', roof }),
     fall: (oneIn) =>
       commit((now) => {
@@ -270,7 +281,7 @@ export function steelRowMoves(context: {
 }
 
 /** The joints whose bolt a leg's end names; a cleat's and a bar's by their line; the rest by the row. */
-const AT_END: ReadonlySet<SteelJoint> = new Set(['leg_rafter', 'leg_plate', 'anchor']);
+const AT_END: ReadonlySet<SteelJoint> = new Set(['leg_rafter', 'anchor']);
 const ON_LINE: ReadonlySet<SteelJoint> = new Set(['rafter_purlin', 'bar_join']);
 
 /** *This joint* as the maker reads a joint's bolt: at a leg's end, on a line, or for its whole row. */

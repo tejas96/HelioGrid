@@ -14,10 +14,12 @@ import {
   steelTapeStarted,
   steelTapSnapped,
 } from '@heliogrid/domain';
+import { steelFixingName } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useStableMoves } from './stable-moves';
 import { buildDrawnOf, buildStepsOf, steelBuildOf } from './steel-build-of';
+import { STANDING } from './steel-card-keys';
 import { steelGroundOf, steelPlanOf } from './steel-ground-of';
 import { steelPartLinesOf, steelPartsOf, steelWalkPartsOf } from './steel-parts-of';
 import { panelsIn } from './steel-shown';
@@ -55,7 +57,7 @@ export function useSteelViews(input: {
   const { document, foot, formats, editable } = input;
   const kind = foot?.kind ?? null;
   const steel = document?.steel ?? null;
-  const got = input.steels.answers.get('steel');
+  const got = input.steels.answers.get(STANDING);
   // Parts, the plan and the build read the cut plan and the parts list: only an answer for every row has them.
   const answer = got !== undefined && got !== 'failed' && got.scope === 'all' ? got : null;
   const [planAt, setPlanAt] = useState(0);
@@ -73,16 +75,17 @@ export function useSteelViews(input: {
   // Whoever the price route admits sees the price, by the route's own rule: finance's view-only too.
   const roles = useSession().user?.tenant?.roles;
   const prices = useMemo(() => can(roles ?? [], 'onboarding.manage_catalog'), [roles]);
+  const concrete = formats.steel.foot.block.concrete;
+  const weld = formats.steel.weld;
+  const said = useMemo(() => ({ concrete, weld }), [concrete, weld]);
   const partsBase = useMemo(
-    () =>
-      kind === 'parts' && answer !== null
-        ? steelPartsOf(answer, formats.steel.foot.block.concrete)
-        : null,
-    [kind, answer, formats.steel.foot.block.concrete],
+    () => (kind === 'parts' && answer !== null ? steelPartsOf(answer, said) : null),
+    [kind, answer, said],
   );
   const price = useSteelCost(input.designId, partsBase?.buyKg ?? null, prices && kind === 'parts');
   const { walks } = input;
-  const walkParts = useMemo(() => steelWalkPartsOf(walks), [walks]);
+  const screw = steelFixingName('screw', formats.steel.fixings.screw);
+  const walkParts = useMemo(() => steelWalkPartsOf(walks, screw), [walks, screw]);
   const parts = useMemo(
     () => (partsBase === null ? null : { ...partsBase, walks: walkParts, price }),
     [partsBase, walkParts, price],
@@ -105,15 +108,14 @@ export function useSteelViews(input: {
     [kind, ground, answer, planAt, tapped],
   );
 
-  const concrete = formats.steel.foot.block.concrete;
   const steps = useMemo(
     () => (kind === 'build' && answer !== null ? buildStepsOf(answer.made) : null),
     [kind, answer],
   );
   // Each step counts its parts from the very lines Parts lists.
   const buildLines = useMemo(
-    () => (kind === 'build' && answer !== null ? steelPartLinesOf(answer, concrete) : null),
-    [kind, answer, concrete],
+    () => (kind === 'build' && answer !== null ? steelPartLinesOf(answer, said) : null),
+    [kind, answer, said],
   );
   const coat = steel?.floors.some(
     (floor) => floor.coat === 'waterproof' && floor.coatScope !== 'ours',
@@ -123,10 +125,21 @@ export function useSteelViews(input: {
     const view = steelBuildOf(answer, buildLines, steps, buildAt, {
       cureDays: formats.steel.foot.cureDays,
       coat: coat === true,
+      weld,
     });
     if (view === null) return null;
     return { ...view, playing, ...(view.step === 'panels' && { panels: panelsIn(document) }) };
-  }, [steps, buildLines, answer, document, buildAt, formats.steel.foot.cureDays, coat, playing]);
+  }, [
+    steps,
+    buildLines,
+    answer,
+    document,
+    buildAt,
+    formats.steel.foot.cureDays,
+    weld,
+    coat,
+    playing,
+  ]);
   // Play shows each step a while, then the next; it stops at the last.
   const lastStep = build === null || build.at >= build.of - 1;
   // biome-ignore lint/correctness/useExhaustiveDependencies: each step shown asks for the next

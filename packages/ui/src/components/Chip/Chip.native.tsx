@@ -124,7 +124,7 @@ interface NativeBadgeProps extends BadgeProps {
  */
 export function Chip({
   children,
-  active = false,
+  active: on,
   count,
   onClick,
   dot = false,
@@ -135,6 +135,7 @@ export function Chip({
   groupName,
   style,
 }: NativeChipProps) {
+  const active = on ?? false;
   /* The opposite of what holds it (`F7-15`), flat whether it is a label or pressable. */
   const { controlFill } = useGround();
   const pill = (
@@ -177,6 +178,8 @@ export function Chip({
     <Pressable
       onPress={onClick}
       accessibilityHint={groupName}
+      // A chip given `active` is a switch: it says whether it is on.
+      {...(on === undefined ? {} : { accessibilityState: { selected: on } })}
       style={[styles.target, { marginVertical: (PILL_H[density] - MIN_TOUCH_TARGET) / 2 }]}
     >
       {pill}

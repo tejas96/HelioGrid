@@ -1,4 +1,9 @@
-import { feetAndInches, lengthTypedOf, type MeasurementSystem } from '@heliogrid/domain';
+import {
+  feetAndInches,
+  LENGTH_STEP,
+  lengthTypedOf,
+  type MeasurementSystem,
+} from '@heliogrid/domain';
 
 /**
  * How a person types a length of the steel (`T-M05-005`): the box's words for a length,
@@ -13,8 +18,6 @@ export interface SteelLengthTyping {
   readonly read: (text: string) => number | null;
 }
 
-const STEP_M = 0.05;
-const INCH_M = 0.0254;
 const CENTIMETRE_DIGITS = 2;
 
 /** The typing of a length in the reader's units. */
@@ -22,7 +25,7 @@ export function steelLengthTypingOf(units: MeasurementSystem): SteelLengthTyping
   const feet = units === 'imperial';
   return {
     feet,
-    step: feet ? INCH_M : STEP_M,
+    step: LENGTH_STEP[units],
     text: (metres) => {
       if (!feet) return metres.toFixed(CENTIMETRE_DIGITS);
       const { feet: whole, inches } = feetAndInches(metres);

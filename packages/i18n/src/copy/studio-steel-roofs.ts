@@ -48,7 +48,7 @@ const ON_PURLINS: ReadonlySet<RoofMaterial> = new Set([
   'fibre_cement',
 ]);
 
-const SAYS: Readonly<Record<ReadyWord, { id: string }>> = {
+export const READY_SAYS: Readonly<Record<ReadyWord, { id: string }>> = {
   not_on_purlins: /*i18n*/ { id: 'Not on the purlins: MNRE asks it' },
   subsidy_no: /*i18n*/ { id: 'For the subsidy: no' },
   engineer_draws: /*i18n*/ { id: 'An engineer draws it' },
@@ -75,7 +75,7 @@ const SAYS: Readonly<Record<ReadyWord, { id: string }>> = {
   ask_rail_maker: /*i18n*/ { id: 'A side this steep: ask the rail maker' },
 };
 
-const OFF: Readonly<Record<ReadyOff, { id: string }>> = {
+export const READY_OFF: Readonly<Record<ReadyOff, { id: string }>> = {
   rib_wide: /*i18n*/ { id: 'The ribs are wider than the bracket takes' },
   sheet_thin: /*i18n*/ { id: 'The sheet is thinner than it takes' },
   brick: /*i18n*/ { id: 'A brick parapet takes no pull' },
@@ -86,7 +86,7 @@ const OFF: Readonly<Record<ReadyOff, { id: string }>> = {
   slab_has: /*i18n*/ { id: 'Cables or hollows in the slab' },
 };
 
-const ASK: Readonly<Record<ReadyAsk, { id: string }>> = {
+export const READY_ASK: Readonly<Record<ReadyAsk, { id: string }>> = {
   like: /*i18n*/ { id: 'What is it like?' },
   slab_mm: /*i18n*/ { id: 'How thick is the slab?' },
   tile_mm: /*i18n*/ { id: 'How thick are the tiles and screed?' },
@@ -109,7 +109,7 @@ const ASK: Readonly<Record<ReadyAsk, { id: string }>> = {
   maker: /*i18n*/ { id: 'Add your maker first' },
 };
 
-const ASK_SAID = {
+export const ASK_SAID = {
   waits: /*i18n*/ { id: 'Not known yet: set it before your yes.' },
   blocks: /*i18n*/ { id: 'No steel until you answer.' },
   taken: /*i18n*/ { id: 'Taken as {value}. Set it.' },
@@ -117,7 +117,9 @@ const ASK_SAID = {
   purlinsTaken: /*i18n*/ { id: 'Purlins taken as {value} apart' },
 } as const;
 
-const NONE: Readonly<Record<ReadyNone, { title: { id: string }; why: { id: string } }>> = {
+export const READY_NONE: Readonly<
+  Record<ReadyNone, { title: { id: string }; why: { id: string } }>
+> = {
   asbestos: {
     title: /*i18n*/ { id: 'Do not drill this sheet' },
     why: /*i18n*/ {
@@ -197,9 +199,9 @@ export function studioSteelRoofsWords(t: T) {
     /** "Roof 1", "Stair room". */
     roofName: (name: RoofName) => roofNameWord(t, name),
     roofFrame,
-    says: (word: ReadyWord) => t(SAYS[word]),
-    off: (off: ReadyOff) => t(OFF[off]),
-    ask: (ask: ReadyAsk) => t(ASK[ask]),
+    says: (word: ReadyWord) => t(READY_SAYS[word]),
+    off: (off: ReadyOff) => t(READY_OFF[off]),
+    ask: (ask: ReadyAsk) => t(READY_ASK[ask]),
     /** The second line of a question on the card: it waits, it blocks, or what the steel takes meanwhile. */
     askSaid: (said: { waits: boolean; blocks: boolean; start: string | null }) =>
       said.blocks
@@ -210,9 +212,9 @@ export function studioSteelRoofsWords(t: T) {
             ? t(ASK_SAID.setIt)
             : t(ASK_SAID.taken, { value: said.start }),
     purlinsTaken: (value: string) => t(ASK_SAID.purlinsTaken, { value }),
-    noneTitle: (none: ReadyNone) => t(NONE[none].title),
+    noneTitle: (none: ReadyNone) => t(READY_NONE[none].title),
     /** Why a roof takes no steel; `gap`, how far people keep clear round a fragile one, already in its unit. */
-    noneWhy: (none: ReadyNone, gap: string) => t(NONE[none].why, { gap }),
+    noneWhy: (none: ReadyNone, gap: string) => t(READY_NONE[none].why, { gap }),
     /** "Roof 1: C section"; a company frame by its name as typed. */
     line: (roof: TranslatedText, frame: TranslatedText | string) => t(CARD.line, { roof, frame }),
     /** "20 panels, 30 legs, 366 kg", "3 panels, 17 rails, 17 kg": `holds` and `kg` already in words. */

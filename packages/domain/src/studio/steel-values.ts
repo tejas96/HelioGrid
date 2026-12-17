@@ -152,6 +152,8 @@ export const STEEL_RAIL_EVERY_M: SteelRange = { min: 0.3, max: 3 };
 export const STEEL_SLAB_MM: SteelRange = { min: 50, max: 600 };
 /** A coba, tile or soil layer over the slab. */
 export const STEEL_LAYER_MM: SteelRange = { min: 0, max: 1_000 };
+/** A column stub's sides, as a cap is cast on it. */
+export const STEEL_STUB_MM: SteelRange = { min: 150, max: 1_000 };
 export const STEEL_RIB_WIDE_MM: SteelRange = { min: 10, max: 150 };
 export const STEEL_RIB_M: SteelRange = { min: 0.1, max: 1 };
 export const STEEL_SHEET_MM: SteelRange = { min: 0.2, max: 3 };

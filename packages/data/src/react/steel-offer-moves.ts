@@ -47,9 +47,9 @@ export function steelOfferMoves(context: {
         const lines = cardLinesOf(now, cardFactsOf(source, now));
         const steel = context.asNow()
           ? (now.steel ?? null)
-          : cardSteelOf(now, source, lines, state.picks, state.ownPicks);
+          : cardSteelOf(now, source, lines, state.picks);
         if (steel === null) return null;
-        const picked = steelPickUsed(now, steel, source.formats.panels);
+        const picked = steelPickUsed(now, steel, source.formats.panels, lines);
         // *Keep the rows I changed* off: the new steel takes every row's own changes back.
         return state.keepOwn ? picked : steelHandsTakenBack(picked);
       });

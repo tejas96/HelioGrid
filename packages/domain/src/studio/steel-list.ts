@@ -1,7 +1,9 @@
+import { MM_PER_M } from '../format/measurement';
 import type { SteelBolt, SteelFrame, SteelJoint } from './steel';
 import { cutMmOf, type SteelCutPlan } from './steel-cuts';
 import { jointBolts } from './steel-list-bolts';
 import { feetOf, type SteelCivil, type Tally, tally } from './steel-list-feet';
+import { fixingsOf, type SteelFixings } from './steel-list-fixings';
 import {
   barKindOf,
   barSizeKey,
@@ -20,7 +22,8 @@ import {
   spotSizeKey,
 } from './steel-maker';
 import { LIP_PLATE_MM } from './steel-maker-braces';
-import { askFor, bandWideOf, type SteelRowAsk, type SteelSite } from './steel-maker-input';
+import { askFor, bandWideOf, type SteelMakerSite, type SteelRowAsk } from './steel-maker-input';
+import { CLEAT_M, JOIN_PLATE_M } from './steel-maker-joins';
 import { makerPartsOf, type SteelKit, steelKitsOf } from './steel-maker-kits';
 import { STEEL_BAR_KINDS, type SteelBarKind } from './steel-parts';
 
@@ -33,12 +36,8 @@ export type { SteelCivil } from './steel-list-feet';
  * whole bars, what the yard sells. No money: the device computes none.
  */
 
-const MM = 1_000;
 /** Steel weighs this much a cubic metre: a plate's kilos from its sides. */
 const STEEL_KG_M3 = 7_850;
-/** A cleat is this much of its angle; a joint plate this much of the section it joins. */
-export const CLEAT_M = 0.08;
-export const JOIN_PLATE_M = 0.25;
 /** A cable clip each metre of a band of panels; two screws hold the shield at each line: ours, confirm. */
 const CLIP_EVERY_M = 1;
 const SHIELD_SCREWS_A_LINE = 2;
@@ -48,7 +47,7 @@ const CLEAT = spotCodeOf('cleat');
 const SPLICE = spotCodeOf('splice');
 const LIP = spotCodeOf('lip_plate');
 const plateKg = (mm: readonly number[]) =>
-  (((mm[0] ?? 0) * (mm[1] ?? 0) * (mm[2] ?? 0)) / MM ** 3) * STEEL_KG_M3;
+  (((mm[0] ?? 0) * (mm[1] ?? 0) * (mm[2] ?? 0)) / MM_PER_M ** 3) * STEEL_KG_M3;
 
 /** The kilos of a small part, by its kind and key; 0 for what has no steel of its own here. */
 export function spotKg(made: SteelMade, i: number): number {
@@ -106,6 +105,8 @@ export interface SteelList {
   }[];
   /** One wooden plate with the plate's four holes casts every J-bolt of a job. */
   readonly castPlates: number;
+  /** The fixings of rails on a sloped roof by kind and size, and the seals under them. */
+  readonly fixings: SteelFixings;
   /**
    * How many of each part there are, by kind: a mark is not a part, and a part bought by the metre
    * (a gutter, a down-pipe, an in-roof kit's edge strip) is in `metres` instead.
@@ -181,8 +182,13 @@ function barsOf(made: SteelMade) {
       kind,
     });
     const had = sections.get(size);
-    if (had === undefined) sections.set(size, { m: mm / MM, kg: barKg(made, i), pieces: 1 });
-    else [had.m, had.kg, had.pieces] = [had.m + mm / MM, had.kg + barKg(made, i), had.pieces + 1];
+    if (had === undefined) sections.set(size, { m: mm / MM_PER_M, kg: barKg(made, i), pieces: 1 });
+    else
+      [had.m, had.kg, had.pieces] = [
+        had.m + mm / MM_PER_M,
+        had.kg + barKg(made, i),
+        had.pieces + 1,
+      ];
   }
   return { pieces: pieces.list(), sections, shieldM, rodM };
 }
@@ -217,7 +223,7 @@ function buyOf(made: SteelMade, cuts: readonly SteelCutPlan[]) {
   const over = tally<{ size: SizeKey; mm: number }>();
   for (const plan of cuts) {
     const kgM = sizeAt(made, plan.size)?.kgM ?? 0;
-    const overM = plan.over.reduce((sum, mm) => sum + mm / MM, 0);
+    const overM = plan.over.reduce((sum, mm) => sum + mm / MM_PER_M, 0);
     for (const mm of plan.over) over.add(`${plan.size}|${mm}`, { size: plan.size, mm });
     const had = buy.get(plan.size) ?? { bars: 0, kg: 0 };
     buy.set(plan.size, { bars: had.bars + plan.bars, kg: had.kg + (plan.buyM + overM) * kgM });
@@ -241,7 +247,7 @@ export function steelListOf(
   frames: readonly SteelFrame[],
   cuts: readonly SteelCutPlan[],
   asks: readonly SteelRowAsk[],
-  site: SteelSite,
+  site: SteelMakerSite,
 ): SteelList {
   const bolts: Bolts = tally();
   const { count, metres, shieldLines } = rowsCounted(made, frames, asks, bolts);
@@ -264,6 +270,7 @@ export function steelListOf(
     bolts: bolts.list(),
     ...feet,
     castPlates: feet.anchors.some((one) => one.cast) ? 1 : 0,
+    fixings: fixingsOf(made, asks, site),
     count,
     metres,
     kits: steelKitsOf(asks, site),

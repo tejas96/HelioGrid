@@ -3,6 +3,10 @@ import type { EngineerNote, EngineerStart, SteelCardNote } from '@heliogrid/doma
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { STRUCTURE_DISCLAIMER } from './structure-disclaimer';
+import { studioSteelCheckedWords } from './studio-steel-checked';
+import { studioSteelEngineerPlaceWords } from './studio-steel-engineer-place';
+import { studioSteelEngineerWalksWords } from './studio-steel-engineer-walks';
+import { ROWS_NAMED_MOST, rowNumbersOf } from './studio-steel-said';
 
 type T = Translator['t'];
 
@@ -54,6 +58,9 @@ const NOTE = {
   lowEdge: /*i18n*/ {
     id: '{count, plural, one {# row has its low edge under {least}} other {# rows have their low edge under {least}}}',
   },
+  lowEdgeNamed: /*i18n*/ {
+    id: '{count, plural, one {Row {rows} has its low edge under {least}} other {Rows {rows} have their low edge under {least}}}',
+  },
   lowEdgeFrom: /*i18n*/ { id: 'The market’s least low edge' },
   walkUnder: /*i18n*/ {
     id: '{count, plural, one {People walk under # row} other {People walk under # rows}}',
@@ -71,12 +78,23 @@ const NOTE = {
   inRoofFrom: /*i18n*/ { id: 'The maker’s test papers' },
   pergola: /*i18n*/ { id: 'An engineer sizes the pergola’s beams' },
   pergolaFrom: /*i18n*/ { id: 'No source sizes them' },
+  holes: /*i18n*/ { id: 'Bolts through the panel: use only the holes the panel maker allows' },
+  holesFrom: /*i18n*/ { id: 'The panel maker’s manual' },
   walks: /*i18n*/ {
     id: '{count, plural, one {# walkway: its load and anchors} other {# walkways: their loads and anchors}}',
   },
   walksFrom: /*i18n*/ { id: 'Drawn by the app, sized by the engineer' },
-  caps: /*i18n*/ { id: 'Caps on column stubs carry the frame' },
-  capsFrom: /*i18n*/ { id: 'The stubs below are the engineer’s to check' },
+  caps: /*i18n*/ {
+    id: 'A cap is cast on the column stub at {legs}: an engineer checks the stub’s bars',
+  },
+  capsLeg: /*i18n*/ { id: 'leg {leg} of row {row}' },
+  capsSaid: /*i18n*/ { id: 'The stubs: {stub}, as you said' },
+  capsStart: /*i18n*/ { id: 'The stubs’ size is not said: {stub} to start' },
+  soil: /*i18n*/ { id: 'Wet soil on the roof garden: {depth} deep, about {kg} on a square metre' },
+  soilSaid: /*i18n*/ { id: 'Its depth as you said, at {per} a square metre for each 10 cm' },
+  soilStart: /*i18n*/ {
+    id: 'Its depth is not said: {depth} to start, at {per} a square metre for each 10 cm',
+  },
   coatOthers: /*i18n*/ { id: 'The waterproof coat round the blocks is made good by others' },
   coatOthersFrom: /*i18n*/ { id: 'What you said of the floor' },
   shield: /*i18n*/ {
@@ -97,43 +115,11 @@ const NOTE_FROM: Readonly<Record<SteelCardNote['kind'], { id: string }>> = {
   floor_level: /*i18n*/ { id: 'No fall given for the floor' },
   coat: /*i18n*/ { id: 'Blocks on a floor whose coat is not given' },
   cyclones: /*i18n*/ { id: 'The weather of this place' },
+  marked: /*i18n*/ { id: 'The checker, apart from the steel maker' },
+  asked: /*i18n*/ { id: 'What the frame stands on until you say it' },
+  engineer: /*i18n*/ { id: 'The steel maker: your engineer decides' },
+  said: /*i18n*/ { id: 'The steel maker, from the rows and the roof' },
 };
-
-const PLACE = {
-  codeWind: /*i18n*/ { id: 'The code wind here: {wind}' },
-  codeWindFrom: /*i18n*/ { id: '{code}, table of {version}' },
-  cyclones: /*i18n*/ {
-    id: '{count, plural, =0 {No cyclone passed within 100 km} one {# cyclone passed within 100 km} other {# cyclones passed within 100 km}}',
-  },
-  nearest: /*i18n*/ { id: 'Nearest: {name}, {km} away, {day}' },
-  sea: /*i18n*/ { id: 'The sea is {km} away; zinc on the steel: {zinc}' },
-  seaFar: /*i18n*/ { id: 'More than {km} from the sea; zinc on the steel: {zinc}' },
-  factory: /*i18n*/ { id: 'A factory, chemical or power plant within 1 km: {said}' },
-  yes: /*i18n*/ { id: 'yes' },
-  no: /*i18n*/ { id: 'no' },
-  notSaid: /*i18n*/ { id: 'not said' },
-  factoryFrom: /*i18n*/ { id: 'What you said in Weather' },
-  quake: /*i18n*/ { id: 'Earthquake zone {zone}' },
-  quakeLoose: /*i18n*/ { id: 'Earthquake zone {zone}: loose weights can slide' },
-  codeKnown: /*i18n*/ { id: 'Not known for this place' },
-  coming: /*i18n*/ { id: 'Not read yet' },
-  weatherFailed: /*i18n*/ { id: 'The weather of the place could not be read.' },
-  strip: /*i18n*/ {
-    id: '{panels, plural, one {{inStrip} of # panel in an edge strip} other {{inStrip} of # panels in an edge strip}}',
-  },
-  unknownNamed: /*i18n*/ { id: '{name}: not known' },
-  comingNamed: /*i18n*/ { id: '{name}: not read yet' },
-} as const;
-
-const WALKS = {
-  group: /*i18n*/ { id: 'Walkways' },
-  walk: /*i18n*/ { id: 'Walkway {number}: {kg}' },
-  legs: /*i18n*/ {
-    id: '{count, plural, one {On # leg, {kg} on it} other {On # legs, {kg} on each}}',
-  },
-  noLegs: /*i18n*/ { id: 'On the roof: no leg carries it' },
-  person: /*i18n*/ { id: 'A person stands on it: the app does not check that weight' },
-} as const;
 
 const WEIGHT = {
   foot: /*i18n*/ { id: 'Up to {kg} on one foot' },
@@ -148,12 +134,37 @@ const WEIGHT = {
 } as const;
 
 type ExtraNote = Exclude<EngineerNote, SteelCardNote>;
+type Said = Readonly<Record<string, string>>;
+
+/** "A cap is cast on the column stub at leg 1 of row 1, leg 3 of row 5…", and the stubs' size. */
+function capsSaid(t: T, note: Extract<ExtraNote, { kind: 'caps' }>, said: Said) {
+  const legs = note.legs.map(({ row, leg }) => t(NOTE.capsLeg, { row, leg })).join(', ');
+  const stub = said.stub ?? '';
+  return [
+    t(NOTE.caps, { legs: assembled(legs) }),
+    t(note.said ? NOTE.capsSaid : NOTE.capsStart, { stub }),
+  ];
+}
+
+/** The wet soil of a roof garden: its depth and kilos, and whether its depth was said. */
+function soilSaid(t: T, note: Extract<ExtraNote, { kind: 'soil' }>, said: Said) {
+  const figures = { depth: said.depth ?? '', kg: said.kg ?? '', per: said.per ?? '' };
+  return [t(NOTE.soil, figures), t(note.said ? NOTE.soilSaid : NOTE.soilStart, figures)];
+}
+
+/** Rows with their low edge under the least: named where the checker named a few, else counted (#42). */
+function lowEdgeSaid(t: T, note: Extract<ExtraNote, { kind: 'low_edge' }>, least: string) {
+  const { named } = note;
+  return named.length > 0 && named.length <= ROWS_NAMED_MOST
+    ? t(NOTE.lowEdgeNamed, { count: named.length, rows: rowNumbersOf(t, named), least })
+    : t(NOTE.lowEdge, { count: note.rows, least });
+}
 
 /** An extra note's title and its source; figures already in the reader's format, in `said`. */
 function noteSaid(t: T, note: ExtraNote, said: Readonly<Record<string, string>>) {
   switch (note.kind) {
     case 'low_edge':
-      return [t(NOTE.lowEdge, { count: note.rows, least: said.least ?? '' }), t(NOTE.lowEdgeFrom)];
+      return [lowEdgeSaid(t, note, said.least ?? ''), t(NOTE.lowEdgeFrom)];
     case 'walk_under':
       return [
         t(NOTE.walkUnder, { count: note.rows }),
@@ -175,10 +186,14 @@ function noteSaid(t: T, note: ExtraNote, said: Readonly<Record<string, string>>)
       return [t(NOTE.inRoof, { maker: note.maker }), t(NOTE.inRoofFrom)];
     case 'pergola':
       return [t(NOTE.pergola), t(NOTE.pergolaFrom)];
+    case 'holes':
+      return [t(NOTE.holes), t(NOTE.holesFrom)];
     case 'walks':
       return [t(NOTE.walks, { count: note.count }), t(NOTE.walksFrom)];
     case 'caps':
-      return [t(NOTE.caps), t(NOTE.capsFrom)];
+      return capsSaid(t, note, said);
+    case 'soil':
+      return soilSaid(t, note, said);
     case 'coat_others':
       return [t(NOTE.coatOthers), t(NOTE.coatOthersFrom)];
     case 'shield':
@@ -227,35 +242,9 @@ export function studioSteelEngineerWords(t: T) {
     noteFrom: (kind: SteelCardNote['kind']) => t(NOTE_FROM[kind]),
     notKnown: t(LIST.noneUnknown),
     factFrom: (source: string, day: string) => t(LIST.factFrom, { source, day }),
-    codeWind: (wind: string) => t(PLACE.codeWind, { wind }),
-    codeWindFrom: (code: string, version: string) => t(PLACE.codeWindFrom, { code, version }),
-    cyclones: (count: number) => t(PLACE.cyclones, { count }),
-    nearest: (name: string, km: string, day: string) => t(PLACE.nearest, { name, km, day }),
-    sea: (km: string, zinc: string, far: boolean) =>
-      t(far ? PLACE.seaFar : PLACE.sea, { km, zinc }),
-    factory: (said: boolean | null) =>
-      t(PLACE.factory, {
-        said: t(said === null ? PLACE.notSaid : said ? PLACE.yes : PLACE.no),
-      }),
-    factoryFrom: t(PLACE.factoryFrom),
-    quake: (zone: string, loose: boolean) => t(loose ? PLACE.quakeLoose : PLACE.quake, { zone }),
-    notKnownHere: t(PLACE.codeKnown),
-    /** A fact of the place still asked, or asked again after it could not be read. */
-    coming: t(PLACE.coming),
-    weatherFailed: t(PLACE.weatherFailed),
-    strip: (inStrip: number, panels: number) => t(PLACE.strip, { inStrip, panels }),
-    /** A fact of the place by its name, not known here or not read yet. */
-    unknownNamed: (name: string) => t(PLACE.unknownNamed, { name }),
-    comingNamed: (name: string) => t(PLACE.comingNamed, { name }),
-    walks: {
-      group: t(WALKS.group),
-      /** "Walkway 2: 84 kg": `kg` already in the reader's format. */
-      walk: (number: number, kg: string) => t(WALKS.walk, { number, kg }),
-      /** The legs that carry it and the kilos on each; none, it stands on the roof. */
-      legs: (count: number, kg: string | null) =>
-        count === 0 || kg === null ? t(WALKS.noLegs) : t(WALKS.legs, { count, kg }),
-      person: t(WALKS.person),
-    },
+    ...studioSteelEngineerPlaceWords(t),
+    walks: studioSteelEngineerWalksWords(t),
+    checked: studioSteelCheckedWords(t),
     foot: (kg: string) => t(WEIGHT.foot, { kg }),
     footFrom: (count: number) => t(WEIGHT.footFrom, { count }),
     load: (kg: string) => t(WEIGHT.load, { kg }),

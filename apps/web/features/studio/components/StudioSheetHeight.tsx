@@ -105,7 +105,9 @@ export function HeightRow({
             format={(at) => format.roofHeight(at, units)}
             words={sliderWords(t)}
             onInput={moves.slideHeight}
-            onCommit={() => moves.keepHeight()}
+            // Kept as each slide ends: one the system took back holds its start again, which keeps
+            // nothing and lets the height in hand go.
+            onEnd={() => moves.keepHeight()}
           />
         )}
         {studio.heightRefusal === null ? null : (

@@ -1,5 +1,6 @@
 'use client';
 import {
+  KMH_PER_MS,
   type MeasurementSystem,
   STEEL_NAME_MAX,
   STEEL_SIGNER_NUMBER_MAX,
@@ -10,13 +11,13 @@ import { useTranslate } from '@heliogrid/i18n/react';
 import { type CalendarValue, DatePicker, Input, NumberField, Select } from '@heliogrid/ui';
 import { FrameField, NUMBER_LIMITS, type NumberLimit, type Typing } from './StudioSteelFrameField';
 import { FrameLengthInput } from './StudioSteelFrameLength';
+import { kmhShown } from './weather-units';
 
 /**
  * The fields of a company frame's form (`T-M05-005`, `E21`, `E37`): who signed, and every limit its
  * signer named, each a field (`FrameField`).
  */
 
-const KMH_PER_MS = 3.6;
 /** The limits that are lengths: typed in the reader's m or ft, as the steel's own lengths are. */
 type LengthLimit = Exclude<NumberLimit, 'tiltDeg' | 'windMs'>;
 const isLength = (key: NumberLimit): key is LengthLimit => key !== 'tiltDeg' && key !== 'windMs';
@@ -37,7 +38,7 @@ const MOST = { tiltDeg: 60, windMs: 400 } as const;
 function shownOf(limits: SteelLimits, key: NumberLimit): number | undefined {
   const value = key === 'windMs' ? limits.windMs : limits[key];
   if (value === null || value === undefined) return undefined;
-  return key === 'windMs' ? Math.round(value * KMH_PER_MS) : value;
+  return key === 'windMs' ? kmhShown(value) : value;
 }
 
 /** The limits with one changed; `null` clears it, as its source names none. */

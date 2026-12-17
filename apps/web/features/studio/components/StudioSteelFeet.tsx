@@ -1,5 +1,5 @@
 'use client';
-import type { SteelRoofMoves, SteelThingsView } from '@heliogrid/data/react';
+import type { FeetThingNamed, SteelRoofMoves, SteelThingsView } from '@heliogrid/data/react';
 import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, useFormat } from '@heliogrid/ui';
@@ -9,7 +9,8 @@ import { StudioPanelsNotice } from './StudioPanelsNotice';
 
 /**
  * The legs that met a thing on the floor (`T-M05-005`, `E01`, `E02`), once the steel stands: legs with
- * no free place first — the thing the first stands on named as the 3D names it, the camera there, and
+ * no free place first — each thing they stand on named, the first as the 3D names it, those legs and
+ * their feet orange on the 3D while the note shows, the camera there, and
  * its two ways on, a beam over it from the legs beside it, or the row moved in Panels — else one line
  * for the legs that moved off a thing, with *Show*. × lets it be until the next yes; the engineer's
  * list keeps every place.
@@ -31,11 +32,12 @@ export function StudioSteelFeet({
   const said = words.steel.roofs.sheets.feet;
   const { stuck, moved } = feet;
   if (stuck !== null) {
-    const thing =
-      stuck.named === null ? said.thing(stuck.thing) : said.named(words.objectKind(stuck.named));
+    const thingOf = (one: FeetThingNamed) =>
+      one.named === null ? said.thing(one.thing) : said.named(words.objectKind(one.named));
+    const things = [stuck, ...stuck.also].map(thingOf);
     return (
       <StudioPanelsNotice
-        title={said.stuck(stuck.legs, thing, stuck.others)}
+        title={said.stuck(stuck.legs, things)}
         lines={[stuck.beam ? said.stuckWhy(stuck.legs) : said.stuckEnd(stuck.legs)]}
         words={words}
         footRef={footRef}

@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { RoofMaterial } from './roof-material';
 import {
   type BoltKey,
@@ -59,7 +60,6 @@ const SLIDE_STEP_M = 0.005;
 const LAP_NEAR_M = 0.01;
 /** A low edge this near the bracket's height needs no change. */
 const LOW_NEAR_M = 0.005;
-const MM = 1_000;
 
 /** One clamp point: where it stands up the table, the range it may take a rib in, the place it wants. */
 export interface ClampPoint {
@@ -302,7 +302,7 @@ export function raillessSteel(
   };
   for (const plan of plans) bandBrackets(pieces, ask, table, plan, how);
   // The panels sit on the brackets: the row's low edge becomes the bracket's height.
-  const low = kit.heightMm.value / MM;
+  const low = kit.heightMm.value / MM_PER_M;
   if (Math.abs(low - ask.lowM) > LOW_NEAR_M) notes.push({ kind: 'low_set', m: low });
   return { ...NOTHING, notes };
 }

@@ -1,5 +1,6 @@
 import {
   BRACE_WAYS,
+  isSteelLaid,
   LEG_ENDS,
   PANELS_ACROSS_MAX,
   PANELS_UP_MAX,
@@ -9,8 +10,7 @@ import {
   STEEL_FLOORS_MAX,
   STEEL_FRAMES_READ_MAX,
   STEEL_HAND_ITEMS_MAX,
-  STEEL_JOINTS,
-  STEEL_LAID_LENGTH,
+  STEEL_KEPT_JOINTS,
   STEEL_LINES_MAX,
   STEEL_MAKER_RANGE,
   STEEL_MIDDLES_MAX,
@@ -63,7 +63,7 @@ import {
  * where two keys the type's comments tie disagree: a frame of a known ready name without its block, a
  * row's own spacing beside its written lines, two floors said of one side. A row, a roof or a frame
  * that is gone is no fault: a refusal would stop the studio's saves for good. It is kept, not drawn,
- * and dropped by the next change (`steelTidied`).
+ * and dropped by the next change (`steelTidied`) — a row's own steel once the Structure step names it.
  */
 
 const slid = within(STEEL_SLID_M);
@@ -107,7 +107,7 @@ const handShape = {
   ),
   feet: handItems(z.object({ ...onLine, foot: steelFootSchema }).passthrough()),
   bolts: handItems(
-    z.object({ ...onLine, joint: z.enum(STEEL_JOINTS), bolt: steelBoltSchema }).passthrough(),
+    z.object({ ...onLine, joint: z.enum(STEEL_KEPT_JOINTS), bolt: steelBoltSchema }).passthrough(),
   ),
   braces: z
     .union([
@@ -155,7 +155,7 @@ const handSchema = z
 const rowShape = {
   row: uuidSchema,
   frame: steelFrameId,
-  laid: z.string().regex(new RegExp(`^[0-9a-z]{${STEEL_LAID_LENGTH}}$`)),
+  laid: z.string().refine(isSteelLaid, 'A sum is 12 lowercase letters and digits.'),
   hand: handSchema.optional(),
 };
 const steelRowSchema = z.object(rowShape).passthrough();

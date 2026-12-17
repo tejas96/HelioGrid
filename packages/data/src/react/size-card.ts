@@ -4,6 +4,7 @@ import {
   type GroundBox,
   type GroundPoint,
   handMetres,
+  LENGTH_STEP,
   lengthHeld,
   lengthSizesPicture,
   lengthSizesPlan,
@@ -40,8 +41,6 @@ import type { StudioEditing, StudioPicture } from './studio-document-state';
  * numbers, the dashed rectangle and why it cannot stand; and the numbers following the reader's
  * metres or feet while it is open.
  */
-
-const SIZE_STEP = { metric: 0.05, imperial: 0.0254 } as const;
 
 /** Metres or feet changed while the size card is open (from another device): its numbers follow. */
 export function useUnitsFollow(
@@ -142,7 +141,7 @@ function sizeCardOf(
     slide: {
       min: TYPED_SLIDE_MIN_M,
       max: TYPED_SLIDE_MAX_M,
-      step: SIZE_STEP[units],
+      step: LENGTH_STEP[units],
       mark: size.start,
     },
     boxes: numberEntry === 'box' || outside,

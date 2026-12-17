@@ -52,6 +52,15 @@ export function formatLength(
   return `${formatNumber(pack, value, { maximumFractionDigits: 1 })}${NBSP}${imperial ? 'ft' : 'm'}`;
 }
 
+/** Millimetres in a metre: a steel size is held in millimetres, a length in metres. */
+export const MM_PER_M = 1_000;
+
+/** − and + on a length, and a slide's step: 5 cm, or an inch. */
+export const LENGTH_STEP: Readonly<Record<MeasurementSystem, number>> = {
+  metric: 0.05,
+  imperial: 0.0254,
+};
+
 const CENTIMETRES_PER_METRE = 100;
 const INCHES_PER_METRE = 1 / 0.0254;
 
@@ -76,6 +85,7 @@ export function formatFineLength(
 
 const INCHES_PER_FOOT = 12;
 const SQUARE_FEET_PER_SQUARE_METRE = 1 / (METRES_PER_FOOT * METRES_PER_FOOT);
+const CUBIC_FEET_PER_CUBIC_METRE = SQUARE_FEET_PER_SQUARE_METRE / METRES_PER_FOOT;
 /** Before a length read off a picture: it is about this long (`T-M05-002`). Never translated. */
 const ABOUT = '~';
 
@@ -170,17 +180,40 @@ export function areaShownM2(squareMetres: number, system: MeasurementSystem): nu
   return Math.round(squareMetres);
 }
 
-/** An area held in square metres, whole, in the reader's system: `66 m²`, `706 sq ft`. */
+/**
+ * An area held in square metres, in the reader's system, whole unless `digits` asks for more places:
+ * `66 m²`, `706 sq ft`.
+ */
 export function formatArea(
   pack: FormatPack,
   squareMetres: number,
   system: MeasurementSystem,
+  digits = 0,
 ): string {
   if (system === 'imperial') {
     const feet = formatNumber(pack, squareMetres * SQUARE_FEET_PER_SQUARE_METRE, {
-      maximumFractionDigits: 0,
+      maximumFractionDigits: digits,
     });
     return `${feet}${NBSP}sq${NBSP}ft`;
   }
-  return `${formatNumber(pack, squareMetres, { maximumFractionDigits: 0 })}${NBSP}m²`;
+  return `${formatNumber(pack, squareMetres, { maximumFractionDigits: digits })}${NBSP}m²`;
+}
+
+/**
+ * A volume held in cubic metres, in the reader's system, to `digits` places: `1.25 m³`, `44.1 cu ft`
+ * — the feet a tape in feet reads, cubed.
+ */
+export function formatVolume(
+  pack: FormatPack,
+  cubicMetres: number,
+  system: MeasurementSystem,
+  digits = 0,
+): string {
+  if (system === 'imperial') {
+    const feet = formatNumber(pack, cubicMetres * CUBIC_FEET_PER_CUBIC_METRE, {
+      maximumFractionDigits: digits,
+    });
+    return `${feet}${NBSP}cu${NBSP}ft`;
+  }
+  return `${formatNumber(pack, cubicMetres, { maximumFractionDigits: digits })}${NBSP}m³`;
 }

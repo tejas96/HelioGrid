@@ -145,10 +145,12 @@ export {
 export type { OfferedRateBasis, PriceBookRateBasis } from './price-book';
 export {
   isOfferedRateBasis,
+  isPriceBookRateBasis,
   MAX_MARGIN,
   PLATFORM_DEFAULT_MARGIN,
   PRICE_BOOK_RATE_BASES,
   PRICE_BOOK_RATE_BASES_OFFERED,
+  RATE_BASIS_START,
   STEEL_RATE_BASIS,
 } from './price-book';
 export type {

@@ -15,10 +15,14 @@ const KG_STEP = 1;
 
 /** The price as Parts says it, from the server's answer for `kg`. */
 function priceOf(read: Read<SteelCostWire>, online: boolean, kg: number | null): SteelPrice {
-  // Offline only while the device is: an api out of reach on a working connection, a late answer
-  // included, offers *Try again*.
-  if (!online) return { kind: 'offline' };
-  if (read.kind === 'failed') return { kind: 'failed', retry: read.retry };
+  if (!online) return { kind: 'offline', retry: null };
+  // No answer came back — the api out of reach on a working connection, or too late: no connection,
+  // as the save line says it, with *Try again*, since nothing asks again by itself then. The server
+  // refusing, or the person leaving, is a price that could not be got.
+  if (read.kind === 'failed') {
+    const unanswered = read.failure !== 'refused' && read.failure !== 'cancelled';
+    return { kind: unanswered ? 'offline' : 'failed', retry: read.retry };
+  }
   if (read.kind !== 'ready' || kg === null) return { kind: 'asking' };
   const { value } = read;
   const amount = value.ratePerKg === null ? undefined : value.amounts[0];

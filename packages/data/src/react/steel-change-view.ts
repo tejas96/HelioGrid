@@ -2,6 +2,10 @@ import type { CardFrame, SteelLegsAre } from '@heliogrid/domain';
 import type { SteelTileFigures } from './steel-figures-view';
 import type { SteelLengthView } from './steel-sizes-view';
 
+/** The card's two tiles over steel that stands (`M18`): *As now* and *Fewer legs*. */
+export const STEEL_LEADS = ['now', 'fewer'] as const;
+export type SteelLead = (typeof STEEL_LEADS)[number];
+
 /** What the yes over steel that stands says, and whether it waits (`M18`). */
 export type SteelChangeYes =
   /** *As now* with nothing to take back (the rows changed by hand kept, or none): the yes waits. */
@@ -24,10 +28,10 @@ export interface SteelFewerView extends SteelTileFigures {
    * against now once both are made, before that named by its spacing alone.
    */
   readonly legsAre: SteelLegsAre;
-  readonly picked: boolean;
   /**
-   * Why it stands grey, never picked: `fewest`, the most before a sag rod takes no leg away ("Already
-   * the fewest legs"); `same`, the spacing set makes the steel as it stands, so *As now* is picked.
+   * Why it stands grey, never the card's `lead`: `fewest`, the most before a sag rod takes no leg away
+   * ("Already the fewest legs"); `same`, the spacing set makes the steel as it stands, so *As now* is
+   * the lead.
    */
   readonly off: 'fewest' | 'same' | null;
 }
@@ -42,8 +46,11 @@ export interface SteelChangeView {
    * could not make it, so *As now* says so and the other frames stay to pick).
    */
   readonly now: SteelTileFigures & { readonly frame: CardFrame | null };
-  /** *As now* is picked: the steel the yes writes is the steel as it stands. */
-  readonly asNow: boolean;
+  /**
+   * The lead picked, whose steel the yes writes: `now`, the steel as it stands; `fewer`, *Fewer legs*,
+   * never while it stands grey. `null`: a frame's own tile is picked.
+   */
+  readonly lead: SteelLead | null;
   /** `null` where the steel stands on no legs, so their spacing changes nothing. */
   readonly fewer: SteelFewerView | null;
   readonly yes: SteelChangeYes;
@@ -53,7 +60,7 @@ export interface SteelChangeView {
    * The lead that weighs least among the open line's tiles that may be picked, once every weight shows
    * (*Lightest*); `null`: a frame's own tile does.
    */
-  readonly lightest: 'now' | 'fewer' | null;
+  readonly lightest: SteelLead | null;
 }
 
 /** The card over steel that stands as the step works it out, before its tiles are weighed. */

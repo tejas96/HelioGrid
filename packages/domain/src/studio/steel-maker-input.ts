@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { EdgeStripRule, SteelMarketFacts } from '../format/steel-facts';
 import { type GroundBox, type GroundPoint, ringBox } from './ground';
 import type { PanelSize } from './panel-rows';
@@ -6,7 +7,14 @@ import { type Plane, upOn } from './roof-cuts';
 import type { RoofMaterial, RoofShape } from './roof-material';
 import type { SceneFace } from './roof-scene';
 import { distanceToSegment, pointInside } from './roof-shape';
-import type { STEEL_READY, SteelFloor, SteelFrame, SteelHand, SteelReady } from './steel';
+import type {
+  STEEL_READY,
+  SteelBolt,
+  SteelFloor,
+  SteelFrame,
+  SteelHand,
+  SteelReady,
+} from './steel';
 import type { SteelClash, SteelNote, SteelTable, V3 } from './steel-maker';
 
 /**
@@ -20,8 +28,6 @@ export type P2 = readonly [number, number];
 
 /** A ready frame this release knows by name. */
 export type KnownReady = (typeof STEEL_READY)[number];
-
-const MM = 1_000;
 
 /** What a foot keeps off, seen from above. */
 export interface SteelKeepOff {
@@ -91,6 +97,10 @@ export interface SteelMakerSite extends SteelSite {
   readonly slabDepthShare: number;
   /** How far a clamp may stand off the frame's clamp share where a panel names no clamp range, m. */
   readonly clampSlackM: number;
+  /** A cap cast on a column stub: as high as the pack's block, its J-bolts the block's. */
+  readonly cap: { readonly highMm: number; readonly jBolt: SteelBolt };
+  /** The size of each fixing of a rail's foot on a sloped roof. */
+  readonly fixings: SteelMarketFacts['fixings'];
 }
 
 /** The facts of the market's pack a site takes. */
@@ -105,7 +115,9 @@ export function makerSiteOf(
     edgeStrip: pack.edgeStrip,
     sheetRail: pack.sheetRail,
     slabDepthShare: pack.foot.slabDepthShare,
-    clampSlackM: pack.clamp.slackMm / MM,
+    clampSlackM: pack.clamp.slackMm / MM_PER_M,
+    cap: { highMm: pack.foot.block.sizeMm[2], jBolt: { ...pack.bolts.anchor, torqueNm: null } },
+    fixings: pack.fixings,
   };
 }
 

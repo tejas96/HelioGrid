@@ -29,6 +29,7 @@ export * from './steel-ask-starts';
 export * from './steel-away';
 export * from './steel-build';
 export * from './steel-card';
+export type * from './steel-checked';
 export * from './steel-draw';
 export * from './steel-edit-leg-sizes';
 export * from './steel-edit-legs';
@@ -38,14 +39,18 @@ export * from './steel-edit-rails';
 export * from './steel-edit-rows';
 export * from './steel-edit-split';
 export * from './steel-engineer';
+export * from './steel-engineer-notes';
 export * from './steel-floor-asks';
 export * from './steel-foot';
 export * from './steel-lost';
 export * from './steel-notes';
+export * from './steel-notes-said';
 export * from './steel-own-frames';
 export * from './steel-parts';
 export * from './steel-picked';
+export type * from './steel-said';
 export * from './steel-section-name';
+export type { CardLinePick } from './steel-step-roofs';
 export * from './steel-tape';
 export * from './steel-taps';
 export * from './steel-walk';
@@ -78,7 +83,6 @@ export interface SteelStepState extends SteelHandState, SteelRoofsState {
 export const STEEL_STEP_START: SteelStepState = {
   foot: null,
   picks: {},
-  ownPicks: {},
   line: null,
   feetSeen: false,
   declined: false,
@@ -121,10 +125,7 @@ export type SteelStepEvent =
   | { readonly type: 'go_without' }
   /** Out of the step: what is open closes; × on the card stays said. */
   | { readonly type: 'leave' }
-  /**
-   * An Undo or a Redo walked the design: a picked part lets go, since the part it named may be gone or
-   * be another one now.
-   */
+  /** An Undo or a Redo walked the design: legs being placed or a leg taken out end (`WALKED_FEET`). */
   | { readonly type: 'walked' }
   /** *Sizes* on the bar, on or off. */
   | { readonly type: 'sizes' }
@@ -151,10 +152,11 @@ export type SteelStepEvent =
   | SteelRoofsEvent;
 
 /**
- * A picked part's pill, legs being placed and a leg taken out: after a walk the part they name by its
- * place may be gone. A sheet stays: its Undo takes back the sheet's own change and leaves it open.
+ * Legs being placed and a leg taken out: a walk ends them, as the copy or the leg they wait on may be
+ * gone. A picked part's pill and a sheet stay: their Undo takes back their own change and leaves them
+ * open, Redo brings it back again and again; a part a walk took away shows no pill.
  */
-const PICKED_FEET: ReadonlySet<StructureFoot['kind']> = new Set(['part', 'place', 'leg_out']);
+const WALKED_FEET: ReadonlySet<StructureFoot['kind']> = new Set(['place', 'leg_out']);
 
 /** A part with nothing of its own opens at the foot; the same state where it stands there already. */
 const footOpened = (state: SteelStepState, foot: StructureFoot): SteelStepState =>
@@ -178,7 +180,6 @@ export function steelStepAfter(state: SteelStepState, event: SteelStepEvent): St
         foot: { kind: 'card' },
         declined: false,
         picks: {},
-        ownPicks: {},
         line: null,
         keepOwn: true,
         spanM: null,
@@ -186,13 +187,12 @@ export function steelStepAfter(state: SteelStepState, event: SteelStepEvent): St
     case 'card_span':
       return state.spanM === event.metres ? state : { ...state, spanM: event.metres };
     case 'card_now':
-      return { ...state, picks: {}, ownPicks: {}, spanM: event.metres };
+      return { ...state, picks: {}, spanM: event.metres };
     case 'card_closed':
       return {
         ...state,
         foot: null,
         picks: {},
-        ownPicks: {},
         line: null,
         spanM: null,
         declined: !event.hasSteel,
@@ -224,7 +224,7 @@ export function steelStepAfter(state: SteelStepState, event: SteelStepEvent): St
     case 'leave':
       return state.foot === null ? state : { ...state, foot: null };
     case 'walked':
-      return state.foot !== null && PICKED_FEET.has(state.foot.kind)
+      return state.foot !== null && WALKED_FEET.has(state.foot.kind)
         ? { ...state, foot: null }
         : state;
     case 'sizes':

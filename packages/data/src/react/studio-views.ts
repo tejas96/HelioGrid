@@ -167,8 +167,8 @@ export function useStudioChanges(
 /**
  * A system value written in — the system's place on the scan: shown, and for an editor saved in one
  * quiet write; never an Undo step, and never saved for a reader. While a held question waits — steel
- * changed by hand, or a panel over a walkway — it rides on the held change and is saved only with the
- * answer (`steel-held.ts`).
+ * changed by hand, a panel over a walkway, or a leg taken out past the bay rule — it rides on the held
+ * change and is saved only with the answer (`steel-held.ts`).
  */
 export function systemChangeOf(
   editable: boolean,

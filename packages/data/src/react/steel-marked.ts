@@ -1,0 +1,97 @@
+import type { SteelFault } from '@heliogrid/domain';
+import { barCodeOf, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import type { SteelMarkedDrawn } from './steel-drawn';
+
+/**
+ * The parts drawn orange on the 3D (`T-M05-005`, `E02`, `E25`): what the checker marked, while the
+ * engineer's list names it; and the legs with no free place and their feet, while their note shows.
+ * A foot is its leg and every small part at that leg's place; a row's fault is its long bars, the
+ * steel that runs the row's length.
+ */
+
+type Made = SteelAnswer['made'];
+
+/** The bars that run a row's length: what a row's own fault (a span, its low edge) is drawn on. */
+const LONG: ReadonlySet<number> = new Set(
+  (['purlin', 'long', 'rail', 'roof_rail', 'under_rail', 'base', 'cable'] as const).map(barCodeOf),
+);
+const LEG = barCodeOf('leg');
+
+/** The parts of a leg's place in a table: its leg bars and every small part there. */
+function legPlace(made: Made, table: number, line: number, end: number, out: Marked) {
+  const row = made.rows[table];
+  if (row === undefined) return;
+  const { bars, spots } = made;
+  for (let i = row.bars[0]; i < row.bars[1]; i++)
+    if (bars.kind[i] === LEG && bars.line[i] === line && bars.end[i] === end) out.bars.add(i);
+  for (let i = row.spots[0]; i < row.spots[1]; i++)
+    if (spots.line[i] === line && spots.end[i] === end) out.spots.add(i);
+}
+
+/** A line's bars of a table, at both ends: its legs, its rafter. */
+function linePlace(made: Made, table: number, line: number, out: Marked) {
+  const row = made.rows[table];
+  if (row === undefined) return;
+  for (let i = row.bars[0]; i < row.bars[1]; i++)
+    if (made.bars.line[i] === line && !LONG.has(made.bars.kind[i] as number)) out.bars.add(i);
+}
+
+/** A row's long bars; a row with none, all its bars. */
+function rowPlace(made: Made, table: number, out: Marked) {
+  const row = made.rows[table];
+  if (row === undefined) return;
+  const all: number[] = [];
+  for (let i = row.bars[0]; i < row.bars[1]; i++) {
+    all.push(i);
+    if (LONG.has(made.bars.kind[i] as number)) out.bars.add(i);
+  }
+  if (!all.some((i) => out.bars.has(i))) for (const i of all) out.bars.add(i);
+}
+
+interface Marked {
+  readonly bars: Set<number>;
+  readonly spots: Set<number>;
+}
+
+/** Where one fault is drawn. */
+function faultPlace(made: Made, fault: SteelFault, out: Marked) {
+  if (!('row' in fault)) return;
+  switch (fault.kind) {
+    case 'foot':
+      return legPlace(made, fault.row, fault.line, fault.end, out);
+    case 'end_hang':
+    case 'rafter_span':
+      return linePlace(made, fault.row, fault.line, out);
+    case 'rail_supports':
+    case 'over_opening':
+    case 'lid':
+    case 'leg_short':
+    case 'piece_long':
+      out.bars.add(fault.bar);
+      return;
+    default:
+      return rowPlace(made, fault.row, out);
+  }
+}
+
+const listed = (out: Marked): SteelMarkedDrawn => ({
+  bars: [...out.bars].sort((a, b) => a - b),
+  spots: [...out.spots].sort((a, b) => a - b),
+});
+
+/** Every part the checker marked. */
+export function steelFaultsMarked(answer: SteelAnswer): SteelMarkedDrawn {
+  const out: Marked = { bars: new Set(), spots: new Set() };
+  for (const fault of answer.faults) faultPlace(answer.made, fault, out);
+  return listed(out);
+}
+
+/** The legs with no free place, and their feet. */
+export function steelStuckMarked(answer: SteelAnswer): SteelMarkedDrawn {
+  const out: Marked = { bars: new Set(), spots: new Set() };
+  answer.made.rows.forEach((row, table) => {
+    for (const note of row.notes)
+      if (note.kind === 'stuck') legPlace(answer.made, table, note.line, note.end, out);
+  });
+  return listed(out);
+}

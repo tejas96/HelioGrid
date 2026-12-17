@@ -8,11 +8,11 @@ import {
   type StudioDocument,
   type WalkCount,
   type WalkId,
-  type WalkOffers,
+  type WalkLookSite,
   type WalkSite,
   walkCountOf,
+  walkEdgesOf,
   walkFaultsOf,
-  walkOffersOf,
 } from '@heliogrid/domain';
 import { roofsWorked, type SteelMade } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -30,10 +30,11 @@ import { type WalksLine, walksLineOf } from './steel-walks-line';
 import { WALKS_PAGE_START, type WalksPage, walksMovesOf } from './steel-walks-moves';
 import type { WalksMovesContext } from './steel-walks-page';
 import { walkNumberOf } from './steel-walks-shown';
-import { walkLoadsOf, walkSiteOf } from './steel-walks-site-of';
+import { walkLoadsOf, walkLookSiteOf, walkSiteOf } from './steel-walks-site-of';
 import { drawnDraftOf, snapOf } from './steel-walks-snap';
 import type { WalkCounted, WalksDrawn, WalksScreen, WalksSheet } from './steel-walks-view';
 import { useWalksViews } from './use-steel-walks-views';
+import { useWalkOffers } from './use-walk-offers';
 
 /**
  * The Structure step's walkways (`T-M05-005`): offered from More, or by
@@ -107,20 +108,36 @@ function useWalkSite(
   }, [document, facts, latitude, made, steelFacts]);
 }
 
-/** The paths offered, worked out only while they are asked for (`site` given). */
-function useWalkOffers(
-  site: WalkSite | null,
-  facts: FormatPack['steel'],
-  steel: StudioDocument['steel'],
-): WalkOffers | null {
+/** How the roofs ask for walkways, read only while the first offer or a put-off one needs it. */
+function useWalkLook(
+  document: StudioDocument | null,
+  facts: RoofFacts,
+  steelFacts: FormatPack['steel'],
+): WalkLookSite | null {
   return useMemo(() => {
-    if (site === null || steel === undefined) return null;
-    const { walkway, cleaningReachM: reachM, rules, clearM } = facts;
-    return walkOffersOf({
-      ...{ site, walkway, reachM, headRoomM: rules.headRoomM, clearM: clearM.person },
-      ...{ use: steel.use, walks: steel.walks },
-    });
-  }, [site, facts, steel]);
+    if (document === null) return null;
+    const { edgeStrip, walkway } = steelFacts;
+    return walkLookSiteOf({ document, facts, edgeStrip, tallLowM: walkway.build.tallLowM });
+  }, [document, facts, steelFacts]);
+}
+
+/**
+ * The roofs as the walkways read them, and the paths offered: how the roofs ask for walkways while the
+ * first offer or a put-off one needs it; the whole site while the walkways' foot is open, a walkway
+ * stands or the first offer stands by itself; the offers, in the worker, while they are asked for.
+ */
+function useWalkReads(input: WalksInput, gates: ReturnType<typeof walksGatesOf>) {
+  const { document, facts, latitude, made, formats } = input;
+  const steelFacts = formats.steel;
+  const look = useWalkLook(gates.looked ? document : null, facts, steelFacts);
+  // At rest the offers are worked out only where the first one may stand alone (a sheet, a cover, a
+  // fragile roof, tall frames, tiles); on a floor to stand on they wait for the Walkways sheet.
+  const firstStands = gates.firstAsked && firstOfferStands(look);
+  const read = { facts, latitude, made, steelFacts };
+  const site = useWalkSite(gates.needed || firstStands ? document : null, read);
+  const asked = gates.sheetOffers || firstStands;
+  const offers = useWalkOffers(asked ? site : null, steelFacts, document?.steel);
+  return { look, site, offers };
 }
 
 /** The walkways' acts, made once, each reaching the newest render. */
@@ -179,7 +196,7 @@ export function useSteelWalks(input: WalksInput): {
   /** The kilos raised walkways put on their carrying legs' feet, by the leg's bar. */
   readonly loads: ReadonlyMap<number, number>;
 } {
-  const { editable, document, formats, facts, scene, latitude, made } = input;
+  const { editable, document, formats, scene, made } = input;
   const steelFacts = formats.steel;
   const [page, setPage] = useState<WalksPage>(WALKS_PAGE_START);
   const walks = document?.steel?.walks ?? NO_WALKS;
@@ -193,11 +210,7 @@ export function useSteelWalks(input: WalksInput): {
       all: false,
     }));
   }, [footOpen]);
-  const site = useWalkSite(gates.needed ? document : null, { facts, latitude, made, steelFacts });
-  // At rest the offers are worked out only where the first one may stand alone (a sheet, a cover, a
-  // fragile roof, tall frames, tiles); on a floor to stand on they wait for the Walkways sheet.
-  const offersWanted = gates.sheetOffers || (firstAsked && firstOfferStands(site));
-  const offers = useWalkOffers(offersWanted ? site : null, steelFacts, document?.steel);
+  const { look, site, offers } = useWalkReads(input, gates);
   const firstShown = firstAsked && offersOwnFoot(offers);
   const sheet: WalksSheet | null = footOpen ? page.sheet : firstShown ? { kind: 'offers' } : null;
   const { counts, faults } = useWalkChecks(site, document, steelFacts);
@@ -224,7 +237,7 @@ export function useSteelWalks(input: WalksInput): {
   const moves = useWalkMoves({
     ...{ page, setPage, input, site, offered, footOpen, line, editable, facts: steelFacts },
   });
-  const later = gates.later && walksWaitOn(site);
+  const later = gates.later && walksWaitOn(look);
   const screen = useSameFields<WalksScreen>({
     open: sheet,
     offers: views.offersView,
@@ -239,11 +252,15 @@ export function useSteelWalks(input: WalksInput): {
   });
   const counted = useMemo(
     () =>
-      walks.flatMap((walk) => {
+      walks.flatMap((walk): WalkCounted[] => {
         const count = counts.get(walk.id);
-        return count === undefined ? [] : [{ number: walkNumberOf(walk.id), count }];
+        if (count === undefined) return [];
+        const { rule, build } = steelFacts.walkway;
+        const edges = site === null ? [] : walkEdgesOf(walk, { site, rule, build });
+        const lifeline = walk.wires !== undefined;
+        return [{ number: walkNumberOf(walk.id), count, made: walk.made, lifeline, edges }];
       }),
-    [walks, counts],
+    [walks, counts, site, steelFacts],
   );
   const loads = useMemo(
     () =>

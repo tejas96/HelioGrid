@@ -13,12 +13,13 @@ import {
   type WalkOffer,
   type WalkOffers,
   type WalkSite,
+  type WalkWhere,
+  walkAlongRidge,
   walkKindsOf,
   walkLengthOf,
   walkSlopeOf,
   walkStartOf,
 } from '@heliogrid/domain';
-import { rowsBeside } from './steel-walks-snap';
 import type {
   WalkEdgeChoice,
   WalkOfferView,
@@ -30,16 +31,6 @@ import type {
 /** The views of the walkways (`T-M05-005`): the list offered, one walkway's sheet, its shape. */
 
 type Walkway = SteelMarketFacts['walkway'];
-
-const TWO_SIDED = new Set([
-  'gable',
-  'hip',
-  'butterfly',
-  'mansard',
-  'gambrel',
-  'monitor',
-  'sawtooth',
-]);
 
 export const walkNumberOf = (id: WalkId): number => Number.parseInt(id.slice(1), 10);
 
@@ -71,7 +62,7 @@ function offerViewOf(
     widthM: draft.widthM.metres,
     heightM: draft.heightM?.metres ?? null,
     fix: draft.fix as WalkOfferView['fix'],
-    ridge: offer.why === 'behind' && roof !== undefined && TWO_SIDED.has(roof.shape),
+    ridge: walkAlongRidge(offer.why, roof),
   };
 }
 
@@ -84,6 +75,8 @@ export function offersViewOf(input: {
   readonly raised: { readonly rails: boolean; readonly up: 'stairs' | 'ladder' | null };
   readonly first: boolean;
   readonly walks: readonly SteelWalk[];
+  /** Where each of `walks` runs (`walkWheresOf`). */
+  readonly where: (walk: SteelWalk) => WalkWhere;
 }): WalksOffersView {
   const { offers, site, facts, unticked, use } = input;
   const start = walkStartOf(use, facts.walkway);
@@ -108,7 +101,7 @@ export function offersViewOf(input: {
           id: walk.id,
           number: walkNumberOf(walk.id),
           kind: walk.kind as WalkKindName,
-          rows: rowsBeside(site, walk.on, walk.line),
+          where: input.where(walk),
         })),
   };
 }

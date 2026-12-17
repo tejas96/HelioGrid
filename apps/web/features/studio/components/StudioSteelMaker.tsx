@@ -119,7 +119,7 @@ export function StudioSteelMaker({
           />
           <Input label={said.name} value={name} onChange={setName} maxLength={STEEL_NAME_MAX} />
           {ready === 'cable' ? (
-            <div className="hg-steel-ask-pair" data-count={3}>
+            <div className="hg-steel-ask-pair">
               <Field
                 label={said.mostDeg}
                 value={numbers.mostDeg}
@@ -144,7 +144,7 @@ export function StudioSteelMaker({
             </div>
           ) : (
             <>
-              <div className="hg-steel-ask-pair" data-count={2}>
+              <div className="hg-steel-ask-pair">
                 <Field
                   label={said.leastDeg}
                   value={numbers.leastDeg}
@@ -174,7 +174,7 @@ export function StudioSteelMaker({
                   onSet={set('lowMm')}
                 />
               </div>
-              <div className="hg-steel-ask-pair" data-count={2}>
+              <div className="hg-steel-ask-pair">
                 <Field
                   label={said.long}
                   value={numbers.long[0]}

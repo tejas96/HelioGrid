@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import { STEEL_SPAN_M } from '../format/steel-ranges';
 import type { LegEnd, PartId, SteelFrame, SteelFramePart, SteelSize } from './steel';
 import { type SteelNote, type SteelTable, sizeH } from './steel-maker';
@@ -46,7 +47,6 @@ const SIDEWAYS_IN_SHARE = 0.1;
 const SIDEWAYS_LEG_IN_M = 0.1;
 /** A tent's rafters stop this short of its top. */
 const RIDGE_GAP_M = 0.02;
-const MM = 1_000;
 
 /** The sections of a row's frame, a hand's change for the whole row in. */
 export interface FrameSizes {
@@ -97,6 +97,8 @@ export interface FrameRun {
   readonly least: number;
   /** The free height a walk-under frame keeps under its steel (`walkUnderFreeOf`). */
   readonly free: number;
+  /** A cap cast on a column stub near a foot. */
+  readonly cap: SteelMakerSite['cap'];
 }
 
 /** The columns of a band with a panel in any tier, as stretches along the table. */
@@ -194,7 +196,7 @@ export function frameSizesOf(ask: SteelRowAsk): FrameSizes | { readonly missing:
 function halfOf(ask: SteelRowAsk): number {
   const { foot } = ask.frame;
   const side = foot.kind === 'bolt' || foot.kind === 'roof' ? foot.plateMm[0] : foot.sizeMm[0];
-  return side / MM / 2 + footClearOf(ask.frame);
+  return side / MM_PER_M / 2 + footClearOf(ask.frame);
 }
 
 /** The run's places up the tilt, for upright panels or for one sideways band. */
@@ -225,7 +227,7 @@ function upTheTilt(ask: SteelRowAsk, run: SideRun, sideways: boolean) {
  */
 export function barMostOf(site: SteelSite, ask: Pick<SteelRowAsk, 'frame'>): number {
   const { frame } = ask;
-  const bar = frame.barM.metres - frame.rules.sawRestMm / MM;
+  const bar = frame.barM.metres - frame.rules.sawRestMm / MM_PER_M;
   return Math.max(pieceLeastOf(frame), Math.min(bar, carryOf(frame, site.carryM) ?? bar));
 }
 
@@ -275,6 +277,7 @@ export function frameRunOf(
     barM: barMostOf(site, ask),
     least: pieceLeastOf(frame),
     free: walkUnderFreeOf(frame, site),
+    cap: site.cap,
   };
 }
 

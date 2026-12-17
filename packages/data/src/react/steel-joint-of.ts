@@ -1,4 +1,4 @@
-import { CONCRETE_KG_M3, type SteelPick, steelSectionName } from '@heliogrid/domain';
+import { CONCRETE_KG_M3, MM_PER_M, type SteelPick, steelSectionName } from '@heliogrid/domain';
 import {
   barCodeOf,
   barKindOf,
@@ -34,8 +34,7 @@ const CLAMP = spotCodeOf('mid');
 /** Where on the leg its name hangs, from its base. */
 const LEG_NAME_AT = 0.55;
 /** A clamp farther than this from the joint is another joint's. */
-const CLAMP_NEAR_M = 2;
-const MM = 1_000;
+export const CLAMP_NEAR_M = 2;
 
 const boltName = (d: number): string => `M${d}`;
 
@@ -109,12 +108,12 @@ function blockName({ made, row, leg, table }: Joint, id: string): SteelSizeMark 
   if (block === null || foot === undefined) return null;
   const long = made.spots.long[block] as number;
   const mm = [
-    long > 0 ? Math.round(long * MM) : foot.sizeMm[0],
+    long > 0 ? Math.round(long * MM_PER_M) : foot.sizeMm[0],
     foot.sizeMm[1],
     foot.sizeMm[2],
   ] as const;
-  const kg = Math.round(((mm[0] * mm[1] * mm[2]) / MM ** 3) * CONCRETE_KG_M3);
-  const at = raised3(pointOf(made.spots.at, block), foot.sizeMm[2] / MM / 2);
+  const kg = Math.round(((mm[0] * mm[1] * mm[2]) / MM_PER_M ** 3) * CONCRETE_KG_M3);
+  const at = raised3(pointOf(made.spots.at, block), foot.sizeMm[2] / MM_PER_M / 2);
   return {
     id,
     kind: 'name',

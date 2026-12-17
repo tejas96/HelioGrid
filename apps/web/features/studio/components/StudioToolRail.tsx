@@ -39,6 +39,8 @@ export type ToolsStudio = Pick<
   /** Rows with steel, and *All steel* (`E11`): it stands while there is one. */
   readonly steelRows: number;
   readonly allSteel: () => void;
+  /** All steel's sheet stands open. */
+  readonly allSteelOpen: boolean;
 };
 
 /** The magnet stands while a corner is drawn, and while a roof is picked for the drags to come. */
@@ -246,6 +248,7 @@ export const StudioToolRail = memo(function StudioToolRail({
             onAddLeg={studio.addLeg}
             steelRows={studio.steelRows}
             onAllSteel={studio.allSteel}
+            allSteelOpen={studio.allSteelOpen}
           />
         </div>
         {zoomTools}

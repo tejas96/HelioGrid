@@ -101,6 +101,11 @@ export interface ReadyRoof {
   readonly none: ReadyNone | null;
   /** "What is it like?": a roof of `other` waits on it before anything. */
   readonly ask: ReadyAsk | null;
+  /**
+   * Its rows whose hold the roof does not take — its material said after they were laid: each takes
+   * the frame picked on its line (`rowFrameOf`).
+   */
+  readonly strays: readonly string[];
 }
 
 export interface ReadyRoofFacts {

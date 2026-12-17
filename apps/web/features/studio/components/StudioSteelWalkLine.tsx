@@ -1,5 +1,5 @@
 'use client';
-import type { SteelScreen, WalksLine } from '@heliogrid/data/react';
+import { railWalksOf, type SteelScreen, type WalksLine } from '@heliogrid/data/react';
 import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
@@ -38,7 +38,7 @@ function useLineWords(
     case 'no_rail':
       return own.rail(
         {
-          count: line.walks,
+          count: railWalksOf(line),
           fall: metres(line.fallM),
           toGround: line.toGround,
           clause: line.clause,

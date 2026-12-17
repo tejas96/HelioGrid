@@ -1,9 +1,11 @@
-import type {
-  EdgeStripRule,
-  RoofFacts,
-  RoofHere,
-  RoofScene,
-  StudioDocument,
+import {
+  type EdgeStripRule,
+  KMH_PER_MS,
+  MM_PER_M,
+  type RoofFacts,
+  type RoofHere,
+  type RoofScene,
+  type StudioDocument,
 } from '@heliogrid/domain';
 import { roofsWithPanels, weatherEdgesOf } from './weather-roofs';
 
@@ -13,9 +15,6 @@ import { roofsWithPanels, weatherEdgesOf } from './weather-roofs';
  * height, the panels in the code's edge strip and the land a person named. Each the worst of the rows
  * with steel, so a line goes orange where any row goes past.
  */
-
-const MM = 1_000;
-const KMH_PER_MS = 3.6;
 
 /** The worst of a list; `null` with nothing in it. */
 const most = (values: readonly number[]): number | null =>
@@ -41,7 +40,7 @@ export function roofHereOf(input: {
     const sides = [spec?.lengthMm ?? null, spec?.widthMm ?? null].filter(
       (side): side is number => side !== null,
     );
-    return sides.length === 0 ? [] : [Math.max(...sides) / MM];
+    return sides.length === 0 ? [] : [Math.max(...sides) / MM_PER_M];
   });
   const spans = rows.flatMap((row) => {
     const own = onSteel.get(row.id);

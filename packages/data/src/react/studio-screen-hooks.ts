@@ -124,11 +124,13 @@ export type {
   SpotFamily,
   SteelDrawn,
   SteelFallDrawn,
+  SteelMarkedDrawn,
   SteelPartsDrawn,
   SteelRodDrawn,
 } from './steel-drawn';
 export { STEEL_FALL_ARROW_M } from './steel-drawn';
 export type {
+  EngineerFault,
   EngineerLookAt,
   EngineerLooked,
   EngineerPlace,
@@ -187,8 +189,9 @@ export type {
 export type { SteelTapView } from './steel-taps-view';
 export type * from './steel-views-view';
 export { steelWalkTo } from './steel-walk-floor';
-export type { WalksLine, WalksSeen } from './steel-walks-line';
+export { railWalksOf, type WalksLine, type WalksSeen } from './steel-walks-line';
 export type {
+  WalkCounted,
   WalkDrawn,
   WalkEdgeChoice,
   WalkListed,

@@ -2,25 +2,30 @@
 import type { SiteWeatherWire } from '@heliogrid/contracts';
 import {
   codeWindKmhOf,
+  type EngineerLeg,
   engineerListOf,
+  engineerNoteKeyOf,
   type FormatPack,
-  type Read,
+  KMH_PER_MS,
   type RoofFacts,
   type RoofScene,
   type SteelCardNote,
   type StudioDocument,
 } from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import { type SteelAnswer, spotCodeOf } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import { useSameData } from './same-data';
 import type {
+  EngineerFault,
   EngineerLookAt,
   EngineerLooked,
   EngineerPlace,
   EngineerScreen,
 } from './steel-follow-view';
+import { rowNameOf } from './steel-rows-of';
 import { walkNumberOf } from './steel-walks-shown';
 import type { WalkCounted } from './steel-walks-view';
+import type { SiteWeatherRead } from './use-site-weather';
 import { roofsWithPanels, weatherEdgesOf } from './weather-roofs';
 import { codeVersionOf, weatherFactsOf } from './weather-shown';
 import type { WeatherSaid } from './weather-view';
@@ -38,11 +43,26 @@ const COMING = { kind: 'coming', value: null, said: null } as const;
 const unknownOf = (fact: { readonly kind: string; readonly said: WeatherSaid | null }) =>
   fact.kind === 'coming' ? COMING : ({ kind: 'unknown', value: null, said: fact.said } as const);
 
+/** What a person said of the place: a factory near, and the land round the house where the pack asks it. */
+interface PlaceSaid {
+  readonly factory: boolean | null;
+  readonly land: EngineerPlace['land'];
+  /** From this code wind, as from a cyclone near, the place is storm country (the pack's `tieFromWindMs`). */
+  readonly stormWindMs: number;
+}
+
 /** The place's facts the list names, from the weather route's answer. */
-function placeOf(wire: SiteWeatherWire | null, factory: boolean | null): EngineerPlace {
+function placeOf(wire: SiteWeatherWire | null, said: PlaceSaid): EngineerPlace {
   const facts = weatherFactsOf(wire);
   const { code_wind: wind, cyclones, sea_km: sea, quake_zone: quake } = facts;
+  const windKmh =
+    wind.kind === 'known' && 'bands' in wind.value ? codeWindKmhOf(wind.value.bands) : [];
+  const storms =
+    (cyclones.kind === 'known' && cyclones.value.length > 0) ||
+    windKmh.some((kmh) => kmh >= said.stormWindMs * KMH_PER_MS);
   return {
+    land: said.land,
+    storms,
     codeWind:
       wind.kind === 'known' && 'bands' in wind.value
         ? {
@@ -82,30 +102,57 @@ function placeOf(wire: SiteWeatherWire | null, factory: boolean | null): Enginee
             said: quake.said,
           }
         : unknownOf(quake),
-    factory,
+    factory: said.factory,
   };
 }
 
+const CAP = spotCodeOf('cap');
+
+/** The legs that stand on caps cast on column stubs, by their row's number and their own. */
+function capLegsOf(answer: SteelAnswer | null): readonly EngineerLeg[] {
+  if (answer === null) return [];
+  const { spots } = answer.made;
+  const legs: EngineerLeg[] = [];
+  for (let i = 0; i < spots.count; i++) {
+    if (spots.kind[i] === CAP)
+      legs.push({ row: rowNameOf(spots.row[i] as number), leg: (spots.line[i] as number) + 1 });
+  }
+  return legs;
+}
+
 /**
- * The most on one foot and on a square metre, from the maker's answer of every row, a raised walkway's
- * kilos on the legs that carry it.
+ * The most on one foot — a leg's, or a hook's, roof foot's or hanger's on a roof with rails — and on a
+ * square metre, from the maker's answer of every row, a raised walkway's kilos on the legs that carry it.
  */
 function weightOf(
   answer: SteelAnswer | null,
   loads: ReadonlyMap<number, number>,
 ): EngineerScreen['weight'] {
   if (answer === null || answer.feet.length === 0) return null;
+  const walked = (bar: number | null) => (bar === null ? 0 : (loads.get(bar) ?? 0));
   return {
-    footKg: Math.max(...answer.feet.map((foot) => foot.kg + (loads.get(foot.bar) ?? 0))),
+    footKg: Math.max(...answer.feet.map((foot) => foot.kg + walked(foot.bar))),
     feet: answer.feet.length,
     kgM2: Math.max(0, ...answer.tables.map((table) => table.kgM2)),
     panelKg: answer.tables.every((table) => table.panelKgKnown),
   };
 }
 
+/** The checker's marks the list names, row by row; a row's low edge stands on its own note. */
+function faultsOf(answer: SteelAnswer | null): readonly EngineerFault[] {
+  if (answer === null) return [];
+  return answer.faults.flatMap((fault): EngineerFault[] => {
+    if (!('row' in fault) || fault.kind === 'low_edge') return [];
+    const leg = fault.kind === 'foot' || fault.kind === 'end_hang' ? fault.line + 1 : null;
+    const rows = answer.made.rows[fault.row]?.rows ?? [];
+    return [{ fault, row: rowNameOf(fault.row), leg, rows }];
+  });
+}
+
 /** The place a line flies to, read from the design as it is now. */
 function lookedOf(document: StudioDocument, at: EngineerLookAt, ask: object): EngineerLooked {
   const steel = document.steel;
+  if (at.kind === 'rows') return { ask, rows: at.rows, walk: null };
   if (at.kind === 'frame') {
     const rows = (steel?.rows ?? []).filter((row) => row.frame === at.id).map((row) => row.row);
     return { ask, rows, walk: null };
@@ -117,6 +164,31 @@ function lookedOf(document: StudioDocument, at: EngineerLookAt, ask: object): En
   return { ask, rows: null, walk: null };
 }
 
+/** What the list gives each walkway beside its count: the market's rule and loads, the grating, the anchor, the use. */
+function walkFactsOf(facts: FormatPack['steel'], document: StudioDocument | null) {
+  const { rule, build } = facts.walkway;
+  return {
+    rule:
+      rule === null ? null : { topRailKg: rule.topRailKg, loads: rule.loads, source: rule.source },
+    gratingMm: build.gratingMm,
+    anchor: build.anchor,
+    use: document?.steel?.use ?? null,
+  };
+}
+
+/** What a person said of the place, and the pack's storm wind. */
+function placeSaidOf(facts: FormatPack['steel'], document: StudioDocument | null): PlaceSaid {
+  const land = document?.steel?.land;
+  return {
+    factory: land?.factory ?? null,
+    land:
+      facts.land === null
+        ? null
+        : { code: facts.land.code, terrain: land?.terrain ?? null, hill: land?.hill ?? null },
+    stormWindMs: facts.tieFromWindMs,
+  };
+}
+
 export function useSteelEngineer(input: {
   readonly open: boolean;
   readonly document: StudioDocument | null;
@@ -124,8 +196,11 @@ export function useSteelEngineer(input: {
   /** The roofs as drawn and their facts: the edge strip reads each roof's true size. */
   readonly scene: RoofScene;
   readonly facts: RoofFacts;
-  /** The weather route's answer itself: failed and still asking each read as such, never not known. */
-  readonly weather: Read<SiteWeatherWire>;
+  /**
+   * The weather of the site: failed — the first ask, or an ask again — and still asking each read as
+   * such, never not known.
+   */
+  readonly weather: SiteWeatherRead;
   readonly answer: SteelAnswer | null;
   /** The card's notes of the design's own steel. */
   readonly notes: readonly SteelCardNote[];
@@ -142,14 +217,20 @@ export function useSteelEngineer(input: {
           notes,
           shieldAsked: facts.shield,
           walkUnderFreeM: facts.rules.walkUnderFreeM ?? null,
-          caps: (answer?.list?.count.cap ?? 0) > 0,
+          caps: capLegsOf(answer),
+          soilKgM2Per10Cm: facts.soilKgM2Per10Cm,
+          tables: answer?.made.rows.map((table) => table.rows) ?? [],
         })
       : null,
   );
-  const factory = document?.steel?.land?.factory ?? null;
-  const wire = weather.kind === 'ready' ? weather.value : null;
-  const place = useMemo(() => placeOf(wire, factory), [wire, factory]);
-  const weatherRetry = weather.kind === 'failed' ? weather.retry : null;
+  const faults = useMemo(() => (open ? faultsOf(answer) : []), [open, answer]);
+  const noteKeys = useMemo(() => list?.notes.map(engineerNoteKeyOf) ?? [], [list]);
+  const walkFacts = useSameData(walkFactsOf(facts, document));
+  const sagRodM = facts.rules.sagRodM;
+  const said = useSameData(placeSaidOf(facts, document));
+  const wire = weather.read.kind === 'ready' ? weather.read.value : null;
+  const place = useMemo(() => placeOf(wire, said), [wire, said]);
+  const weatherRetry = weather.failed;
   const made = answer !== null;
   const { loads, walks } = input;
   const weight = useSameData(open ? weightOf(answer, loads) : null);
@@ -182,10 +263,25 @@ export function useSteelEngineer(input: {
         ? null
         : {
             ...{ list, place, zincUm, weights, weight, made, weatherRetry, walks, close },
-            strip,
-            looked,
-            look,
+            ...{ faults, noteKeys, sagRodM, walkFacts, strip, looked, look },
           },
-    [list, place, zincUm, weights, weight, made, weatherRetry, walks, close, strip, looked, look],
+    [
+      list,
+      place,
+      zincUm,
+      weights,
+      weight,
+      made,
+      weatherRetry,
+      walks,
+      close,
+      faults,
+      noteKeys,
+      sagRodM,
+      walkFacts,
+      strip,
+      looked,
+      look,
+    ],
   );
 }

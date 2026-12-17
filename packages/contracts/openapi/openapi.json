@@ -47754,7 +47754,7 @@
                           },
                           "basis": {
                             "type": "string",
-                            "enum": [
+                            "x-extensible-enum": [
                               "per_job",
                               "per_kw",
                               "per_visit",
@@ -49378,7 +49378,7 @@
                           },
                           "basis": {
                             "type": "string",
-                            "enum": [
+                            "x-extensible-enum": [
                               "per_job",
                               "per_kw",
                               "per_visit",
@@ -245340,45 +245340,6 @@
                               "bolts": {
                                 "type": "object",
                                 "properties": {
-                                  "leg_plate": {
-                                    "type": "object",
-                                    "properties": {
-                                      "d": {
-                                        "type": "number"
-                                      },
-                                      "long": {
-                                        "type": "number",
-                                        "minimum": 10,
-                                        "maximum": 400
-                                      },
-                                      "n": {
-                                        "type": "integer",
-                                        "minimum": 1,
-                                        "maximum": 8
-                                      },
-                                      "finish": {
-                                        "type": "string",
-                                        "enum": [
-                                          "ss304",
-                                          "hdg88"
-                                        ]
-                                      },
-                                      "torqueNm": {
-                                        "type": "number",
-                                        "minimum": 1,
-                                        "maximum": 400,
-                                        "nullable": true
-                                      }
-                                    },
-                                    "required": [
-                                      "d",
-                                      "long",
-                                      "n",
-                                      "finish",
-                                      "torqueNm"
-                                    ],
-                                    "additionalProperties": true
-                                  },
                                   "leg_rafter": {
                                     "type": "object",
                                     "properties": {
@@ -245651,17 +245612,56 @@
                                       "torqueNm"
                                     ],
                                     "additionalProperties": true
+                                  },
+                                  "leg_plate": {
+                                    "type": "object",
+                                    "properties": {
+                                      "d": {
+                                        "type": "number"
+                                      },
+                                      "long": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
+                                      },
+                                      "n": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 8
+                                      },
+                                      "finish": {
+                                        "type": "string",
+                                        "enum": [
+                                          "ss304",
+                                          "hdg88"
+                                        ]
+                                      },
+                                      "torqueNm": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 400,
+                                        "nullable": true
+                                      }
+                                    },
+                                    "required": [
+                                      "d",
+                                      "long",
+                                      "n",
+                                      "finish",
+                                      "torqueNm"
+                                    ],
+                                    "additionalProperties": true
                                   }
                                 },
                                 "required": [
-                                  "leg_plate",
                                   "leg_rafter",
                                   "rafter_purlin",
                                   "brace",
                                   "clamp",
                                   "panel_bolt",
                                   "bar_join",
-                                  "anchor"
+                                  "anchor",
+                                  "leg_plate"
                                 ],
                                 "additionalProperties": true
                               },
@@ -247791,45 +247791,6 @@
                       "bolts": {
                         "type": "object",
                         "properties": {
-                          "leg_plate": {
-                            "type": "object",
-                            "properties": {
-                              "d": {
-                                "type": "number"
-                              },
-                              "long": {
-                                "type": "number",
-                                "minimum": 10,
-                                "maximum": 400
-                              },
-                              "n": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 8
-                              },
-                              "finish": {
-                                "type": "string",
-                                "enum": [
-                                  "ss304",
-                                  "hdg88"
-                                ]
-                              },
-                              "torqueNm": {
-                                "type": "number",
-                                "minimum": 1,
-                                "maximum": 400,
-                                "nullable": true
-                              }
-                            },
-                            "required": [
-                              "d",
-                              "long",
-                              "n",
-                              "finish",
-                              "torqueNm"
-                            ],
-                            "additionalProperties": true
-                          },
                           "leg_rafter": {
                             "type": "object",
                             "properties": {
@@ -248102,17 +248063,56 @@
                               "torqueNm"
                             ],
                             "additionalProperties": true
+                          },
+                          "leg_plate": {
+                            "type": "object",
+                            "properties": {
+                              "d": {
+                                "type": "number"
+                              },
+                              "long": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
+                              },
+                              "n": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 8
+                              },
+                              "finish": {
+                                "type": "string",
+                                "enum": [
+                                  "ss304",
+                                  "hdg88"
+                                ]
+                              },
+                              "torqueNm": {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 400,
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "d",
+                              "long",
+                              "n",
+                              "finish",
+                              "torqueNm"
+                            ],
+                            "additionalProperties": true
                           }
                         },
                         "required": [
-                          "leg_plate",
                           "leg_rafter",
                           "rafter_purlin",
                           "brace",
                           "clamp",
                           "panel_bolt",
                           "bar_join",
-                          "anchor"
+                          "anchor",
+                          "leg_plate"
                         ],
                         "additionalProperties": true
                       },
@@ -249836,45 +249836,6 @@
                         "bolts": {
                           "type": "object",
                           "properties": {
-                            "leg_plate": {
-                              "type": "object",
-                              "properties": {
-                                "d": {
-                                  "type": "number"
-                                },
-                                "long": {
-                                  "type": "number",
-                                  "minimum": 10,
-                                  "maximum": 400
-                                },
-                                "n": {
-                                  "type": "integer",
-                                  "minimum": 1,
-                                  "maximum": 8
-                                },
-                                "finish": {
-                                  "type": "string",
-                                  "enum": [
-                                    "ss304",
-                                    "hdg88"
-                                  ]
-                                },
-                                "torqueNm": {
-                                  "type": "number",
-                                  "minimum": 1,
-                                  "maximum": 400,
-                                  "nullable": true
-                                }
-                              },
-                              "required": [
-                                "d",
-                                "long",
-                                "n",
-                                "finish",
-                                "torqueNm"
-                              ],
-                              "additionalProperties": true
-                            },
                             "leg_rafter": {
                               "type": "object",
                               "properties": {
@@ -250147,17 +250108,56 @@
                                 "torqueNm"
                               ],
                               "additionalProperties": true
+                            },
+                            "leg_plate": {
+                              "type": "object",
+                              "properties": {
+                                "d": {
+                                  "type": "number"
+                                },
+                                "long": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
+                                },
+                                "n": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 8
+                                },
+                                "finish": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ss304",
+                                    "hdg88"
+                                  ]
+                                },
+                                "torqueNm": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 400,
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "d",
+                                "long",
+                                "n",
+                                "finish",
+                                "torqueNm"
+                              ],
+                              "additionalProperties": true
                             }
                           },
                           "required": [
-                            "leg_plate",
                             "leg_rafter",
                             "rafter_purlin",
                             "brace",
                             "clamp",
                             "panel_bolt",
                             "bar_join",
-                            "anchor"
+                            "anchor",
+                            "leg_plate"
                           ],
                           "additionalProperties": true
                         },
@@ -252343,45 +252343,6 @@
                       "bolts": {
                         "type": "object",
                         "properties": {
-                          "leg_plate": {
-                            "type": "object",
-                            "properties": {
-                              "d": {
-                                "type": "number"
-                              },
-                              "long": {
-                                "type": "number",
-                                "minimum": 10,
-                                "maximum": 400
-                              },
-                              "n": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 8
-                              },
-                              "finish": {
-                                "type": "string",
-                                "enum": [
-                                  "ss304",
-                                  "hdg88"
-                                ]
-                              },
-                              "torqueNm": {
-                                "type": "number",
-                                "minimum": 1,
-                                "maximum": 400,
-                                "nullable": true
-                              }
-                            },
-                            "required": [
-                              "d",
-                              "long",
-                              "n",
-                              "finish",
-                              "torqueNm"
-                            ],
-                            "additionalProperties": true
-                          },
                           "leg_rafter": {
                             "type": "object",
                             "properties": {
@@ -252654,17 +252615,56 @@
                               "torqueNm"
                             ],
                             "additionalProperties": true
+                          },
+                          "leg_plate": {
+                            "type": "object",
+                            "properties": {
+                              "d": {
+                                "type": "number"
+                              },
+                              "long": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
+                              },
+                              "n": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 8
+                              },
+                              "finish": {
+                                "type": "string",
+                                "enum": [
+                                  "ss304",
+                                  "hdg88"
+                                ]
+                              },
+                              "torqueNm": {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 400,
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "d",
+                              "long",
+                              "n",
+                              "finish",
+                              "torqueNm"
+                            ],
+                            "additionalProperties": true
                           }
                         },
                         "required": [
-                          "leg_plate",
                           "leg_rafter",
                           "rafter_purlin",
                           "brace",
                           "clamp",
                           "panel_bolt",
                           "bar_join",
-                          "anchor"
+                          "anchor",
+                          "leg_plate"
                         ],
                         "additionalProperties": true
                       },
@@ -254438,45 +254438,6 @@
                         "bolts": {
                           "type": "object",
                           "properties": {
-                            "leg_plate": {
-                              "type": "object",
-                              "properties": {
-                                "d": {
-                                  "type": "number"
-                                },
-                                "long": {
-                                  "type": "number",
-                                  "minimum": 10,
-                                  "maximum": 400
-                                },
-                                "n": {
-                                  "type": "integer",
-                                  "minimum": 1,
-                                  "maximum": 8
-                                },
-                                "finish": {
-                                  "type": "string",
-                                  "enum": [
-                                    "ss304",
-                                    "hdg88"
-                                  ]
-                                },
-                                "torqueNm": {
-                                  "type": "number",
-                                  "minimum": 1,
-                                  "maximum": 400,
-                                  "nullable": true
-                                }
-                              },
-                              "required": [
-                                "d",
-                                "long",
-                                "n",
-                                "finish",
-                                "torqueNm"
-                              ],
-                              "additionalProperties": true
-                            },
                             "leg_rafter": {
                               "type": "object",
                               "properties": {
@@ -254749,17 +254710,56 @@
                                 "torqueNm"
                               ],
                               "additionalProperties": true
+                            },
+                            "leg_plate": {
+                              "type": "object",
+                              "properties": {
+                                "d": {
+                                  "type": "number"
+                                },
+                                "long": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
+                                },
+                                "n": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 8
+                                },
+                                "finish": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ss304",
+                                    "hdg88"
+                                  ]
+                                },
+                                "torqueNm": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 400,
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "d",
+                                "long",
+                                "n",
+                                "finish",
+                                "torqueNm"
+                              ],
+                              "additionalProperties": true
                             }
                           },
                           "required": [
-                            "leg_plate",
                             "leg_rafter",
                             "rafter_purlin",
                             "brace",
                             "clamp",
                             "panel_bolt",
                             "bar_join",
-                            "anchor"
+                            "anchor",
+                            "leg_plate"
                           ],
                           "additionalProperties": true
                         },
@@ -263282,45 +263282,6 @@
                                   "bolts": {
                                     "type": "object",
                                     "properties": {
-                                      "leg_plate": {
-                                        "type": "object",
-                                        "properties": {
-                                          "d": {
-                                            "type": "number"
-                                          },
-                                          "long": {
-                                            "type": "number",
-                                            "minimum": 10,
-                                            "maximum": 400
-                                          },
-                                          "n": {
-                                            "type": "integer",
-                                            "minimum": 1,
-                                            "maximum": 8
-                                          },
-                                          "finish": {
-                                            "type": "string",
-                                            "enum": [
-                                              "ss304",
-                                              "hdg88"
-                                            ]
-                                          },
-                                          "torqueNm": {
-                                            "type": "number",
-                                            "minimum": 1,
-                                            "maximum": 400,
-                                            "nullable": true
-                                          }
-                                        },
-                                        "required": [
-                                          "d",
-                                          "long",
-                                          "n",
-                                          "finish",
-                                          "torqueNm"
-                                        ],
-                                        "additionalProperties": true
-                                      },
                                       "leg_rafter": {
                                         "type": "object",
                                         "properties": {
@@ -263593,17 +263554,56 @@
                                           "torqueNm"
                                         ],
                                         "additionalProperties": true
+                                      },
+                                      "leg_plate": {
+                                        "type": "object",
+                                        "properties": {
+                                          "d": {
+                                            "type": "number"
+                                          },
+                                          "long": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
+                                          },
+                                          "n": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 8
+                                          },
+                                          "finish": {
+                                            "type": "string",
+                                            "enum": [
+                                              "ss304",
+                                              "hdg88"
+                                            ]
+                                          },
+                                          "torqueNm": {
+                                            "type": "number",
+                                            "minimum": 1,
+                                            "maximum": 400,
+                                            "nullable": true
+                                          }
+                                        },
+                                        "required": [
+                                          "d",
+                                          "long",
+                                          "n",
+                                          "finish",
+                                          "torqueNm"
+                                        ],
+                                        "additionalProperties": true
                                       }
                                     },
                                     "required": [
-                                      "leg_plate",
                                       "leg_rafter",
                                       "rafter_purlin",
                                       "brace",
                                       "clamp",
                                       "panel_bolt",
                                       "bar_join",
-                                      "anchor"
+                                      "anchor",
+                                      "leg_plate"
                                     ],
                                     "additionalProperties": true
                                   },
@@ -263860,8 +263860,7 @@
                                     "type": "string"
                                   },
                                   "laid": {
-                                    "type": "string",
-                                    "pattern": "^[0-9a-z]{12}$"
+                                    "type": "string"
                                   },
                                   "hand": {
                                     "type": "object",
@@ -264212,14 +264211,14 @@
                                             "joint": {
                                               "type": "string",
                                               "enum": [
-                                                "leg_plate",
                                                 "leg_rafter",
                                                 "rafter_purlin",
                                                 "brace",
                                                 "clamp",
                                                 "panel_bolt",
                                                 "bar_join",
-                                                "anchor"
+                                                "anchor",
+                                                "leg_plate"
                                               ]
                                             },
                                             "bolt": {
@@ -264635,6 +264634,68 @@
                                       "value": {
                                         "type": "number",
                                         "minimum": 0,
+                                        "maximum": 1000
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      },
+                                      "tier": {
+                                        "type": "string",
+                                        "enum": [
+                                          "measured",
+                                          "derived",
+                                          "estimated",
+                                          "assumed"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "value",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "stubLongMm": {
+                                    "type": "object",
+                                    "properties": {
+                                      "value": {
+                                        "type": "number",
+                                        "minimum": 150,
+                                        "maximum": 1000
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      },
+                                      "tier": {
+                                        "type": "string",
+                                        "enum": [
+                                          "measured",
+                                          "derived",
+                                          "estimated",
+                                          "assumed"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "value",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "stubWideMm": {
+                                    "type": "object",
+                                    "properties": {
+                                      "value": {
+                                        "type": "number",
+                                        "minimum": 150,
                                         "maximum": 1000
                                       },
                                       "setBy": {
@@ -269943,45 +270004,6 @@
                                 "bolts": {
                                   "type": "object",
                                   "properties": {
-                                    "leg_plate": {
-                                      "type": "object",
-                                      "properties": {
-                                        "d": {
-                                          "type": "number"
-                                        },
-                                        "long": {
-                                          "type": "number",
-                                          "minimum": 10,
-                                          "maximum": 400
-                                        },
-                                        "n": {
-                                          "type": "integer",
-                                          "minimum": 1,
-                                          "maximum": 8
-                                        },
-                                        "finish": {
-                                          "type": "string",
-                                          "enum": [
-                                            "ss304",
-                                            "hdg88"
-                                          ]
-                                        },
-                                        "torqueNm": {
-                                          "type": "number",
-                                          "minimum": 1,
-                                          "maximum": 400,
-                                          "nullable": true
-                                        }
-                                      },
-                                      "required": [
-                                        "d",
-                                        "long",
-                                        "n",
-                                        "finish",
-                                        "torqueNm"
-                                      ],
-                                      "additionalProperties": true
-                                    },
                                     "leg_rafter": {
                                       "type": "object",
                                       "properties": {
@@ -270254,17 +270276,56 @@
                                         "torqueNm"
                                       ],
                                       "additionalProperties": true
+                                    },
+                                    "leg_plate": {
+                                      "type": "object",
+                                      "properties": {
+                                        "d": {
+                                          "type": "number"
+                                        },
+                                        "long": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
+                                        },
+                                        "n": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 8
+                                        },
+                                        "finish": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ss304",
+                                            "hdg88"
+                                          ]
+                                        },
+                                        "torqueNm": {
+                                          "type": "number",
+                                          "minimum": 1,
+                                          "maximum": 400,
+                                          "nullable": true
+                                        }
+                                      },
+                                      "required": [
+                                        "d",
+                                        "long",
+                                        "n",
+                                        "finish",
+                                        "torqueNm"
+                                      ],
+                                      "additionalProperties": true
                                     }
                                   },
                                   "required": [
-                                    "leg_plate",
                                     "leg_rafter",
                                     "rafter_purlin",
                                     "brace",
                                     "clamp",
                                     "panel_bolt",
                                     "bar_join",
-                                    "anchor"
+                                    "anchor",
+                                    "leg_plate"
                                   ],
                                   "additionalProperties": true
                                 },
@@ -270521,8 +270582,7 @@
                                   "type": "string"
                                 },
                                 "laid": {
-                                  "type": "string",
-                                  "pattern": "^[0-9a-z]{12}$"
+                                  "type": "string"
                                 },
                                 "hand": {
                                   "type": "object",
@@ -270873,14 +270933,14 @@
                                           "joint": {
                                             "type": "string",
                                             "enum": [
-                                              "leg_plate",
                                               "leg_rafter",
                                               "rafter_purlin",
                                               "brace",
                                               "clamp",
                                               "panel_bolt",
                                               "bar_join",
-                                              "anchor"
+                                              "anchor",
+                                              "leg_plate"
                                             ]
                                           },
                                           "bolt": {
@@ -271296,6 +271356,68 @@
                                     "value": {
                                       "type": "number",
                                       "minimum": 0,
+                                      "maximum": 1000
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "value",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "stubLongMm": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "type": "number",
+                                      "minimum": 150,
+                                      "maximum": 1000
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "value",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "stubWideMm": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "type": "number",
+                                      "minimum": 150,
                                       "maximum": 1000
                                     },
                                     "setBy": {

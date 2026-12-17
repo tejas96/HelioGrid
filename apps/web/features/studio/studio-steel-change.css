@@ -75,7 +75,7 @@
 }
 
 /* A laptop keeps the card about 510 px tall, so the building stays large over it: the lines under the
-   frames stand side by side, up to three in a row, and the pictures are as tall as the boards draw them. */
+   frames stand side by side, up to three in a row, and the pictures keep their height. */
 @media (width >= 968px) {
   .hg-steel-card[data-change="true"] .hg-steel-card-rows {
     display: grid;

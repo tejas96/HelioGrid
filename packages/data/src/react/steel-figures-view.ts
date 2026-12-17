@@ -10,10 +10,10 @@ export interface SteelTileFigures {
   readonly legs: number | null;
   readonly rails: number | null;
   /**
-   * Its own answer is not in yet: a figure shown is the one it showed before — for the same steel, or
-   * its own before its steel changed — and a quiet working mark sits on it; none shown, its place waits.
+   * `in`: its own answer is in. `coming`: it is not yet, so a figure shown is the one it showed before
+   * — for the same steel, or its own before its steel changed — and a quiet working mark sits on it;
+   * none shown, its place waits. `failed`: the maker could not make its steel, "Could not make this
+   * one", never a bone that waits.
    */
-  readonly coming: boolean;
-  /** The maker could not make its steel: "Could not make this one", never a bone that waits. */
-  readonly failed: boolean;
+  readonly made: 'in' | 'coming' | 'failed';
 }

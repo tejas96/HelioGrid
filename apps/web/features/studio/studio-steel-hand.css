@@ -200,6 +200,39 @@
   dominant-baseline: central;
 }
 
+/* The leg's own height sheet: the ends of its slider, a row of a name and a value, what lies under it. */
+.hg-steel-height-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.hg-steel-height-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--touch-min);
+  border-block-start: var(--hg-studio-line) solid var(--line-soft);
+  font-size: var(--fs-body-sm);
+}
+
+.hg-steel-height-row > span:nth-child(2) {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.hg-steel-height-row > b {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+}
+
+.hg-steel-height-under {
+  margin: 0;
+  color: var(--warning-text);
+  font-size: var(--fs-caption);
+}
+
 /* The slab with its bolt, true to size (`M13`): concrete in daylight's own colour in both modes, so the
    bolt and the sizes' words on it take the scene's dark ink, not the page's. */
 .hg-steel-slab {

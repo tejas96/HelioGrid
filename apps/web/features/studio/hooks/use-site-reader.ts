@@ -19,7 +19,9 @@ export type DecodedPiece = DrawnOnPiece & { readonly bitmap?: ImageBitmap };
  * of one design, so there only an ask of an older design is passed. The worker is kept — stopping it on each ask
  * made a fast run of nudges start worker after worker, and one that failed to load read as the
  * scan failing. A worker that breaks answers every ask out as failed — its lane's empty answer, where
- * the lane has no failed one of its own — and the next ask starts a new one. The site's height map goes to each worker once per site answer.
+ * the lane has no failed one of its own — and the next ask starts a new one; so does an answer or an ask
+ * that could not be read on its way, which has no number to be matched by. The site's height map goes
+ * to each worker once per site answer.
  */
 type Kind =
   | 'roofs'
@@ -34,13 +36,19 @@ type Kind =
   | 'why'
   | 'roof_suns'
   | 'check'
-  | 'steel';
+  | 'steel'
+  | 'walks';
 
 interface Ask {
   readonly id: number;
   readonly kind: Kind;
   readonly input: unknown;
 }
+
+/** What the worker tells: an ask's answer, or that it failed; or that an ask could not be read there. */
+type Told =
+  | { readonly id: number; readonly answer?: unknown; readonly failed?: true }
+  | { readonly lost: true };
 
 /** A site answer's height map: its areas and buildings, the heavy part of a read's ask. */
 interface SiteMap {
@@ -126,10 +134,13 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
     const started = new Worker(new URL('../site-reads.worker.ts', import.meta.url), {
       type: 'module',
     });
-    started.onmessage = (
-      message: MessageEvent<{ id: number; answer?: unknown; failed?: true }>,
-    ) => {
-      const { id, answer: value, failed } = message.data;
+    started.onmessage = (message: MessageEvent<Told>) => {
+      const told = message.data;
+      if ('lost' in told) {
+        stop();
+        return;
+      }
+      const { id, answer: value, failed } = told;
       answer(id, failed ? failedOf() : value);
       if (id !== working) return;
       working = null;
@@ -137,10 +148,11 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
       if (queued !== undefined) post(queued);
     };
     started.onerror = stop;
+    started.onmessageerror = stop;
     worker = started;
     return started;
   };
-  return <T>(kind: Kind, input: unknown): Promise<T> =>
+  const ask = <T>(kind: Kind, input: unknown): Promise<T> =>
     new Promise((resolve) => {
       asked += 1;
       const ask: Ask = { id: asked, kind, input };
@@ -157,6 +169,8 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
       behind = at < 0 ? [...kept, ask] : [...kept.slice(0, at), ask, ...kept.slice(at)];
       for (const { id } of passed) answer(id, empty());
     });
+  // Its worker started ahead of its first ask: loading the kernel takes a moment the ask never waits for.
+  return Object.assign(ask, { warm: () => void workerNow() });
 }
 
 /**
@@ -197,6 +211,9 @@ const steelLane = lane(
   { failed: () => STEEL_FAILED, ahead: inSight },
 );
 
+/** The walkways offered: heavy on a big site, so only the newest ask waits. */
+const walksLane = lane(NEWEST, () => null);
+
 /**
  * A piece the worker can read: a `data:` picture as sent, else the page decodes it — Google's
  * pictures and tiles, loaded with CORS so their pixels may be read — and hands its pixels over as
@@ -210,6 +227,9 @@ async function decodedOf(piece: DrawnOnPiece): Promise<DecodedPiece> {
     return piece;
   }
 }
+
+/** The steel's worker started before the Structure step asks it, on the step before (`DesignScreen`). */
+export const warmSteelReader = (): void => steelLane.warm();
 
 export const workerSiteReaders: SiteReaders = {
   roofs: (input) => roofLane('roofs', input),
@@ -228,6 +248,7 @@ export const workerSiteReaders: SiteReaders = {
     check: (input) => checkLane('check', input),
   },
   steel: (input) => steelLane('steel', input),
+  walks: (input) => walksLane('walks', input),
   // A small device works Sunlight on the roofs alone (S2.6).
   device: deviceHintsNow(),
 };

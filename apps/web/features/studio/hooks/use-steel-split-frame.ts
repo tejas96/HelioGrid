@@ -3,11 +3,13 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import { useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
 
-/** The camera's frame for a slab joint's split ask. */
+/**
+ * A frame the Structure step asks for itself: its ask, the ground it frames, and the height the camera
+ * looks at.
+ */
 export interface SteelSplitFrame {
   readonly ask: object;
   readonly box: GroundBox;
-  /** The roof's floor, where the joint is drawn. */
   readonly upM: number;
 }
 

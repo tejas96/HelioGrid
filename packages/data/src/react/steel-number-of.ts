@@ -17,7 +17,7 @@ import type { SteelLengthView, SteelNumberView } from './steel-sizes-view';
  * written down: a hand that put its lines decides the spacing leg by leg.
  */
 
-/** A row number's slider, in metres: the usual stretch, shorter than what may be typed. */
+/** A row number's slider, in metres: the usual stretch, inside what a reader takes. */
 const SLIDE: Readonly<Record<SteelRowNumber, SteelRange>> = {
   span: { min: 1, max: 3 },
   end: { min: 0, max: 1 },
@@ -67,9 +67,9 @@ export function steelNumberOf(
 }
 
 /**
- * A length as a sheet holds it: the slider runs the usual stretch, widened to hold the length now,
- * inside what a reader takes; the box takes all a reader takes, so a length past the slider's end is
- * typed, never refused.
+ * A length as a sheet holds it: one range for the slider, the box and the range said while typing — the
+ * usual stretch, widened to hold the length now, inside what a reader takes. Nothing typed goes past the
+ * slider's ends.
  */
 export function steelLengthIn(
   metres: number,
@@ -82,7 +82,6 @@ export function steelLengthIn(
     hand,
     min: Math.max(reader.min, Math.min(usual.min, metres)),
     max: Math.min(reader.max, Math.max(usual.max, metres)),
-    typed: reader,
   };
 }
 

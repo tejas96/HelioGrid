@@ -16,7 +16,9 @@ export function sizeSayOf(
 ) {
   const length = (metres: number) => format.steelLength(metres, units);
   const kg = (value: number) => format.withUnit(value, 'kg');
-  return (said: SteelSizeSaid, count: number): string => {
+  // Each size is written once for each count: every stop of the view lays the same sizes again.
+  const written = new WeakMap<SteelSizeSaid, Map<number, string>>();
+  const write = (said: SteelSizeSaid, count: number): string => {
     switch (said.kind) {
       case 'row':
         return words.row(said.legs, said.apartM > 0 ? length(said.apartM) : null, phone);
@@ -39,6 +41,15 @@ export function sizeSayOf(
       case 'clamp':
         return words.clamp(said.bolt);
     }
+  };
+  return (said: SteelSizeSaid, count: number): string => {
+    const by = written.get(said) ?? new Map<number, string>();
+    written.set(said, by);
+    const known = by.get(count);
+    if (known !== undefined) return known;
+    const text = write(said, count);
+    by.set(count, text);
+    return text;
   };
 }
 

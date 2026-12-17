@@ -27,7 +27,7 @@ export function namedOf(words: Words) {
     name,
     typeIt: words.typeIt(name),
     slideIt: words.slideIt(name),
-    done: words.steel.marks.done,
+    marks: words.steel.marks,
   });
 }
 
@@ -105,7 +105,7 @@ export function Beams({ ask, moves, words, units }: AskFacts) {
         max={8}
         step={0.05}
         unit="m"
-        length={{ units, marks: words.steel.marks }}
+        length={units}
         digits={2}
         mark={ask.starts.beamsM}
         onSet={moves.beams}

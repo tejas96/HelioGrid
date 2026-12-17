@@ -1,4 +1,4 @@
-import type { MeasurementSystem } from '@heliogrid/domain';
+import { KMH_PER_MS, type MeasurementSystem } from '@heliogrid/domain';
 import type { StudioWeatherWords } from '@heliogrid/i18n';
 import type { MarketFormat } from '@heliogrid/ui';
 
@@ -17,8 +17,15 @@ export interface Say {
 export const length = ({ format, units }: Say, metres: number): string =>
   format.steelLength(metres, units);
 
-/** A speed already in whole km/h. */
-export const speed = ({ format }: Say, value: number): string => format.withUnit(value, 'km/h');
+/** A speed already in whole km/h: the one way every screen says a wind. */
+export const speed = ({ format }: Pick<Say, 'format'>, value: number): string =>
+  format.withUnit(value, 'km/h');
+
+/**
+ * A wind a company frame holds in metres a second, in the whole km/h its field and its line show. A
+ * screen calls no domain function, so this rounds as the domain's `kmhOf` does, by its `KMH_PER_MS`.
+ */
+export const kmhShown = (ms: number): number => Math.round(ms * KMH_PER_MS);
 export const km = ({ format }: Say, value: number): string => format.withUnit(value, 'km');
 export const mm = ({ format }: Say, value: number): string => format.withUnit(value, 'mm');
 export const celsius = ({ format }: Say, value: number): string => format.withUnit(value, '°C');
@@ -27,8 +34,8 @@ export const percent = ({ format }: Say, value: number): string => format.withUn
 /** One speed of the code, or the two the source joins: "140 or 158 km/h". */
 export function bandWind(say: Say, speeds: readonly number[]): string {
   const [low, high] = [speeds[0] ?? 0, speeds.at(-1) ?? 0];
-  if (low === high) return say.format.withUnit(low, 'km/h');
-  return say.words.storm.either(say.format.number(low), say.format.withUnit(high, 'km/h'));
+  if (low === high) return speed(say, low);
+  return say.words.storm.either(say.format.number(low), speed(say, high));
 }
 
 /** The wind's slowest to fastest hours from a side, or the one speed where both round alike: never "19 to 19 km/h". */

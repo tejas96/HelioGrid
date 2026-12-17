@@ -12,7 +12,9 @@ import { STEEL_BAR_KINDS, type SteelBarKind } from './steel-parts';
  * C leg's lips where a brace meets its open side; `hanger` a hanger bolt, `line_anchor` a cable frame's
  * anchor, `no_rib` a rail-less clamp point with no rib in its range (a mark, never a part), `gutter` and
  * `downpipe` a pergola's rain, and `edge_flashing` an in-roof kit's strip along its block's edge — those
- * three as long as `long`, counted in metres.
+ * three as long as `long`, counted in metres. A `screw` is a self-drilling screw into a sheet's crest;
+ * `purlin_screw`, `j_hook` and `coach_screw` fix a rail's foot into a purlin or the wood below
+ * (`STEEL_FIXINGS`).
  */
 export const STEEL_SPOT_KINDS = [
   'plate',
@@ -41,6 +43,9 @@ export const STEEL_SPOT_KINDS = [
   'gutter',
   'downpipe',
   'edge_flashing',
+  'purlin_screw',
+  'j_hook',
+  'coach_screw',
 ] as const;
 export type SteelSpotKind = (typeof STEEL_SPOT_KINDS)[number];
 

@@ -7,8 +7,8 @@ import type { Ref } from 'react';
 import { countOf } from './StudioSteelParts';
 
 /**
- * The step's own lines: what to do — for the plates, as each kind of fixing holds them — the days the
- * blocks cure, each torque, the coat the blocks cut.
+ * The step's own lines: what to do — legs on base plates with their weld, as each kind of fixing holds
+ * them — the days the blocks cure, each torque, the coat the blocks cut.
  */
 function useBuildLines(build: SteelBuildView, words: StudioCanvasWords): string[] {
   const format = useFormat();
@@ -16,8 +16,9 @@ function useBuildLines(build: SteelBuildView, words: StudioCanvasWords): string[
   const lines: string[] = [];
   if (build.step === 'blocks') {
     if (build.cureDays !== null) lines.push(own.cure(build.cureDays));
-  } else if (build.step === 'plates') {
-    for (const one of build.fixings) lines.push(own.plates(one.cast, one.plates));
+  } else if (build.step === 'legs' && build.fixings.length > 0) {
+    if (build.weld !== null) lines.push(own.welded(build.weld));
+    for (const one of build.fixings) lines.push(own.legs(one.cast, one.plates));
   } else {
     lines.push(own.does(build.step));
   }

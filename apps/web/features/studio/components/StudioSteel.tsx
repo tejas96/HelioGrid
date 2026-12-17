@@ -3,7 +3,7 @@ import type { SteelDrawn, SteelPartsDrawn } from '@heliogrid/data/react';
 import { STEEL_DRAW } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { type RootState, useFrame, useThree } from '@react-three/fiber';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type BufferGeometry,
   type Group,
@@ -12,7 +12,7 @@ import {
   MeshStandardMaterial,
   type PerspectiveCamera,
 } from 'three';
-import { type RowLooks, rowLooksOf, sameLooks, steelEyeOf } from './steel-detail';
+import { framePaceOf, type RowLooks, rowLooksOf, sameLooks, steelEyeOf } from './steel-detail';
 import { FAMILIES, fill, roomsOf, type SteelMeshes, shapesOf } from './steel-fill';
 import { rowMiddlesOf } from './steel-meshes';
 import { castDepthOf } from './sun-shadow-filter';
@@ -137,6 +137,8 @@ export const StudioSteel = memo(function StudioSteel({
     of: null,
   });
   const group = useRef<Group>(null);
+  // How fast the moving view keeps its frames: too slow, and the true shapes give way first.
+  const [pace] = useState(framePaceOf);
   const risen = useRef<{ key: string | null; from: number }>({ key: null, from: 0 });
   const invalidate = useThree((state) => state.invalidate);
   const height = useThree((state) => state.size.height);
@@ -168,7 +170,7 @@ export const StudioSteel = memo(function StudioSteel({
       return;
     }
     const eye = steelEyeOf(state.camera as PerspectiveCamera, state.size.height);
-    const looks = rowLooksOf(middles, shapes.rowCost, eye, share);
+    const looks = rowLooksOf(middles, shapes.rowCost, eye, share, pace.slow);
     if (shown.current.of !== made || !sameLooks(shown.current.looks, looks)) {
       fill(made, families, looks, meshes.current);
       state.invalidate();
@@ -192,6 +194,7 @@ export const StudioSteel = memo(function StudioSteel({
   };
   useFrame((state) => {
     const now = state.clock.elapsedTime * MS_A_SECOND;
+    pace.tick(now);
     chooseLooks(state, now);
     riseOnce(state, now);
   });

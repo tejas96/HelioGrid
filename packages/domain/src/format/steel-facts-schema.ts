@@ -1,13 +1,14 @@
 import { z } from 'zod';
+import { packLabel } from '../market/stored-values';
 import {
   BOLT_FINISHES,
   isBoltSize,
   STEEL_COATS,
   STEEL_FACT_GROUPS,
-  STEEL_JOINTS,
+  STEEL_FIXINGS,
+  STEEL_KEPT_JOINTS,
   STEEL_MATS,
   type SteelFactGroup,
-  type SteelJoint,
 } from './steel-facts';
 import { STEEL_FACTS_DEFAULT as D } from './steel-facts-values';
 import {
@@ -47,7 +48,7 @@ import {
   STEEL_ZINC_UM,
   type SteelRange,
 } from './steel-ranges';
-import { walkwayBuildSchema } from './walkway-build-schema';
+import { walkwayBuildOf, walkwayRuleSchema } from './walkway-build-schema';
 
 /**
  * `pack.formats.steel` as a row stores it (`T-M05-005`). Each field a row may leave out reads the
@@ -123,25 +124,9 @@ const bolt = z.object({
   finish: z.enum(BOLT_FINISHES),
 });
 
-/** A bolt for each joint: every joint names one. */
-const boltsByJoint = z.object(
-  Object.fromEntries(STEEL_JOINTS.map((joint) => [joint, bolt])) as Record<SteelJoint, typeof bolt>,
-);
-
-const walkwayRule = z.object({
-  railFromM: metres.nullable(),
-  railNearEdgeM: metres.nullable(),
-  topRailM: z.object({ least: metres, most: metres.nullable() }),
-  topRailHigh: z.object({ fallOverM: metres, leastM: metres }).nullable(),
-  topRailKg: z.number().positive().max(1_000).nullable(),
-  gapMostM: z.union([metres, z.literal('halfway')]).nullable(),
-  toeLeastM: metres.nullable(),
-  toeClearMostM: metres.nullable(),
-  ladderGuardFromM: metres.nullable(),
-  edgeFallToGroundM: metres.nullable(),
-  wayIn: z.object({ widthM: metres, rails: z.boolean(), source }).nullable(),
-  source,
-});
+/** One item for each key: every key names one (a bolt for each joint, a size for each fixing). */
+const eachOf = <Key extends string, Item extends z.ZodTypeAny>(keys: readonly Key[], item: Item) =>
+  z.object(Object.fromEntries(keys.map((key) => [key, item])) as Record<Key, Item>);
 
 const rule = within(STEEL_RULE);
 const rules = z.object({
@@ -213,7 +198,7 @@ export const STEEL_FACTS_SCHEMA = z
     ),
     foot: orStart(foot, D.foot),
     slots: orStart(z.object({ legMm: slot, cleatMm: slot }), D.slots),
-    bolts: orStart(boltsByJoint, D.bolts),
+    bolts: orStart(eachOf(STEEL_KEPT_JOINTS, bolt), D.bolts),
     torque: orStart(
       z.object({
         source,
@@ -245,6 +230,7 @@ export const STEEL_FACTS_SCHEMA = z
       D.heatGap,
     ),
     sheetRail: orStart(z.object({ shortMm: mm, sheetLeastMm: mm, screws: count }), D.sheetRail),
+    fixings: orStart(eachOf(STEEL_FIXINGS, z.object({ dMm: mm, longMm: mm })), D.fixings),
     sheetPurlinsM: orStart(within(STEEL_SPAN_M), D.sheetPurlinsM),
     fallIn: orStart(whole(STEEL_FALL_IN), D.fallIn),
     clearM: orStart(z.object({ person: metres }), D.clearM),
@@ -254,12 +240,21 @@ export const STEEL_FACTS_SCHEMA = z
         widthM: within(STEEL_WALK_WIDTH_M),
         busyWidthM: within(STEEL_WALK_WIDTH_M),
         busy: z.object({ days: within(STEEL_USE_DAYS), hours: within(STEEL_USE_HOURS) }),
-        rule: walkwayRule.nullable(),
-        build: orStart(walkwayBuildSchema, D.walkway.build),
+        rule: walkwayRuleSchema.nullable(),
+        build: orStart(walkwayBuildOf(D.walkway.build), D.walkway.build),
       }),
       D.walkway,
     ),
     soilKgM2Per10Cm: orStart(z.number().min(0).max(2_000), D.soilKgM2Per10Cm),
+    land: orStart(
+      z
+        .object({
+          code: source,
+          classes: z.array(z.object({ short: z.string().min(1).max(40), label: packLabel })).max(8),
+        })
+        .nullable(),
+      D.land,
+    ),
     rules: orStart(rules, D.rules),
     tieFromWindMs: orStart(within(STEEL_LIMIT_WIND_MS), D.tieFromWindMs),
     edgeStrip: orStart(

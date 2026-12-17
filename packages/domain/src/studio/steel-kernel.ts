@@ -38,13 +38,13 @@ export {
 export { type SteelTapped, steelTapped } from './steel-kernel-taps';
 export {
   barKg,
-  CLEAT_M,
-  JOIN_PLATE_M,
   type SteelList,
   type SteelListSection,
   spotKg,
   steelListOf,
 } from './steel-list';
+export { castAnchorsOf } from './steel-list-feet';
+export { type SteelFixingLine, type SteelFixings, steelFixingName } from './steel-list-fixings';
 export { tableRailsOf, tablesKgOf } from './steel-list-table';
 export * from './steel-maker';
 export { type SteelOverEnd, steelLowestEndsOf, steelMadeOf } from './steel-maker-all';
@@ -66,6 +66,7 @@ export {
   type SteelSideAsk,
   type SteelSite,
 } from './steel-maker-input';
+export { CLEAT_M, JOIN_PLATE_M } from './steel-maker-joins';
 export { SPAN_SLACK_M, stationsOf } from './steel-maker-lines';
 export { steelPiecesOf } from './steel-maker-pieces';
 export { steelSiteOf } from './steel-maker-site';

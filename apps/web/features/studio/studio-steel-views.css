@@ -58,9 +58,12 @@
   color: var(--text-secondary);
 }
 
+/* Parts' disclaimer at the sheet's foot, under its scrolling list, on a phone and a laptop (`P01`). */
 .hg-steel-disclaimer {
+  flex: none;
   margin: 0;
-  padding-block-start: var(--sp-1);
+  padding: var(--sp-3) var(--sp-3) 0;
+  color: var(--text-secondary);
 }
 
 /* A view's foot: one pill — what it shows, its acts, and × Back — full width on a phone. */

@@ -78,7 +78,7 @@ export function useSteelAround(input: {
     formats,
     scene,
     facts,
-    weather: site.read,
+    weather: site,
     answer: own.answer,
     notes: own.notes,
     walks: own.walks,

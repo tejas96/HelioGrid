@@ -12,6 +12,8 @@ import type {
   RoofDataRead,
   RoofWay,
   SiteLineUp,
+  WalkAsk,
+  WalkOffers,
 } from '@heliogrid/domain';
 import {
   type BuildingScanFit,
@@ -42,6 +44,7 @@ import {
   siteGridsOf,
   steelAnswerOf,
   streetSunlightOf,
+  walkOffersOf,
   yearSunSamples,
 } from '@heliogrid/domain/studio-kernel';
 import { createContext } from 'react';
@@ -168,8 +171,15 @@ export const STEEL_FAILED: SteelFailed = { failed: true };
 export type SiteSteelReader = (input: SteelAsk) => Promise<SteelAnswer | SteelFailed | null>;
 
 /**
+ * The walkways worth offering on the design's roofs (`T-M05-005`), with what each brings in reach,
+ * off the page's thread: on a site of thousands of panels their lanes and reach take long. `null` where
+ * a newer ask passed it by, or its maths failed: nothing is offered then.
+ */
+export type SiteWalksReader = (input: WalkAsk) => Promise<WalkOffers | null>;
+
+/**
  * The site's readers: each drawn roof on the height map, the roofs' sunlight, the scan's fits,
- * the studio's own line-up, the scan's mesh, the panel maths and the steel.
+ * the studio's own line-up, the scan's mesh, the panel maths, the steel and its walkways.
  */
 export interface SiteReaders {
   readonly roofs: SiteRoofReader;
@@ -180,6 +190,7 @@ export interface SiteReaders {
   readonly street: SiteStreetReader;
   readonly panels: SitePanelsReader;
   readonly steel: SiteSteelReader;
+  readonly walks: SiteWalksReader;
   /** The device the readers run on: a small one works Sunlight on the roofs alone (S2.6). */
   readonly device: DeviceHints;
 }
@@ -246,6 +257,14 @@ export const readSiteInPlace: SiteReaders = {
       // The screen says the steel could not be made; the error's words and stack stay for whoever reads.
       console.error('The steel could not be made', error);
       return STEEL_FAILED;
+    }
+  },
+  walks: async (input) => {
+    try {
+      return walkOffersOf(input);
+    } catch (error) {
+      console.error('The walkways could not be offered', error);
+      return null;
     }
   },
   device: { cores: null, memoryGb: null },

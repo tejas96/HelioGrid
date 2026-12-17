@@ -19,12 +19,12 @@ import {
   steelStepAfter,
 } from '@heliogrid/domain';
 import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
-import { useEffect, useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
 import { type DesignChange, panelsCommitOf } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import type { HeatC } from './steel-acts-of';
-import { openAmongOf } from './steel-card-keys';
+import { openAmongOf, STANDING } from './steel-card-keys';
 import { changeOf, spanNowOf } from './steel-change-of';
 import type { SteelDrawn } from './steel-drawn';
 import { steelOfferMoves } from './steel-offer-moves';
@@ -125,7 +125,7 @@ function placeOpened(dispatch: (event: SteelStepEvent) => void, place: SteelPlac
 
 /** The design's own steel as the maker made it; `undefined` while the card stands or it is not in. */
 function ownAnswerOf(steels: StepSteels, cardShown: boolean) {
-  const got = cardShown ? undefined : steels.answers.get('steel');
+  const got = cardShown ? undefined : steels.answers.get(STANDING);
   return got === undefined || got === 'failed' ? null : got;
 }
 
@@ -140,7 +140,7 @@ const chosenOf = (document: StudioDocument | null, steel: StudioSteel | null) =>
 /** The Structure step: its view, what the 3D draws, and its acts. The yes is one Undo step. */
 export function useSteelStep(input: SteelInput): {
   readonly screen: Omit<SteelScreen, SteelAround>;
-  readonly drawn: Omit<SteelDrawn, 'weather' | 'lit'>;
+  readonly drawn: Omit<SteelDrawn, 'weather' | 'lit' | 'marked'>;
   /**
    * The design's own steel as the maker answered it, its notes, each walkway's count and the kilos
    * raised walkways put on their legs' feet: what the step's lists read.
@@ -156,8 +156,7 @@ export function useSteelStep(input: SteelInput): {
   const stormSaid = stormSaidOf(input.storm);
   const { source, makers } = useCardSource({ ...input, here, editable, spanM: state.spanM });
   const kits = source.makers;
-  const { picks, ownPicks } = state;
-  const offered = useSteelCard({ ...source, cardShown, picks, ownPicks });
+  const offered = useSteelCard({ ...source, cardShown, picks: state.picks });
   const owns = useCardOwns({
     ...{ document, offered, picks: offered.picks, scene: input.scene, facts: input.facts },
     ...{ rule: formats.steel.edgeStrip, windKmh: input.windKmh },
@@ -171,7 +170,7 @@ export function useSteelStep(input: SteelInput): {
   useEffect(() => {
     if (here && input.view === 'top') input.see('3d');
   }, [here]);
-  // An Undo or a Redo lets go of a picked part: the part its place names may be gone or another one.
+  // An Undo or a Redo ends legs being placed or a leg taken out; a picked part and its sheets stay.
   useDesignWalked(input.latest, document, () => dispatch({ type: 'walked' }));
 
   const { declined } = state;
@@ -179,8 +178,11 @@ export function useSteelStep(input: SteelInput): {
   const { own } = steels;
   const shown = { document, steels, said, cardShown, firstIn: now.cardIn };
   const starts = useMemo(() => steelAskStartsOf(formats.steel, null), [formats.steel]);
+  // The lightest the card showed: it keeps its tag while the weights it is chosen among are made again.
+  const [lightestWas, setLightestWas] = useState<string | null>(null);
   const offeredCard = useSameData(
     cardOf(shown, {
+      lightestWas,
       lines: offered.lines,
       ...owns,
       open: state.line,
@@ -197,6 +199,8 @@ export function useSteelStep(input: SteelInput): {
       making,
     }),
   );
+  const lightest = offeredCard?.lightest ?? null;
+  useEffect(() => setLightestWas(lightest), [lightest]);
   const turned = useSteelTurn({
     ...{ ground: input.ground, document, card: offeredCard },
     commit: panelsCommitOf(input, 'panels'),
@@ -205,7 +209,11 @@ export function useSteelStep(input: SteelInput): {
   const bar = useSameData(here ? barOf(shown) : null);
   const foot = here ? state.foot : null;
   const notes = useSameData(notesShownOf(foot, steels));
-  const more = useSameData(foot?.kind === 'more' ? { notes: own?.notes.length ?? 0 } : null);
+  const more = useSameData(
+    foot?.kind === 'more'
+      ? { notes: own?.notes.length ?? 0, coming: steels.coming.has(STANDING) }
+      : null,
+  );
   const hasPanels = (rows?.length ?? 0) > 0;
   const commit = panelsCommitOf(input, 'steel');
   const latest = () => input.latest.current?.present ?? null;
@@ -256,7 +264,7 @@ export function useSteelStep(input: SteelInput): {
       commit,
       source: () => source,
       hasSteel: () => steelChosen(latest()),
-      asNow: () => card?.change?.asNow === true,
+      asNow: () => card?.change?.lead === 'now',
       cardAlone: () => cardShown && state.foot === null,
       // The first walkway offer stands by itself at the foot: the way back is its *Not now*.
       offerAlone: () =>

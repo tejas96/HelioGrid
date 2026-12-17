@@ -19,6 +19,8 @@ export interface ScreenBox {
 /** A mark's height, and the gap it keeps round it. */
 export const MARK_H = 24;
 const GAP = 4;
+/** The room between two marks, and round a button: one that would stand nearer is hidden. */
+const MARK_GAP = 12;
 /** The grid that holds each laid box and each button, so a box is tested only against its neighbours. */
 const CELL = 48;
 /** Cells are numbered from this far out, so a box off the screen's top-left still has one. */
@@ -94,6 +96,8 @@ export interface MarkAsk {
   readonly side?: 1 | -1;
   /** `false`: never on its own line. */
   readonly on?: boolean;
+  /** The farthest it stands out from its size, px: a row's one mark stays at its row, or is hidden. */
+  readonly reach?: number;
   /** Its measured size; without one, it is estimated from its text. */
   readonly w?: number;
   readonly h?: number;
@@ -183,7 +187,7 @@ function spotsOf(mark: MarkAsk, tw: number): [number, number, ScreenPoint][] {
     [1, 0],
     [-1, 0],
   ] as const;
-  for (const d of OUT_STEPS) {
+  for (const d of OUT_STEPS.filter((step) => step <= (mark.reach ?? Number.POSITIVE_INFINITY))) {
     for (const [qx, qy] of ways)
       spots.push([mid.x + qx * (d + Math.abs(qx) * (tw / 2 - HALF_IN)), mid.y + qy * d, mid]);
   }
@@ -213,10 +217,13 @@ const clearOfEnds = (box: ScreenBox, { ends }: Laying) =>
 const alone = (box: ScreenBox, me: string, { lines }: Laying) =>
   lines.every((line) => line.id === me || line.b === undefined || !cutsBox(box, line.a, line.b));
 
-/** Whether a box is free for a mark: on the screen, clear of what is laid; tidy, off every line and line end. */
+/**
+ * Whether a box is free for a mark: on the screen, clear of what is laid by `MARK_GAP`, so no two marks
+ * touch on a phone or a laptop; tidy, off every line and line end.
+ */
 const fits = (box: ScreenBox, mark: MarkAsk, laying: Laying, tidy: boolean) =>
   onScreen(box, laying) &&
-  !laying.room.meets(box, GAP) &&
+  !laying.room.meets(box, MARK_GAP) &&
   (!tidy || (clearOfEnds(box, laying) && alone(box, mark.id, laying)));
 
 /** The first place a mark fits: tidy first, then anywhere free where it must show or matters most. */
@@ -306,14 +313,4 @@ export function marksGrouped(
     const count = one.always === true ? 1 : Math.max(list.length, total.get(key(one)) ?? 1);
     return count > 1 ? { ...one, count } : one;
   });
-}
-
-/** Every pair of placed marks that touch: must be none. */
-export function marksOverlapping(placed: readonly MarkPlaced[]): number {
-  let n = 0;
-  for (let i = 0; i < placed.length; i++) {
-    for (let j = i + 1; j < placed.length; j++)
-      if (boxesMeet((placed[i] as MarkPlaced).box, (placed[j] as MarkPlaced).box, 0)) n++;
-  }
-  return n;
 }

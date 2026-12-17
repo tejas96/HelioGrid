@@ -8,19 +8,27 @@ function Tool({
   glyph,
   label,
   pressed,
+  open,
   disabled = false,
   onPress,
 }: {
   glyph: ShellGlyphName;
   label: string;
+  /** A tool that is a switch (Measure): whether it runs. */
   pressed?: boolean;
+  /** A tool that opens a sheet (All steel): whether that sheet stands open. */
+  open?: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
       className="hg-steel-tool"
-      accessibilityState={pressed === undefined ? { disabled } : { disabled, selected: pressed }}
+      accessibilityState={{
+        disabled,
+        ...(pressed === undefined ? {} : { selected: pressed }),
+        ...(open === undefined ? {} : { expanded: open }),
+      }}
       disabled={disabled}
       onPress={onPress}
     >
@@ -49,6 +57,7 @@ export function StudioSteelTools({
   onAddLeg,
   steelRows = 0,
   onAllSteel,
+  allSteelOpen = false,
   phone,
 }: {
   parts: FocusParts;
@@ -65,6 +74,8 @@ export function StudioSteelTools({
   /** Rows with steel: *All steel* (`E11`) stands while there is one. */
   steelRows?: number;
   onAllSteel?: () => void;
+  /** All steel's sheet stands open: its tool looks on. */
+  allSteelOpen?: boolean;
   /** A phone-width screen: the tools stand under More. */
   phone: boolean;
 }) {
@@ -78,7 +89,12 @@ export function StudioSteelTools({
   return (
     <div className="hg-studio-glass hg-steel-tools" role="toolbar" aria-label={words.steel.tools}>
       {all === null ? null : (
-        <Tool glyph="layers" label={words.steel.rows.list.title} onPress={all} />
+        <Tool
+          glyph="layers"
+          label={words.steel.rows.list.title}
+          open={allSteelOpen}
+          onPress={all}
+        />
       )}
       {addLeg && onAddLeg !== null ? (
         <Tool glyph="post-plus" label={words.steel.hand.place.addLegShort} onPress={onAddLeg} />

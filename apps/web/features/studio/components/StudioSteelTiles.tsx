@@ -50,7 +50,8 @@ function frameShown(tile: SteelTile, { words, line }: TileFacts): TileShown {
 }
 
 /**
- * The ready frames side by side (`A1`), then the company's own frames that suit the line, each *Saved*:
+ * On the card that changes the steel, *As now* and *Fewer legs* first (`M18`); then the ready frames
+ * side by side (`A1`), then the company's own frames that suit the line, each *Saved*:
  * on a phone they slide sideways, the picked one whole in view. The lightest says so on one line once
  * every weight is in.
  */

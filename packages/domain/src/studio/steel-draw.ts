@@ -4,7 +4,8 @@
  * view of one house, the card's included — and not at all below that; the choice is made by table,
  * four times a second. A plain box thinner than 2 px on the screen is drawn 2 px wide, so a low frame
  * seen with its whole house stays in sight. The triangles stop at a hard cap, the nearest tables
- * first. Its share of the frame budget is `STEEL_DRAW_COST` (`object-draw-plan.ts`).
+ * first, and the true shapes' part of it halves on a device too slow to keep the view moving. Its share
+ * of the frame budget is `STEEL_DRAW_COST` (`object-draw-plan.ts`).
  */
 export const STEEL_DRAW = {
   /** The bar the rule measures, in metres. */
@@ -19,6 +20,14 @@ export const STEEL_DRAW = {
    * first; layers drawn at once share it.
    */
   trueTriangles: 90_000,
+  /**
+   * A view moving at fewer frames a second than `slowFps` gives the true shapes half the cap
+   * (`slowTrueShare`): they go first, the plain boxes and every number on the screen stay. The whole
+   * cap comes back once the frames run at `fastAgainFps`, so the two never swap at every frame.
+   */
+  slowFps: 20,
+  fastAgainFps: 30,
+  slowTrueShare: 0.5,
   /** How often a second the looks are chosen again. */
   looksPerSecond: 4,
   /** The offer rises from this far under its place, in this long, once; with less motion it fades in. */

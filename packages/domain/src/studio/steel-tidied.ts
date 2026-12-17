@@ -1,6 +1,6 @@
 import type { StudioDocument } from './document';
 import { tidying } from './panels-ride';
-import { STEEL_ROWS_READ_MAX, type SteelPergola, type SteelWalk, type StudioSteel } from './steel';
+import { STEEL_ROWS_MAX, type SteelPergola, type SteelWalk, type StudioSteel } from './steel';
 
 type Tidying = Pick<ReturnType<typeof tidying>, 'only'>;
 
@@ -27,12 +27,14 @@ function walkKept(
 /**
  * The design without what its steel keeps for a row, a roof or a frame that is gone (`T-M05-005`): a
  * save never refuses one, a reader draws none, and the next change drops it here. A row's steel goes
- * with its frame, and with its panel row unless a hand changed it: that one stays, kept and not
- * drawn, until the Structure step names it ("Row 4 is gone with its panels") and drops it. Rows kept
- * so never take the steel past the most rows a reader takes: past it, the later of them go. A floor
- * and a walkway go with their roof; a pergola keeps the rows that stand, and goes with the last of
- * them. A walkway forgets a join to one that is gone, and a lifeline or a wire that is gone. The frames stay:
- * they are the person's choice. The very same design when there is nothing to drop.
+ * with its frame. With its panel row gone it stays, kept and not drawn, until the Structure step names
+ * it ("A row is gone with its panels") and its answer drops it (`steelAwaySeen`) — a row nobody
+ * changed by hand only while steel still stands on some row: with none left, the steel starts again.
+ * Rows kept so leave room for steel on every panel row under the most rows a change may hold: past
+ * it, the later of them go, the rows a hand changed kept first. A floor and a walkway go with their
+ * roof; a pergola keeps the rows that stand, and goes with the last of them. A walkway forgets a join
+ * to one that is gone, and a lifeline or a wire that is gone. The frames stay: they are the person's
+ * choice. The very same design when there is nothing to drop.
  */
 export function steelTidied(document: StudioDocument): StudioDocument {
   const { steel } = document;
@@ -50,14 +52,15 @@ export function steelTidied(document: StudioDocument): StudioDocument {
     rows: only(pergola.rows, (row) => rows.has(row)),
   });
   const framed = only(steel.rows, (row) => frames.has(row.frame));
-  const standing = framed.filter((row) => rows.has(row.row)).length;
-  let room = STEEL_ROWS_READ_MAX - standing;
-  const steelRows = only(framed, (row) => {
-    if (rows.has(row.row)) return true;
-    if (row.hand === undefined || room <= 0) return false;
-    room -= 1;
-    return true;
-  });
+  const gone = framed.filter((row) => !rows.has(row.row));
+  const stands = gone.length < framed.length;
+  const keptGone = new Set(
+    [
+      ...gone.filter((row) => row.hand !== undefined),
+      ...(stands ? gone.filter((row) => row.hand === undefined) : []),
+    ].slice(0, Math.max(0, STEEL_ROWS_MAX - rows.size)),
+  );
+  const steelRows = only(framed, (row) => rows.has(row.row) || keptGone.has(row));
   const kept: StudioSteel = {
     ...steel,
     rows: steelRows,

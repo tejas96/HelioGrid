@@ -46,6 +46,9 @@ export interface SteelFloor {
   readonly cobaMm?: SetNumber;
   readonly tileMm?: SetNumber;
   readonly soilMm?: SetNumber;
+  /** The sides of the column stubs a cap is cast on; absent: the start (`steelAskStartsOf`). */
+  readonly stubLongMm?: SetNumber;
+  readonly stubWideMm?: SetNumber;
   /** 1 in N; absent: level. */
   readonly fallIn?: SetNumber;
   /** No drain marked: the person turns an arrow, a compass way clockwise from north. */

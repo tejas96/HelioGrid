@@ -11,7 +11,10 @@ import { Button, SegmentedControl, ShellGlyph, Switch, useFormat } from '@heliog
 import type { Ref } from 'react';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { StormSaid } from './StudioSteelCardChange';
+import type { Marks } from './StudioSteelLengthBox';
+import { OwnFoot } from './StudioSteelSheetFeetOwn';
 import { SheetChoice, type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';
+import { speed } from './weather-units';
 
 /** The slab's picture: its room, its margins (the plate and its bolts' heads above), in its own units. */
 const VIEW = { w: 320, h: 104, over: 20, foot: 8, edge: 4 } as const;
@@ -25,7 +28,7 @@ const SLAB_STEP_MM = 5;
 /** A size line: where it stands in from its side, its end ticks, and its words beside it. */
 const DIM = { in: 24, tick: 4, words: 6, past: 34 } as const;
 
-/** A size line with its two ticks, as the boards draw one. */
+/** A size line with its two ticks. */
 const dimPath = (x: number, from: number, to: number) =>
   `M${x - DIM.tick} ${from}H${x + DIM.tick}M${x} ${from}V${to}M${x - DIM.tick} ${to}H${x + DIM.tick}`;
 
@@ -138,7 +141,7 @@ function Slab({
   slab: NonNullable<SteelFeetView['slab']>;
   studio: SheetStudio;
   words: StudioCanvasWords['steel']['rows']['feet'];
-  ask: Pick<StudioCanvasWords, 'typeIt' | 'slideIt'> & { readonly done: TranslatedText };
+  ask: Pick<StudioCanvasWords, 'typeIt' | 'slideIt'> & { readonly marks: Marks };
 }) {
   const format = useFormat();
   const { moves } = studio.steel.hand;
@@ -171,7 +174,7 @@ function Slab({
         disabled={!editable}
         typeIt={ask.typeIt(words.thickness)}
         slideIt={ask.slideIt(words.thickness)}
-        done={ask.done}
+        marks={ask.marks}
         onSet={(value) => moves.slab(value)}
       />
       {slab.mm === null ? (
@@ -233,8 +236,9 @@ export function StudioSteelSheetFeet({
   const said = useCountSaid(feet, kind, own, studio.units);
   // The card's own line for it: "Cyclones passed near here: feet start tied to the slab".
   const why = feet.tied;
-  const wind = why?.kind === 'wind' ? format.withUnit(why.kmh, 'km/h') : '';
-  const tied = why === null ? null : words.steel.noteLine({ kind: 'cyclones', why }, wind);
+  const wind = why?.kind === 'wind' ? speed({ format }, why.kmh) : '';
+  const tied =
+    why === null ? null : words.steel.noteLine({ kind: 'cyclones', why }, { figure: wind });
   const onSlab = feet.choices.length > 0;
   const title = own.title;
   return (
@@ -249,6 +253,7 @@ export function StudioSteelSheetFeet({
       {onSlab ? (
         <SegmentedControl
           ariaLabel={title}
+          fill
           value={kind ?? ''}
           options={feet.choices.map((one) => ({ value: one, label: own.kind[one] }))}
           onChange={(value) => {
@@ -257,7 +262,7 @@ export function StudioSteelSheetFeet({
           }}
         />
       ) : (
-        <p className="hg-steel-hand-line">{own.other}</p>
+        <OwnFoot feet={feet} studio={studio} words={words} />
       )}
       {tied === null || kind === 'bolt' ? null : <p className="hg-steel-hand-line">{tied}</p>}
       {/* A plain start for want of a storm fact says which, as the card does: not read, with
@@ -280,7 +285,7 @@ export function StudioSteelSheetFeet({
           slab={feet.slab}
           studio={studio}
           words={own}
-          ask={{ ...words, done: words.steel.marks.done }}
+          ask={{ ...words, marks: words.steel.marks }}
         />
       )}
     </StudioSteelSheetFrame>

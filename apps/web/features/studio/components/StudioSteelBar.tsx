@@ -4,10 +4,12 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
 import { type ReactNode, useRef } from 'react';
 import { useFlashOn } from '../hooks/use-flash-on';
+import { footUndoOf, StudioFootUndo } from './StudioFootUndo';
 import { SteelSectionGlyph } from './StudioSteelArt';
 import { MORE_OPENER, type MoreStudio, StudioSteelMorePop, useMorePop } from './StudioSteelMore';
 import { StudioSteelPart } from './StudioSteelPart';
-import { Working } from './StudioSteelTile';
+import { WaitingCount, Working } from './StudioSteelTile';
+import { stockLength } from './steel-bar-length';
 import { holdsWord } from './steel-holds-word';
 
 interface BarFacts {
@@ -20,7 +22,7 @@ interface BarFacts {
 }
 
 const PLACE_GLYPH: Readonly<Record<SteelPlace, ShellGlyphName>> = {
-  sizes: 'ruler',
+  sizes: 'sizes',
   parts: 'list-bullet',
   plan: 'dots-square',
   weather: 'wind',
@@ -31,6 +33,7 @@ function Place({
   glyph,
   label,
   count = 0,
+  coming = false,
   said,
   on,
   open,
@@ -41,6 +44,8 @@ function Place({
   glyph: ShellGlyphName;
   label: string;
   count?: number;
+  /** The steel the count is of is made again: the ring beside the count. */
+  coming?: boolean;
   /** What the count says to a screen reader. */
   said?: string;
   /** A place that is a switch (*Sizes*): whether it is on; absent for a place that opens. */
@@ -66,11 +71,7 @@ function Place({
     >
       <span className="hg-steel-place-glyph">
         <ShellGlyph name={glyph} size="md" tone="current" />
-        {count > 0 ? (
-          <span className="hg-steel-count" aria-hidden="true">
-            {count}
-          </span>
-        ) : null}
+        {count > 0 ? <WaitingCount count={count} coming={coming} /> : null}
       </span>
       <span>{label}</span>
     </Pressable>
@@ -130,7 +131,7 @@ function SteelSaid({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
           : figure(
               bar.bars === null
                 ? null
-                : words.steel.bars(bar.bars, format.steelLength(bar.barM, studio.units)),
+                : words.steel.bars(bar.bars, stockLength(format, bar.barM, studio.units)),
             )}
       </span>
     </>
@@ -178,6 +179,7 @@ function SteelBar({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
             glyph="dots"
             label={words.steel.place.more}
             count={editable ? bar.notes : 0}
+            coming={bar.coming}
             said={words.steel.notesWaiting(bar.notes)}
             className={MORE_OPENER}
             {...(phone ? {} : { open: moreOpen })}
@@ -246,6 +248,8 @@ export function StudioSteelBar(facts: BarFacts) {
       />
     );
   }
+  // On a phone Undo stands first: one Undo brings back the steel *No steel* took off.
+  const undo = footUndoOf(studio, words.undo, facts.phone && editable);
   return (
     <SaidLine
       glyph={<ShellGlyph name="canopy" size="md" tone="accent" />}
@@ -253,6 +257,7 @@ export function StudioSteelBar(facts: BarFacts) {
       acts={
         editable ? (
           <>
+            {undo === null ? null : <StudioFootUndo undo={undo} />}
             <Button variant="ghost" size="md" onClick={onLeave}>
               {words.steel.without}
             </Button>

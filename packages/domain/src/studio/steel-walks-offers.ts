@@ -38,6 +38,7 @@ import {
   lengthOf,
   nearestOn,
   WALK_MEETS_M,
+  type WalkLookSite,
   type WalkRoof,
   type WalkSite,
   type WalkUp,
@@ -244,7 +245,7 @@ function wayInPicks(roofAsk: RoofAsk, picked: readonly WalkOffer[]): WalkOffer[]
 }
 
 /** How the walkways of a site are offered: by its first roof with rows, and whether any row is tall. */
-export function walkOffersLookOf(site: Pick<WalkSite, 'roofs' | 'rows'>): WalkOffersLook {
+export function walkOffersLookOf(site: WalkLookSite): WalkOffersLook {
   const lead = site.roofs.find((roof) => site.rows.some((row) => row.on === roof.id));
   return lead === undefined
     ? 'floor'

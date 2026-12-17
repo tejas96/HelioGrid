@@ -32,8 +32,9 @@
   display: flex;
 }
 
-/* More while its pop-up stands over it (`M21`). */
-.hg-steel-place[aria-expanded="true"] {
+/* A place is on while its view stands: More while its pop-up stands over it (`M21`), Sizes while its
+   marks stand (`M03`). One look, the left bar's tools' too (`studio-steel-bar.css`). */
+.hg-steel-place:is([aria-expanded="true"], [aria-pressed="true"]) {
   background: var(--accent-subtle);
   color: var(--accent-text);
 }
@@ -125,6 +126,30 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--fw-semibold);
   line-height: 1;
+}
+
+/* The notes' title and, while their steel is made again, the quiet ring beside it; with no note in yet a
+   grey line holds the title's place. */
+.hg-panels-names.hg-steel-notes-head {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hg-steel-notes-head > .hg-panel-bone {
+  inline-size: calc(var(--sp-24) / 1.5);
+}
+
+/* The orange number of what waits, while the steel it counts is made again: the ring beside it inside. */
+.hg-steel-count:has(> .hg-steel-spin) {
+  grid-auto-flow: column;
+  gap: var(--sp-0-5);
+}
+
+/* The ring takes the number's own colour, so it reads on the orange. */
+.hg-steel-count > .hg-steel-spin {
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+  border-block-start-color: currentColor;
 }
 
 /* The notes stand at most half the view tall, their list scrolling under the title and over *Done*: the
@@ -229,7 +254,7 @@
     overflow-y: auto;
   }
 
-  /* The step's acts at a phone's foot stand a whole finger tall, as the boards draw them: the bar's
+  /* The step's acts at a phone's foot stand a whole finger tall: the bar's
      *Done*, a picked part's, the card's yes, each sheet's *Undo* and *Done*, a view's *× Back* and its
      own acts, the rail line's *Add a rail*, a walkway's bars (`studio-canvas.css`, `P04`, `P07`, `K06`,
      `K07`). */
@@ -258,7 +283,7 @@
   }
 
   /* The card's × is a whole finger too (`A1`), and so are a view's ‹ › (`P04`) and the round Undo and ×
-     of legs being placed, whose pill then stands as tall as the board draws it (`M16`, `M25`). */
+     of legs being placed, whose pill then stands a whole finger tall (`M16`, `M25`). */
   .hg-studio
     :is(.hg-steel-card > .hg-panels-page > .hg-panels-head, .hg-steel-pill, .hg-steel-said-acts)
     .hg-icon-button {

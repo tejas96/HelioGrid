@@ -74,14 +74,14 @@
   outline: var(--sp-0-5) solid var(--accent);
 }
 
-/* Undo with nothing to take back keeps its place, dim: Undo is always at the foot. */
+/* On a phone, Undo keeps its place at the foot, dim when there is nothing to take back. */
 .hg-steel-place:disabled {
   color: var(--text-tertiary);
   cursor: default;
 }
 
 @media (hover: hover) {
-  .hg-steel-place:not(:disabled, [aria-expanded="true"]):hover {
+  .hg-steel-place:not(:disabled, [aria-expanded="true"], [aria-pressed="true"]):hover {
     background: var(--fill);
     color: var(--text-primary);
   }
@@ -127,6 +127,11 @@
   flex: none;
   align-items: center;
   gap: var(--sp-2);
+}
+
+/* A phone's Undo leads the acts, at the line's start; the worded acts keep the end. */
+.hg-steel-said-acts > .hg-foot-undo {
+  margin-inline-end: auto;
 }
 
 /* Making the steel: one quiet ring; with less motion it stands still. */
@@ -180,13 +185,14 @@
   color: var(--text-tertiary);
 }
 
-.hg-steel-tool[aria-pressed="true"] {
+/* A tool is on while it runs (Measure) or its sheet stands open (All steel), as a place of the bar is. */
+.hg-steel-tool:is([aria-pressed="true"], [aria-expanded="true"]) {
   background: var(--accent-subtle);
   color: var(--accent-text);
 }
 
 @media (hover: hover) {
-  .hg-steel-tool:not([aria-disabled="true"]):hover {
+  .hg-steel-tool:not([aria-disabled="true"], [aria-pressed="true"], [aria-expanded="true"]):hover {
     background: var(--fill);
   }
 }

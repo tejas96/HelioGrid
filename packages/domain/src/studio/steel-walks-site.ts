@@ -1,4 +1,4 @@
-import { boxShared, type GroundPoint, keptBox, ringBox } from './ground';
+import { boxShared, type GroundPoint, ringBox } from './ground';
 import type { RoofMaterial, RoofShape } from './roof-material';
 import { distanceToSegment, pointInside, segmentsCross } from './roof-shape';
 
@@ -70,6 +70,12 @@ export interface WalkGuard {
   readonly kind: 'rail' | 'lifeline';
   readonly from: GroundPoint;
   readonly to: GroundPoint;
+}
+
+/** What says how a site's walkways are offered: its roofs, and the roof and height of each row. */
+export interface WalkLookSite {
+  readonly roofs: readonly WalkRoof[];
+  readonly rows: readonly Pick<WalkRow, 'on' | 'tall'>[];
 }
 
 export interface WalkSite {
@@ -168,7 +174,7 @@ export function nearOf<Item extends { readonly ring: readonly GroundPoint[] }>(
   reachM: number,
 ): Item[] {
   const box = ringBox(points, reachM);
-  return items.filter((item) => boxShared(box, keptBox(item.ring)) !== null);
+  return items.filter((item) => boxShared(box, ringBox(item.ring)) !== null);
 }
 
 /** How near two stretches that do not cross pass each other. */

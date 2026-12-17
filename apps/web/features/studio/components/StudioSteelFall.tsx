@@ -12,7 +12,7 @@ import { type ScenePoint, sceneAt } from './scene-point';
  * slider moves, its roof's arrows turn with it.
  */
 
-/** An arrow's head this long and this far off its line, and its stroke this wide. */
+/** An arrow this long, its head this long and this far off its line, and its stroke this wide. */
 const ARROW_M = STEEL_FALL_ARROW_M;
 const HEAD_M = 0.55;
 const HEAD_DEG = 30;

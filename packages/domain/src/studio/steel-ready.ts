@@ -1,11 +1,11 @@
-import type {
-  SteelBoltStart,
-  SteelHeightBand,
-  SteelJoint,
-  SteelMarketFacts,
-  SteelSectionFact,
+import {
+  STEEL_KEPT_JOINTS,
+  type SteelBoltStart,
+  type SteelHeightBand,
+  type SteelKeptJoint,
+  type SteelMarketFacts,
+  type SteelSectionFact,
 } from '../format/steel-facts';
-import { STEEL_JOINTS } from '../format/steel-facts';
 import type { PanelHold } from './panels';
 import type { ValueSource } from './roof-parts';
 import type {
@@ -142,7 +142,7 @@ function partsOf(ready: BandFrame, facts: SteelMarketFacts, band: SteelHeightBan
 /** A bolt as the frame copies it: its torque from the market's table; an anchor's is its maker's. */
 export function steelBoltOf(
   facts: SteelMarketFacts,
-  joint: SteelJoint,
+  joint: SteelKeptJoint,
   start: SteelBoltStart,
 ): SteelBolt {
   const row = facts.torque.rows.find((each) => each.d === start.d && each.finish === start.finish);
@@ -150,29 +150,42 @@ export function steelBoltOf(
   return { ...start, torqueNm };
 }
 
-/** The foot of a hold: a block, a plate bolted to the slab (larger when tall), or a mat under weight. */
+/**
+ * The foot of a hold: a block, a plate bolted to the slab (larger when tall), or a mat under weight. On
+ * a roof garden every foot is a raised block standing on the slab, its top `raisedAboveSoilMm` over the
+ * soil with the plate on it in the dry, its J-bolts cast in it: nothing goes through the garden's
+ * waterproofing. Its height here is the block's start; the maker raises it by the soil's depth.
+ */
 export function steelFootOf(
   facts: SteelMarketFacts,
   hold: PanelHold,
   band: SteelHeightBand,
+  garden = false,
 ): SteelFoot {
   const { block, bolt } = facts.foot;
   const plate = hold === 'walk_under' ? bolt.tallPlateMm : bolt.plateMm;
   const plateMm = [plate[0], plate[1], band.plateMm] as const;
-  if (hold === 'blocks') {
-    return { kind: 'block', sizeMm: block.sizeMm, anchorMm: facts.bolts.anchor.long, plateMm };
+  const anchorMm = facts.bolts.anchor.long;
+  if (garden) {
+    const aboveSoilMm = facts.foot.raisedAboveSoilMm;
+    return { kind: 'raised', sizeMm: block.sizeMm, anchorMm, plateMm, aboveSoilMm };
   }
+  if (hold === 'blocks') return { kind: 'block', sizeMm: block.sizeMm, anchorMm, plateMm };
   if (hold === 'weights') return { kind: 'mat', sizeMm: plate, anchorMm: 0, plateMm };
   return { kind: 'bolt', sizeMm: plate, anchorMm: bolt.anchor.long, plateMm };
 }
 
-/** A frame of a ready kind for rows of one hold and one band; `null` where the pack lacks a size. */
+/**
+ * A frame of a ready kind for rows of one hold and one band; `null` where the pack lacks a size.
+ * `garden`: its rows stand on a roof garden, on raised blocks (`steelFootOf`).
+ */
 export function readyFrameOf(
   ready: BandFrame,
   facts: SteelMarketFacts,
   hold: PanelHold,
   band: number,
   id: SteelFrame['id'],
+  garden = false,
 ): SteelFrame | null {
   const heights = facts.bands[band];
   if (heights === undefined) return null;
@@ -180,13 +193,14 @@ export function readyFrameOf(
   const parts = partsOf(ready, facts, heights, lowM);
   if (parts === null) return null;
   const metres = (value: number) => ({ metres: value, ...SYSTEM });
-  const anchor = hold === 'blocks' ? facts.bolts.anchor : facts.foot.bolt.anchor;
+  // J-bolts cast in a block, or anchors set in the slab under a bolted plate.
+  const anchor = hold === 'blocks' || garden ? facts.bolts.anchor : facts.foot.bolt.anchor;
   const bolts = Object.fromEntries(
-    STEEL_JOINTS.map((joint) => [
+    STEEL_KEPT_JOINTS.map((joint) => [
       joint,
       steelBoltOf(facts, joint, joint === 'anchor' ? anchor : facts.bolts[joint]),
     ]),
-  ) as Record<SteelJoint, SteelBolt>;
+  ) as Record<SteelKeptJoint, SteelBolt>;
   const aluminium = parts.rail?.mat === 'aluminium';
   return {
     id,
@@ -202,7 +216,7 @@ export function readyFrameOf(
     purlins: 2,
     clampShare: { share: facts.clamp.share, ...SYSTEM },
     shield: facts.shield,
-    foot: steelFootOf(facts, hold, heights),
+    foot: steelFootOf(facts, hold, heights, garden),
     ballast: null,
     rail: null,
     slots: facts.slots,

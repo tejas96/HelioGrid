@@ -48,7 +48,7 @@ interface RodWord {
 }
 
 /**
- * The words on the picked rod, as the board names a place: dark pills in the page's own layer. Each
+ * The words on the picked rod: dark pills in the page's own layer. Each
  * drawn frame lays them by the studio's one placing rule (`steelPlanLaid`), as the sizes on the steel
  * are: inside the screen, clear of the bars and the tools over the map and of each other, so a phone
  * never cuts one at its edge.
@@ -117,7 +117,7 @@ const wireAt = (strip: readonly Point[]): Point => {
 /** A rod where a drag would put it: its foot and strip moved together, the strip's ground end too. */
 function movedOf(rod: SteelRodDrawn, part: PartPullHeld | null): SteelRodDrawn {
   if (part === null || part.facts.kind !== 'rod' || part.way === null || !rod.picked) return rod;
-  const [we, wn] = part.facts.ways[part.way] ?? [0, 0, 0];
+  const [we, wn] = part.facts.ways[part.way]?.way ?? [0, 0, 0];
   const by = (p: Point): Point => [p[0] + we * part.by, p[1] + wn * part.by, p[2]];
   return { ...rod, foot: by(rod.foot), strip: rod.strip.map((p, i) => (i === 0 ? by(p) : p)) };
 }

@@ -66,6 +66,8 @@ const PRIO: Readonly<Record<SteelSizeKind, number>> = {
   name: 6,
 };
 const LOOK_PRIO = 1;
+/** A row's one mark from far stands this near its row, px, or is hidden: it never reads as another row's. */
+const ROW_REACH_PX = 30;
 
 interface Seen {
   readonly mark: SteelSizeMark;
@@ -86,7 +88,30 @@ function seenOf(marks: readonly SteelSizeMark[], screenOf: SizeScreenOf, screen:
   });
 }
 
-/** How wide each table stands on the screen: its widest bay, else its longest leg. */
+/** The widest gap from a point to the nearest other point of its list; 0 with fewer than two. */
+function widestGap(points: readonly ScreenPoint[]): number {
+  let widest = 0;
+  for (const p of points) {
+    let nearest = Number.POSITIVE_INFINITY;
+    for (const q of points)
+      if (q !== p) nearest = Math.min(nearest, Math.hypot(q.x - p.x, q.y - p.y));
+    if (Number.isFinite(nearest)) widest = Math.max(widest, nearest);
+  }
+  return widest;
+}
+
+/** How far apart each table has its feet on the screen, as its weights stand: a table on its roof's width. */
+function feetApartOf(seen: readonly Seen[]): Map<number, number> {
+  const feet = new Map<number, ScreenPoint[]>();
+  for (const { mark, a } of seen)
+    if (mark.kind === 'weight') feet.set(mark.table, [...(feet.get(mark.table) ?? []), a]);
+  return new Map([...feet].map(([table, points]) => [table, widestGap(points)]));
+}
+
+/**
+ * How wide each table stands on the screen: its widest bay, else its longest leg; a table lying on its
+ * roof with neither, how far apart its feet stand.
+ */
 function widthsOf(seen: readonly Seen[]): ReadonlyMap<number, number> {
   const bays = new Map<number, number>();
   const legs = new Map<number, number>();
@@ -94,7 +119,7 @@ function widthsOf(seen: readonly Seen[]): ReadonlyMap<number, number> {
     const into = one.mark.kind === 'span' ? bays : one.mark.kind === 'leg' ? legs : null;
     into?.set(one.mark.table, Math.max(into.get(one.mark.table) ?? 0, lengthPx(one)));
   }
-  return new Map([...legs, ...bays]);
+  return new Map([...feetApartOf(seen), ...legs, ...bays]);
 }
 
 /** The leg whose joint names its parts: long on the screen, and the nearest to its middle. */
@@ -138,6 +163,29 @@ const prioOf = (mark: SteelSizeMark, picked: boolean): number => {
 };
 
 /**
+ * Each row's first mark, by its own order, stands before any row's second: so every row seen has a
+ * mark, its one from far or its first size near, before one row fills the screen with all of its own.
+ */
+function rowsFirst(asks: readonly MarkAsk[], tableOf: (id: string) => number | undefined) {
+  const first = new Map<number, MarkAsk>();
+  for (const ask of asks) {
+    const table = tableOf(ask.id);
+    const was = table === undefined ? undefined : first.get(table);
+    if (table === undefined || ask.prio <= LOOK_PRIO) continue;
+    const before =
+      was === undefined ||
+      ask.prio < was.prio ||
+      (ask.prio === was.prio && (ask.near ?? 0) < (was.near ?? 0));
+    if (before) first.set(table, ask);
+  }
+  const leads = new Set(first.values());
+  // Between the marks a person must look at and every other size, in each row's own order.
+  return asks.map((ask) =>
+    leads.has(ask) ? { ...ask, prio: LOOK_PRIO + ask.prio / (PRIO.name + 1) } : ask,
+  );
+}
+
+/**
  * The sizes laid on the screen. `say` writes a size, joined over `count` equal ones; `widthOf` measures
  * a mark's text as the page draws it.
  */
@@ -159,6 +207,7 @@ export function steelSizesLaid(
       ...(b === null ? {} : { b }),
       prio: prioOf(mark, picked.has(mark.id)),
       near: a.far,
+      ...(mark.kind === 'row' && { reach: ROW_REACH_PX }),
       ...(picked.has(mark.id) && { always: true, on: false }),
       ...(mark.group !== undefined && { group: mark.group }),
     }),
@@ -178,7 +227,8 @@ export function steelSizesLaid(
         }),
       ),
   );
-  const joined = marksGrouped(asks, all).map((ask) => {
+  const grouped = rowsFirst(marksGrouped(asks, all), (id) => byId.get(id)?.mark.table);
+  const joined = grouped.map((ask) => {
     const mark = byId.get(ask.id)?.mark;
     const text = mark === undefined ? ask.text : say(mark.said, ask.count ?? 1);
     return {

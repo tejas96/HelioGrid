@@ -68,7 +68,7 @@ function BoltOpen({
         disabled={!editable}
         typeIt={words.typeIt(own.count)}
         slideIt={words.slideIt(own.count)}
-        done={words.steel.marks.done}
+        marks={words.steel.marks}
         onSet={(n) => {
           if (n !== bolt.n) set({ n });
         }}

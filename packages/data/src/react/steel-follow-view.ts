@@ -1,4 +1,12 @@
-import type { EngineerList, SteelAwayNumbers, SteelFrameId, SteelWalk } from '@heliogrid/domain';
+import type {
+  EngineerList,
+  SteelAwayNumbers,
+  SteelFault,
+  SteelFrameId,
+  SteelUse,
+  SteelWalk,
+  WalkwayRule,
+} from '@heliogrid/domain';
 import type { WalkCounted } from './steel-walks-view';
 import type { PlaceFact } from './weather-view';
 
@@ -45,13 +53,37 @@ export interface EngineerPlace {
   readonly quake: PlaceFact<{ readonly zones: readonly string[]; readonly code: string }>;
   /** What a person said of a factory within 1 km; `null`: not said. */
   readonly factory: boolean | null;
+  /**
+   * The land round the house as the market's code sorts it, and a hill, each `null` while not said;
+   * `null` where the market's pack names no classes.
+   */
+  readonly land: {
+    readonly code: string;
+    readonly terrain: string | null;
+    readonly hill: boolean | null;
+  } | null;
+  /** Storm country: cyclones passed near, or the code's wind is past the pack's tied-feet wind (SELCO's line). */
+  readonly storms: boolean;
 }
 
 /** Where a line of the engineer's list flies to (`E25`): a frame's rows, a walkway, or the roofs. */
 export type EngineerLookAt =
   | { readonly kind: 'frame'; readonly id: SteelFrameId }
   | { readonly kind: 'walk'; readonly number: number }
+  /** Panel rows by id: a mark of the checker's row. */
+  | { readonly kind: 'rows'; readonly rows: readonly string[] }
   | { readonly kind: 'roofs' };
+
+/**
+ * A mark of the checker as the list names it (`E25`): the fault, its row's number and its leg's along
+ * the row (each from 1; `null` where it names no leg), and the panel rows a tap flies to.
+ */
+export interface EngineerFault {
+  readonly fault: SteelFault;
+  readonly row: number;
+  readonly leg: number | null;
+  readonly rows: readonly string[];
+}
 
 /** The place a line flew to, each tap its own ask: its rows, its walkway, or every roof (both `null`). */
 export interface EngineerLooked {
@@ -62,6 +94,15 @@ export interface EngineerLooked {
 
 export interface EngineerScreen {
   readonly list: EngineerList;
+  /** Each note of the list by its own key, in the list's order. */
+  readonly noteKeys: readonly string[];
+  /**
+   * The checker's marks, row by row, drawn orange on the steel while the list is open; a row's low
+   * edge is named on its note instead (`low_edge`).
+   */
+  readonly faults: readonly EngineerFault[];
+  /** A bay past this takes a sag rod (the pack's rule), m. */
+  readonly sagRodM: number;
   readonly place: EngineerPlace;
   /** The zinc on the frames, µm; `null` where none is named. */
   readonly zincUm: number | null;
@@ -80,8 +121,20 @@ export interface EngineerScreen {
   /** Each walkway's count by its number: its kilos, the legs that carry it and the kilos on each. */
   readonly walks: readonly WalkCounted[];
   /**
-   * The weather route could not be reached: its facts read as coming, never as not known, and this asks
-   * again. `null` while it answers or is asking.
+   * What the list gives each walkway beside its count (plan §7.6): the market's rule and the loads it
+   * names (`null`: no rule in the pack), the grating's depth, what a lifeline anchor holds, and how often
+   * people come (`null`: not said).
+   */
+  readonly walkFacts: {
+    readonly rule: Pick<WalkwayRule, 'topRailKg' | 'loads' | 'source'> | null;
+    readonly gratingMm: number;
+    readonly anchor: { readonly kn: number; readonly source: string };
+    readonly use: SteelUse | null;
+  };
+  /**
+   * The weather route could not be reached — the first ask, or an ask again: the facts read before
+   * stay, the rest read as coming, never as not known, and this asks again. `null` while it answers or
+   * is asking.
    */
   readonly weatherRetry: (() => void) | null;
   /** The market code's edge strip: the panels in it, of all; `null` where the code names none. */

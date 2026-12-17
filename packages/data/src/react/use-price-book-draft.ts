@@ -1,19 +1,18 @@
 'use client';
 import type {
-  PriceBookActiveWire,
   PriceBookPublish,
   PriceBookRateWire,
   PriceBookVersionHeadWire,
 } from '@heliogrid/contracts';
 import {
   type OfferedRateBasis,
-  PRICE_BOOK_RATE_BASES_OFFERED,
   type PriceBookRateBasis,
   percentWireOf,
+  RATE_BASIS_START,
 } from '@heliogrid/domain';
 import { useRef, useState } from 'react';
 import type { Action } from './action';
-import { usePublishPriceBookVersion } from './use-price-book';
+import { type PriceBookActive, usePublishPriceBookVersion } from './use-price-book';
 
 /** One rate being written: its name as the company writes it, how it is charged, and its amount. */
 export interface DraftRate {
@@ -51,7 +50,7 @@ export interface PriceBookDraft {
   /** Everything else is ready and only *What changed* is empty — the editor says so. */
   readonly noteMissing: boolean;
   readonly publishing: Action<PriceBookPublish, PriceBookVersionHeadWire>;
-  start(active: PriceBookActiveWire): void;
+  start(active: PriceBookActive): void;
   close(): void;
   setMargin(margin: string): void;
   setNote(note: string): void;
@@ -84,6 +83,8 @@ export function usePriceBookDraft(): PriceBookDraft {
   const [margin, setMargin] = useState('');
   const [note, setNote] = useState('');
   const [rows, setRows] = useState<readonly DraftRate[]>([]);
+  /* The rates this build cannot read, sent back as they were read. */
+  const [unread, setUnread] = useState<readonly PriceBookRateWire[]>([]);
   const [edited, setEdited] = useState<{ rate: DraftRate; added: boolean } | null>(null);
   const next = useRef(0);
   const keyOf = () => {
@@ -123,6 +124,7 @@ export function usePriceBookDraft(): PriceBookDraft {
           was: rate.amount,
         })),
       );
+      setUnread(active.unread);
       setOpen(true);
     },
     close: () => setOpen(false),
@@ -138,7 +140,7 @@ export function usePriceBookDraft(): PriceBookDraft {
         rate: {
           key: keyOf(),
           name: '',
-          basis: PRICE_BOOK_RATE_BASES_OFFERED[0],
+          basis: RATE_BASIS_START,
           amount: '',
           was: null,
         },
@@ -166,7 +168,7 @@ export function usePriceBookDraft(): PriceBookDraft {
       const body: PriceBookPublish = {
         note: note.trim(),
         defaultMarginPct: percentWireOf(margin),
-        rates: rows.map(wireRateOf),
+        rates: [...rows.map(wireRateOf), ...unread],
       };
       /* The number the server gave the version this publish put in force. */
       const answer = await publishing.run(body);

@@ -1,18 +1,22 @@
 import {
   type GroundPoint,
+  type LaneRoom,
   pointInside,
   type RoofScene,
   type SteelMarketFacts,
   type SteelUse,
+  type SteelWalk,
   type StudioDocument,
   type WalkDraft,
   type WalkLane,
   type WalkSite,
+  type WalkWhere,
   walkDraftOf,
   walkKindFirst,
   walkKindsOf,
   walkLanesFor,
   walkNearestOn,
+  walkPlacesOf,
   walkStartOf,
 } from '@heliogrid/domain';
 
@@ -57,6 +61,12 @@ function alongTheSheet(before: GroundPoint, at: GroundPoint, down: GroundPoint):
   return at;
 }
 
+/** The room the walkways of a design are offered with: the start width how often people come sets. */
+export function walkRoomOf(facts: SteelMarketFacts, use: SteelUse | undefined): LaneRoom {
+  const start = walkStartOf(use, facts.walkway);
+  return { halfM: start.widthM / 2, clearM: facts.clearM.person, fragileM: 0 };
+}
+
 export function snapOf(
   site: WalkSite,
   scene: RoofScene,
@@ -65,8 +75,7 @@ export function snapOf(
   use: SteelUse | undefined,
 ): (on: string, at: GroundPoint, before: GroundPoint | null) => GroundPoint {
   const lanes = new Map<string, readonly WalkLane[]>();
-  const start = walkStartOf(use, facts.walkway);
-  const room = { halfM: start.widthM / 2, clearM: facts.clearM.person, fragileM: 0 };
+  const room = walkRoomOf(facts, use);
   const lanesOn = (on: string) => {
     const known = lanes.get(on);
     if (known !== undefined) return known;
@@ -124,11 +133,7 @@ export function drawnDraftOf(input: {
 }
 
 /** The rows a walkway runs beside, by number, the first two. */
-export function rowsBeside(
-  site: WalkSite,
-  on: string,
-  line: readonly GroundPoint[],
-): readonly number[] {
+function rowsBeside(site: WalkSite, on: string, line: readonly GroundPoint[]): readonly number[] {
   return site.rows
     .filter(
       (row) =>
@@ -140,4 +145,23 @@ export function rowsBeside(
     .map((row) => row.number)
     .sort((a, b) => a - b)
     .slice(0, 2);
+}
+
+/**
+ * Where each walkway runs, as its list and its sheet name it: as it was offered, else — drawn by hand
+ * along no lane — the rows it runs beside.
+ */
+export function walkWheresOf(
+  walks: readonly SteelWalk[],
+  site: WalkSite,
+  room: LaneRoom,
+): (walk: SteelWalk) => WalkWhere {
+  const places = walkPlacesOf(walks, site, room);
+  return (walk) =>
+    places.get(walk.id) ?? {
+      why: null,
+      rows: rowsBeside(site, walk.on, walk.line),
+      door: false,
+      ridge: false,
+    };
 }

@@ -26,6 +26,7 @@ import { STEP_NAME } from './studio-step-names';
 import { studioSunWords } from './studio-sun';
 import { studioWeatherWords } from './studio-weather';
 
+export type { NoteFigures } from './studio-steel-said';
 export { type StudioWeatherWords, studioWeatherWords } from './studio-weather';
 
 type T = Translator['t'];

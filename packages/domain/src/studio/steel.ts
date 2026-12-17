@@ -1,24 +1,22 @@
-import { savedPoint } from './ground';
-import { savedTurnDeg } from './panel-places';
-import { filledCells } from './panel-rows';
-import type { PanelFacts, PanelRow } from './panels';
+import type { PanelRow } from './panels';
 import type { SetMetres } from './roof-parts';
 import type {
   SteelBolt,
   SteelBracesWord,
   SteelFoot,
   SteelFrame,
-  SteelJoint,
+  SteelKeptJoint,
   SteelPart,
   SteelSize,
 } from './steel-frame';
 import type { SteelFloor, SteelLand, SteelPergola, SteelUse, SteelWalk } from './steel-ground';
 import type { PartId, SteelFrameId } from './steel-ids';
-import { STEEL_LAID_LENGTH } from './steel-values';
+import type { SteelLaid } from './steel-laid';
 
 export * from './steel-frame';
 export * from './steel-ground';
 export * from './steel-ids';
+export * from './steel-laid';
 export * from './steel-values';
 
 /**
@@ -78,8 +76,9 @@ export interface SteelHand {
     readonly size: SteelSize;
   })[];
   readonly feet?: readonly (SteelOnLine & { readonly foot: SteelFoot })[];
+  /** A `leg_plate` bolt a person set before the plate was welded is read, and holds nothing. */
   readonly bolts?: readonly (SteelOnLine & {
-    readonly joint: SteelJoint;
+    readonly joint: SteelKeptJoint;
     readonly bolt: SteelBolt;
   })[];
   /** `along`: the bay that starts at this line; `across`: front to back on this line. */
@@ -120,16 +119,16 @@ export const bracesWordOf = (
 /** A panel row that has steel. */
 export interface SteelRow {
   /**
-   * The panel row, by id. A row a hand changed stays when its panel row is gone, until the Structure
-   * step names it and drops it (`steelTidied`).
+   * The panel row, by id. A row stays when its panel row is gone, not drawn, until the Structure step
+   * names it and drops it (`steelTidied`, `steelAwaySeen`).
    */
   readonly row: string;
   readonly frame: SteelFrameId;
   /**
    * `laidOf` the row when its steel was last in step with it: a row whose panels give another sum
-   * changed while the steel was away, and the Structure step names it.
+   * changed while the steel was away, and the Structure step names it (`laidRead`).
    */
-  readonly laid: string;
+  readonly laid: SteelLaid;
   readonly hand?: SteelHand;
 }
 
@@ -146,107 +145,9 @@ export interface StudioSteel {
   readonly use?: SteelUse;
   readonly walks: readonly SteelWalk[];
   /**
-   * The first walkway offer was put off with *Not now* (`E26`): it is not asked again, and waits
-   * under All steel at the rows that need a walkway. Absent: it was never put off.
+   * The first walkway offer was put off with *Not now* (`E26`): it is not asked again, and waits as
+   * one line at the head of All steel until a walkway is laid. Absent: it was never put off.
    */
   readonly walkLater?: true;
   readonly pergolas?: readonly SteelPergola[];
-}
-
-/** FNV-1a, 64 bits, as two 32-bit halves: offset basis and prime (2^40 + 0x1b3). */
-const FNV_HIGH = 0xcbf29ce4;
-const FNV_LOW = 0x84222325;
-const FNV_PRIME_LOW = 0x1b3;
-const FNV_PRIME_SHIFT = 2 ** 8;
-const WORD = 2 ** 32;
-const BASE = 36;
-
-/** The UTF-8 bytes of a text. */
-function utf8Of(text: string): number[] {
-  const bytes: number[] = [];
-  for (const char of text) {
-    const code = char.codePointAt(0) ?? 0;
-    if (code < 0x80) bytes.push(code);
-    else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-    else if (code < 0x10000)
-      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-    else
-      bytes.push(
-        0xf0 | (code >> 18),
-        0x80 | ((code >> 12) & 0x3f),
-        0x80 | ((code >> 6) & 0x3f),
-        0x80 | (code & 0x3f),
-      );
-  }
-  return bytes;
-}
-
-/** A 64-bit FNV-1a hash of a text's UTF-8 bytes, in base 36. */
-function fnv1a64(text: string): string {
-  let high = FNV_HIGH;
-  let low = FNV_LOW;
-  for (const byte of utf8Of(text)) {
-    low = (low ^ byte) >>> 0;
-    // Times the prime: the low half by 0x1b3, carried up, and the low half shifted 40 bits up.
-    const lowTimes = low * FNV_PRIME_LOW;
-    const carry = Math.floor(lowTimes / WORD);
-    high = (high * FNV_PRIME_LOW + carry + ((low * FNV_PRIME_SHIFT) >>> 0)) >>> 0;
-    low = lowTimes >>> 0;
-  }
-  let digits = '';
-  while (high > 0 || low > 0) {
-    const rest = high % BASE;
-    high = Math.floor(high / BASE);
-    const part = rest * WORD + low;
-    low = Math.floor(part / BASE);
-    digits = (part % BASE).toString(BASE) + digits;
-  }
-  return digits;
-}
-
-const HALF_DEGREES = 2;
-const CM = 100;
-const MM = 1_000;
-
-/**
- * A short sum of a row's panels and where they stand (`T-M05-005`): the steel of a row whose panels
- * no longer give the same sum changed while a person was away, a row moved whole too, since its steel
- * went with it. The text `v2|<across>x<up>|<way>|<form>|<hold>|<tilt to 0.5°>|<low edge in
- * cm>|<gap in mm>|<long side>x<short side in mm>|<filled cells>|<middle east>x<north in
- * cm>|<direction in hundredths of a degree>`, hashed with 64-bit FNV-1a over UTF-8, in base 36, padded
- * with 0 to 12 characters and cut to its last 12. The place is read as the save keeps it, so a row
- * reads the same sum before and after its save. A saved `laid` is compared with it on every device,
- * so how it is made changes only with its `v`: a sum of `v1` (no place) reads as changed once, and
- * the note's answer writes the new one.
- */
-export function laidOf(
-  row: Pick<
-    PanelRow,
-    'across' | 'up' | 'way' | 'form' | 'hold' | 'tilt' | 'low' | 'gap' | 'out' | 'at' | 'turnDeg'
-  >,
-  panel: Pick<PanelFacts, 'lengthMm' | 'widthMm'> | undefined,
-): string {
-  const length = panel?.lengthMm ?? null;
-  const width = panel?.widthMm ?? null;
-  const [long, short] =
-    length !== null && width !== null
-      ? [Math.max(length, width), Math.min(length, width)]
-      : [length, width];
-  const mm = (side: number | null) => (side === null ? '' : String(Math.round(side)));
-  const at = savedPoint(row.at);
-  const text = [
-    'v2',
-    `${row.across}x${row.up}`,
-    row.way,
-    row.form,
-    row.hold,
-    String(Math.round(row.tilt.degrees * HALF_DEGREES) / HALF_DEGREES),
-    String(Math.round(row.low.metres * CM)),
-    String(Math.round(row.gap.metres * MM)),
-    `${mm(long)}x${mm(short)}`,
-    filledCells(row).join(','),
-    `${Math.round(at.east * CM)}x${Math.round(at.north * CM)}`,
-    String(Math.round(savedTurnDeg(row.turnDeg) * CM)),
-  ].join('|');
-  return fnv1a64(text).padStart(STEEL_LAID_LENGTH, '0').slice(-STEEL_LAID_LENGTH);
 }

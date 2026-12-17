@@ -51,7 +51,7 @@
   box-shadow: 0 0 0 var(--hg-studio-line) var(--scene-line);
 }
 
-/* "You tapped here" (`R02`) and a slab joint's name (`E04`): a dark pill, as the board names a place. */
+/* "You tapped here" (`R02`) and a slab joint's name (`E04`): a dark pill. */
 .hg-steel-tap-here,
 .hg-steel-tap-name {
   display: block;

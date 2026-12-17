@@ -1,11 +1,4 @@
-import type {
-  LegEnd,
-  SteelBarKind,
-  SteelPick,
-  SteelRange,
-  SteelRowNumber,
-  SteelSize,
-} from '@heliogrid/domain';
+import type { LegEnd, SteelBarKind, SteelPick, SteelRowNumber, SteelSize } from '@heliogrid/domain';
 
 export type { SteelPartName } from '@heliogrid/domain';
 
@@ -113,16 +106,15 @@ export interface SteelNumberView {
   /** A person set it: the arrow back to automatic shows. */
   readonly hand: boolean;
   /**
-   * The slider's ends: the usual stretch, widened to hold the number now, inside what a reader takes.
+   * The one range of the number: the slider's ends, what may be typed and the range said while typing
+   * — the usual stretch, widened to hold the number now, inside what a reader takes.
    */
   readonly min: number;
   readonly max: number;
-  /** What may be typed, and the range said while typing: what a reader takes. */
-  readonly typed: SteelRange;
 }
 
 /** A length of a sheet, as `StudioSteelNumber` takes it. */
-export type SteelLengthView = Pick<SteelNumberView, 'metres' | 'hand' | 'min' | 'max' | 'typed'>;
+export type SteelLengthView = Pick<SteelNumberView, 'metres' | 'hand' | 'min' | 'max'>;
 
 /** The acts of the sizes on the steel and of a picked part (`T-M05-005`). */
 export interface SteelSizesMoves {

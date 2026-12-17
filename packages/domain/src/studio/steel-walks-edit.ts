@@ -1,6 +1,6 @@
 import type { StudioDocument } from './document';
 import { type GroundPoint, savedPoint } from './ground';
-import type { History } from './history';
+import { type History, historyEveryState } from './history';
 import type { SteelUse, SteelWalk, WALK_PIECES } from './steel-ground';
 import { isWalkId, type WalkId, walkIdOf } from './steel-ids';
 import { STEEL_WALK_POINTS_MAX, STEEL_WALK_POINTS_MIN, STEEL_WALKS_MAX } from './steel-values';
@@ -240,14 +240,5 @@ export const walksPutOff = (document: StudioDocument): StudioDocument | null => 
  * *Not now* written into every state of the history that has steel, not as an Undo step: an Undo or a
  * Redo never lands on a state that asks the offer again. The same history when nothing changes.
  */
-export function historyWithWalksPutOff(history: History<StudioDocument>): History<StudioDocument> {
-  const putOff = (state: StudioDocument) => walksPutOff(state) ?? state;
-  const present = putOff(history.present);
-  const past = history.past.map(putOff);
-  const future = history.future.map(putOff);
-  const same =
-    present === history.present &&
-    past.every((state, i) => state === history.past[i]) &&
-    future.every((state, i) => state === history.future[i]);
-  return same ? history : { ...history, past, present, future };
-}
+export const historyWithWalksPutOff = (history: History<StudioDocument>): History<StudioDocument> =>
+  historyEveryState(history, (state) => walksPutOff(state) ?? state);

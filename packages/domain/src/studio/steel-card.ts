@@ -6,7 +6,7 @@ import { kwOfPanels } from './panel-size';
 import type { PanelHold, PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
 import type { RoofMaterial } from './roof-material';
-import type { SteelFloor } from './steel';
+import type { SteelFloor, SteelReady } from './steel';
 import type { CardFrame } from './steel-ready';
 import {
   type ReadyAsk,
@@ -47,6 +47,11 @@ export interface CardLine {
   readonly roofIds: readonly string[];
   /** Its panel rows, by id. */
   readonly rows: readonly string[];
+  /**
+   * Its rows whose hold their roof does not take — the roof's material said after they were laid:
+   * each takes the frame picked on the line, and the yes writes that frame's hold on it.
+   */
+  readonly strays: readonly string[];
   readonly panels: number;
   readonly offers: readonly CardOffer[];
   /** The roof's own word where it takes no frame (asbestos, glass, a dome). */
@@ -109,6 +114,7 @@ interface Draft {
   readonly roofs: number[];
   readonly roofIds: string[];
   readonly rows: PanelRow[];
+  readonly strays: string[];
   readonly offers: (ReadyOffer & { readonly on: string })[];
   readonly none: ReadyNone | null;
   readonly ask: ReadyAsk | null;
@@ -149,6 +155,7 @@ export function cardLinesOf(document: StudioDocument, facts: CardFacts): readonl
       roofs: [],
       roofIds: [],
       rows: [],
+      strays: [],
       offers: [],
       none: said.none,
       ask: said.ask,
@@ -156,6 +163,7 @@ export function cardLinesOf(document: StudioDocument, facts: CardFacts): readonl
     draft.roofs.push(index);
     draft.roofIds.push(roof.id);
     draft.rows.push(...own);
+    draft.strays.push(...said.strays);
     draft.offers.push(...said.offers.map((offer) => ({ ...offer, on: roof.id })));
     drafts.set(key, draft);
   });
@@ -167,6 +175,7 @@ export function cardLinesOf(document: StudioDocument, facts: CardFacts): readonl
     roofs: draft.roofs,
     roofIds: draft.roofIds,
     rows: draft.rows.map((row) => row.id),
+    strays: draft.strays,
     panels: draft.rows.reduce((sum, row) => sum + filledCells(row).length, 0),
     offers: offersOf(draft),
     none: draft.none,
@@ -180,15 +189,32 @@ export function lineStartOf(line: CardLine): CardFrame | null {
   return open?.ready ?? line.offers.find((offer) => offer.off === null)?.ready ?? null;
 }
 
+/** A row as the card reads it: which it is, and how the Panels step holds it. */
+type HeldRow = Pick<PanelRow, 'id' | 'hold'>;
+
 /**
  * The frame a row of a line takes when `ready` is picked: the pick where the row's hold takes it,
- * else the first its hold takes; `null` where none does.
+ * else the first its hold takes; `null` where none does. A row whose hold its roof does not take
+ * takes the pick, else the line's first open frame.
  */
-export function rowFrameOf(line: CardLine, ready: CardFrame, hold: PanelHold): CardFrame | null {
-  if (!isKnownHold(hold)) return null;
-  const takes = (offer: CardOffer) => offer.off === null && offer.holds.includes(hold);
+export function rowFrameOf(line: CardLine, ready: CardFrame, row: HeldRow): CardFrame | null {
+  const stray = line.strays.includes(row.id);
+  const hold = isKnownHold(row.hold) ? row.hold : null;
+  if (!stray && hold === null) return null;
+  const takes = (offer: CardOffer) =>
+    offer.off === null && (stray || (hold !== null && offer.holds.includes(hold)));
   const picked = line.offers.find((offer) => offer.ready === ready && takes(offer));
   return (picked ?? line.offers.find(takes))?.ready ?? null;
+}
+
+/**
+ * The hold a row of a line stands on, on the frame `ready`: its own, or — for a row whose hold its
+ * roof does not take — the first hold that frame is offered for on the line.
+ */
+export function rowHoldOnFrame(line: CardLine, ready: SteelReady, row: HeldRow): PanelHold {
+  if (!line.strays.includes(row.id)) return row.hold;
+  const offer = line.offers.find((each) => each.ready === ready && each.off === null);
+  return offer?.holds[0] ?? row.hold;
 }
 
 /**

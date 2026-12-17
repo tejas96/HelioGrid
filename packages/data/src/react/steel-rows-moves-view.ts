@@ -36,6 +36,8 @@ export interface SteelRowsMoves {
   readonly foot: (choice: SteelFeetChoice, blockMm?: readonly [number, number, number]) => void;
   /** The slab's thickness, and whether cables or hollows run in it. */
   readonly slab: (mm: number | null, has?: SteelFloor['slabHas'] | null) => void;
+  /** A side of the column stubs a cap is cast on, of the roof of the foot open. */
+  readonly stub: (side: 'long' | 'wide', mm: number) => void;
   /** All steel, a row lit or picked there, *Pick all*, *Change them*. */
   readonly openRows: () => void;
   readonly lightRow: (table: number) => void;

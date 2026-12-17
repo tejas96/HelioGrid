@@ -5,8 +5,9 @@ import { MathUtils, type PerspectiveCamera, type Vector3 } from 'three';
  * How much of each table of steel an eye can see (`T-M05-005`, `STEEL_DRAW`): the true shape, a
  * plain box, or nothing. Every table in sight is a plain box first; the nearest then take their true
  * shape while the cap lasts. The cap counts everything drawn — true bars, their bolts and clamps, the
- * plain boxes and the feet — and is shared by the steel layers drawn at once (`share`). A plain box
- * far off is drawn wider than its bar, so it never thins below `boxLeastPx` on the screen.
+ * plain boxes and the feet — and is shared by the steel layers drawn at once (`share`); a device too
+ * slow to keep the view moving gives the true shapes half of it. A plain box far off is drawn wider
+ * than its bar, so it never thins below `boxLeastPx` on the screen.
  */
 
 const NONE = 0;
@@ -58,14 +59,64 @@ export function steelEyeOf(camera: PerspectiveCamera, heightPx: number): SteelEy
 export const boxLeastMOf = (far: number, eye: SteelEye): number =>
   stepped((2 * Math.max(far, NEAREST_M) * STEEL_DRAW.boxLeastPx) / eye.pxPerUnit);
 
-/** Each table's look from this eye, inside this layer's share of the cap. */
+/** A frame this long after the one before follows a view that stood still: it says nothing of the pace. */
+const STILL_GAP_MS = 250;
+/** How much each new frame weighs in the pace. */
+const PACE_WEIGHT = 0.1;
+/** Frames in a row before the pace is read. */
+const PACE_FRAMES = 10;
+const MS_A_SECOND = 1_000;
+
+/** The pace of the moving view, from each frame drawn: slow under `STEEL_DRAW.slowFps`. */
+export interface FramePace {
+  tick(nowMs: number): void;
+  readonly slow: boolean;
+}
+
+/**
+ * The pace a moving view keeps, so a device too slow for it draws fewer true shapes. A view standing
+ * still draws no frame and says nothing; once slow, it stays slow until the frames run at
+ * `STEEL_DRAW.fastAgainFps`.
+ */
+export function framePaceOf(): FramePace {
+  let last: number | null = null;
+  let gap = 0;
+  let frames = 0;
+  let slow = false;
+  return {
+    tick(nowMs) {
+      const step = last === null ? Number.POSITIVE_INFINITY : nowMs - last;
+      last = nowMs;
+      if (step > STILL_GAP_MS) {
+        frames = 0;
+        return;
+      }
+      gap = frames === 0 ? step : gap + (step - gap) * PACE_WEIGHT;
+      frames += 1;
+      if (frames < PACE_FRAMES || gap <= 0) return;
+      const fps = MS_A_SECOND / gap;
+      if (fps < STEEL_DRAW.slowFps) slow = true;
+      else if (fps >= STEEL_DRAW.fastAgainFps) slow = false;
+    },
+    get slow() {
+      return slow;
+    },
+  };
+}
+
+/**
+ * Each table's look from this eye, inside this layer's share of the cap; on a view too slow to keep
+ * moving (`slow`), the true shapes take only `STEEL_DRAW.slowTrueShare` of it.
+ */
 export function rowLooksOf(
   middles: readonly Vector3[],
   cost: RowCost,
   eye: SteelEye,
   share = 1,
+  slow = false,
 ): RowLooks {
   const cap = STEEL_DRAW.trueTriangles * share;
+  const trueCap = slow ? cap * STEEL_DRAW.slowTrueShare : cap;
   const look = new Uint8Array(middles.length);
   const leastM = new Float32Array(middles.length);
   const seen: { row: number; far: number; near: boolean }[] = [];
@@ -88,7 +139,7 @@ export function rowLooksOf(
   for (const { row, near } of seen) {
     if (!near || look[row] !== BOX) break;
     const more = (cost.true[row] ?? 0) - (cost.box[row] ?? 0);
-    if (spent + more > cap) break;
+    if (spent + more > trueCap) break;
     spent += more;
     look[row] = TRUE;
     leastM[row] = 0;

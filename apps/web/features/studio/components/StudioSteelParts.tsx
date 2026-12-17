@@ -10,21 +10,20 @@ import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { stockLength } from './steel-bar-length';
 
 type PartsWords = StudioCanvasWords['steel']['parts'];
 type Format = ReturnType<typeof useFormat>;
 
-/** How finely each unit is written: a cubic metre of concrete to a hundredth, the rest to a tenth. */
-const FRACTION: Readonly<Record<Exclude<NonNullable<SteelPartLine['unit']>, 'm'>, number>> = {
-  'm²': 1,
-  'm³': 2,
-  L: 1,
-};
+/** The concrete is written to a hundredth; an area and the grout's litres to a tenth. */
+const HUNDREDTHS = 2;
+const TENTHS = 1;
 const PERCENT = 100;
 
 /**
  * A line's count in the reader's format, its unit beside it where it has one; How it is built's too. A
- * length is the steel's own, in the reader's m or ft.
+ * length, an area and a volume follow the m/ft switch — one family of units on the screen — the grout
+ * in litres either way.
  */
 export function countOf(
   line: SteelPartLine,
@@ -33,9 +32,18 @@ export function countOf(
   units: MeasurementSystem,
 ): string {
   if (line.count === null) return words.notTyped;
-  if (line.unit === null) return format.number(line.count);
-  if (line.unit === 'm') return format.steelLength(line.count, units);
-  return format.withUnit(line.count, line.unit, { maximumFractionDigits: FRACTION[line.unit] });
+  switch (line.unit) {
+    case null:
+      return format.number(line.count);
+    case 'm':
+      return format.steelLength(line.count, units);
+    case 'm²':
+      return format.area(line.count, units, TENTHS);
+    case 'm³':
+      return format.volume(line.count, units, HUNDREDTHS);
+    case 'L':
+      return format.withUnit(line.count, line.unit, { maximumFractionDigits: TENTHS });
+  }
 }
 
 /** A walkway's part in the reader's format: kilos whole, a length as the steel's, the rest counted. */
@@ -67,7 +75,12 @@ function PartsWalks({
           </li>
           {lines.map((line) => (
             <li key={line.part} className="hg-steel-part">
-              <span className="hg-steel-part-name">{words.walkPart(line.part)}</span>
+              <span className="hg-steel-part-name">
+                {words.walkPart(line.part)}
+                {line.size === null ? null : (
+                  <span className="hg-steel-part-size">{line.size}</span>
+                )}
+              </span>
               <span className="hg-steel-part-count">{walkFigure(line, format, units)}</span>
             </li>
           ))}
@@ -131,6 +144,11 @@ function PriceFigure({
         <span className="hg-steel-figure" data-quiet="true" role="status">
           <ShellGlyph name="cloud-off" size="md" tone="current" />
           <span>{words.offline}</span>
+          {price.retry === null ? null : (
+            <Button variant="ghost" size="sm" onClick={price.retry}>
+              {again}
+            </Button>
+          )}
         </span>
       );
     case 'failed':
@@ -158,7 +176,7 @@ function Figures({
   again: TranslatedText;
 }) {
   const format = useFormat();
-  const bar = format.steelLength(parts.barM, units);
+  const bar = stockLength(format, parts.barM, units);
   return (
     <div className="hg-steel-figures" data-priced={parts.price !== null}>
       <Figure value={format.withUnit(Math.round(parts.kg), 'kg')} said={words.inFrames} />
@@ -242,10 +260,11 @@ export function StudioSteelParts({
             <PartsWalks walks={parts.walks} words={own} units={units} />
           </>
         )}
-        <p className="hg-panels-line hg-steel-disclaimer">
-          {own.disclaimer} {own.result}
-        </p>
       </div>
+      {/* Pinned at the sheet's foot under the list that scrolls: a person who opens Parts reads it. */}
+      <p className="hg-panels-line hg-steel-disclaimer">
+        {own.disclaimer} {own.result}
+      </p>
     </section>
   );
 }

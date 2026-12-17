@@ -140,7 +140,8 @@ function layerOf({ floor, words }: Pick<FloorFacts, 'floor' | 'words'>) {
   const said = words.steel.roofs.sheets;
   const now = floor.floor;
   if (floor.material === 'roof_garden') {
-    return { name: said.soil, value: now?.soilMm?.value ?? 0, fact: 'soilMm' as const };
+    const value = now?.soilMm?.value ?? floor.starts.soilMm;
+    return { name: said.soil, value, fact: 'soilMm' as const };
   }
   if (floor.material === 'tiles_on_rcc') {
     const value = now?.tileMm?.value ?? floor.starts.tileMm;

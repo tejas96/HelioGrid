@@ -1,5 +1,9 @@
 import { RULE_STARTS } from './steel-maker-hand';
 
+/** A cleat is this much of its angle; a joint plate this much of the section it joins. */
+export const CLEAT_M = 0.08;
+export const JOIN_PLATE_M = 0.25;
+
 /**
  * Where a long bar is cut and joined (`T-M05-005`): each piece as long as a stock bar gives, joined a
  * fifth of a bay from a leg where it can be — off the end that hangs, off the middle of a span, clear

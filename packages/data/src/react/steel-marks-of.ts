@@ -8,6 +8,7 @@ import {
   pointOf,
   raised3,
   type SteelAnswer,
+  type SteelFootLoad,
   type SteelMade,
   type SteelRowMade,
   times3,
@@ -24,6 +25,7 @@ import type { SteelSizeMark } from './steel-sizes-view';
  */
 
 const RAFTER = barCodeOf('rafter');
+const SHORT_RAIL = barCodeOf('short_rail');
 const PURLIN = barCodeOf('purlin');
 /** A span the maker gave is one of these lengths, to the mm. */
 const SAME_M = 1e-3;
@@ -210,48 +212,79 @@ function tableMarks(answer: SteelAnswer, t: number, { tilts, roofs }: RowsSaid) 
 }
 
 /**
- * The weight on each foot (`steelFeetOf`), at the top of the block or the plate it rests on, with the
- * kilos a raised walkway puts on the leg that carries it (`loads`, by the leg's bar).
+ * The weight on a foot of a table lying on its roof: at its hook, roof foot or hanger, or at the middle
+ * of a short rail where the table stands on those.
  */
-function weightMarks(answer: SteelAnswer, loads: ReadonlyMap<number, number>): SteelSizeMark[] {
+function roofFootMark(made: SteelMade, load: SteelFootLoad): SteelSizeMark {
+  const said = { kind: 'weight', kg: Math.round(load.kg), on: 'foot' } as const;
+  const common = { kind: 'weight', table: load.row, said, group: `f${load.row}|roof` } as const;
+  if (load.spot !== null) {
+    const opens = { pick: steelPickOfSpot(made, load.spot) };
+    return { ...common, id: `s${load.spot}`, a: pointOf(made.spots.at, load.spot), opens };
+  }
+  const { from, to } = made.bars;
+  const a = times3(plus3(pointOf(from, load.bar), pointOf(to, load.bar)), 1 / 2);
+  return { ...common, id: `r${load.bar}`, a, opens: { pick: steelPickOfBar(made, load.bar) } };
+}
+
+/**
+ * The weight on each foot (`steelFeetOf`), at the top of the block or the plate it rests on, with the
+ * kilos a raised walkway puts on the leg that carries it (`loads`, by the leg's bar); on a roof with
+ * rails, at each of the roof's own feet. With `table`, that table's feet alone.
+ */
+function weightMarks(
+  answer: SteelAnswer,
+  loads: ReadonlyMap<number, number>,
+  table?: number,
+): SteelSizeMark[] {
   const { made } = answer;
   const legsAt = new Map<number, MarkedLeg>();
   const marks: SteelSizeMark[] = [];
-  for (const load of answer.feet) {
+  const feet = table === undefined ? answer.feet : answer.feet.filter((load) => load.row === table);
+  for (const load of feet) {
     const row = made.rows[load.row];
     if (row === undefined) continue;
+    if (load.bar === null || made.bars.kind[load.bar] === SHORT_RAIL) {
+      marks.push(roofFootMark(made, load));
+      continue;
+    }
     if (!legsAt.has(load.bar)) for (const leg of legsOf(made, row)) legsAt.set(leg.bar, leg);
     const leg = legsAt.get(load.bar);
-    if (leg === undefined) continue;
-    const block = blockOf(made, row, leg);
-    const said = {
-      kind: 'weight',
-      kg: Math.round(load.kg + (loads.get(load.bar) ?? 0)),
-      on: block === null ? 'foot' : 'block',
-    } as const;
-    const opens = {
-      pick: block === null ? steelPickOfBar(made, leg.bar) : steelPickOfSpot(made, block),
-    };
-    marks.push({
-      id: `f${leg.bar}`,
-      kind: 'weight',
-      table: load.row,
-      a: leg.base,
-      said,
-      group: `f${load.row}|${leg.end}`,
-      opens,
-    });
+    if (leg !== undefined)
+      marks.push(legFootMark(made, row, leg, load.kg + (loads.get(load.bar) ?? 0)));
   }
   return marks;
 }
 
-/** Every size of a steel the maker answered. */
+/** The weight on a leg's foot, at the top of the block or the plate it rests on. */
+function legFootMark(
+  made: SteelMade,
+  row: SteelRowMade,
+  leg: MarkedLeg,
+  kg: number,
+): SteelSizeMark {
+  const block = blockOf(made, row, leg);
+  const said = {
+    kind: 'weight',
+    kg: Math.round(kg),
+    on: block === null ? 'foot' : 'block',
+  } as const;
+  const opens = {
+    pick: block === null ? steelPickOfBar(made, leg.bar) : steelPickOfSpot(made, block),
+  };
+  const group = `f${row.index}|${leg.end}`;
+  return { id: `f${leg.bar}`, kind: 'weight', table: row.index, a: leg.base, said, group, opens };
+}
+
+/** Every size of a steel the maker answered; with `table`, that table's alone. */
 export function steelMarksOf(
   answer: SteelAnswer,
   document: StudioDocument | null,
   loads: ReadonlyMap<number, number> = new Map(),
+  table?: number,
 ): SteelSizeMark[] {
   const said = rowsSaidOf(document);
-  const marks = answer.made.rows.flatMap((_, t) => tableMarks(answer, t, said));
-  return [...marks, ...weightMarks(answer, loads)];
+  const tables = table === undefined ? answer.made.rows.map((_, t) => t) : [table];
+  const marks = tables.flatMap((t) => tableMarks(answer, t, said));
+  return [...marks, ...weightMarks(answer, loads, table)];
 }

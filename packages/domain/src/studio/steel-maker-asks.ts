@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { StudioDocument } from './document';
 import { tableFrontOf } from './panel-holds';
 import {
@@ -57,13 +58,11 @@ function cornerOf({ row, lay, surface }: Laid, side: RowSide): V3 {
   return minus3(middle, plus3(times3(v3(side.along), wide / 2), times3(v3(side.up), deep / 2)));
 }
 
-const MM = 1_000;
-
 /** Where a clamp may hold the panel, from its datasheet; `null` until both ends of its range are known. */
 function clampOf({ spec }: PanelKind): SteelBand['clamp'] {
   const { clampFromMm: from, clampToMm: to } = spec;
   if (from === undefined || from === null || to === undefined || to === null) return null;
-  return { fromM: from / MM, toM: to / MM, shortSide: spec.clampShortSide === true };
+  return { fromM: from / MM_PER_M, toM: to / MM_PER_M, shortSide: spec.clampShortSide === true };
 }
 
 function bandOf(laid: Laid, side: number, at: { x: number; s: number }): SteelBand {
@@ -83,7 +82,7 @@ function bandOf(laid: Laid, side: number, at: { x: number; s: number }): SteelBa
     tiers: row.up,
     filled,
     panelKg: kind.spec.weightKg,
-    holeSpacingM: holes === undefined || holes === null ? null : holes / MM,
+    holeSpacingM: holes === undefined || holes === null ? null : holes / MM_PER_M,
     clamp: clampOf(kind),
   };
 }
@@ -191,7 +190,7 @@ function askOf(
 /**
  * Every table of the design's rows with steel, in the order of `steel.rows`; with `only`, the tables
  * of those rows alone, in that order (the rows in sight first). A row whose panel, roof or frame is
- * gone is passed by: it is not drawn, and the next change drops it (`steelTidied`).
+ * gone is passed by: it is not drawn, and is dropped once the Structure step names it (`steelTidied`).
  */
 export function steelAsksOf(
   document: StudioDocument,

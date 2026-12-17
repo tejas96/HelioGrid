@@ -1,16 +1,10 @@
 import { useLayoutEffect } from 'react';
 import { useOwnWidth } from '../../primitives/use-own-width';
 import type { SliderTick } from './Slider.types';
-import { wordsApart } from './slider-math';
+import { knobCentre, type TickOnTrack, underKnob, wordsApart } from './slider-math';
 
-/** Half the knob's width (`Slider.css`, the thumb's 22px): its centre's inset at either end. */
-export const KNOB_HALF_PX = 11;
 /** Two ticks' words keep this far apart, in CSS pixels. */
 const WORDS_GAP_PX = 8;
-
-/** Where the knob's middle stands for a share of the range: a tick, its word and the mark stand there too. */
-export const underKnob = (percent: number) =>
-  `calc(${KNOB_HALF_PX}px + (100% - ${2 * KNOB_HALF_PX}px) * ${percent / 100})`;
 
 /**
  * Each named tick's word under the track, under its tick. Two ticks close together would lay their
@@ -18,11 +12,7 @@ export const underKnob = (percent: number) =>
  * apart by the least, inside the row (`wordsApart`). Before that, and with no script, each stands
  * centred under its tick.
  */
-export function SliderTicks({
-  named,
-}: {
-  named: readonly { readonly tick: SliderTick; readonly percent: number }[];
-}) {
+export function SliderTicks({ named }: { named: readonly TickOnTrack<SliderTick>[] }) {
   const [row, width] = useOwnWidth();
   const placesKey = named.map(({ tick, percent }) => `${percent}:${tick.label ?? ''}`).join('|');
   // biome-ignore lint/correctness/useExhaustiveDependencies: new words, new places or a new width lay them again
@@ -31,9 +21,10 @@ export function SliderTicks({
     if (box === null) return;
     const words = [...box.children].filter((node) => node instanceof HTMLElement);
     const room = box.clientWidth;
-    const centres = named.map(
-      ({ percent }) => KNOB_HALF_PX + (room - 2 * KNOB_HALF_PX) * (percent / 100),
-    );
+    const centres = named.map(({ percent }) => {
+      const { fixed, share } = knobCentre(percent);
+      return fixed + share * room;
+    });
     const lefts = wordsApart(
       centres,
       words.map((word) => word.offsetWidth),

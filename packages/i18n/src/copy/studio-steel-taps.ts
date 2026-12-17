@@ -59,6 +59,12 @@ const REFUSED = {
   },
 } as const;
 
+/** Why a tap kept nothing, in words: the floor's taps and Rain's drains say it alike. */
+export function tapRefusedOf(t: T, tap: SteelTap, refusal: SteelTapRefusal) {
+  if (refusal.why === 'most') return t(REFUSED.most, { count: refusal.most });
+  return tap === 'ribs' ? t(REFUSED.ribs) : t(REFUSED.beams);
+}
+
 /** The words of the taps on the 3D, a group of the Structure step's words. */
 export function studioSteelTapsWords(t: T) {
   return {
@@ -71,10 +77,7 @@ export function studioSteelTapsWords(t: T) {
     },
     marked: (count: number) => t(SAID.marked, { count }),
     /** Why the last tap kept nothing (`SteelTapView.refused`). */
-    refused: (tap: SteelTap, refusal: SteelTapRefusal) => {
-      if (refusal.why === 'most') return t(REFUSED.most, { count: refusal.most });
-      return tap === 'ribs' ? t(REFUSED.ribs) : t(REFUSED.beams);
-    },
+    refused: (tap: SteelTap, refusal: SteelTapRefusal) => tapRefusedOf(t, tap, refusal),
     /** Whether a fact a tap sets is set: a line of screws, a lap, a rib. */
     tapped: (yes: boolean) => t(yes ? SAID.tapped : SAID.notTapped),
     here: t(SAID.here),

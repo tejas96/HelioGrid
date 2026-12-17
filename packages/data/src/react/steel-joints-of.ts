@@ -4,8 +4,10 @@ import {
   boltLongsFor,
   CONCRETE_KG_M3,
   type FootKind,
+  MM_PER_M,
   PART_SCOPES,
   STEEL_BOLT_COUNT,
+  type SteelFloor,
   type SteelFoot,
   type SteelFrame,
   type SteelJoint,
@@ -29,6 +31,7 @@ import {
   spotKindOf,
   type V3,
 } from '@heliogrid/domain/studio-kernel';
+import { CLAMP_NEAR_M } from './steel-joint-of';
 import { steelRowAt } from './steel-number-of';
 import { steelPartAt } from './steel-pick';
 import { STEEL_FEET_CHOICES, type SteelFeetChoice } from './steel-rows-moves-view';
@@ -55,9 +58,6 @@ const FOOT_SPOTS: ReadonlySet<SteelSpotKind> = new Set(FOOT_SPOT_KINDS);
 /** A leg's top: its bolts, its cleat and the clamp near it make one joint. */
 const LEG_TOP: ReadonlySet<SteelJoint> = new Set(['leg_rafter', 'rafter_purlin', 'clamp']);
 const CLAMPS = new Set([spotCodeOf('mid'), spotCodeOf('end')]);
-/** A clamp farther than this from the joint is another joint's. */
-const CLAMP_NEAR_M = 2;
-const MM = 1_000;
 const PERCENT = 100;
 /** A clamp's or a panel's own bolt comes small; the frame's in these. */
 const SMALL_BOLTS: readonly BoltSize[] = [8, 10];
@@ -177,26 +177,36 @@ function footAt(made: SteelMade, pick: SteelPick): SteelFoot | null {
 }
 
 const blockKg = (mm: readonly number[]) =>
-  Math.round(((mm[0] ?? 0) * (mm[1] ?? 0) * (mm[2] ?? 0) * CONCRETE_KG_M3) / MM ** 3);
+  Math.round(((mm[0] ?? 0) * (mm[1] ?? 0) * (mm[2] ?? 0) * CONCRETE_KG_M3) / MM_PER_M ** 3);
 
-/** How many feet of a kind the steel stands on, and the blocks' weight on the roof. */
+/** How many feet of a kind the steel stands on, and the blocks' (or caps') weight on the roof. */
 function countOf(made: SteelMade, kind: FootKind) {
-  const block = spotCodeOf('block');
+  const blocks = new Set([spotCodeOf('block'), spotCodeOf('cap')]);
   const plate = spotCodeOf('plate');
   let feet = 0;
   let kg = 0;
   for (let i = 0; i < made.spots.count; i++) {
-    const code = made.spots.kind[i];
+    const code = made.spots.kind[i] as number;
     const foot = made.feet[made.spots.key[i] as number];
-    if (foot === undefined || foot.kind !== kind || (code !== block && code !== plate)) continue;
+    if (foot === undefined || foot.kind !== kind || (!blocks.has(code) && code !== plate)) continue;
     if (code === plate && kind !== 'bolt') continue;
     feet += 1;
     const long = made.spots.long[i] as number;
-    if (code === block)
-      kg += blockKg([long > 0 ? long * MM : foot.sizeMm[0], foot.sizeMm[1], foot.sizeMm[2]]);
+    if (blocks.has(code))
+      kg += blockKg([long > 0 ? long * MM_PER_M : foot.sizeMm[0], foot.sizeMm[1], foot.sizeMm[2]]);
   }
   return { feet, kg: kind === 'bolt' ? null : kg };
 }
+
+/** The column stub under a cap: its sides as the floor says them, and the start; `null`: no cap. */
+const stubOf = (
+  foot: SteelFoot,
+  floor: SteelFloor | undefined,
+  startMm: number,
+): SteelFeetView['stub'] =>
+  foot.kind === 'cap'
+    ? { sides: [floor?.stubLongMm?.value ?? null, floor?.stubWideMm?.value ?? null], startMm }
+    : null;
 
 /** What a leg stands on, and on bolts the slab. */
 export function feetOf(
@@ -211,7 +221,8 @@ export function feetOf(
   if (now === null || roof === undefined) return null;
   const onSlab = (STEEL_FEET_CHOICES as readonly string[]).includes(now.kind);
   const floor = document.steel?.floors.find((one) => one.on === roof && one.side === undefined);
-  const startMm = steelAskStartsOf(facts, null).slabMm;
+  const starts = steelAskStartsOf(facts, null);
+  const startMm = starts.slabMm;
   const slabMm = floor?.slabMm?.value ?? null;
   const share = facts.foot.slabDepthShare;
   return {
@@ -234,10 +245,12 @@ export function feetOf(
             sharePct: Math.round(share * PERCENT),
           }
         : null,
+    stub: stubOf(now, floor, starts.stubMm),
+    aboveSoilMm: now.kind === 'raised' ? (now.aboveSoilMm ?? null) : null,
     roof,
     count: {
       ...countOf(made, now.kind),
-      longerM: now.kind === 'bolt' ? (facts.foot.block.sizeMm[2] ?? 0) / MM : 0,
+      longerM: now.kind === 'bolt' ? (facts.foot.block.sizeMm[2] ?? 0) / MM_PER_M : 0,
     },
     ...start,
     scope: scopeOf(document, PART_SCOPES, foot.scope, (hand) => hand.feet !== undefined),

@@ -4,12 +4,16 @@ import { type SteelLengthTyping, steelLengthTypingOf } from '@heliogrid/data/rea
 import type { MeasurementSystem, SteelRange } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Input, useFormat } from '@heliogrid/ui';
-import { type FocusEvent, type KeyboardEvent, type MouseEvent, useState } from 'react';
+import { type FocusEvent, type KeyboardEvent, type MouseEvent, useRef, useState } from 'react';
+import { usePressAway } from '../hooks/use-press-away';
 
 /*
  * The small keyboard of a length of the steel (`T-M05-005`, `M24`): the box it is typed in, in metres or in
  * feet and inches, what is typed while it is in hand, and the blue *Done* beside it on a phone.
  */
+
+/** The head of a card or a sheet: its × and its way back. */
+const HEAD = '.hg-panels-head';
 
 /** A length this near the one standing is the same: nothing is saved. */
 const SAME_M = 1e-4;
@@ -20,7 +24,10 @@ const SIGNS = ['′', '″'] as const;
 
 export type Marks = StudioCanvasWords['steel']['marks'];
 
-/** A length as typed in its box: the text in hand (`null`: none typed), and whether it read as none. */
+/**
+ * A length as typed in its box: the text in hand (`null`: none typed), and whether it read as no length
+ * inside the range.
+ */
 export interface LengthDraft {
   readonly draft: string | null;
   readonly wrong: boolean;
@@ -78,6 +85,19 @@ export function TypedDone({ label, onDone }: { label: TranslatedText; onDone: ()
 }
 
 /**
+ * What may be typed, said under a box being typed (`M24`): with Enter and Esc where a keyboard is, short
+ * on a touch screen.
+ */
+export function TypedRange({ range, marks }: { range: readonly [string, string]; marks: Marks }) {
+  return (
+    <>
+      <span className="hg-steel-number-range">{marks.range(...range, false)}</span>
+      <span className="hg-steel-number-range-short">{marks.range(...range, true)}</span>
+    </>
+  );
+}
+
+/**
  * A press on the box's own buttons (′, ″, *Done*) leaves the focus in the box: the phone's keyboard
  * stays up, and the sheet keeps its one row while the press lands.
  */
@@ -87,9 +107,9 @@ export const keepFocusInBox = (event: MouseEvent<HTMLElement>) => {
 
 /**
  * The box a length is typed in: metres, or feet and inches with ′ and ″ beside it. It opens with the
- * length selected, so what is typed replaces it. Enter, *Done* or leaving it sets the length; one past
- * the range says the range. Esc takes the typing back, or with nothing typed goes back to the slider:
- * never the whole sheet.
+ * length selected, so what is typed replaces it. Enter, *Done*, leaving it or a press outside it sets the
+ * length; one past the range says the range, but × closes at once, the typing taken back. Esc takes the
+ * typing back, or with nothing typed goes back to the slider: never the whole sheet.
  */
 export function LengthBox({
   name,
@@ -113,6 +133,24 @@ export function LengthBox({
   /** Back to the slider (or out of the box): after *Done* and Esc with nothing typed. */
   onClose: () => void;
 }) {
+  // On touch a press on the sheet's *Done*, a step's name or anything else outside never leaves the box
+  // first, and the sheet it closes takes its row with it: the box is left as the press lands, so what
+  // was typed is set before the press acts.
+  const holder = useRef<HTMLFieldSetElement>(null);
+  // A press on the head of the card or sheet (its ×, its way back) puts it aside: what was typed is
+  // set where it reads as a length in range, else taken back with no word, so the one press closes.
+  const closing = useRef(false);
+  const leave = () => {
+    if (box.keep()) return;
+    if (closing.current) box.back();
+  };
+  usePressAway(holder, box.draft !== null, (press) => {
+    closing.current = press.target instanceof Element && press.target.closest(HEAD) !== null;
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && holder.current?.contains(at)) at.blur();
+    else leave();
+    closing.current = false;
+  });
   const onKey = (event: KeyboardEvent<HTMLFieldSetElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -126,11 +164,16 @@ export function LengthBox({
   };
   // A press on ′ or ″ keeps the length half typed; leaving the box altogether sets it.
   const onLeave = (event: FocusEvent<HTMLFieldSetElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) box.keep();
+    const to = event.relatedTarget;
+    if (event.currentTarget.contains(to)) return;
+    if (to instanceof Element && to.closest(HEAD) !== null) closing.current = true;
+    leave();
+    closing.current = false;
   };
   const text = box.draft ?? typing.text(metres);
   return (
     <fieldset
+      ref={holder}
       className="hg-steel-number-typed"
       onKeyDown={onKey}
       onBlur={onLeave}
@@ -205,9 +248,12 @@ export function SteelAskLengthBox({
   const [focus, setFocus] = useState(1);
   const range = [format.steelLength(min, units), format.steelLength(max, units)] as const;
   return (
-    <LengthBox
-      {...{ name, metres, range, typing, box, marks, focus, onClose }}
-      refocus={() => setFocus((times) => times + 1)}
-    />
+    <>
+      <LengthBox
+        {...{ name, metres, range, typing, box, marks, focus, onClose }}
+        refocus={() => setFocus((times) => times + 1)}
+      />
+      {box.wrong ? null : <TypedRange range={range} marks={marks} />}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import {
   barGrowthMm,
+  MM_PER_M,
   type PanelRow,
   type SteelFrame,
   type SteelPick,
@@ -28,7 +29,6 @@ import type { SteelBarActs, SteelHeatView } from './steel-rows-view';
  * beam's bolts and the lines it may move to, a rafter's *Shape* (its section) and a rail's *Supports*.
  */
 
-const MM = 1_000;
 const CLEAT = spotCodeOf('cleat');
 /** A cleat this near a purlin holds it. */
 const CLEAT_ON_M = 0.15;
@@ -52,11 +52,11 @@ function zonesOf(source: RowsSource, row: PanelRow, frame: SteelFrame, upM: numb
   const from = spec?.clampFromMm;
   const to = spec?.clampToMm;
   if (from != null && to != null && row.way === 'upright') {
-    const [a, b] = [from / MM, to / MM];
+    const [a, b] = [from / MM_PER_M, to / MM_PER_M];
     return [[a, b] as const, [upM - b, upM - a] as const];
   }
   const share = frame.clampShare.share * upM;
-  const slack = source.facts.clamp.slackMm / MM;
+  const slack = source.facts.clamp.slackMm / MM_PER_M;
   return [
     [share - slack, share + slack] as const,
     [upM - share - slack, upM - share + slack] as const,
@@ -97,7 +97,7 @@ export function partActsOf(
     const { row, frame, at, index } = target;
     const spec = source.document?.panels?.kinds.find((kind) => kind.id === row.kind)?.spec;
     const upM = (row.way === 'upright' ? spec?.lengthMm : spec?.widthMm) ?? 0;
-    const zones = zonesOf(source, row, frame, upM / MM);
+    const zones = zonesOf(source, row, frame, upM / MM_PER_M);
     return {
       kind: 'purlin',
       atM: at.places[index] ?? 0,

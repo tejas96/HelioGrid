@@ -128,7 +128,8 @@ export function useSteelRoofs(input: {
   const floor = useMemo((): SteelFloorView | null => {
     if (foot?.kind !== 'floor' || document === null) return null;
     const withPanels = new Set(document.panels?.rows.map((row) => row.on) ?? []);
-    // Only roofs the floor asks something of: a slab's facts, a sheet's purlins and ribs, rafters.
+    // Only roofs the floor asks something of: a slab's facts, a sheet's purlins and ribs, a seam roof's
+    // seams, rafters.
     const roofs = document.roofs.flatMap((roof, index) => {
       const material = roofMaterialNow(roof);
       return withPanels.has(roof.id) && floorAsksOf(material).length > 0

@@ -18,7 +18,7 @@ import {
   type SteelSize,
   type StudioSteel,
 } from './steel';
-import { handWasOf } from './steel-edit';
+import { handWasOf, steelRelaid } from './steel-edit';
 import { handWithLines } from './steel-edit-lines';
 
 /**
@@ -41,14 +41,25 @@ const EMPTY_STEEL: StudioSteel = {
   walks: [],
 };
 
+/** A floor being built from what was said: the same facts, writable. */
+type FloorDraft = { -readonly [Fact in keyof SteelFloor]: SteelFloor[Fact] };
+
+/** One fact said of a floor: set, or gone where it is said as `null`; not said, it stays. */
+function factSaid<Fact extends keyof FloorSaid>(
+  draft: FloorDraft,
+  fact: Fact,
+  value: FloorSaid[Fact],
+): void {
+  if (value === null) delete draft[fact];
+  else if (value !== undefined) draft[fact] = value;
+}
+
 /** The floor with what was said: a fact given set, a `null` one gone. */
 function floorWith(floor: SteelFloor, said: FloorSaid): SteelFloor {
-  const next: Record<string, unknown> = { ...floor };
-  for (const [fact, value] of Object.entries(said)) {
-    if (value === null) delete next[fact];
-    else if (value !== undefined) next[fact] = value;
-  }
-  return next as unknown as SteelFloor;
+  const draft: FloorDraft = { ...floor };
+  // `Object.keys` types a key as any string; each is one of `FloorSaid`'s, the only keys it has.
+  for (const fact of Object.keys(said) as (keyof FloorSaid)[]) factSaid(draft, fact, said[fact]);
+  return draft;
 }
 
 /**
@@ -73,12 +84,16 @@ export function steelFloorsSaid(
 }
 
 /**
- * What a person says of the ground round the house (a factory near it): kept with the steel, or before
- * any steel is chosen in a steel with no frame yet, so it is never lost to an Undo of the yes.
+ * What a person says of the ground round the house (a factory near it, its class of the wind code, a
+ * hill): kept with the steel, or before any steel is chosen in a steel with no frame yet, so it is never
+ * lost to an Undo of the yes. A fact said as `undefined` is not known again: its key goes.
  */
 export function steelLandSaid(document: StudioDocument, said: SteelLand): StudioDocument {
   const steel = document.steel ?? EMPTY_STEEL;
-  const land = { ...steel.land, ...said };
+  const merged: SteelLand = { ...steel.land, ...said };
+  const land = Object.fromEntries(
+    Object.entries(merged).filter(([, value]) => value !== undefined),
+  ) as SteelLand;
   return { ...document, steel: { ...steel, land } };
 }
 
@@ -174,7 +189,7 @@ export function steelPergolaSaid(document: StudioDocument, said: PergolaSaid): S
 
 /**
  * *Fit to the ribs*: each row slid along itself by its own offset, the Panels step's move, so
- * the most clamp points land on a rib. A row moved whole keeps its steel.
+ * the most clamp points land on a rib. A row moved whole keeps its steel, in step with it.
  */
 export function rowsSlidAlong(
   document: StudioDocument,
@@ -195,7 +210,11 @@ export function rowsSlidAlong(
     };
     return [rowMovedTo(row, at)];
   });
-  return moved.length === 0 ? document : rowsMoved(document, moved);
+  if (moved.length === 0) return document;
+  return steelRelaid(
+    rowsMoved(document, moved),
+    moved.map((row) => row.id),
+  );
 }
 
 /**

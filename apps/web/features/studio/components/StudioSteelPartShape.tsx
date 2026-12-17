@@ -5,7 +5,7 @@ import { LEG_SHAPES, type LegShape, type SteelSize } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Input, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useState } from 'react';
-import { SteelSectionGlyph } from './StudioSteelArt';
+import { SteelSectionArt } from './StudioSteelArt';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { StudioSteelPartScope } from './StudioSteelPartScope';
 
@@ -145,7 +145,7 @@ export function StudioSteelPartShape({
                 onPress={() => pickShape(shape)}
               >
                 {sheet.offers[shape][0] === undefined ? null : (
-                  <SteelSectionGlyph size={sheet.offers[shape][0].size} />
+                  <SteelSectionArt size={sheet.offers[shape][0].size} />
                 )}
                 <span>{hand.shapeName(shape)}</span>
               </Pressable>

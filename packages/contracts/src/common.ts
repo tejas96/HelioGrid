@@ -45,7 +45,9 @@ export type CreateHeaders = z.infer<typeof createHeadersSchema>;
  * response and refuses the whole list. So the wire accepts every known value AND any value a
  * newer server has learned, and the known list travels as `x-extensible-enum` for readers and
  * for the breaking-change judge (oasdiff in CI). The closed `z.enum` still exists beside it for
- * every WRITE and for the pgEnum mirror (invariant `enum-parity`); a consumer rendering one of
+ * every WRITE and for the pgEnum mirror (invariant `enum-parity`) — but a write that sends back what
+ * it read (the price book's publish) carries this set, and the api refuses a value it does not
+ * take; a consumer rendering one of
  * these keeps a fallback for a value it does not know, never a `Record` that must be total. A
  * FIXED set — the twelve presets, a membership's status — stays a closed enum: growing one IS a
  * product release.

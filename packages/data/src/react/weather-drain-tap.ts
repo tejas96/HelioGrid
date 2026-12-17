@@ -3,6 +3,7 @@ import {
   type RoofScene,
   type SightAt,
   type SteelMarketFacts,
+  type SteelTapRefusal,
   type StudioDocument,
   steelTapSnapped,
 } from '@heliogrid/domain';
@@ -26,7 +27,10 @@ const takesDrains = (document: StudioDocument, roof: number): boolean => {
 export const drainsTaken = (document: StudioDocument, roofs: readonly number[]): boolean =>
   roofs.some((roof) => takesDrains(document, roof));
 
-/** A tap on the floor: `true` where it landed on a slab of `roofs` and a drain was set or refused. */
+/**
+ * A tap on the floor, where it landed on a slab of `roofs`: a drain set (`refused` `null`), or none and
+ * why — the roof keeps the most a floor takes. `null` where it landed on none of those slabs.
+ */
 export function drainTapped(input: {
   readonly now: StudioDocument;
   readonly scene: RoofScene;
@@ -34,21 +38,22 @@ export function drainTapped(input: {
   readonly roofs: readonly number[];
   readonly facts: SteelMarketFacts;
   readonly commit: PanelsCommit;
-}): boolean {
+}): { readonly refused: SteelTapRefusal | null } | null {
   const { now, scene, facts } = input;
   const hit = roofTapped(now, scene, input.sight);
   const roof = hit === null ? -1 : now.roofs.findIndex((one) => one.id === hit.on);
   const corners = now.roofs[roof]?.corners;
-  if (hit === null || corners === undefined) return false;
-  if (!input.roofs.includes(roof) || !takesDrains(now, roof)) return false;
+  if (hit === null || corners === undefined) return null;
+  if (!input.roofs.includes(roof) || !takesDrains(now, roof)) return null;
   const taps = [steelTapSnapped('drains', corners, hit.at)];
   const tapped = (doc: StudioDocument) =>
     steelTapped(doc, scene, { tap: 'drains', roof, taps }, facts);
   const told = tapped(now);
-  if (told.kind !== 'kept' || told.document === now) return true;
+  if (told.kind === 'refused') return { refused: told.refusal };
+  if (told.kind !== 'kept' || told.document === now) return { refused: null };
   input.commit((doc) => {
     const again = doc === now ? told : tapped(doc);
     return again.kind === 'kept' ? again.document : doc;
   });
-  return true;
+  return { refused: null };
 }

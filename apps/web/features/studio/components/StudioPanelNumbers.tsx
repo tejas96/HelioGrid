@@ -3,6 +3,7 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { PanelCard } from '@heliogrid/data/react';
 import {
   type MeasurementSystem,
+  MM_PER_M,
   PANEL_NUMBER_ENDS,
   PANEL_NUMBERS,
   type PanelNumber,
@@ -20,7 +21,6 @@ type PickedFacts = PickerFacts & {
   readonly close: TranslatedText;
 };
 
-const MM = 1_000;
 /** The panel's height on its numbers' page, in CSS pixels. */
 const ART_PX = 120;
 /** A number's unit on a datasheet; a length is drawn beside the panel, and a warranty has words. */
@@ -131,7 +131,8 @@ export function StudioPanelNumbers(facts: PickedFacts) {
 /** The panel drawn to its shape, its length beside it and its width under it. */
 function PanelMeasured({ spec, units }: { spec: PanelCard['spec']; units: MeasurementSystem }) {
   const format = useFormat();
-  const side = (mm: number | null) => (mm === null ? '' : format.roofLength(mm / MM, units, false));
+  const side = (mm: number | null) =>
+    mm === null ? '' : format.roofLength(mm / MM_PER_M, units, false);
   return (
     <div className="hg-panel-measured">
       <StudioPanelArt spec={spec} tall={ART_PX} longestMm={spec.lengthMm ?? 0} />

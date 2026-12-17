@@ -1,9 +1,14 @@
 'use client';
 import {
   DEFAULT_PAGE_LIMIT,
+  type PriceBookActiveWire,
   type PriceBookPublish,
+  type PriceBookRateKnown,
+  type PriceBookRateWire,
   type PriceBookVersionHeadWire,
+  type PriceBookVersionWire,
 } from '@heliogrid/contracts';
+import { isPriceBookRateBasis } from '@heliogrid/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { queryKeys } from '../cache/keys';
@@ -13,6 +18,30 @@ import { readOf } from './read';
 import { usePaginatedList } from './use-paginated-list';
 import { useTenantId } from './use-tenant-id';
 
+/** A version's rates as this build reads them. */
+export interface RatesRead {
+  /** The rates whose basis this build knows: what every screen lists. */
+  readonly rates: readonly PriceBookRateKnown[];
+  /**
+   * The rates whose basis a later release added: left out of every list, never failing it, and
+   * sent back as read by a publish, so a version written here keeps them.
+   */
+  readonly unread: readonly PriceBookRateWire[];
+}
+export type PriceBookActive = Omit<PriceBookActiveWire, 'rates'> & RatesRead;
+export type PriceBookVersion = Omit<PriceBookVersionWire, 'rates'> & RatesRead;
+
+const known = (rate: PriceBookRateWire): rate is PriceBookRateKnown =>
+  isPriceBookRateBasis(rate.basis);
+
+/** A read of the price book, its rates parted by whether this build knows their basis. */
+function ratesRead<Wire extends { readonly rates: readonly PriceBookRateWire[] }>({
+  rates,
+  ...rest
+}: Wire): Omit<Wire, 'rates'> & RatesRead {
+  return { ...rest, rates: rates.filter(known), unread: rates.filter((rate) => !known(rate)) };
+}
+
 /** The rate card in force (`M01-48`): the newest version, or the platform default before the first. */
 export function usePriceBook() {
   const repositories = useRepositories();
@@ -20,6 +49,7 @@ export function usePriceBook() {
   const book = useQuery({
     queryKey: queryKeys.priceBook.active(tenantId),
     queryFn: ({ signal }) => repositories.priceBook.active(signal),
+    select: ratesRead<PriceBookActiveWire>,
     enabled: tenantId !== '',
   });
   return readOf(book);
@@ -43,6 +73,7 @@ export function usePriceBookVersion(id: string | null) {
   const version = useQuery({
     queryKey: queryKeys.priceBook.version(tenantId, id ?? ''),
     queryFn: ({ signal }) => repositories.priceBook.version(id ?? '', signal),
+    select: ratesRead<PriceBookVersionWire>,
     enabled: id !== null && tenantId !== '',
   });
   return readOf(version);

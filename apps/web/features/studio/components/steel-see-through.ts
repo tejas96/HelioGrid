@@ -15,7 +15,7 @@ import type { RoofGeometries } from './roof-dressed-mesh';
 /**
  * The Structure step sees the steel behind a parapet (`T-M05-005`), with one shader line on the
  * walls' own material and no mesh of its own. The house stands solid and real, as in every other
- * step (the owner, 2026-12-16); only a parapet's upright side that stands between the camera and the
+ * step; only a parapet's upright side that stands between the camera and the
  * steel on its own roof — a low frame behind it — lets the steel through. Its top, which looks up,
  * stays whole, so the wall's line still reads. There one pixel in four of the wall still shows, an even
  * screen: the walls stay opaque, so whatever stands behind them, glass or zinc, is hidden or shown by

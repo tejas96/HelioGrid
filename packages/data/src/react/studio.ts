@@ -17,6 +17,7 @@ export {
   type SiteScanReader,
   type SiteSteelReader,
   type SiteStreetReader,
+  type SiteWalksReader,
   STEEL_FAILED,
   type SteelFailed,
 } from './site-readers';

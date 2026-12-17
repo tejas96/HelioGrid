@@ -4,6 +4,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { useSteelFootFocus } from '../hooks/use-steel-foot-focus';
+import { footUndoOf } from './StudioFootUndo';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
 import { awayAtFoot, StudioSteelAwayFoot } from './StudioSteelAway';
 import { StudioSteelCard } from './StudioSteelCard';
@@ -61,11 +62,13 @@ export function StudioSteelFoot({
   const { held, moves } = steel;
   if (!steel.here || held === null) return null;
   const facts = { studio, words, footRef };
+  // The card and the weather stand in the bar's place on a phone, so Undo stands at their foot too.
+  const undo = footUndoOf(studio, words.undo, phone && steel.editable);
   switch (held.kind) {
     case 'card':
       return (
         <StudioSteelCard
-          {...{ moves, words, phone, units, footRef }}
+          {...{ moves, words, phone, units, footRef, undo }}
           card={held.card}
           roofs={steel.roofs.moves}
           change={steelChangeActs({ hand: steel.hand, words, editable: steel.editable })}
@@ -78,7 +81,9 @@ export function StudioSteelFoot({
       return (
         <StudioSteelNotes
           notes={held.notes}
+          keys={held.keys}
           sets={held.sets}
+          coming={held.coming}
           roofs={steel.roofs.moves}
           editable={steel.editable}
           {...{ moves, words, units, footRef }}
@@ -88,16 +93,7 @@ export function StudioSteelFoot({
       return <StudioSteelViews {...{ studio, words, phone, footRef }} />;
     case 'weather':
       return (
-        <StudioWeather
-          weather={held.weather}
-          {...{ words, phone, units, footRef, onSite }}
-          // Undo stands at a phone's foot always: the weather stands there in the bar's place.
-          undo={
-            phone && steel.editable
-              ? { label: words.undo, can: studio.canUndo, onPress: studio.moves.undo }
-              : null
-          }
-        />
+        <StudioWeather weather={held.weather} {...{ words, phone, units, footRef, onSite, undo }} />
       );
     case 'number':
       return <StudioSteelRowNumber {...{ studio, words, footRef }} />;

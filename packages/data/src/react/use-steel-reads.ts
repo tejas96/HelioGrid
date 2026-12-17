@@ -1,8 +1,8 @@
 'use client';
 import { type StudioSteel, steelSame } from '@heliogrid/domain';
 import type { SteelAnswer, SteelAsk } from '@heliogrid/domain/studio-kernel';
-import { useContext, useEffect, useMemo, useState } from 'react';
-import { SiteReaderContext } from './site-readers';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { SiteReaderContext, type SiteSteelReader } from './site-readers';
 
 /** One steel to make, by the name its answer is read under. */
 export interface SteelRead<Key extends string> {
@@ -37,6 +37,12 @@ export interface SteelReads<Key extends string> {
   readonly named: ReadonlyMap<Key, SteelAnswer>;
 }
 
+/** An ask sent and not answered yet. */
+interface Out {
+  readonly ask: SteelAsk;
+  readonly answer: ReturnType<SiteSteelReader>;
+}
+
 /** An answer kept past its own list, with the ask it answers. */
 interface Kept<Key extends string> {
   readonly key: Key;
@@ -46,6 +52,8 @@ interface Kept<Key extends string> {
 
 interface Got<Key extends string> {
   readonly of: readonly SteelRead<Key>[] | null;
+  /** The try the answers came in. */
+  readonly tries: number;
   readonly answers: ReadonlyMap<Key, SteelGot>;
   /** The answers of the lists before `of`, newest first. */
   readonly kept: readonly Kept<Key>[];
@@ -87,8 +95,8 @@ function keptOf<Key extends string>(got: Got<Key>): Kept<Key>[] {
 
 /**
  * What a newer list keeps of the answers before it, newest first: the newest under each name it asks
- * again, and the newest of each steel it asks again — so a list asked many times keeps no more than two
- * a name.
+ * again, and the newest of each steel it asks again — one answer for each name and one for each steel
+ * asked now.
  */
 function keptFor<Key extends string>(was: Got<Key>, reads: readonly SteelRead<Key>[]) {
   const kept: Kept<Key>[] = [];
@@ -129,6 +137,12 @@ function olderOf<Key extends string>(
   return older;
 }
 
+/** The answers with their failures left out: a try asks those again. */
+function retried<Key extends string>(got: Got<Key>): Got<Key> {
+  const answers = new Map([...got.answers].filter(([, answer]) => answer !== 'failed'));
+  return answers.size === got.answers.size ? got : { ...got, answers };
+}
+
 /** The newest answer the lists before gave under each name. */
 function namedOf<Key extends string>(
   reads: readonly SteelRead<Key>[] | null,
@@ -152,24 +166,46 @@ export function useSteelReads<Key extends string>(
   tries: number,
 ): SteelReads<Key> {
   const readers = useContext(SiteReaderContext);
-  const [got, setGot] = useState<Got<Key>>({ of: null, answers: new Map(), kept: [] });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a try asks the same steels again
+  const [stored, setGot] = useState<Got<Key>>({ of: null, tries, answers: new Map(), kept: [] });
+  const out = useRef<Out[]>([]);
+  // A new try asks the same steels again.
   useEffect(() => {
     if (reads === null || reads.length === 0) return;
     let current = true;
     const answers = new Map<Key, SteelGot>();
+    const ask = (one: SteelAsk) => {
+      const answer = readers.steel(one);
+      const sent = { ask: one, answer };
+      out.current = [...out.current, sent];
+      void answer.finally(() => {
+        out.current = out.current.filter((each) => each !== sent);
+      });
+      return answer;
+    };
+    // The same steel already being made for an older list answers this one too: a list made anew with
+    // equal steels never waits for its first answer twice.
+    const answerFor = async (one: SteelAsk) => {
+      const same = out.current.find((each) => sameAsk(each.ask, one));
+      if (same === undefined) return ask(one);
+      const answer = await same.answer;
+      // That ask was passed by a newer one of another asker: this list asks it for itself.
+      return answer === null && current ? ask(one) : answer;
+    };
     void (async () => {
       for (const read of reads) {
-        const answer = await readers.steel(read.ask);
+        const answer = await answerFor(read.ask);
         if (!current) return;
         // Passed by a newer ask of its scope: the asker that sent it reads that one.
         if (answer === null) continue;
         answers.set(read.key, 'failed' in answer ? 'failed' : answer);
         const now = new Map(answers);
+        // A new try of the same list keeps its answers in as stand-ins of their own asks, so only the
+        // steels that failed wait for theirs.
         setGot((was) => ({
           of: reads,
+          tries,
           answers: now,
-          kept: was.of === reads ? was.kept : keptFor(was, reads),
+          kept: was.of === reads && was.tries === tries ? was.kept : keptFor(was, reads),
         }));
       }
     })();
@@ -177,6 +213,8 @@ export function useSteelReads<Key extends string>(
       current = false;
     };
   }, [reads, readers, tries]);
+  // A new try asks the failed steels again: from the press on they are coming, never failed.
+  const got = useMemo(() => (stored.tries === tries ? stored : retried(stored)), [stored, tries]);
   const older = useMemo(() => olderOf(reads, got), [reads, got]);
   const named = useMemo(() => namedOf(reads, got), [reads, got]);
   // The answers of an older list stand, marked so, while the newer one's are made; `older` says, for

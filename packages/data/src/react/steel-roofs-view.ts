@@ -11,18 +11,20 @@ import type {
   RoofName,
   SightAt,
   SteelAskStarts,
+  SteelCardNote,
+  SteelClashSaid,
   SteelFloor,
   SteelFrameSheet,
   SteelMakerFrame,
-  SteelNoteSet,
 } from '@heliogrid/domain';
 import type { SteelTapView } from './steel-taps-view';
 import type { MakerTyped } from './use-steel-makers';
 
 /**
  * What the Structure step's card shows for every roof, and the sheets its questions open (`T-M05-005`):
- * each kind of roof a line with its own frames, the question
- * that comes first, the floor, the legs that met a thing, and the four more frames' own sheets.
+ * each kind of roof a line with its own frames, the question that comes first, the floor, the legs that
+ * met a thing, and the four more frames' own sheets. The card's own shapes live in
+ * `steel-card-view.ts`; the roofs' screens re-export them.
  */
 
 export type {
@@ -36,6 +38,7 @@ export type {
   SteelStormSaid,
   SteelTile,
   SteelYes,
+  SteelYesState,
 } from './steel-card-view';
 export type { SteelChangeView, SteelChangeYes, SteelFewerView } from './steel-change-view';
 export type { SteelTileFigures } from './steel-figures-view';
@@ -78,43 +81,44 @@ export interface SteelFloorView {
   readonly starts: SteelAskStarts;
 }
 
-/** What a leg met, as the line says it. */
-export type FeetThing =
-  | 'drain'
-  | 'opening'
-  | 'edge'
-  | 'joint'
-  | 'walk'
-  | 'free'
-  | 'safety'
-  | 'thing';
+/** A thing legs stand on: its kind, and the thing of the Objects step by its own kind where it is one. */
+export interface FeetThingNamed {
+  readonly thing: SteelClashSaid;
+  readonly named: ObjectKind | null;
+}
 
-/** The legs that met a thing on the floor, of the design's own steel. */
-export interface SteelThingsView {
-  /** Lines moved off a thing: how many, the first one's thing and how far. */
-  readonly moved: {
-    readonly lines: number;
-    readonly thing: FeetThing;
-    readonly byM: number;
-  } | null;
-  /** Legs with no free place: how many, and the first — what it stands on, and where. */
-  readonly stuck: {
-    readonly legs: number;
-    readonly thing: FeetThing;
-    /** The thing on the roof the first stands on, by its kind: the note names it. */
-    readonly named: ObjectKind | null;
-    /** Some of the legs stand on other things than the first. */
-    readonly others: boolean;
-    readonly beam: boolean;
-    /**
-     * Where its name stands on the 3D, the ground the camera frames round it and the floor it stands
-     * on; `null`: not found.
-     */
-    readonly look: {
-      readonly at: ModelPoint;
-      readonly box: GroundBox;
-      readonly upM: number;
-    } | null;
+/** Lines moved off a thing: how many, the first one's thing and how far. */
+export interface SteelThingsMoved {
+  readonly lines: number;
+  readonly thing: SteelClashSaid;
+  readonly byM: number;
+}
+
+/**
+ * The legs that met a thing on the floor, of the design's own steel: lines moved off one, legs with no
+ * free place, or both — never neither.
+ */
+export type SteelThingsView =
+  | { readonly moved: SteelThingsMoved; readonly stuck: SteelThingsStuck | null }
+  | { readonly moved: null; readonly stuck: SteelThingsStuck };
+
+/** Legs with no free place: how many, and the first — what it stands on, and where. */
+export interface SteelThingsStuck {
+  readonly legs: number;
+  readonly thing: SteelClashSaid;
+  /** The thing on the roof the first stands on, by its kind: the note names it. */
+  readonly named: ObjectKind | null;
+  /** The other things the legs stand on, each once, in the order the rows meet them. */
+  readonly also: readonly FeetThingNamed[];
+  readonly beam: boolean;
+  /**
+   * Where its name stands on the 3D, the ground the camera frames round it and the floor it stands
+   * on; `null`: not found.
+   */
+  readonly look: {
+    readonly at: ModelPoint;
+    readonly box: GroundBox;
+    readonly upM: number;
   } | null;
 }
 
@@ -169,7 +173,7 @@ export interface SteelRoofMoves {
    * A note's *Set it* (`M22`): the floor's sheet on the first roof the note is about, or the question
    * of the beams below on its line; closing it goes back to the notes.
    */
-  readonly setNote: (kind: SteelNoteSet) => void;
+  readonly setNote: (note: SteelCardNote) => void;
   readonly floorRoof: (roof: string) => void;
   readonly floorSaid: (said: FloorSaid) => void;
   readonly openFrame: (frame: SteelFrameSheet) => void;

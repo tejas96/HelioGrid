@@ -99,7 +99,13 @@ export const StudioPanels = memo(function StudioPanels({
       {flat ? null : <StudioSteelViewMarks steel={views} palette={palette} free={free} />}
       {flat || !steel.here ? null : (
         <>
-          <StudioSteelPicked {...sizes} made={steel.made} palette={palette} />
+          <StudioSteelPicked
+            {...sizes}
+            made={steel.made}
+            marked={steel.marked}
+            families={steel.families}
+            palette={palette}
+          />
           <StudioSteelZones zones={steel.zones} rows={rows} palette={palette} />
           <StudioSteelTapMarks
             taps={steel.taps}

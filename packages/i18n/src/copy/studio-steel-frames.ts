@@ -17,7 +17,10 @@ const FRAMES = {
   company: /*i18n*/ { id: 'Your company’s' },
   none: /*i18n*/ { id: 'No frame kept yet. Keep this design’s frame for every design to take.' },
   rows: /*i18n*/ { id: '{count, plural, one {On # row} other {On # rows}}' },
-  /** A frame of the design, by its legs' section as they stand: never translated. */
+  /**
+   * A frame of the design, by its legs' section as they stand: `legs`, the section's name, is never
+   * translated.
+   */
   rowsLegs: /*i18n*/ {
     id: '{count, plural, one {On # row, legs {legs}} other {On # rows, legs {legs}}}',
   },

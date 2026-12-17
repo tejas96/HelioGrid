@@ -1,4 +1,5 @@
 import type { SpotFamily, SteelPartsDrawn } from '@heliogrid/data/react';
+import { MM_PER_M } from '@heliogrid/domain';
 import { type BufferGeometry, type InstancedMesh, Matrix4 } from 'three';
 import { type RowCost, type RowLooks, showsAny, showsTrue } from './steel-detail';
 import {
@@ -25,7 +26,6 @@ const SECTIONS_DRAWN = 10;
 export const FAMILIES: readonly SpotFamily[] = ['block', 'plate', 'bolt', 'clamp', 'small'];
 /** The small parts a plain box's table still shows: the feet, which stand far larger than a bolt. */
 const FAR_FAMILIES: ReadonlySet<SpotFamily> = new Set(['block', 'plate']);
-const MM = 1_000;
 
 /** The meshes the looks fill: one for each section, the plain boxes, one for each kind of small part. */
 export interface SteelMeshes {
@@ -116,7 +116,9 @@ function fillBars(parts: SteelPartsDrawn, looks: RowLooks, meshes: SteelMeshes, 
       counts[size] = (counts[size] ?? 0) + 1;
     } else if (showsAny(looks, row) && meshes.plain !== null) {
       const [b, h] =
-        section === undefined ? [STRIP_WIDE_M, STRIP_THIN_M] : [section.b / MM, section.h / MM];
+        section === undefined
+          ? [STRIP_WIDE_M, STRIP_THIN_M]
+          : [section.b / MM_PER_M, section.h / MM_PER_M];
       const least = looks.leastM[row] ?? 0;
       meshes.plain.setMatrixAt(
         plain++,

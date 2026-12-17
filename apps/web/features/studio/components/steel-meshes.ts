@@ -1,4 +1,5 @@
 import type { FloatList, SpotFamily, SteelPartsDrawn } from '@heliogrid/data/react';
+import { MM_PER_M } from '@heliogrid/domain';
 import {
   BoxGeometry,
   type BufferGeometry,
@@ -19,7 +20,6 @@ import { sectionOutlineOf } from './steel-outline';
  * and up from the pin; the scene's is east, up and south.
  */
 
-const MM = 1_000;
 /** A bolt's own size, and a clamp's, and any other small part's, in metres. */
 const BOLT = { across: 0.012, long: 0.05 };
 const CLAMP = { across: 0.04, high: 0.03, long: 0.04 };
@@ -37,9 +37,9 @@ const PARALLEL = 1e-10;
 /** A section's unit bar: its true outline in metres, 1 m long along +z. */
 export function sectionBarOf(size: SteelPartsDrawn['sizes'][number]): BufferGeometry {
   const { outer, holes } = sectionOutlineOf(size);
-  const shape = new Shape(outer.map(([x, y]) => new Vector2(x / MM, y / MM)));
+  const shape = new Shape(outer.map(([x, y]) => new Vector2(x / MM_PER_M, y / MM_PER_M)));
   for (const hole of holes)
-    shape.holes.push(new Path(hole.map(([x, y]) => new Vector2(x / MM, y / MM))));
+    shape.holes.push(new Path(hole.map(([x, y]) => new Vector2(x / MM_PER_M, y / MM_PER_M))));
   return new ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 1, steps: 1 });
 }
 
@@ -118,9 +118,13 @@ export function spotMatrixOf(
   const long = spots.long[i] as number;
   const [x, y, z] =
     family === 'block' && foot !== undefined
-      ? [foot.sizeMm[1] / MM, foot.sizeMm[2] / MM, long > 0 ? long : foot.sizeMm[0] / MM]
+      ? [
+          foot.sizeMm[1] / MM_PER_M,
+          foot.sizeMm[2] / MM_PER_M,
+          long > 0 ? long : foot.sizeMm[0] / MM_PER_M,
+        ]
       : family === 'plate' && foot !== undefined
-        ? [foot.plateMm[1] / MM, foot.plateMm[2] / MM, foot.plateMm[0] / MM]
+        ? [foot.plateMm[1] / MM_PER_M, foot.plateMm[2] / MM_PER_M, foot.plateMm[0] / MM_PER_M]
         : family === 'bolt'
           ? [BOLT.across, BOLT.long, BOLT.across]
           : family === 'clamp'

@@ -1,4 +1,4 @@
-import { feetAndInches, metresOfFeetAndInches } from '../format/measurement';
+import { feetAndInches, LENGTH_STEP, metresOfFeetAndInches } from '../format/measurement';
 import type { MeasurementSystem } from '../format/pack';
 import type { SetEdgeTrust, StudioDocument } from './document';
 import { planSizedByLength } from './plan-sizing';
@@ -29,8 +29,6 @@ export interface LengthInHand {
   readonly planRoofs?: readonly number[];
 }
 
-const STEP_M = 0.05;
-const STEP_IN = 0.0254;
 /** The slider runs this share either side of the picture's length; a length past it is typed. */
 export const LENGTH_SLIDE_SHARE = 0.3;
 
@@ -47,7 +45,7 @@ export interface LengthSlide {
  * edge, in steps of 5 cm or an inch; the picture's own length is the mark on the track.
  */
 export function lengthSlide(traced: number, system: MeasurementSystem): LengthSlide {
-  const step = system === 'imperial' ? STEP_IN : STEP_M;
+  const step = LENGTH_STEP[system];
   const onStep = (metres: number) => Math.round(metres / step) * step;
   return {
     min: Math.max(LENGTH_MIN_M, onStep(traced * (1 - LENGTH_SLIDE_SHARE))),
@@ -243,7 +241,7 @@ export function steppedEntry(
   system: MeasurementSystem,
 ): LengthEntry | null {
   const now = handMetres(hand, system) ?? tracedLength(hand.base, hand.roof, hand.edge);
-  const metres = now + by * (system === 'imperial' ? STEP_IN : STEP_M);
+  const metres = now + by * LENGTH_STEP[system];
   return metres > 0 ? entryOf(metres, system, hand.entry.measured) : null;
 }
 

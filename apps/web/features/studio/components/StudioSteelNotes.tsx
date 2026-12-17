@@ -1,16 +1,14 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelMoves, SteelRoofMoves } from '@heliogrid/data/react';
-import type {
-  MeasurementSystem,
-  SteelCardNote,
-  SteelNoteKind,
-  SteelNoteSet,
-} from '@heliogrid/domain';
+import type { SteelRoofMoves, SteelScreen } from '@heliogrid/data/react';
+import type { MeasurementSystem, SteelCardNote, SteelNoteKind } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { Working } from './StudioSteelTile';
 import { useNoteLine } from './steel-note-line';
+
+/** What the notes do: *Done*, and the engineer's list for the checker's marks. */
+type NotesMoves = Pick<SteelScreen['moves'], 'close' | 'openOwn'>;
 
 /** One glyph, one meaning, for each kind of note. */
 const NOTE_GLYPH: Readonly<Record<SteelNoteKind, ShellGlyphName>> = {
@@ -26,26 +24,43 @@ const NOTE_GLYPH: Readonly<Record<SteelNoteKind, ShellGlyphName>> = {
   not_made: 'minus-circle',
   floor_level: 'slab',
   coat: 'roller',
+  asked: 'pin',
+  engineer: 'clipboard',
+  marked: 'alert-circle',
+  said: 'info',
 };
 
 /**
- * *Set it* beside a note a person answers: the floor's sheet, or the question of the beams below.
- * Nothing for a note that only says something (`kind` absent).
+ * *Set it* beside a note a person answers: the floor's sheet, or the question of the beams below;
+ * *Show* beside the checker's marks: the engineer's list, orange on the steel. Nothing for a note that
+ * only says something, or for a reader who may not change the design.
  */
 function SetIt({
-  kind,
+  note,
+  set,
+  editable,
+  moves,
   roofs,
-  label,
+  words,
 }: {
-  kind: SteelNoteSet | undefined;
+  note: SteelCardNote;
+  /** Where it is answered; `null`: it only says something. */
+  set: 'floor' | 'beams' | null;
+  editable: boolean;
+  moves: NotesMoves;
   roofs: SteelRoofMoves;
-  label: TranslatedText;
+  words: StudioCanvasWords;
 }) {
-  if (kind === undefined) return null;
+  const show = note.kind === 'marked';
+  if (!show && (!editable || set === null)) return null;
   return (
     <span className="hg-steel-note-set">
-      <Button variant="ghost" size="sm" onClick={() => roofs.setNote(kind)}>
-        {label}
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={show ? () => moves.openOwn('engineer') : () => roofs.setNote(note)}
+      >
+        {show ? words.steel.roofs.sheets.feet.show : words.steel.noteSetIt}
       </Button>
     </span>
   );
@@ -55,11 +70,14 @@ function SetIt({
  * Every note of the steel, the most serious first (`T-M05-005`, `M22`): what the app took as true, and
  * one plain line on what each means. A note a person answers has *Set it*, which opens the place it is
  * set and comes back here; a note that only says something has none. *Done* closes them; the card or
- * More comes back.
+ * More comes back. While their steel is made again its last notes stand, the quiet ring by the title;
+ * with none yet the title waits in grey, never "0 notes".
  */
 export function StudioSteelNotes({
   notes,
+  keys,
   sets,
+  coming,
   moves,
   roofs,
   editable,
@@ -68,9 +86,12 @@ export function StudioSteelNotes({
   footRef,
 }: {
   notes: readonly SteelCardNote[];
-  /** The kinds among them a person answers. */
-  sets: readonly SteelNoteSet[];
-  moves: SteelMoves;
+  /** Each note's own key, and where it is answered, in the notes' order. */
+  keys: readonly string[];
+  sets: readonly ('floor' | 'beams' | null)[];
+  /** Their steel is worked out again. */
+  coming: boolean;
+  moves: NotesMoves;
   roofs: SteelRoofMoves;
   /** The reader may change the design: only then is a note set from here. */
   editable: boolean;
@@ -79,32 +100,42 @@ export function StudioSteelNotes({
   footRef: Ref<HTMLElement> | null;
 }) {
   const lineOf = useNoteLine(words.steel, units);
+  const waiting = coming && notes.length === 0;
   const title = words.steel.notesTitle(notes.length);
   return (
     <section
       ref={footRef}
       className="hg-studio-glass hg-panels-card hg-steel-sheet"
       data-part="steel-notes"
-      aria-label={title}
+      aria-label={waiting ? words.steel.notesTook : title}
+      aria-busy={coming}
     >
       <div className="hg-panels-page">
         <div className="hg-panels-head">
-          <span className="hg-panels-names">
-            <span className="hg-panels-title">{title}</span>
+          <span className="hg-panels-names hg-steel-notes-head">
+            {waiting ? (
+              <span className="hg-panel-bone" />
+            ) : (
+              <span className="hg-panels-title">{title}</span>
+            )}
+            {coming ? <Working /> : null}
           </span>
         </div>
         <ul className="hg-steel-notes">
-          {notes.map((note) => (
-            <li key={note.kind} className="hg-steel-note">
+          {notes.map((note, i) => (
+            <li key={keys[i]} className="hg-steel-note">
               <ShellGlyph name={NOTE_GLYPH[note.kind]} size="md" tone="current" />
               <span className="hg-steel-note-said">
                 <span className="hg-steel-note-line">{lineOf(note)}</span>
                 <span className="hg-panels-line">{words.steel.noteWhy(note)}</span>
               </span>
               <SetIt
-                kind={editable ? sets.find((one) => one === note.kind) : undefined}
+                note={note}
+                set={sets[i] ?? null}
+                editable={editable}
+                moves={moves}
                 roofs={roofs}
-                label={words.steel.noteSetIt}
+                words={words}
               />
             </li>
           ))}

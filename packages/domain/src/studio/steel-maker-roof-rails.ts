@@ -104,7 +104,7 @@ function rail(
 function support(run: RoofRun, under: V3, along: V3) {
   const { pieces, table, foot } = run;
   pieces.spot(foot.spot, under, table.n, along);
-  for (let k = 0; k < foot.screws; k++) pieces.spot('screw', under, table.n, along);
+  for (let k = 0; k < foot.screws; k++) pieces.spot(foot.fixing, under, table.n, along);
 }
 
 /**

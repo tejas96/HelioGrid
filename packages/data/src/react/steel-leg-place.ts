@@ -1,6 +1,7 @@
 import {
   type GroundPoint,
   lineFreeAt,
+  MM_PER_M,
   type SteelMarketFacts,
   type SteelPick,
   type StudioDocument,
@@ -30,7 +31,6 @@ import { steelRowAt } from './steel-number-of';
  */
 
 const LEG = barCodeOf('leg');
-const MM = 1_000;
 /** A new line is looked for this far each step from where the finger points, the shortest way first. */
 const PLACE_STEP_M = 0.05;
 /** A finger this far past a table's front or back still points at it. */
@@ -46,7 +46,7 @@ function footHalfOf(
   const frame = steelRowAt(document, made, table)?.frame;
   const size = frame?.foot.sizeMm ?? facts.foot.block.sizeMm;
   const clear = frame?.rules.footClearM ?? facts.rules.footClearM;
-  return Math.max(size[0], size[1]) / MM / 2 + clear;
+  return Math.max(size[0], size[1]) / MM_PER_M / 2 + clear;
 }
 
 /** Whether every foot of a line moved to `at` stands clear of what it may not stand on. */
@@ -141,7 +141,7 @@ export function legPlaceOf(input: {
     const next = own.find((one) => one > at);
     return {
       table: axis.table,
-      at: Math.round(at * MM) / MM,
+      at: Math.round(at * MM_PER_M) / MM_PER_M,
       line,
       by: times3(axis.along, at - (lines[line] ?? at)),
       prevM: prev === undefined ? null : at - prev,

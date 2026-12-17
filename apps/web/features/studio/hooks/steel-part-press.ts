@@ -69,12 +69,12 @@ function alongWay(way: readonly [number, number, number], over: readonly [number
 function draggedTo(now: PartPullHeld, from: GroundPoint, at: GroundPoint, chosen: boolean) {
   const { facts } = now;
   const over = [at.east - from.east, at.north - from.north] as const;
-  const bys = facts.ways.map((way) => alongWay(way, over));
+  const bys = facts.ways.map(({ way }) => alongWay(way, over));
   const most = bys.reduce((best, by, i) => (Math.abs(by) > Math.abs(bys[best] ?? 0) ? i : best), 0);
   const way = now.way ?? (chosen ? most : null);
-  if (way === null) return null;
-  const [back, ahead] = facts.reach[way] ?? [0, 0];
-  return { way, by: clamp(bys[way] ?? 0, back, ahead), facts };
+  const along = way === null ? undefined : facts.ways[way];
+  if (way === null || along === undefined) return null;
+  return { way, by: clamp(alongWay(along.way, over), along.back, along.on), facts };
 }
 
 export function useSteelPartPress(studio: PartStudio, drive: RefObject<StudioDrive | null>) {
@@ -164,7 +164,7 @@ function partDragged(steel: PartStudio['steel'], { way, by, facts }: PartPullHel
   if (facts.kind === 'purlin') moves.purlinBy(by);
   else if (facts.kind === 'join') moves.joinBy(by);
   else {
-    const dir = facts.ways[way ?? 0] ?? [1, 0, 0];
+    const dir = facts.ways[way ?? 0]?.way ?? [1, 0, 0];
     moves.rodBy(dir[0] * by, dir[1] * by);
   }
 }

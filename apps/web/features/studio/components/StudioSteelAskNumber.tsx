@@ -1,7 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { MeasurementSystem } from '@heliogrid/domain';
-import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
+import { numberFieldWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
   IconButton,
@@ -12,16 +12,18 @@ import {
   useFormat,
 } from '@heliogrid/ui';
 import { useState } from 'react';
-import { keepFocusInBox, SteelAskLengthBox, TypedDone } from './StudioSteelLengthBox';
-
-type AskLength = {
-  readonly units: MeasurementSystem;
-  readonly marks: StudioCanvasWords['steel']['marks'];
-};
+import {
+  keepFocusInBox,
+  type Marks,
+  SteelAskLengthBox,
+  TypedDone,
+  TypedRange,
+} from './StudioSteelLengthBox';
 
 /**
- * The box a question's number is typed in: a length in the design's units, else the figure in its unit,
- * with *Done* beside it while the phone's keyboard is up — a length's box takes its own from `marks`.
+ * The box a question's number is typed in, with *Done* beside it while the phone's keyboard is up and
+ * the range under it: a length in the design's units, else the whole figure and its unit (the slider
+ * keeps − and +, so the box has room for every digit).
  */
 function AskTyped({
   name,
@@ -32,7 +34,8 @@ function AskTyped({
   unit,
   length,
   precision,
-  done,
+  marks,
+  figure,
   onSet,
   onClose,
 }: {
@@ -42,48 +45,64 @@ function AskTyped({
   max: number;
   step: number;
   unit: string;
-  length?: AskLength;
-  precision?: number;
-  done: TranslatedText;
+  length: MeasurementSystem | undefined;
+  precision: number | undefined;
+  marks: Marks;
+  /** The figure as the box holds it, with its unit: the range is said in it. */
+  figure: (value: number) => string;
   onSet: (value: number) => void;
   onClose: () => void;
 }) {
   const t = useTranslate();
   if (length !== undefined) {
     return (
-      <SteelAskLengthBox
-        {...{ name, min, max, onSet, onClose }}
-        metres={value}
-        units={length.units}
-        marks={length.marks}
-      />
+      <div>
+        <SteelAskLengthBox
+          {...{ name, min, max, marks, onSet, onClose }}
+          metres={value}
+          units={length}
+        />
+      </div>
     );
   }
   return (
-    <fieldset className="hg-steel-number-typed" onMouseDown={keepFocusInBox}>
-      <NumberField
-        label={name}
-        labelSpokenOnly
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        unit={unit}
-        density="functional"
-        words={numberFieldWords(t)}
-        focusRequest={1}
-        {...(precision === undefined ? {} : { precision })}
-        onCommit={onSet}
-      />
-      <TypedDone
-        label={done}
-        onDone={() => {
-          // Leaving the box sets what was typed, as the field does on its own blur; then the slider.
-          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    <div>
+      <fieldset
+        className="hg-steel-number-typed"
+        onMouseDown={keepFocusInBox}
+        onKeyDown={(event) => {
+          // The box takes its typing back on Esc; then the slider, never the whole sheet.
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
           onClose();
         }}
-      />
-    </fieldset>
+      >
+        <NumberField
+          label={name}
+          labelSpokenOnly
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          unit={unit}
+          steppers={false}
+          density="functional"
+          words={numberFieldWords(t)}
+          focusRequest={1}
+          {...(precision === undefined ? {} : { precision })}
+          onCommit={onSet}
+        />
+        <TypedDone
+          label={marks.done}
+          onDone={() => {
+            // Leaving the box sets what was typed, as the field does on its own blur; then the slider.
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            onClose();
+          }}
+        />
+      </fieldset>
+      <TypedRange range={[figure(min), figure(max)]} marks={marks} />
+    </div>
   );
 }
 
@@ -109,7 +128,7 @@ export function StudioSteelAskNumber({
   shownAs,
   typeIt,
   slideIt,
-  done,
+  marks,
   onLive,
   onSet,
 }: {
@@ -120,11 +139,8 @@ export function StudioSteelAskNumber({
   step: number;
   /** Shown after the figure, never translated: m, mm. */
   unit: string;
-  /**
-   * A length in metres, shown and typed as the design shows lengths: metres, or feet and inches (the
-   * box's words in `marks`).
-   */
-  length?: AskLength;
+  /** A length in metres, shown and typed as the design shows lengths: metres, or feet and inches. */
+  length?: MeasurementSystem;
   /** Places after the point the figure shows. */
   digits: number;
   /** Places after the point the box keeps: 0 for a count. */
@@ -137,11 +153,8 @@ export function StudioSteelAskNumber({
   shownAs?: (value: number) => string;
   typeIt: TranslatedText;
   slideIt: TranslatedText;
-  /**
-   * *Done* beside a figure's box while the phone's keyboard is up; a length's box takes its own from
-   * `marks`.
-   */
-  done: TranslatedText;
+  /** The typed box's words: *Done* beside it while the phone's keyboard is up, and its range. */
+  marks: Marks;
   /** The value as the slider moves, before it is let go; `null` once it is (the 3D follows it). */
   onLive?: (value: number | null) => void;
   onSet: (value: number) => void;
@@ -151,12 +164,10 @@ export function StudioSteelAskNumber({
   const [typing, setTyping] = useState(false);
   const [held, setHeld] = useState<number | null>(null);
   const shown = held ?? value;
-  const system = length?.units;
+  const figure = (each: number) => `${each.toFixed(digits)} ${unit}`.trim();
   const text =
     shownAs ??
-    (system === undefined
-      ? (each: number) => `${each.toFixed(digits)} ${unit}`
-      : (metres: number) => format.steelLength(metres, system));
+    (length === undefined ? figure : (metres: number) => format.steelLength(metres, length));
   return (
     <fieldset
       className="hg-steel-ask-number"
@@ -178,10 +189,8 @@ export function StudioSteelAskNumber({
       </span>
       {typing ? (
         <AskTyped
-          {...{ name, value, min, max, step, unit, done, onSet }}
+          {...{ name, value, min, max, step, unit, length, precision, marks, figure, onSet }}
           onClose={() => setTyping(false)}
-          {...(length === undefined ? {} : { length })}
-          {...(precision === undefined ? {} : { precision })}
         />
       ) : (
         <Slider
@@ -200,10 +209,10 @@ export function StudioSteelAskNumber({
             setHeld(each);
             onLive?.(each);
           }}
-          onCommit={(each) => {
+          onCommit={onSet}
+          onEnd={() => {
             setHeld(null);
             onLive?.(null);
-            onSet(each);
           }}
         />
       )}

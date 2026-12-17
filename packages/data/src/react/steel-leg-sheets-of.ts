@@ -199,7 +199,7 @@ export function heightSheetOf(input: {
   return {
     number: rows.findIndex((one) => one.id === row.id) + 1,
     // The Panels step's own number: typed as far as it slides, as on that step.
-    low: { metres, hand: row.low.setBy === 'person', min, max, typed: { min, max } },
+    low: { metres, hand: row.low.setBy === 'person', min, max },
     leastM,
     walkUnderM: facts.rules.walkUnderFreeM ?? facts.rules.headRoomM,
     frontM: lengthOf(FRONT),

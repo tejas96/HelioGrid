@@ -25,8 +25,6 @@ export type WalksLine =
       readonly kind: 'no_rail';
       /** Each side of a walkway the rule asks a rail on that has none: *Add a rail* rails them all. */
       readonly sides: readonly { readonly walk: WalkId; readonly side: WalkSide }[];
-      /** How many walkways lack it. */
-      readonly walks: number;
       /** The highest fall among them, and whether it is to the ground. */
       readonly fallM: number;
       readonly toGround: boolean;
@@ -47,6 +45,10 @@ export type WalksLine =
 
 type NoRail = Extract<WalkFault, { kind: 'no_rail' }>;
 type NoRule = Extract<WalkFault, { kind: 'no_rule' }>;
+
+/** How many walkways a line of missing rails names: each once, however many of its sides lack one. */
+export const railWalksOf = (line: Extract<WalksLine, { kind: 'no_rail' }>): number =>
+  new Set(line.sides.map(({ walk }) => walk)).size;
 
 /** The key × keeps a side's line put away by, for the rest of the visit. */
 export const railKey = (walk: WalkId, side: WalkSide): string => `${walk}:${side}`;
@@ -99,7 +101,6 @@ export function walksLineOf(
     return {
       kind: 'no_rail',
       sides: rails.map(({ walk, side }) => ({ walk, side })),
-      walks: ids.size,
       fallM: worst.fallM,
       toGround: worst.toGround,
       fromM: worst.fromM,

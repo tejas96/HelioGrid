@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { StudioDocument } from './document';
 import type { PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
@@ -42,15 +43,14 @@ export function steelReadable({ steel }: StudioDocument): boolean {
   return steel.rows.length <= STEEL_ROWS_MAX && steel.frames.length <= STEEL_FRAMES_MAX;
 }
 
-/** What a row's number lets a person type: what a reader takes. */
+/** What a reader takes of a row's number: a number set is kept inside it. */
 export const STEEL_ROW_NUMBER_RANGE: Readonly<Record<SteelRowNumber, SteelRange>> = {
   span: STEEL_SPAN_M,
   end: STEEL_END_M,
 };
-const MM = 1_000;
 
 /** Metres kept to the mm, as a hand writes every place and length. */
-export const toMm = (metres: number): number => Math.round(metres * MM) / MM;
+export const toMm = (metres: number): number => Math.round(metres * MM_PER_M) / MM_PER_M;
 
 /** The row as it stands: what a hand made on it keeps. */
 export const handWasOf = (row: Pick<PanelRow, 'across' | 'way' | 'up'>): SteelHand['was'] => ({

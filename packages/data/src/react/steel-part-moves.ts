@@ -5,6 +5,7 @@ import {
   type LegAt,
   legBayRuleOf,
   legOutRefusedOf,
+  MM_PER_M,
   ownLegSizeOf,
   rowsMoved,
   type SteelMarketFacts,
@@ -42,8 +43,6 @@ import { steelPartSized } from './steel-part-sized';
  * through the step's one commit. Made each render and kept stable by the caller (`useStableMoves`), so
  * each reads the newest state.
  */
-
-const MM = 1_000;
 
 export interface PartMovesContext {
   readonly state: SteelStepState;
@@ -86,7 +85,7 @@ export function steelPartMoves(context: PartMovesContext): SteelLegMoves {
       way === 'along'
         ? clamp(byM, pull.alongMin, pull.alongMax)
         : clamp(byM, pull.slideMin, pull.slideMax);
-    if (Math.abs(by) < 1 / MM) return;
+    if (Math.abs(by) < 1 / MM_PER_M) return;
     context.commit((now) =>
       way === 'along'
         ? steelLineMoved(now, axis.laid, pull.line, by)

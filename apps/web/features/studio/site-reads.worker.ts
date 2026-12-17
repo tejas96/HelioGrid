@@ -9,6 +9,7 @@ import type {
   SiteSteelReader,
   SiteStreetReader,
   SiteSunlightReader,
+  SiteWalksReader,
 } from '@heliogrid/data/react/studio';
 import {
   automaticLineUpOf,
@@ -32,6 +33,7 @@ import {
   steelAnswerOf,
   steelMovedOf,
   streetSunlightOf,
+  walkOffersOf,
   yearSunSamples,
 } from '@heliogrid/domain/studio-kernel';
 import type { DecodedPiece } from './hooks/use-site-reader';
@@ -40,7 +42,7 @@ import type { DecodedPiece } from './hooks/use-site-reader';
  * The site's reads off the page's thread (`T-M05-002`, part g; `T-M05-002g`): each drawn roof on
  * the height map, so a campus of thirty roofs never stalls a drag; each roof's sunlight, the
  * heaviest maths the studio does; where the scan sees each drawn building; the studio's own
- * line-up of the map; the scan's mesh for LiDAR; the panel maths (`T-M05-004`); and the steel (`T-M05-005`). Each ask carries its number; its answer the
+ * line-up of the map; the scan's mesh for LiDAR; the panel maths (`T-M05-004`); and the steel and the walkways it offers (`T-M05-005`). Each ask carries its number; its answer the
  * same, with the mesh's and the steel's lists handed over, never copied.
  */
 /** A read's ask with its site map named by number: the map came once, in a `site` message. */
@@ -92,7 +94,8 @@ type Ask =
   | { readonly id: number; readonly kind: 'why'; readonly input: OnDesign<'why'> }
   | { readonly id: number; readonly kind: 'roof_suns'; readonly input: OnDesign<'roofSuns'> }
   | { readonly id: number; readonly kind: 'check'; readonly input: PanelCheck }
-  | { readonly id: number; readonly kind: 'steel'; readonly input: Parameters<SiteSteelReader>[0] };
+  | { readonly id: number; readonly kind: 'steel'; readonly input: Parameters<SiteSteelReader>[0] }
+  | { readonly id: number; readonly kind: 'walks'; readonly input: Parameters<SiteWalksReader>[0] };
 
 /** A `data:` picture as the bytes it holds. */
 function blobOf(image: string): Blob {
@@ -234,6 +237,8 @@ async function answerOf(
             console.error(`The steel of row ${row.rows[0] ?? '?'} could not be made: ${note.why}`);
       return { answer, moved: steelMovedOf(answer.made) };
     }
+    case 'walks':
+      return { answer: walkOffersOf(ask.input), moved: [] };
     case 'scan': {
       const mesh = scanMeshOf(ask.input);
       return {
@@ -252,14 +257,18 @@ self.onmessage = (message: MessageEvent<Ask>) => {
     held = { site, grids: siteGridsOf(areas, buildings), buildings };
     return;
   }
-  // An ask whose maths throws is answered as failed: its lane gives its failed answer (the steel's
-  // own, else the lane's empty one) and never leaves it waiting. The error itself is logged here,
-  // where its stack still points at the maths.
-  void answerOf(ask).then(
-    ({ answer, moved }) => self.postMessage({ id: ask.id, answer }, { transfer: moved }),
-    (error: unknown) => {
+  // An ask whose maths throws, or whose answer cannot be posted (a part that cannot be copied or
+  // handed over), is answered as failed: its lane gives its failed answer (the steel's own, else the
+  // lane's empty one) and never leaves it waiting. The error itself is logged here, where its stack
+  // still points at the maths or the post.
+  void answerOf(ask)
+    .then(({ answer, moved }) => self.postMessage({ id: ask.id, answer }, { transfer: moved }))
+    .catch((error: unknown) => {
       console.error(`The ${ask.kind} ask failed`, error);
       self.postMessage({ id: ask.id, failed: true });
-    },
-  );
+    });
 };
+
+// An ask that could not be read here has no number to answer by: the page is told, and its lane
+// answers every ask out as failed and starts a new worker at the next ask.
+self.onmessageerror = () => self.postMessage({ lost: true });

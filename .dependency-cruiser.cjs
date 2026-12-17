@@ -338,7 +338,8 @@ module.exports = {
       },
       to: {
         // NO dependencyTypes filter, exactly like apps-never-touch-the-wire. None of these
-        // clients is installed, so the import cannot resolve and dependency-cruiser types it
+        // clients is a dependency of web or mobile (undici is the api's alone, for the weather
+        // sources' connect wait), so the import cannot resolve and dependency-cruiser types it
         // `unknown` — a ['npm','npm-dev'] filter drops precisely the case this rule exists to
         // catch: with the filter, an injected `import axios from 'axios'`
         // in apps/web cruises clean.

@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { RoofMaterial } from './roof-material';
 import { placeOn, SPOT_HALF_M, type SteelNote, type SteelPieces, UP, type V3 } from './steel-maker';
 import { cross2, type Laid, linesLaid, plan } from './steel-maker-cable-lines';
@@ -15,9 +16,9 @@ import {
   type SteelRowAsk,
 } from './steel-maker-input';
 import { kitCountsOf, kitUnitsOf } from './steel-maker-kits';
-import type { SteelRoofNote } from './steel-maker-roof-say';
 import { slopeOf } from './steel-maker-roof-waits';
 import { segmentMeets } from './steel-maker-segments';
+import type { SteelRoofNote } from './steel-said';
 
 /**
  * A cable frame: a maker's system, laid out from its typed table (`T-M05-005`). Each row's lines run
@@ -47,7 +48,6 @@ export interface CableRow {
   readonly notes: readonly SteelRoofNote[];
 }
 
-const MM = 1_000;
 /** An anchor moves in from the roof's edge, and off what it meets, in steps this long, at most this far. */
 const IN_STEP_M = 0.05;
 const IN_MOST_M = 2;
@@ -185,7 +185,7 @@ export function cableRowsOf(
   const cable = first?.frame.cable;
   if (first === undefined || roof === undefined || cable === undefined) return out;
   const half = SPOT_HALF_M + footClearOf(first.frame);
-  const laid = linesLaid(asks, cable.anchorGapMm.value / MM);
+  const laid = linesLaid(asks, cable.anchorGapMm.value / MM_PER_M);
   const ends = 2 * laid.reduce((sum, one) => sum + (one.cannot === null ? one.lines.length : 0), 0);
   const { anchors } = kitCountsOf(cable.parts, kitUnitsOf(asks, site, first.roof));
   if (anchors === null || anchors < ends) {

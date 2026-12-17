@@ -24,23 +24,35 @@ export const PRICE_BOOK_RATE_BASES = [
 ] as const;
 export type PriceBookRateBasis = (typeof PRICE_BOOK_RATE_BASES)[number];
 
-/**
- * The bases the rate picker offers and a publish takes. A new basis is read one release before it
- * is offered, so no page in use meets a rate it does not know (`CLAUDE.md` §8).
- */
-export const PRICE_BOOK_RATE_BASES_OFFERED = [
-  'per_job',
-  'per_kw',
-  'per_visit',
-  'per_metre',
-  'per_kg_steel',
-] as const satisfies readonly PriceBookRateBasis[];
-export type OfferedRateBasis = (typeof PRICE_BOOK_RATE_BASES_OFFERED)[number];
-
-/** Whether a publish takes a rate with this basis. */
-export function isOfferedRateBasis(basis: PriceBookRateBasis): basis is OfferedRateBasis {
-  return PRICE_BOOK_RATE_BASES_OFFERED.some((offered) => offered === basis);
+/** Whether a basis read is one this build knows; a later release may add one. */
+export function isPriceBookRateBasis(basis: string): basis is PriceBookRateBasis {
+  return PRICE_BOOK_RATE_BASES.some((known) => known === basis);
 }
+
+/**
+ * The bases read but not offered yet: a new basis is read one release before the rate picker offers
+ * it and a publish takes it, so no page in use meets a rate it does not know (`CLAUDE.md` §8). None
+ * waits now.
+ */
+const RATE_BASES_NOT_OFFERED_YET = [] as const satisfies readonly PriceBookRateBasis[];
+export type OfferedRateBasis = Exclude<
+  PriceBookRateBasis,
+  (typeof RATE_BASES_NOT_OFFERED_YET)[number]
+>;
+
+/** Whether a publish takes a rate with this basis: one known and not waiting. */
+export function isOfferedRateBasis(basis: string): basis is OfferedRateBasis {
+  return (
+    isPriceBookRateBasis(basis) && !RATE_BASES_NOT_OFFERED_YET.some((waits) => waits === basis)
+  );
+}
+
+/** The bases the rate picker offers and a publish takes: every basis read, but those not offered yet. */
+export const PRICE_BOOK_RATE_BASES_OFFERED: readonly OfferedRateBasis[] =
+  PRICE_BOOK_RATE_BASES.filter(isOfferedRateBasis);
+
+/** The basis a new rate starts on. */
+export const RATE_BASIS_START = 'per_job' satisfies OfferedRateBasis;
 
 /** The basis of the company's price for a kg of steel (`T-M05-005`). */
 export const STEEL_RATE_BASIS = 'per_kg_steel' satisfies PriceBookRateBasis;

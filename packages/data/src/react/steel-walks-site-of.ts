@@ -4,6 +4,7 @@ import {
   type GroundPoint,
   objectKindOf,
   objectsOf,
+  type PanelRow,
   panelCorners,
   panelSizeOf,
   pointInside,
@@ -17,6 +18,7 @@ import {
   type WalkGuard,
   type WalkId,
   type WalkLeg,
+  type WalkLookSite,
   type WalkRoof,
   type WalkRow,
   type WalkSite,
@@ -44,7 +46,7 @@ import { legsOf } from './steel-legs-of';
 
 const toGround = ([east, north]: readonly [number, number]): GroundPoint => ({ east, north });
 
-function roofsOf(input: SiteInput, sites: readonly SteelRoofSite[]): WalkRoof[] {
+function roofsOf(input: LookInput, sites: readonly SteelRoofSite[]): WalkRoof[] {
   const { document, facts } = input;
   const objects = objectsOf(document);
   return document.roofs.map((roof, index): WalkRoof => {
@@ -75,27 +77,34 @@ function roofsOf(input: SiteInput, sites: readonly SteelRoofSite[]): WalkRoof[] 
   });
 }
 
-function rowsOf({ document, tallLowM }: SiteInput): WalkRow[] {
+/** Each row of a known kind with its number and how it lies: a row of an unknown kind is left out. */
+function rowsLaidOf(document: StudioDocument) {
   const panels = document.panels;
   if (panels === undefined) return [];
-  return panels.rows.flatMap((row, i): WalkRow[] => {
+  return panels.rows.flatMap((row, i) => {
     const kind = panels.kinds.find((one) => one.id === row.kind);
     const size = kind === undefined ? null : panelSizeOf(kind.spec, row.way);
-    if (size === null) return [];
-    const lay = rowLayOf(row, size);
+    return size === null ? [] : [{ row, number: i + 1, lay: rowLayOf(row, size) }];
+  });
+}
+
+/** A frame people walk under, or one whose low edge stands past the market's tall height. */
+const tallOf = (row: PanelRow, tallLowM: number): boolean =>
+  row.hold === 'walk_under' || row.low.metres >= tallLowM;
+
+function rowsOf({ document, tallLowM }: SiteInput): WalkRow[] {
+  return rowsLaidOf(document).map(({ row, number, lay }): WalkRow => {
     const lowM = row.low.metres;
-    return [
-      {
-        id: row.id,
-        number: i + 1,
-        on: row.on,
-        ring: rowCorners(row, lay),
-        lowM,
-        topM: lowM + lay.riseM,
-        tall: row.hold === 'walk_under' || lowM >= tallLowM,
-        panels: filledCells(row).map((cell) => panelCorners(row, lay, cell)),
-      },
-    ];
+    return {
+      id: row.id,
+      number,
+      on: row.on,
+      ring: rowCorners(row, lay),
+      lowM,
+      topM: lowM + lay.riseM,
+      tall: tallOf(row, tallLowM),
+      panels: filledCells(row).map((cell) => panelCorners(row, lay, cell)),
+    };
   });
 }
 
@@ -168,13 +177,30 @@ export function walkLoadsOf(
   return loads;
 }
 
-interface SiteInput {
+/** What says how the walkways are offered: the roofs as the steel reads them, and the rows. */
+interface LookInput {
   readonly document: StudioDocument;
   readonly facts: RoofFacts;
-  readonly worked: RoofsWorked;
-  readonly made: SteelMade | null;
   readonly edgeStrip: EdgeStripRule | null;
   readonly tallLowM: WalkwayBuild['tallLowM'];
+}
+
+interface SiteInput extends LookInput {
+  readonly worked: RoofsWorked;
+  readonly made: SteelMade | null;
+}
+
+/**
+ * The roofs and each row's roof and height alone: enough to say how the walkways are offered, without
+ * the panels, the legs and the ways up a whole site reads.
+ */
+export function walkLookSiteOf(input: LookInput): WalkLookSite {
+  const sites = steelSiteOf(input.document, input.facts, input.document.steel).roofs;
+  const rows = rowsLaidOf(input.document).map(({ row }) => ({
+    on: row.on,
+    tall: tallOf(row, input.tallLowM),
+  }));
+  return { roofs: roofsOf(input, sites), rows };
 }
 
 export function walkSiteOf(input: SiteInput): WalkSite {

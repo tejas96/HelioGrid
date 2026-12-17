@@ -7,6 +7,7 @@ import {
   type StudioSteel,
   steelFrameIdOf,
 } from './steel';
+import { steelRowsStanding } from './steel-away';
 import { LEG_FRAMES } from './steel-ready';
 
 /**
@@ -109,17 +110,20 @@ export function limitLinesOf(limits: SteelLimits, here: RoofHere): readonly Limi
   });
 }
 
-/** How many rows stand on each of the design's frames. */
-export function rowsOnFrames(steel: StudioSteel): ReadonlyMap<SteelFrameId, number> {
-  const counts = new Map<SteelFrameId, number>(steel.frames.map((frame) => [frame.id, 0]));
-  for (const row of steel.rows) counts.set(row.frame, (counts.get(row.frame) ?? 0) + 1);
+/** How many rows stand on each of the design's frames: a row whose panels are gone stands on none. */
+export function rowsOnFrames(document: StudioDocument): ReadonlyMap<SteelFrameId, number> {
+  const frames = document.steel?.frames ?? [];
+  const counts = new Map<SteelFrameId, number>(frames.map((frame) => [frame.id, 0]));
+  for (const row of steelRowsStanding(document)) {
+    counts.set(row.frame, (counts.get(row.frame) ?? 0) + 1);
+  }
   return counts;
 }
 
 /** The design's frames, the least used first: the ones a 13th frame asks to put aside. */
-export function framesLeastUsed(steel: StudioSteel): readonly SteelFrameId[] {
-  const counts = rowsOnFrames(steel);
-  return [...steel.frames]
+export function framesLeastUsed(document: StudioDocument): readonly SteelFrameId[] {
+  const counts = rowsOnFrames(document);
+  return [...(document.steel?.frames ?? [])]
     .map((frame, at) => ({ id: frame.id, rows: counts.get(frame.id) ?? 0, at }))
     .sort((a, b) => a.rows - b.rows || a.at - b.at)
     .map((frame) => frame.id);
@@ -194,9 +198,9 @@ export function steelOwnUsed(
     return id === null || kept.some((frame) => frame.id === id && frame !== had) ? free(n + 1) : id;
   };
   const id = had?.id ?? (instead !== null ? instead : free(1));
-  if (id === null) return { kind: 'full', frames: framesLeastUsed(steel) };
+  if (id === null) return { kind: 'full', frames: framesLeastUsed(document) };
   if (had === undefined && kept.length >= STEEL_FRAMES_MAX)
-    return { kind: 'full', frames: framesLeastUsed(steel) };
+    return { kind: 'full', frames: framesLeastUsed(document) };
   const taken = takenAs(id, own);
   const main = steel.frames[0];
   const leads = main !== undefined && moving.has(main.id) && !stays.has(main.id);

@@ -8,6 +8,7 @@ import type {
 } from '@heliogrid/domain';
 import type { SteelAnswer, SteelAsk } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
+import { STANDING, type SteelKey } from './steel-card-keys';
 import { type SteelFigures, steelFiguresOf } from './steel-shown';
 import {
   type SteelGot,
@@ -17,12 +18,6 @@ import {
   useSteelReads,
 } from './use-steel-reads';
 
-/**
- * A steel the step asks for: the design's own (`steel`), the card's picks together, or one frame of one
- * line of the card (`steel-card-of.ts` names them).
- */
-export type SteelKey = string;
-
 export interface StepSteels {
   /** The steels the card would write, by key; `null` while the card is not shown. */
   readonly offers: ReadonlyMap<SteelKey, StudioSteel> | null;
@@ -30,7 +25,8 @@ export interface StepSteels {
    * By key, the answer for the steel it asks now: its own, or one made before for the same steel, which
    * stands in while the new one comes (`coming`). A card's key never takes another steel's numbers; the
    * design's own steel keeps its last answer while a change of it is made, so its views stay in place
-   * and the bar says its figures are coming.
+   * and the bar says its figures are coming. A key still `coming` is shown, never decided on: a yes, a
+   * pick or a question reads its figures only once it is not.
    */
   readonly answers: ReadonlyMap<SteelKey, SteelGot>;
   /**
@@ -44,7 +40,10 @@ export interface StepSteels {
   readonly fresh: boolean;
   /** Something is asked. */
   readonly asking: boolean;
-  /** Each offer's figures on the card, and the design's own steel's. */
+  /**
+   * Each offer's figures on the card, and the design's own steel's — while `steel` is `coming`, its
+   * last answer's, shown with the working mark.
+   */
   readonly tiles: ReadonlyMap<SteelKey, SteelFigures | null>;
   readonly own: SteelFigures | null;
   /**
@@ -87,7 +86,7 @@ function standingOf(
   before: SteelStandIn | undefined,
   named: ReadonlyMap<SteelKey, SteelAnswer>,
 ): { readonly got: SteelGot; readonly current: boolean } | null {
-  if (before !== undefined && (before.same === 'steel' || key === 'steel')) {
+  if (before !== undefined && (before.same === 'steel' || key === STANDING)) {
     return { got: before.got, current: true };
   }
   const was = named.get(key) ?? before?.got;
@@ -97,8 +96,7 @@ function standingOf(
 /**
  * Each key's answer: its own, the same ask's from before, or — while its own is made — the same steel's
  * from before. `under` names, for every key, the key its steel is asked under: a steel two keys share
- * is one ask, so both read its one answer. Nothing is asked with no steel chosen and the card put
- * aside (×), so nothing is drawn, sized or listed before a choice (`M23`).
+ * is one ask, so both read its one answer.
  */
 function answeredOf(under: ReadonlyMap<SteelKey, SteelKey>, reads: SteelReads<SteelKey>): Answered {
   const answers = new Map<SteelKey, SteelGot>();
@@ -128,7 +126,8 @@ const NO_UNDER: ReadonlyMap<SteelKey, SteelKey> = new Map();
 /**
  * What the step asks the maker, and the key each key's steel is asked under: the card's steels in their
  * order, a steel two keys share asked once under its first key; the design's own after them, unless the
- * card asks it already (*As now*).
+ * card asks it already (*As now*). Nothing is asked with no steel chosen and the card put aside (×), so
+ * nothing is drawn, sized or listed before a choice (`M23`).
  */
 function asksOf(
   offers: ReadonlyMap<SteelKey, StudioSteel> | null,
@@ -150,8 +149,8 @@ function asksOf(
   }
   if (steel !== null) {
     const own = first.get(steel);
-    under.set('steel', own ?? 'steel');
-    if (own === undefined) reads.push({ key: 'steel', ask: askOf(steel) });
+    under.set(STANDING, own ?? STANDING);
+    if (own === undefined) reads.push({ key: STANDING, ask: askOf(steel) });
   }
   return { reads: reads.length === 0 ? null : reads, under };
 }
@@ -176,7 +175,7 @@ function figuresOf(
   };
   let own: SteelFigures | null = null;
   for (const [key, got] of answers) {
-    if (key !== 'steel') tiles.set(key, offered(key, got));
+    if (key !== STANDING) tiles.set(key, offered(key, got));
     else own = steel === null ? null : steelFiguresOf(got, document, steel, tied);
   }
   for (const [key, got] of showed) {
@@ -189,7 +188,8 @@ function figuresOf(
 /**
  * The steels of the Structure step, made in the worker (`T-M05-005`): with the card shown, each steel
  * it offers in the order given — the picks together first — one ask for a steel two keys share; with
- * steel chosen, the design's own after them. One list, so no ask of the step passes another by.
+ * steel chosen, the design's own after them unless the card asks it already (*As now*); an earlier
+ * answer stands in while a key's own is made. One list, so no ask of the step passes another by.
  */
 export function useSteelMade(input: {
   readonly document: StudioDocument | null;

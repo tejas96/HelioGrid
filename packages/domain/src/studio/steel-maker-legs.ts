@@ -1,4 +1,6 @@
-import type { LegEnd, PartId, SteelBolt, SteelSize } from './steel';
+import { MM_PER_M } from '../format/measurement';
+import type { LegEnd, PartId, SteelBolt, SteelFoot, SteelSize } from './steel';
+import { SOIL_START_MM, STUB_START_MM } from './steel-ask-starts';
 import {
   flat3,
   legEndCode,
@@ -16,7 +18,7 @@ import {
 } from './steel-maker';
 import { barCuts, joinSpots } from './steel-maker-bars';
 import { boltFor, footFor, sizeFor } from './steel-maker-hand';
-import { floorAt, inRing, toRing } from './steel-maker-input';
+import { floorAt, inRing, type SteelRoofSite, toRing } from './steel-maker-input';
 import { footPlace, ownLegs, type RunLine, slideOf } from './steel-maker-lines';
 import { type FrameRun, placeOf } from './steel-maker-run';
 
@@ -28,14 +30,19 @@ import { type FrameRun, placeOf } from './steel-maker-run';
 
 /** A column stub this near a foot is offered as the foot, with a cap. */
 const STUB_NEAR_M = 0.3;
-/** Two bolts of one joint stand this far apart; a bolt through a tube is this much longer than the tube. */
-const BOLTS_APART_M = 0.03;
+/**
+ * The leg-to-rafter bolts stand in a line along the leg, each in its slot: between two of them the
+ * slot's length and two and a half bolts (IS 800: 2.5 d between holes), and the leg's cut end one and a
+ * half holes past the last slot's end (IS 800: a sawn end), the leg grown past the rafter where it must.
+ */
+const BOLTS_PITCH = 2.5;
+export const HOLE_END_HOLES = 1.5;
+/** A bolt through a tube is this much longer than the tube. */
 const THROUGH_MM = 30;
 const ROUND_MM = 10;
-const MM = 1_000;
 const TUBES: readonly string[] = ['square', 'box', 'pipe'];
-/** Feet that stand on a block, its height lifting the plate. */
-const ON_BLOCK: readonly string[] = ['block', 'tied', 'raised'];
+/** Feet that stand on a block or a cap, its height lifting the plate. */
+const ON_BLOCK: readonly string[] = ['block', 'tied', 'raised', 'cap'];
 
 /** A leg as the braces and the feet read it. */
 export interface LegMade {
@@ -55,6 +62,20 @@ export interface LineMade {
   readonly id: PartId | null;
   readonly index: number;
   readonly legs: readonly LegMade[];
+}
+
+/**
+ * How far apart the leg-to-rafter bolts stand along the leg, and how far the leg reaches up past their
+ * middle so the last slot keeps its end distance; metres.
+ */
+export function legPairOf(
+  bolt: Pick<SteelBolt, 'd' | 'n'>,
+  slot: readonly [number, number],
+): { readonly apart: number; readonly reach: number } {
+  const [wide, long] = slot;
+  const apart = (long + BOLTS_PITCH * bolt.d) / MM_PER_M;
+  const reach = (apart * (bolt.n - 1)) / 2 + ((long - wide) / 2 + HOLE_END_HOLES * wide) / MM_PER_M;
+  return { apart, reach };
 }
 
 /** The bolt of leg to rafter: through a tube it is the tube's width and 30 mm long. */
@@ -109,6 +130,34 @@ function anchors(
   }
 }
 
+/** What a person said of a roof's floor: its own, else its first side's. */
+const roofFloorOf = (roof: SteelRoofSite | undefined) =>
+  roof?.floors.find((one) => one.side === undefined) ?? roof?.floors[0];
+
+/**
+ * A raised block on a roof garden: it stands on the slab and rises through the soil — its depth as the
+ * floor says, else the start — to stand its own height over it, the plate on top in the dry.
+ */
+export function raisedOver(roof: SteelRoofSite | undefined, foot: SteelFoot): SteelFoot {
+  if (foot.kind !== 'raised') return foot;
+  const soilMm = roofFloorOf(roof)?.soilMm?.value ?? SOIL_START_MM;
+  const [long, wide] = foot.sizeMm;
+  return { ...foot, sizeMm: [long, wide, soilMm + (foot.aboveSoilMm ?? 0)] };
+}
+
+/**
+ * The cap cast on a column stub near a foot, which stands on it: the stub's sides as the floor says,
+ * else the start (ours, confirm), as high as the pack's block, its J-bolts cast in it; the plate is the
+ * leg's own.
+ */
+function capOn(run: FrameRun, foot: SteelFoot): SteelFoot {
+  const floor = roofFloorOf(run.roof);
+  const long = floor?.stubLongMm?.value ?? STUB_START_MM;
+  const wide = floor?.stubWideMm?.value ?? STUB_START_MM;
+  const { highMm, jBolt } = run.cap;
+  return { kind: 'cap', sizeMm: [long, wide, highMm], anchorMm: jBolt.long, plateMm: foot.plateMm };
+}
+
 /** A column stub near a foot: offered as the foot, with a cap. */
 function stubNear(run: FrameRun, at: V3): string | null {
   for (const stub of run.roof?.stubs ?? []) {
@@ -135,12 +184,16 @@ function leg(
   const own = placeOf(line.id, place.end, place.end === 'middle' ? place.mid : undefined);
   const head = footPlace(run, line.x, place.s);
   const floor: V3 = [head[0], head[1], floorAt(run.roof, run.table.deck, head[0], head[1])];
-  const foot = footFor(frame, hand, own);
-  const lift = ON_BLOCK.includes(foot.kind) ? foot.sizeMm[2] / MM : 0;
-  const plate = foot.plateMm[0] / MM;
-  const base = raised3(floor, lift + foot.plateMm[2] / MM);
+  const stub = stubNear(run, floor);
+  const given = footFor(frame, hand, own);
+  const foot = stub === null ? raisedOver(run.roof, given) : capOn(run, given);
+  const lift = ON_BLOCK.includes(foot.kind) ? foot.sizeMm[2] / MM_PER_M : 0;
+  const plate = foot.plateMm[0] / MM_PER_M;
+  const base = raised3(floor, lift + foot.plateMm[2] / MM_PER_M);
   const size = sizeFor(frame, hand, 'leg', own) ?? run.sizes.leg;
-  const top = raised3(head, sizeH(run.sizes.rafter) / 2);
+  const bolt = legBolt(boltFor(frame, hand, 'leg_rafter', own), size);
+  const pair = legPairOf(bolt, frame.slots.legMm);
+  const top = raised3(head, Math.max(sizeH(run.sizes.rafter) / 2, pair.reach));
   const end = legEndCode(place.end, place.mid);
   const bar = pieces.bar('leg', size, base, top, run.table.a, index, end);
   const at = { line: index, end };
@@ -151,24 +204,25 @@ function leg(
     long: plate,
   });
   if (lift > 0)
-    pieces.spot('block', floor, UP, flat3(run.table.a), {
+    pieces.spot(foot.kind === 'cap' ? 'cap' : 'block', floor, UP, flat3(run.table.a), {
       ...at,
       key: footKey,
-      long: foot.sizeMm[0] / MM,
+      long: foot.sizeMm[0] / MM_PER_M,
     });
-  const anchor = boltFor(frame, hand, 'anchor', own);
+  // A cap's J-bolts are a block's: the leg's own where its foot is a block, else the pack's.
+  const castGiven = ON_BLOCK.includes(given.kind);
+  const anchor =
+    foot.kind === 'cap' && !castGiven ? run.cap.jBolt : boltFor(frame, hand, 'anchor', own);
   anchors(pieces, run, raised3(floor, lift), plate, anchor.n, {
     ...at,
     bolt: pieces.boltKey(anchor),
   });
-  const bolt = legBolt(boltFor(frame, hand, 'leg_rafter', own), size);
   const boltKey = pieces.boltKey(bolt);
   const boltAt = plus3(head, times3(run.table.a, -sizeB(size) / 2));
   for (let i = 0; i < bolt.n; i++) {
-    const z = (i - (bolt.n - 1) / 2) * BOLTS_APART_M;
+    const z = (i - (bolt.n - 1) / 2) * pair.apart;
     pieces.spot('bolt', raised3(boltAt, z), run.table.a, run.table.u, { ...at, bolt: boltKey });
   }
-  const stub = stubNear(run, floor);
   if (stub !== null) notes.push({ kind: 'stub', line: index, end, thing: stub });
   return { end: place.end, mid: place.mid, s: place.s, floor, base, top, bar };
 }

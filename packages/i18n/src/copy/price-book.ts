@@ -1,5 +1,5 @@
 import type {
-  PriceBookRateWire,
+  PriceBookRateKnown,
   PriceBookVersionSummaryWire,
   TranslatedText,
 } from '@heliogrid/contracts';
@@ -227,7 +227,7 @@ export function versionSummaryOf(
 }
 
 /** A version's rates, each named as the company wrote it. */
-export function versionRatesOf(rates: readonly PriceBookRateWire[]) {
+export function versionRatesOf(rates: readonly PriceBookRateKnown[]) {
   return rates.map((rate, at) => ({
     key: String(at),
     name: rate.name,

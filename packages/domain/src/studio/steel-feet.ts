@@ -1,7 +1,23 @@
+import {
+  type Line,
+  type Place,
+  placeOf,
+  roofStand,
+  type Stand,
+  type SteelFootAt,
+  type Support,
+} from './steel-feet-stand';
 import { barKg, spotKg } from './steel-list';
 import { barKindOf, flat3, placeOn, type SteelMade, type SteelRowMade } from './steel-maker';
 import { handBeams } from './steel-maker-hand';
-import { askFor, pitchOf, type SteelRowAsk, tierLowOf } from './steel-maker-input';
+import {
+  askFor,
+  isSideways,
+  pitchOf,
+  type SteelBand,
+  type SteelRowAsk,
+  tierLowOf,
+} from './steel-maker-input';
 import type { SteelBarKind } from './steel-parts';
 
 /**
@@ -9,16 +25,18 @@ import type { SteelBarKind } from './steel-parts';
  * and small part, each by where it stands. A load is shared between the two lines on either side of
  * it along the row, and on each line between the two legs on either side of it up the table; a line
  * whose leg at one end a hand's beam carries sends that end's share to the legs at the beam's ends.
- * The feet of a table add up to its panels and its steel. Words on the screen say "no wind counted":
- * this is a weight, never a check.
+ * A table lying on its roof stands on its roof's own feet — hooks, roof feet, hangers, flashed feet,
+ * seam clamps, brackets — or, with none, on its short rails: they make the lines the same way, along
+ * the rails they hold. The feet of a table add up to its panels and its steel. Words on the screen say
+ * "no wind counted": this is a weight, never a check.
  */
 
-export interface SteelFootLoad {
-  /** The leg, by its place in `made.bars`. */
-  readonly bar: number;
+export type { SteelFootAt } from './steel-feet-stand';
+
+export type SteelFootLoad = SteelFootAt & {
   readonly row: number;
   readonly kg: number;
-}
+};
 
 export interface SteelTableLoad {
   readonly row: number;
@@ -41,19 +59,6 @@ const LEGS: readonly SteelBarKind[] = ['leg', 'post'];
  */
 const SAMPLE_M = 0.5;
 
-/** A leg, or where a hand's beam stands in for one: it hands its load on to the beam's two legs. */
-interface Support {
-  readonly t: number;
-  kg: number;
-  readonly onto?: readonly [Support, Support, number];
-}
-
-/** A leg line with its supports up the table, the least `t` first, and where it stands along the row. */
-interface Line {
-  readonly x: number;
-  readonly supports: Support[];
-}
-
 /** A load at `t` up a line, shared by the two supports either side of it; past the last, all on it. */
 function shared(supports: readonly Support[], t: number, kg: number) {
   const after = supports.findIndex((one) => one.t >= t);
@@ -68,9 +73,6 @@ function shared(supports: readonly Support[], t: number, kg: number) {
   if (near !== undefined) near.kg += kg;
 }
 
-/** A table's place of a world point, seen from side 0: `x` along the row, `t` up it, flat. */
-type Place = (e: number, n: number, z: number) => { readonly x: number; readonly t: number };
-
 function waysOf(ask: SteelRowAsk): Place | null {
   const first = ask.sides[0];
   if (first === undefined) return null;
@@ -82,10 +84,6 @@ function waysOf(ask: SteelRowAsk): Place | null {
     t: (e - ce) * ue + (n - cn) * un,
   });
 }
-
-/** A point of a list of points, as a table's place. */
-const placeOf = (list: Float32Array, i: number, place: Place) =>
-  place(list[3 * i] as number, list[3 * i + 1] as number, list[3 * i + 2] as number);
 
 /** The legs of a table, by their line, and the supports a hand's beams stand in for. */
 function linesOf(made: SteelMade, ask: SteelRowAsk, row: SteelRowMade, place: Place) {
@@ -133,6 +131,14 @@ function linesOf(made: SteelMade, ask: SteelRowAsk, row: SteelRowMade, place: Pl
   };
 }
 
+/** What a table stands on: its legs, else its roof's own feet; `null` for a table on neither. */
+function standOf(made: SteelMade, ask: SteelRowAsk, row: SteelRowMade, place: Place): Stand | null {
+  const { lines, legs } = linesOf(made, ask, row, place);
+  if (legs.length === 0) return roofStand(made, row, place);
+  const feet = legs.map((one) => ({ at: { bar: one.bar, spot: null }, leg: one.leg }) as const);
+  return { place, lines, feet };
+}
+
 /** A load at a place of the table, shared by the lines either side of it and the legs on each. */
 function loadOf(lines: readonly Line[]) {
   return (x: number, t: number, kg: number) => {
@@ -169,21 +175,33 @@ function handedOn(lines: readonly Line[]) {
 
 type Load = (x: number, t: number, kg: number) => void;
 
-/** The panels of a table, each a load at its middle; their kilos and whether every one is known. */
+/**
+ * A panel's two clamp lines — the frame's clamp share of its long side in from each end, where the bars
+ * under it take it — as places of its table, from its low-left corner `[x0, s0]`.
+ */
+function clampPlaces(band: SteelBand, share: number, x0: number, s0: number) {
+  const { alongM, upM } = band.size;
+  return [share, 1 - share].map((k) =>
+    isSideways(band) ? [x0 + alongM * k, s0 + upM / 2] : [x0 + alongM / 2, s0 + upM * k],
+  );
+}
+
+/** The panels of a table, each half its weight at each clamp line; their kilos and whether every one is known. */
 function panelLoads(ask: SteelRowAsk, place: Place, load: Load) {
   let kg = 0;
   let known = true;
+  const share = ask.frame.clampShare.share;
   for (const side of ask.sides) {
     for (const band of side.bands) {
       if (band.panelKg === null) known = false;
       const each = band.panelKg ?? 0;
       for (const cell of band.filled) {
         const [tier, p] = [Math.floor(cell / band.across), cell % band.across];
-        const x = band.x + p * pitchOf(band) + band.size.alongM / 2;
-        const s = tierLowOf(band, tier) + band.size.upM / 2;
-        const [e, n, z] = placeOn(side.table, x, s, 0);
-        const at = place(e, n, z);
-        load(at.x, at.t, each);
+        const x0 = band.x + p * pitchOf(band);
+        for (const [x, s] of clampPlaces(band, share, x0, tierLowOf(band, tier))) {
+          const at = place(...placeOn(side.table, x as number, s as number, 0));
+          load(at.x, at.t, each / 2);
+        }
         kg += each;
       }
     }
@@ -252,17 +270,17 @@ const planOf = (ask: SteelRowAsk) =>
     return sum + area * flatShare;
   }, 0);
 
-/** The weight on each foot of one table; `null` for a table that stands on no leg. */
+/** The weight on each foot of one table; `null` for a table that stands on no foot. */
 function tableFeet(made: SteelMade, ask: SteelRowAsk, row: SteelRowMade) {
-  const place = waysOf(ask);
-  if (place === null) return null;
-  const { lines, legs } = linesOf(made, ask, row, place);
-  if (legs.length === 0) return null;
+  const ways = waysOf(ask);
+  const stand = ways === null ? null : standOf(made, ask, row, ways);
+  if (stand === null) return null;
+  const { place, lines, feet } = stand;
   const load = loadOf(lines);
   const panels = panelLoads(ask, place, load);
   const steelKg = steelLoads(made, row, { place, lines }, load);
   handedOn(lines);
-  const feetKg = legs.reduce((sum, one) => sum + one.leg.kg, 0);
+  const feetKg = feet.reduce((sum, one) => sum + one.leg.kg, 0);
   const table: SteelTableLoad = {
     row: row.index,
     panelsKg: panels.kg,
@@ -271,7 +289,7 @@ function tableFeet(made: SteelMade, ask: SteelRowAsk, row: SteelRowMade) {
     kgM2: feetKg / Math.max(planOf(ask), 1e-6),
     panelKgKnown: panels.known,
   };
-  return { legs: legs.map((one) => ({ bar: one.bar, kg: one.leg.kg })), table };
+  return { feet: feet.map((one) => ({ ...one.at, kg: one.leg.kg })), table };
 }
 
 /** The weight on each foot of each table, and each table's sum both ways. */
@@ -285,7 +303,7 @@ export function steelFeetOf(
     const ask = askFor(asks, row);
     const got = ask === undefined ? null : tableFeet(made, ask, row);
     if (got === null) continue;
-    for (const leg of got.legs) feet.push({ bar: leg.bar, row: row.index, kg: leg.kg });
+    for (const foot of got.feet) feet.push({ ...foot, row: row.index });
     tables.push(got.table);
   }
   return { feet, tables };

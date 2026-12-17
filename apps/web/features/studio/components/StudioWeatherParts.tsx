@@ -1,5 +1,4 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
 import {
   WEATHER_CHIPS,
   type WeatherChip,
@@ -17,6 +16,7 @@ import {
   useFormat,
 } from '@heliogrid/ui';
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
+import { type FootUndo, StudioFootUndo } from './StudioFootUndo';
 import type { WeatherCaption } from './weather-said';
 
 /** One glyph a chip, each with one meaning (drop = rain, the dashed box = the edge strip). */
@@ -32,16 +32,6 @@ const CHIP_GLYPH: Readonly<Record<WeatherChip, ShellGlyphName>> = {
 
 /** Grey chips while the first answer is out: as many as fit a phone, all of them on a laptop. */
 const WAITING_CHIPS = { phone: 4, laptop: WEATHER_CHIPS.length } as const;
-
-/**
- * The step's Undo while the weather stands in a phone's bar's place, dim with nothing to take back: a
- * drain set by a tap on Rain is undone where the thumb is. `null` on a laptop, whose tools hold it.
- */
-export interface WeatherUndo {
-  readonly label: TranslatedText;
-  readonly can: boolean;
-  readonly onPress: () => void;
-}
 
 /**
  * Each end of the chips says whether chips lie past it (`data-before`, `data-after`), so a phone fades
@@ -71,8 +61,8 @@ function useChipEnds(row: RefObject<HTMLElement | null>, waiting: boolean) {
 }
 
 /**
- * The chips, × first in the same corner on a phone and a laptop (decision 31), and on a phone Undo
- * beside it; both stand still while a phone scrolls the chips sideways, keeping the chip shown in sight.
+ * The chips, × first in the same corner on a phone and a laptop, and on a phone Undo beside it; both
+ * stand still while a phone scrolls the chips sideways, keeping the chip shown in sight.
  */
 export function WeatherChips({
   weather,
@@ -85,7 +75,7 @@ export function WeatherChips({
   weather: WeatherScreen | null;
   words: StudioWeatherWords;
   phone: boolean;
-  undo: WeatherUndo | null;
+  undo: FootUndo | null;
   /** × while the first answer is out, when there is no view yet to close it with. */
   onClose: () => void;
 }) {
@@ -106,16 +96,10 @@ export function WeatherChips({
           <ShellGlyph name="close" size="md" />
         </IconButton>
       </span>
+      {/* A drain set by a tap on Rain is undone where the thumb is. */}
       {undo === null ? null : (
         <span className="hg-weather-x">
-          <IconButton
-            label={undo.label}
-            variant="ghost"
-            disabled={!undo.can}
-            onClick={undo.onPress}
-          >
-            <ShellGlyph name="undo" size="md" />
-          </IconButton>
+          <StudioFootUndo undo={undo} />
         </span>
       )}
       <fieldset className="hg-weather-chips" ref={row} aria-label={words.chips}>
@@ -148,17 +132,20 @@ export function WeatherChips({
 /**
  * The dark caption over the roof: one title, a short line or two, where it comes from. A tap on the
  * title shows the day the fact was read, and whether one source alone holds it. While the fact is still
- * asked, grey lines wait in its shape.
+ * asked, grey lines wait in its shape; where an ask again failed before it came, *Try again*.
  */
 export function WeatherSay({
   caption,
   words,
   onSite,
+  onRetry,
 }: {
   caption: WeatherCaption;
   words: StudioWeatherWords;
   /** Site details, where the district is set; `null` for a reader who may not change it. */
   onSite: (() => void) | null;
+  /** Asks the weather again; `null` while no ask failed. */
+  onRetry: (() => void) | null;
 }) {
   const format = useFormat();
   const [open, setOpen] = useState(false);
@@ -206,6 +193,11 @@ export function WeatherSay({
       {caption.toSite && onSite !== null ? (
         <Pressable className="hg-weather-link" onPress={onSite}>
           {words.storm.toSite}
+        </Pressable>
+      ) : null}
+      {caption.retry && onRetry !== null ? (
+        <Pressable className="hg-weather-link" onPress={onRetry}>
+          {words.retry}
         </Pressable>
       ) : null}
     </div>

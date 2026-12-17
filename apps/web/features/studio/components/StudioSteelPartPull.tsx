@@ -93,18 +93,17 @@ const ROD_GUIDE_M = 3;
  */
 function partMatrices(made: SteelPartsDrawn, blue: Blue, part: PartPullHeld): Matrix4[] {
   const { facts, by, way } = part;
-  const shown = facts.ways.flatMap((_, i) => (way === null || way === i ? [i] : []));
+  const shown = facts.ways.filter((_, i) => way === null || way === i);
   const [ae, an, au] = facts.at;
   const most = facts.kind === 'rod' ? ROD_GUIDE_M : Number.POSITIVE_INFINITY;
-  const guides = shown.map((i) => {
-    const [we, wn, wu] = facts.ways[i] ?? [0, 0, 0];
-    const [back, ahead] = facts.reach[i] ?? [0, 0];
-    const [low, high] = [Math.max(back, -most), Math.min(ahead, most)];
+  const guides = shown.map(({ way: [we, wn, wu], back, on }) => {
+    const [low, high] = [Math.max(back, -most), Math.min(on, most)];
     const at = (s: number) => sceneVectorAt(ae + we * s, an + wn * s, au + wu * s);
     return segmentMatrix(at(low - GUIDE_PAST_M), at(high + GUIDE_PAST_M), GUIDE_M);
   });
-  if (way === null || facts.kind === 'rod') return guides;
-  const [we, wn, wu] = facts.ways[way] ?? [0, 0, 0];
+  const chosen = way === null ? undefined : facts.ways[way];
+  if (chosen === undefined || facts.kind === 'rod') return guides;
+  const [we, wn, wu] = chosen.way;
   const move = new Matrix4().makeTranslation(sceneVectorAt(we * by, wn * by, wu * by));
   if (facts.kind === 'purlin')
     return [...facts.bars.map((bar) => move.clone().multiply(blue(bar))), ...guides];

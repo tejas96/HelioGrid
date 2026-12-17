@@ -6,59 +6,64 @@ import {
   offerWaits,
   type StudioSteel,
 } from '@heliogrid/domain';
-import { linePickOf, tileKey } from './steel-card-keys';
+import { linePickOf, type SteelKey, tileKey } from './steel-card-keys';
 import { type CardOwnShown, ownKey } from './steel-card-owns';
 import type { SteelTile } from './steel-card-view';
-import type { SteelChangeMade } from './steel-change-view';
+import type { SteelChangeMade, SteelLead } from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';
 import { type SteelFigures, shownOf } from './steel-shown';
 
 /**
  * The open line's frames on the card (`T-M05-005`, `A1`, `R01`): each ready frame and company frame a
  * tile with its section, its figures, whether they are still worked out or could not be made, and the
- * lightest marked once every weight is in. Pure: the card hands it the maker's figures.
+ * lightest marked once every weight is in. Pure: the card hands it the maker's figures, and the lightest
+ * chosen before.
  */
 
 /** What the card's tiles are worked out from. */
 export interface CardTilesInput {
   readonly picks: Readonly<Record<string, CardFrame>>;
-  readonly offers: ReadonlyMap<string, StudioSteel>;
-  readonly figures: ReadonlyMap<string, SteelFigures | null>;
+  readonly offers: ReadonlyMap<SteelKey, StudioSteel>;
+  readonly figures: ReadonlyMap<SteelKey, SteelFigures | null>;
   /** The steels the maker could not make, by key: said as such, never as still coming. */
-  readonly failed: ReadonlySet<string>;
+  readonly failed: ReadonlySet<SteelKey>;
   /** The steels whose own answer is not in yet, by key: their figures are still worked out. */
-  readonly coming: ReadonlySet<string>;
+  readonly coming: ReadonlySet<SteelKey>;
   /** `StepSteels.before`: what a tile whose steel changed showed, said until its own figures come. */
-  readonly before: ReadonlyMap<string, SteelFigures>;
+  readonly before: ReadonlyMap<SteelKey, SteelFigures>;
   /** Over steel that stands: what the card changes. */
   readonly change: SteelChangeMade | null;
   /** The steels of tiles that are *As now* or *Fewer legs* again: each shows once, as that lead. */
-  readonly repeats: ReadonlySet<string>;
+  readonly repeats: ReadonlySet<SteelKey>;
   /** The company frames that suit a line, each a tile after the line's ready frames. */
   readonly owns: readonly CardOwnShown[];
   /** The company frame picked on a line, by the line's key; `picks` holds its kind there. */
   readonly ownPicked: Readonly<Record<string, string>>;
+  /** The lightest the card showed last (`SteelCardView.lightest`): it stays while weights are made. */
+  readonly lightestWas: string | null;
 }
+
+/** Where a steel's figures stand: it could not be made, is still worked out, or is in. */
+export const madeOf = (failed: boolean, coming: boolean): SteelTileFigures['made'] =>
+  failed ? 'failed' : coming ? 'coming' : 'in';
 
 /**
  * A steel's figures as its tile or line says them, by its key: while a changed steel is made again, the
  * ones it showed before, marked as coming, so a tile never goes blank.
  */
-export function figuresOn(input: CardTilesInput, key: string | null): SteelTileFigures {
+export function figuresOn(input: CardTilesInput, key: SteelKey | null): SteelTileFigures {
   const figures = key === null ? null : (input.figures.get(key) ?? input.before.get(key) ?? null);
   return {
     size: key === null ? null : shownOf(input.offers.get(key)?.frames[0]),
     kg: figures?.kg ?? null,
     legs: figures?.legs ?? null,
     rails: figures?.rails ?? null,
-    coming: key !== null && input.coming.has(key),
-    failed: key !== null && input.failed.has(key),
+    made: key === null ? 'in' : madeOf(input.failed.has(key), input.coming.has(key)),
   };
 }
 
 /** *As now* or *Fewer legs* is picked over steel that stands: no frame's own tile is. */
-const leadPicked = ({ change }: CardTilesInput): boolean =>
-  change !== null && (change.asNow || change.fewer?.picked === true);
+const leadPicked = ({ change }: CardTilesInput): boolean => change !== null && change.lead !== null;
 
 /** The company frames that suit a line, after its ready frames: *Saved*, and the limits it goes past. */
 function ownTilesOf(input: CardTilesInput, line: CardLine): SteelTile[] {
@@ -77,21 +82,33 @@ function ownTilesOf(input: CardTilesInput, line: CardLine): SteelTile[] {
     );
 }
 
+/** A weight the lightest is chosen among: a frame's tile by its key, or a lead (`now`, `fewer`). */
+interface Weighed {
+  readonly key: string;
+  readonly kg: number | null;
+  readonly coming: boolean;
+}
+
 /**
- * The lightest weight among the frames that may be picked, once every one is shown — a changed steel's
- * by what it showed until its own comes, so the tag stays while the weights are made again; a frame
- * that weighs nothing (none of its steel was made) is no weight to compare.
+ * The lightest of the weights, by its key, chosen only once every one is in: while one is still worked
+ * out (a figure shown is then the one before) the tag stays where it was, `lightestWas`. A weight that
+ * could not be made leaves no tag; a frame that weighs nothing (none of its steel was made) is no weight
+ * to compare.
  */
-function lightestOf(weights: readonly (number | null)[]): number | null {
-  if (weights.some((kg) => kg === null)) return null;
-  const real = weights.filter((kg): kg is number => kg !== null && kg > 0);
-  return real.length > 1 ? Math.min(...real) : null;
+function lightestOf(weights: readonly Weighed[], was: string | null): string | null {
+  if (weights.some((one) => one.coming)) return was;
+  if (weights.some((one) => one.kg === null)) return null;
+  const real = weights.filter((one) => (one.kg ?? 0) > 0);
+  if (real.length < 2) return null;
+  return real.reduce((least, one) => ((one.kg ?? 0) < (least.kg ?? 0) ? one : least)).key;
 }
 
 /** A lead of the card over steel that stands, with its weight. */
 export interface LeadWeight {
-  readonly lead: 'now' | 'fewer';
+  readonly lead: SteelLead;
   readonly kg: number | null;
+  /** Its own answer is not in yet: the weight shown is the one before. */
+  readonly coming: boolean;
 }
 
 /**
@@ -102,10 +119,12 @@ export interface LeadWeight {
 export function leadWeightsOf(change: SteelChangeMade | null): readonly LeadWeight[] {
   if (change === null) return [];
   const { now, fewer } = change;
-  const weighs = fewer !== null && fewer.off === null && !fewer.failed;
+  const weighs = fewer !== null && fewer.off === null && fewer.made !== 'failed';
   return [
-    ...(now.failed ? [] : [{ lead: 'now' as const, kg: now.kg }]),
-    ...(weighs ? [{ lead: 'fewer' as const, kg: fewer.kg }] : []),
+    ...(now.made === 'failed'
+      ? []
+      : [{ lead: 'now' as const, kg: now.kg, coming: now.made === 'coming' }]),
+    ...(weighs ? [{ lead: 'fewer' as const, kg: fewer.kg, coming: fewer.made === 'coming' }] : []),
   ];
 }
 
@@ -114,28 +133,36 @@ function shownOffers(input: CardTilesInput, line: CardLine): readonly CardOffer[
   return line.offers.filter((offer) => !input.repeats.has(tileKey(line.key, offer.ready)));
 }
 
-/** The lightest weight of the open line's frames that may be picked and of the leads, once all show. */
-export function lightestKgOf(
+/**
+ * The lightest of the open line's frames that may be picked and of the leads, by its key (a tile's key,
+ * or the lead), once all are in; till then the one before.
+ */
+export function lightestKeyOf(
   input: CardTilesInput,
   line: CardLine,
   leads: readonly LeadWeight[],
-): number | null {
+): string | null {
   const open = shownOffers(input, line).filter((offer) => offer.off === null && !offerWaits(offer));
-  const frames = open.map((offer) => figuresOn(input, tileKey(line.key, offer.ready)).kg);
-  return lightestOf([...frames, ...leads.map((each) => each.kg)]);
+  const frames = open.map((offer): Weighed => {
+    const key = tileKey(line.key, offer.ready);
+    const { kg, made } = figuresOn(input, key);
+    return { key, kg, coming: made === 'coming' };
+  });
+  const weights = [...frames, ...leads.map(({ lead, kg, coming }) => ({ key: lead, kg, coming }))];
+  return lightestOf(weights, input.lightestWas);
 }
 
 /** The open line's frames, ready ones first, then the company's own that suit it. */
 export function tilesOf(
   input: CardTilesInput,
   line: CardLine,
-  leads: readonly LeadWeight[],
+  /** `lightestKeyOf` the line. */
+  lightest: string | null,
 ): SteelTile[] {
   const picked = linePickOf(line, input.picks);
   const blocked = lineBlocked(line);
   const keyOf = (offer: CardOffer) => tileKey(line.key, offer.ready);
   const shown = shownOffers(input, line);
-  const lightest = lightestKgOf(input, line, leads);
   const lead = leadPicked(input);
   const ready = shown.map((offer): SteelTile => {
     const figures = figuresOn(input, keyOf(offer));
@@ -143,8 +170,7 @@ export function tilesOf(
       ...figures,
       kind: 'ready',
       ready: offer.ready,
-      lightest:
-        lightest !== null && figures.kg === lightest && offer.off === null && !offerWaits(offer),
+      lightest: keyOf(offer) === lightest && offer.off === null && !offerWaits(offer),
       picked: !lead && offer.ready === picked && input.ownPicked[line.key] === undefined,
       off: offer.off,
       // A line that blocks all steel makes none for its tiles: each waits on the answer.

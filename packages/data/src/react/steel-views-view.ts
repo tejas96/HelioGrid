@@ -34,6 +34,8 @@ export interface SteelWalkPartLine {
   readonly part: WalkPartName;
   readonly count: number;
   readonly unit: WalkPartUnit;
+  /** As the trade writes it: the screws' size; `null` for a part counted without one. */
+  readonly size: string | null;
 }
 
 /** A walkway's own parts, only those it has, by the number it is named by. */
@@ -62,8 +64,12 @@ export type SteelPrice =
     }
   /** The price book has no price for a kg of steel. */
   | { readonly kind: 'no_rate' }
-  /** No connection: every count stands, never an old price. */
-  | { readonly kind: 'offline' }
+  /**
+   * No connection — the device's, or the api out of reach on it, as the save line says it: every count
+   * stands, never an old price. `retry` while the device reports a connection, which asks nothing again
+   * by itself; `null` while the device is offline: the price is asked as the connection comes back.
+   */
+  | { readonly kind: 'offline'; readonly retry: (() => void) | null }
   | { readonly kind: 'failed'; readonly retry: () => void };
 
 export interface SteelPartsView {
@@ -94,7 +100,8 @@ export interface SteelPlanSize {
   readonly metres: number;
   /**
    * `along` the wall from the corner, `in` from the wall, `on` past the wall's end from the last leg
-   * the wall reaches ("9 + 2.47"), `diagonal` to square the row.
+   * the wall reaches, `diagonal` to square the row. Each line says its plain length; the legs' numbers
+   * stand on their dots.
    */
   readonly kind: 'along' | 'in' | 'on' | 'diagonal';
   /** The leg it ends at, by its number on the plan; for `on`, the leg it is measured from too. */
@@ -152,10 +159,12 @@ export interface SteelBuildView {
   /** The bolts it puts in, one line for each bolt as it is bought, however many joints take it. */
   readonly bolts: readonly { readonly bolt: string; readonly n: number }[];
   /**
-   * The plates' step: how many plates stand on J-bolts cast in their blocks (`cast`), and how many on
-   * anchors set in the slab; none for another step.
+   * The legs' step: how many legs stand on base plates over J-bolts cast in their blocks (`cast`), and
+   * how many have their anchors set in the slab; none for another step.
    */
   readonly fixings: readonly { readonly cast: boolean; readonly plates: number }[];
+  /** The legs' step: the weld of each base plate to its leg, as the pack writes it; `null`: no plate. */
+  readonly weld: string | null;
   /** Each joint it tightens: its bolt, and the torque of the pack's table (`null`: the maker's value). */
   readonly tightens: readonly {
     readonly joint: SteelBuildTight;

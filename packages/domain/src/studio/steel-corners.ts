@@ -17,6 +17,7 @@ import {
 
 export type { SteelCornerLeg } from './steel-corners-diagonals';
 
+import { MM_PER_M } from '../format/measurement';
 import {
   askFor,
   floorAt,
@@ -45,7 +46,6 @@ const PAST_COST = 12;
 /** Legs of one line up the table stand within this of each other, across. */
 const SAME_LINE_M = 0.3;
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const MM = 1_000;
 
 const unit2 = (a: P2): P2 => {
   const l = Math.hypot(a[0], a[1]) || 1;
@@ -199,13 +199,13 @@ function startOf(
     blockMm = footAt(made, spotFootKey(made.spots, i))?.sizeMm[2] ?? null;
     break;
   }
-  const drop = (bar: number) => Math.round(((top?.z ?? 0) - (floors.get(bar) ?? 0)) * MM);
+  const drop = (bar: number) => Math.round(((top?.z ?? 0) - (floors.get(bar) ?? 0)) * MM_PER_M);
   return { start: top === null ? null : { bar: top.bar, blockMm }, drop };
 }
 
 /**
- * The tape corner of every table that has legs, the corners lettered and the legs numbered on; and the
- * tables with legs that no corner reaches, by their place in the answer, for the person to tap two
+ * The tape corner of every table that has legs, the corners lettered and each table's legs numbered from
+ * 1, as its plan shows it alone; and the tables with legs that no corner reaches, by their place in the answer, for the person to tap two
  * points (`floors[].start`).
  */
 export function steelCornersOf(
@@ -266,14 +266,17 @@ export function steelCornersOf(
   }
   const letterOf = (one: (typeof found)[number]) =>
     LETTERS[letters.indexOf(`${one.corner}|${one.at.join(',')}`)] ?? '?';
-  let n = 0;
   const corners = byCost
     .map((one) => ({ ...one, letter: letterOf(one) }))
     .sort((p, q) => p.letter.localeCompare(q.letter) || p.cost - q.cost)
     .map((one): SteelCorner => {
       const own = placed.get(one.row);
       const sorted = [...(own?.legs ?? [])].sort((x, y) => x.along - y.along || x.in - y.in);
-      const numbered = sorted.map((leg) => ({ ...leg, n: ++n, dropMm: own?.drop(leg.bar) ?? 0 }));
+      const numbered = sorted.map((leg, i) => ({
+        ...leg,
+        n: i + 1,
+        dropMm: own?.drop(leg.bar) ?? 0,
+      }));
       const legs = numbered.map((leg): SteelCornerLeg => {
         if (leg.along <= one.wallAlong + 0.01) return leg;
         const on = numbered

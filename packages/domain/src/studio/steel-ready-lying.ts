@@ -129,10 +129,16 @@ function onRafters(ready: 'hook' | 'flashed', word: ReadyWord | null) {
     });
 }
 
-/** Hanger bolts into concrete or a board: one layer of rails, anywhere. */
+/**
+ * Hanger bolts into a sloped slab, under its tiles or bare: one layer of rails, anywhere. The slab's
+ * thickness is asked first — a bolt reaches at most its share of it — then the tiles' over it.
+ */
 const hangers = (seen: Seen): ReadyOffer =>
   lie('long_rail', {
-    ask: seen.material === 'tiles_on_rcc' && seen.floor?.slabMm === undefined ? 'slab_mm' : null,
+    ask: firstAsk([
+      ['slab_mm', seen.floor?.slabMm === undefined],
+      ['tile_mm', seen.material === 'tiles_on_rcc' && seen.floor?.tileMm === undefined],
+    ]),
     says: steep(seen),
   });
 

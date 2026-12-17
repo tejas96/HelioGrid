@@ -1,8 +1,8 @@
 import {
   type StructureFoot,
   type StudioDocument,
+  type WalkLookSite,
   type WalkOffers,
-  type WalkSite,
   walkLookAsks,
   walkLookOf,
   walkOffersLookOf,
@@ -30,11 +30,11 @@ export const offersOwnFoot = (offers: WalkOffers | null): boolean =>
   offers !== null && offers.offers.length > 0 && walkLookAsks(offers.look);
 
 /** The first offer may stand by itself on this site: its look asks a walkway to every row. */
-export const firstOfferStands = (site: WalkSite | null): boolean =>
+export const firstOfferStands = (site: WalkLookSite | null): boolean =>
   site !== null && walkLookAsks(walkOffersLookOf(site));
 
 /** A put-off offer still waits in All steel: some row stands tall, or on a floor no one stands on. */
-export function walksWaitOn(site: WalkSite | null): boolean {
+export function walksWaitOn(site: WalkLookSite | null): boolean {
   const roofs = new Map((site?.roofs ?? []).map((roof) => [roof.id, roof]));
   return (site?.rows ?? []).some((row) => {
     const roof = roofs.get(row.on);
@@ -58,8 +58,10 @@ export function walksGatesOf(at: WalksAt, page: WalksPage) {
     footOpen,
     atRest,
     firstAsked,
-    needed:
-      here && steel !== undefined && (footOpen || firstAsked || anyWalk || (later && rowsOpen)),
+    // The whole site, panels and legs with it, while the walkways' foot is open or a walkway stands;
+    // to ask the first offer or keep a put-off one, only how the roofs ask for walkways.
+    needed: here && steel !== undefined && (footOpen || anyWalk),
+    looked: here && steel !== undefined && (firstAsked || (later && rowsOpen)),
     sheetOffers: footOpen && page.sheet?.kind === 'offers',
     later,
   };

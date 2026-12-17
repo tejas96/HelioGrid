@@ -30,8 +30,20 @@ export interface SliderProps {
    * the drag happens (`MS3-27`, `MS3-30`, `MS6-19`).
    */
   onInput?: (value: number) => void;
-  /** Commit signal — fires ONCE when the drag/keypress ends. Wire this to state and undo. */
+  /**
+   * Commit signal — fires ONCE when a slide that moved the value ends: a drag or a tap let go, a key
+   * let go, a focus leaving, − or +. Wire this to state and undo. A slide that moved nothing (a key
+   * or a focus passing through, a tap on the value it shows) commits nothing, nor does a touch the
+   * system took back for a scroll.
+   */
   onCommit?: (value: number) => void;
+  /**
+   * End signal — fires ONCE after every slide that sent `onInput`: after its `onCommit`, or alone
+   * when the system took the touch back, which first hands `onInput` the value the slide began
+   * from. A caller that shows `onInput`'s live value apart from the value it gives lets it go
+   * here, so it never outlives the slide.
+   */
+  onEnd?: () => void;
   min?: number;
   max?: number;
   step?: number;

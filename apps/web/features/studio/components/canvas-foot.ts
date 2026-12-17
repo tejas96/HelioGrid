@@ -35,8 +35,8 @@ export function studioOpenNow(studio: StudioScreen, phone: boolean) {
           moreAtFoot(studio.steel, phone) ||
           walkLineAtFoot(studio.steel, phone) ||
           awayAtFoot(studio.steel, phone))) ||
-      // A held question — steel changed by hand, or a panel over a walkway — holds the foot in any
-      // step (`E33`).
+      // A held question — steel changed by hand, a panel over a walkway, or a leg taken out past the
+      // bay rule — holds the foot in any step (`E33`).
       studio.steelAsk !== null,
   });
 }

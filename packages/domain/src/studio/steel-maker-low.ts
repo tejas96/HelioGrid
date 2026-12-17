@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { SteelFoot, SteelSize } from './steel';
 import {
   type BoltKey,
@@ -66,7 +67,6 @@ const MAT_STEP_M = 0.05;
 const CLAMPS_AT = [0.22, 0.78];
 /** Two joints of a table this near each other along it make one line. */
 const SAME_LINE_M = 0.01;
-const MM = 1_000;
 
 const lerp = (a: V3, b: V3, t: number): V3 => plus3(times3(a, 1 - t), times3(b, t));
 
@@ -229,7 +229,10 @@ function jointsOf(ask: SteelRowAsk): Joint[] {
 function matOf(pieces: SteelPieces, ask: SteelRowAsk): Low['mat'] {
   const foot: SteelFoot = ask.frame.foot;
   if (foot.kind !== 'mat') return null;
-  return { key: pieces.footKey(foot), half: foot.sizeMm[0] / MM / 2 + footClearOf(ask.frame) };
+  return {
+    key: pieces.footKey(foot),
+    half: foot.sizeMm[0] / MM_PER_M / 2 + footClearOf(ask.frame),
+  };
 }
 
 /**

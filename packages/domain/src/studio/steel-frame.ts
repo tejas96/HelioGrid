@@ -6,11 +6,13 @@ import {
   isBoltSize,
   STEEL_COATS,
   STEEL_JOINTS,
+  STEEL_KEPT_JOINTS,
   STEEL_MATS,
   STEEL_SHAPES,
   type SteelBoltStart,
   type SteelCoat,
   type SteelJoint,
+  type SteelKeptJoint,
   type SteelMat,
   type SteelRules,
   type SteelSection,
@@ -74,10 +76,12 @@ export {
   isBoltSize,
   STEEL_COATS,
   STEEL_JOINTS,
+  STEEL_KEPT_JOINTS,
   STEEL_MATS,
   STEEL_SHAPES,
   type SteelCoat,
   type SteelJoint,
+  type SteelKeptJoint,
   type SteelMat,
   type SteelRules,
   type SteelSection,
@@ -106,10 +110,20 @@ export interface SteelBolt extends SteelBoltStart {
 }
 
 /**
- * tied: a block tied into the slab with bars; raised: a garden block that rises above the soil. Read
- * as an open name: a ground mount brings its own.
+ * tied: a block tied into the slab with bars; raised: a garden block that rises above the soil; cap: a
+ * cap cast on a column stub, made by the maker where a stub stands near a foot. Read as an open name: a
+ * ground mount brings its own.
  */
-export const FOOT_KINDS = ['block', 'tied', 'bolt', 'raised', 'pile', 'mat', 'roof'] as const;
+export const FOOT_KINDS = [
+  'block',
+  'tied',
+  'bolt',
+  'raised',
+  'pile',
+  'mat',
+  'roof',
+  'cap',
+] as const;
 export type FootKind = Stored<(typeof FOOT_KINDS)[number]>;
 
 export interface SteelFoot {
@@ -257,7 +271,7 @@ export interface SteelFrame {
   /** Rail support spacing in the middle and in the edge strip; `edgeM` `null`: the same everywhere. */
   readonly rail: { readonly everyM: SetMetres; readonly edgeM: SetMetres | null } | null;
   readonly slots: SteelSlots;
-  readonly bolts: Readonly<Record<SteelJoint, SteelBolt>>;
+  readonly bolts: Readonly<Record<SteelKeptJoint, SteelBolt>>;
   readonly rules: SteelRules;
   readonly coat: SteelCoat;
   readonly zincUm: number | null;

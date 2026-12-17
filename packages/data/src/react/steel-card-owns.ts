@@ -2,6 +2,7 @@ import {
   CARD_FRAMES,
   type CardFrame,
   type CardLine,
+  type CardLinePick,
   type CardPick,
   limitLinesOf,
   type OwnFrameTaken,
@@ -10,6 +11,7 @@ import {
   type StudioSteel,
   steelOwnUsed,
 } from '@heliogrid/domain';
+import type { SteelKey } from './steel-card-keys';
 
 /**
  * A company's own frames on the card (`T-M05-005`, `A1`, `E20`). The decision: a company frame (from
@@ -40,7 +42,7 @@ export interface CardOwnShown {
 }
 
 /** The steel of a company frame's tile on a line, by the line's key and the frame's id. */
-export const ownKey = (line: string, own: string): string => `${line}#own:${own}`;
+export const ownKey = (line: string, own: string): SteelKey => `${line}#own:${own}`;
 
 /** The ready kind a company frame is, where the card knows it. */
 export const ownReadyOf = (own: OwnFrameTaken): CardFrame | null =>
@@ -63,6 +65,23 @@ export function steelOwnedOf(
     made = used.document.steel ?? null;
   }
   return made;
+}
+
+/**
+ * The card's picks apart, by line: the ready frames picked, and the company frames picked by their row
+ * ids. A line holds one or the other.
+ */
+export function picksApart(picks: Readonly<Record<string, CardLinePick>>): {
+  readonly ready: Readonly<Record<string, CardFrame>>;
+  readonly own: Readonly<Record<string, string>>;
+} {
+  const ready: Record<string, CardFrame> = {};
+  const own: Record<string, string> = {};
+  for (const [line, pick] of Object.entries(picks)) {
+    if ('own' in pick) own[line] = pick.own;
+    else ready[line] = pick.ready;
+  }
+  return { ready, own };
 }
 
 /** The company frames picked on the card, among those that suit their line. */

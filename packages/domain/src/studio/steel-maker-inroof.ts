@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { RoofMaterial } from './roof-material';
 import type { FaceEdgeKind, SceneFace } from './roof-scene';
 import type { SteelInRoof } from './steel';
@@ -54,7 +55,6 @@ const KEEP_FROM: ReadonlySet<FaceEdgeKind> = new Set([
   'valley',
 ]);
 
-const MM = 1_000;
 /** A gap this near the kit's joint is the joint. */
 const JOIN_NEAR_M = 0.001;
 /** A low edge this near the kit's own needs no change. */
@@ -132,7 +132,7 @@ export function kitBlocksOf(asks: readonly SteelRowAsk[]): {
     const lead = group[0];
     const table = lead?.sides[0]?.table;
     if (lead === undefined || table === undefined) continue;
-    const joinM = (lead.frame.inRoof?.joinMm.value ?? 0) / MM;
+    const joinM = (lead.frame.inRoof?.joinMm.value ?? 0) / MM_PER_M;
     const bands = group.flatMap((ask) => {
       const own = ask.sides[0];
       return own === undefined ? [] : own.bands.map((band) => ({ ask, own: own.table, band }));
@@ -173,7 +173,7 @@ export function kitBlocksOf(asks: readonly SteelRowAsk[]): {
 /** Whether a panel's sides fit the kit's window of sizes. */
 function inWindow(band: SteelBand, kit: SteelInRoof): boolean {
   const within = (m: number, [lo, hi]: readonly [number, number]) =>
-    m * MM >= lo - 1e-6 && m * MM <= hi + 1e-6;
+    m * MM_PER_M >= lo - 1e-6 && m * MM_PER_M <= hi + 1e-6;
   const long = Math.max(band.size.alongM, band.size.upM);
   const short = Math.min(band.size.alongM, band.size.upM);
   return within(long, kit.panelMm.long) && within(short, kit.panelMm.short);
@@ -241,9 +241,9 @@ export function inRoofSteel(
     .filter((block) => block.by === id)
     .map((block) => blockEdges(pieces, block));
   const margin = Math.min(...margins);
-  if (margin < kit.edgeMm.value / MM - 1e-6) notes.push({ kind: 'block_margin', m: margin });
+  if (margin < kit.edgeMm.value / MM_PER_M - 1e-6) notes.push({ kind: 'block_margin', m: margin });
   // The panels lie in the roof's plane: the row's low edge becomes the kit's own.
-  const low = kit.lowMm.value / MM;
+  const low = kit.lowMm.value / MM_PER_M;
   if (Math.abs(low - ask.lowM) > LOW_NEAR_M) notes.push({ kind: 'low_set', m: low });
   return { ...NOTHING, notes };
 }

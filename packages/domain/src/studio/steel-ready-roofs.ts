@@ -146,10 +146,10 @@ export function readyFramesFor(
 ): ReadyRoof {
   // `other` reads as the material a person said it is like, as the panels read it.
   const material = roofMaterialLike(roof, facts.floor === undefined ? undefined : [facts.floor]);
-  if (material === 'other') return { offers: [], none: null, ask: 'like' };
+  if (material === 'other') return { offers: [], none: null, ask: 'like', strays: [] };
   const shape = roofShapeNow(roof, facts.roofFacts);
   const word = shape === 'dome' ? 'no_panels' : (NONE[material] ?? null);
-  if (word !== null) return { offers: [], none: word, ask: null };
+  if (word !== null) return { offers: [], none: word, ask: null, strays: [] };
   const sloped = shape !== 'flat';
   const like = roof.material?.fixedLike;
   const mounting = materialMounting(
@@ -170,6 +170,7 @@ export function readyFramesFor(
     offersFor(seen, hold, shape === 'curved'),
   );
   // A sloped slab, stone or garden holds no rail lying on it: an engineer draws its frame.
-  if (offers.length === 0) return { offers, none: 'engineer_draws', ask: null };
-  return { offers, none: null, ask: null };
+  if (offers.length === 0) return { offers, none: 'engineer_draws', ask: null, strays: [] };
+  const strays = own.flatMap((row) => (allowed.some((hold) => hold === row.hold) ? [] : [row.id]));
+  return { offers, none: null, ask: null, strays };
 }

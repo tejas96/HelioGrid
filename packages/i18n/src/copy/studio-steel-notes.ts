@@ -1,6 +1,8 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteelCardNote } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { type NoteFigures, saidLine } from './studio-steel-said';
+import { saidWhy } from './studio-steel-said-why';
 
 type T = Translator['t'];
 
@@ -42,6 +44,10 @@ const NOTE = {
   storms: /*i18n*/ { id: 'Cyclones passed near here: feet start tied to the slab' },
   windTied: /*i18n*/ { id: 'The code wind here is {wind}: feet start tied to the slab' },
   tiedWhy: /*i18n*/ { id: 'A start from the facts. Plain blocks are one tap away.' },
+  marked: /*i18n*/ {
+    id: '{count, plural, one {The checker marked # place on the steel} other {The checker marked # places on the steel}}',
+  },
+  markedWhy: /*i18n*/ { id: 'For the engineer names each one, orange on the steel.' },
   title: /*i18n*/ { id: '{count, plural, one {# note} other {# notes}}' },
   more: /*i18n*/ { id: '{count, plural, one {# more note} other {# more notes}}' },
   took: /*i18n*/ { id: 'what the app took as true' },
@@ -60,7 +66,8 @@ const MORE = {
 } as const;
 
 /** A note's own line, with the figures already in the reader's format. */
-function noteLine(t: T, note: SteelCardNote, figure: string): TranslatedText {
+function noteLine(t: T, note: SteelCardNote, figures: NoteFigures): TranslatedText {
+  const figure = figures.figure ?? '';
   switch (note.kind) {
     case 'beams':
       return t(NOTE.beams);
@@ -82,10 +89,16 @@ function noteLine(t: T, note: SteelCardNote, figure: string): TranslatedText {
       return t(NOTE.coat);
     case 'cyclones':
       return note.why.kind === 'storms' ? t(NOTE.storms) : t(NOTE.windTied, { wind: figure });
+    case 'marked':
+      return t(NOTE.marked, { count: note.count });
+    default:
+      return saidLine(t, note, figures);
   }
 }
 
-const WHY: Readonly<Record<SteelCardNote['kind'], { id: string }>> = {
+const WHY: Readonly<
+  Record<Exclude<SteelCardNote['kind'], 'asked' | 'engineer' | 'said'>, { id: string }>
+> = {
   beams: NOTE.beamsWhy,
   tall: NOTE.tallWhy,
   slab: NOTE.slabWhy,
@@ -96,16 +109,21 @@ const WHY: Readonly<Record<SteelCardNote['kind'], { id: string }>> = {
   floor_level: NOTE.levelWhy,
   coat: NOTE.coatWhy,
   cyclones: NOTE.tiedWhy,
+  marked: NOTE.markedWhy,
 };
 
 export function studioSteelNotesWords(t: T) {
   return {
     /**
-     * "64 blocks put 7,373 kg on the roof": `figure` is the note's figure already in the reader's format —
-     * a block's kilos, the code wind of a cyclone note, or the height a tall frame stands over.
+     * "64 blocks put 7,373 kg on the roof": `figures` are the note's figures already in the reader's
+     * format — `figure`, the blocks' kilos together, the code wind of a cyclone note, or the height a tall frame
+     * stands over; a line of the maker's by the names its words read (`m`, `mm`, `most`).
      */
-    noteLine: (note: SteelCardNote, figure: string) => noteLine(t, note, figure),
-    noteWhy: (note: SteelCardNote) => t(WHY[note.kind]),
+    noteLine: (note: SteelCardNote, figures: NoteFigures) => noteLine(t, note, figures),
+    noteWhy: (note: SteelCardNote) =>
+      note.kind === 'asked' || note.kind === 'engineer' || note.kind === 'said'
+        ? saidWhy(t, note)
+        : t(WHY[note.kind]),
     notesTitle: (count: number) => t(NOTE.title, { count }),
     notesMore: (count: number) => t(NOTE.more, { count }),
     notesTook: t(NOTE.took),

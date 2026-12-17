@@ -4,8 +4,8 @@ import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /**
  * Calls `onWalk` when an Undo or a Redo walked the design (`T-M05-005`): the design shown now is the
- * one before the last, or the one after. What a part held of the design it was made on — a picked
- * part, a run of taps — may name what is gone, so it lets go.
+ * one before the last, or the one after. What a part held of the design it was made on — legs being
+ * placed, a run of taps — may name what is gone, so it lets go.
  */
 export function useDesignWalked(
   history: { readonly current: History<StudioDocument> | null },

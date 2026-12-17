@@ -1,7 +1,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteelPartGroup, SteelPartName, WalkPartName } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
-import { STRUCTURE_DISCLAIMER } from './structure-disclaimer';
+import { STRUCTURE_DISCLAIMER_SHORT } from './structure-disclaimer';
 
 type T = Translator['t'];
 
@@ -50,6 +50,7 @@ const PART: Readonly<Record<SteelPartName, { id: string }>> = {
   stock: /*i18n*/ { id: 'Bars' },
   over: /*i18n*/ { id: 'Bought at its own length' },
   plate: /*i18n*/ { id: '{form, select, one {Base plate} other {Base plates}}' },
+  weld: /*i18n*/ { id: 'Welds, leg to base plate' },
   block: /*i18n*/ { id: '{form, select, one {Block} other {Blocks}}' },
   ballast: /*i18n*/ { id: 'Weight blocks' },
   cap: /*i18n*/ { id: '{form, select, one {Cap on a column stub} other {Caps on column stubs}}' },
@@ -61,7 +62,12 @@ const PART: Readonly<Record<SteelPartName, { id: string }>> = {
   hook: /*i18n*/ { id: 'Roof hooks' },
   bracket: /*i18n*/ { id: 'Brackets' },
   seam_clamp: /*i18n*/ { id: 'Seam clamps' },
-  screw: /*i18n*/ { id: 'Screws' },
+  screw: /*i18n*/ { id: 'Self-drilling screws, into the crest' },
+  purlin_screw: /*i18n*/ { id: 'Self-drilling screws, into the purlins' },
+  j_hook: /*i18n*/ { id: 'J-hook bolts, round the purlins' },
+  coach_screw: /*i18n*/ { id: 'Coach screws, into the wood' },
+  sealing_washer: /*i18n*/ { id: 'Sealing washers (EPDM)' },
+  epdm_pad: /*i18n*/ { id: 'EPDM pads under the feet' },
   hanger: /*i18n*/ { id: 'Hanger bolts' },
   line_anchor: /*i18n*/ { id: 'Cable anchors' },
   bolt: /*i18n*/ { id: '{form, select, one {Bolt} other {Bolts}}' },
@@ -93,7 +99,7 @@ const WALK_PART: Readonly<Record<WalkPartName, { id: string }>> = {
   posts: /*i18n*/ { id: 'Posts' },
   hangers: /*i18n*/ { id: 'Hangers' },
   shortRails: /*i18n*/ { id: 'Short rails' },
-  screws: /*i18n*/ { id: 'Screws' },
+  screws: /*i18n*/ { id: 'Self-drilling screws, with sealing washers' },
   clamps: /*i18n*/ { id: 'Clamps' },
   hookBolts: /*i18n*/ { id: 'Hook bolts' },
   clips: /*i18n*/ { id: 'Clips' },
@@ -148,7 +154,7 @@ export function studioSteelPartsWords(t: T) {
     offline: t(PARTS.offline),
     failed: t(PARTS.failed),
     notTyped: t(PARTS.notTyped),
-    disclaimer: t(STRUCTURE_DISCLAIMER),
+    disclaimer: t(STRUCTURE_DISCLAIMER_SHORT),
     result: t(PARTS.result),
     making: t(PARTS.making),
     walks: t(PARTS.walks),

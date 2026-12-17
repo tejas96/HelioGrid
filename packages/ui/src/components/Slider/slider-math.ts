@@ -117,12 +117,37 @@ export function stepped(
   return tickNudged(value, direction, ticks, step);
 }
 
+/** Half the knob's width (`Slider.css`, the thumb's 22px): its centre's inset at either end. */
+export const KNOB_HALF_PX = 11;
+
+/**
+ * Where the knob's middle stands for a share of the range, `percent`, along a row: its half width in
+ * from either end, so `fixed` pixels plus `share` of the row's length. A tick, its word and the mark
+ * stand there too.
+ */
+export function knobCentre(percent: number): { readonly fixed: number; readonly share: number } {
+  const share = percent / 100;
+  return { fixed: KNOB_HALF_PX * (1 - 2 * share), share };
+}
+
+/** The knob's middle as a CSS length, for a part laid inside the track's row. */
+export function underKnob(percent: number): string {
+  const { fixed, share } = knobCentre(percent);
+  return `calc(${fixed}px + ${share * 100}%)`;
+}
+
+/** A tick on the track, with its place in percent. */
+export interface TickOnTrack<Tick> {
+  readonly tick: Tick;
+  readonly percent: number;
+}
+
 /** The ticks on the track, each with its place in percent; a tick off the track is left out. */
 export function ticksOnTrack<Tick extends { readonly value: number }>(
   ticks: readonly Tick[] | undefined,
   min: number,
   max: number,
-): { readonly tick: Tick; readonly percent: number }[] {
+): TickOnTrack<Tick>[] {
   return (ticks ?? [])
     .filter((tick) => tick.value >= min && tick.value <= max)
     .map((tick) => ({ tick, percent: fillPercent(tick.value, min, max) }));
@@ -141,7 +166,10 @@ export function wordsApart(
   row: number,
   gap: number,
 ): number[] {
-  /** Words side by side from `first`: `shift` is the sum of how far each would sit from its own place. */
+  /**
+   * Words side by side from `first`: `shift` sums, over its words, the group start that puts each at its
+   * own place; `shift / count` is the start they want on average.
+   */
   interface Group {
     readonly first: number;
     readonly count: number;

@@ -10,9 +10,11 @@ import {
 } from '@heliogrid/domain';
 import {
   barKindOf,
+  castAnchorsOf,
   pointOf,
   type SteelAnswer,
   type SteelList,
+  type SteelMade,
   type SteelSpotKind,
   spotKindOf,
   type V3,
@@ -39,15 +41,20 @@ const PART_STEP = new Map<SteelPartName, SteelBuildStep>(
 const BAR_METRES: Partial<Record<SteelBarKind, SteelPartName>> = { rod: 'rod', shield: 'shield' };
 
 /**
- * The small parts Parts counts from the list rather than one by one: a plate and the anchor or J-bolt
- * that holds it go up with the plates, a leg's bolt with the rafter it holds, a bolt through a panel
- * with the clamps. A clamp point with no rib is a mark, never built.
+ * The small parts Parts counts from the list rather than one by one: a plate comes welded to its leg,
+ * an anchor is set in the slab under it as the leg stands — a J-bolt is cast in its block — a leg's
+ * bolt goes up with the rafter it holds, a bolt through a panel with the clamps, a fixing of a rail's
+ * foot with its foot. A clamp point with no rib is a mark, never built.
  */
 const SPOT_LISTED: Partial<Record<SteelSpotKind, SteelBuildStep>> = {
-  plate: 'plates',
-  anchor: 'plates',
+  plate: 'legs',
+  anchor: 'legs',
   bolt: 'rafters',
   panel_bolt: 'clamps',
+  screw: 'feet',
+  purlin_screw: 'feet',
+  j_hook: 'feet',
+  coach_screw: 'feet',
 };
 
 const order = (step: SteelBuildStep | null) =>
@@ -57,25 +64,45 @@ const barStep = (made: SteelPartsDrawn, i: number) => {
   const part = kind === null ? null : (BAR_PART[kind] ?? BAR_METRES[kind] ?? null);
   return part === null ? null : (PART_STEP.get(part) ?? null);
 };
-const spotStep = (made: SteelPartsDrawn, i: number) => {
+
+/** Each small part's step; `cast`: the anchors that are J-bolts cast in their block (`castAnchorsOf`). */
+const spotStepOf = (made: SteelPartsDrawn, cast: ReadonlySet<number>) => (i: number) => {
   const kind = spotKindOf(made.spots.kind[i] as number);
   if (kind === null) return null;
+  if (kind === 'anchor' && cast.has(i)) return 'blocks';
   const part = SPOT_PART[kind];
   return part === null ? (SPOT_LISTED[kind] ?? null) : (PART_STEP.get(part) ?? null);
 };
 
+/** A part no step of the order of work puts up. */
+const NO_STEP = -1;
+
+/** Each bar's and each small part's step, by its place in the order of work, worked out once a steel. */
+const stepsKnown = new WeakMap<
+  SteelMade,
+  { readonly bars: Int8Array; readonly spots: Int8Array }
+>();
+function stepsOf(made: SteelMade) {
+  const known = stepsKnown.get(made);
+  if (known !== undefined) return known;
+  const spotStep = spotStepOf(made, castAnchorsOf(made));
+  const at = (step: SteelBuildStep | null) => (step === null ? NO_STEP : order(step));
+  const bars = new Int8Array(made.bars.count);
+  for (let i = 0; i < made.bars.count; i++) bars[i] = at(barStep(made, i));
+  const spots = new Int8Array(made.spots.count);
+  for (let i = 0; i < made.spots.count; i++) spots[i] = at(spotStep(i));
+  const steps = { bars, spots };
+  stepsKnown.set(made, steps);
+  return steps;
+}
+
 /** The steps this steel has, in the order of work: the panels always last. */
-export function buildStepsOf(made: SteelPartsDrawn): readonly SteelBuildStep[] {
-  const has = new Set<SteelBuildStep>(['panels']);
-  for (let i = 0; i < made.bars.count; i++) {
-    const step = barStep(made, i);
-    if (step !== null) has.add(step);
-  }
-  for (let i = 0; i < made.spots.count; i++) {
-    const step = spotStep(made, i);
-    if (step !== null) has.add(step);
-  }
-  return STEEL_BUILD_STEPS.filter((step) => has.has(step));
+export function buildStepsOf(made: SteelMade): readonly SteelBuildStep[] {
+  const { bars, spots } = stepsOf(made);
+  const has = new Set<number>([order('panels')]);
+  for (const one of bars) has.add(one);
+  for (const one of spots) has.add(one);
+  return STEEL_BUILD_STEPS.filter((step) => has.has(order(step)));
 }
 
 type Kept = (i: number) => boolean;
@@ -169,18 +196,20 @@ function nearOf(made: SteelPartsDrawn, lit: SteelPartsDrawn) {
 }
 
 /** The steps done before this one, in zinc, this one's own parts lit, and the table to go close on. */
-export function buildDrawnOf(made: SteelPartsDrawn, step: SteelBuildStep) {
+export function buildDrawnOf(made: SteelMade, step: SteelBuildStep) {
   const now = order(step);
+  const { bars, spots } = stepsOf(made);
   const lit = partsKept(
     made,
-    (i) => barStep(made, i) === step,
-    (i) => spotStep(made, i) === step,
+    (i) => bars[i] === now,
+    (i) => spots[i] === now,
   );
+  const before = (one: number | undefined) => one !== undefined && one !== NO_STEP && one < now;
   return {
     done: partsKept(
       made,
-      (i) => order(barStep(made, i)) < now,
-      (i) => order(spotStep(made, i)) < now,
+      (i) => before(bars[i]),
+      (i) => before(spots[i]),
     ),
     lit,
     near: nearOf(made, lit),
@@ -197,7 +226,7 @@ function boltLines(bolts: SteelList['bolts']) {
   return [...by].map(([bolt, n]) => ({ bolt, n }));
 }
 
-/** The plates on each kind of fixing, the more first. */
+/** The legs on base plates by their plate's fixing — J-bolts cast in a block, or anchors set in the slab — the more first. */
 function fixingsOf(list: SteelList) {
   const cast = list.plates.reduce((sum, one) => sum + (one.cast ? one.n : 0), 0);
   const set = list.plates.reduce((sum, one) => sum + (one.cast ? 0 : one.n), 0);
@@ -237,7 +266,7 @@ export function steelBuildOf(
   lines: readonly SteelPartLine[],
   steps: readonly SteelBuildStep[],
   at: number,
-  facts: { readonly cureDays: number; readonly coat: boolean },
+  facts: { readonly cureDays: number; readonly coat: boolean; readonly weld: string },
 ): SteelBuildView | null {
   const step = steps[at];
   if (step === undefined) return null;
@@ -253,7 +282,8 @@ export function steelBuildOf(
     ),
     panels: null,
     bolts: boltLines(list.bolts.filter((one) => joints.includes(one.joint))),
-    fixings: step === 'plates' ? fixingsOf(list) : [],
+    fixings: step === 'legs' ? fixingsOf(list) : [],
+    weld: step === 'legs' && list.plates.length > 0 ? facts.weld : null,
     tightens: tightensOf(list, step),
     cureDays: blocks > 0 ? facts.cureDays : null,
     coatCuts: blocks > 0 && facts.coat ? blocks : null,

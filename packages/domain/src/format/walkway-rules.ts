@@ -35,6 +35,11 @@ export const WALKWAY_RULES: Readonly<Record<'in' | 'us' | 'eu' | 'uk' | 'de' | '
       ladderGuardFromM: null,
       edgeFallToGroundM: null,
       wayIn: { widthM: 0.75, rails: true, source: 'CEA 2023 Reg 121(1)(i)' },
+      loads: {
+        areaKnM2: 1.5,
+        pointKn: 1.5,
+        source: 'IS 875 Part 2 for an accessible roof; EN 516 for a point',
+      },
       source: 'IS 4912 cl. 5.2, 7.1, 7.3.1, 7.3.3, 7.4; CEA 2023 Reg 121(1)(i)',
     },
     us: {

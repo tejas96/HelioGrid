@@ -14,6 +14,7 @@ import { useSameData } from './same-data';
 import { useStableMoves } from './stable-moves';
 import type { HeatC } from './steel-acts-of';
 import { partActsOf } from './steel-acts-shown';
+import { STANDING } from './steel-card-keys';
 import type { RodFoot } from './steel-drawn';
 import { steelInHandOf } from './steel-in-hand';
 import { feetOf, jointOf } from './steel-joints-of';
@@ -41,7 +42,7 @@ export function heatCOf(wire: SiteWeatherWire | null): HeatC | null {
 
 /** The design's own steel as the maker made it; `null` while the card stands or it is not in. */
 function ownMadeOf(answers: StepSteels['answers'], cardShown: boolean) {
-  const got = cardShown ? undefined : answers.get('steel');
+  const got = cardShown ? undefined : answers.get(STANDING);
   return got === undefined || got === 'failed' ? null : got.made;
 }
 

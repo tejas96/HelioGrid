@@ -1,20 +1,27 @@
+import { MM_PER_M } from '../format/measurement';
 import type { StudioDocument } from './document';
 import { panelSizeOf, type RowLay, rowLayOf } from './panel-rows';
 import type { PanelRow } from './panels';
-import { laidOf, STEEL_PERGOLA_ROWS_READ_MAX, type SteelHand, type SteelRow } from './steel';
+import {
+  laidInStep,
+  laidOf,
+  STEEL_PERGOLA_ROWS_READ_MAX,
+  type SteelHand,
+  type SteelRow,
+} from './steel';
 
 /**
  * The steel follows the panels' own acts (`T-M05-005`): a row split, cut by *Take out*, pulled at an
  * end, trimmed or copied keeps its steel, in the same change, so one Undo takes both back, and a page
  * with no steel maker can do it. A row's leg lines are metres from its first panel edge, so a piece
  * keeps the lines that stand on it, measured again from its own first edge; what a hand named on a
- * line that went to another piece goes with that line. A row gone takes its steel at the same change,
- * but for a row a hand changed (`steelTidied`).
+ * line that went to another piece goes with that line. A row gone leaves its steel aside, not drawn,
+ * until the Structure step names it (`steelTidied`).
  *
- * `laid` says whether the steel is in step with the panels. A row cut in two or more writes each piece
- * its own, as the steel followed the cut, unless something a hand made was lost on the way or the sum
- * was old already: then each piece keeps the old one, and the Structure step asks about it. A row
- * left as one piece keeps its own, so that step names it as changed.
+ * `laid` says whether the steel is in step with the panels. Every piece of a row cut in two or more,
+ * like a row left as one piece, keeps the row's own sum, so the Structure step names each as changed
+ * (a hand's row as followed here, `steelMarkedHere`). The step's own split takes the sums again
+ * (`steelSplitAtJoint`): its pieces are never named.
  */
 
 /** A piece of a row, and where its first panel edge stood along the row it was cut from, in metres. */
@@ -25,9 +32,8 @@ export interface RowPiece {
 
 /** A line standing on a piece's edge is still on it. */
 const EDGE_M = 1e-6;
-const MM = 1_000;
 /** A place along a row, measured again, kept to the millimetre. */
-const toMm = (metres: number) => Math.round(metres * MM) / MM;
+const toMm = (metres: number) => Math.round(metres * MM_PER_M) / MM_PER_M;
 
 /**
  * Where a piece's first panel edge stood along the row it was cut from: a piece stands where its own
@@ -112,28 +118,6 @@ function handOn(hand: SteelHand, cut: Cut): SteelHand {
   };
 }
 
-/**
- * Whether no piece keeps something a hand made: a line it put, what it named on a line no piece kept,
- * a beam whose two lines went to two pieces, or a join that fell between them.
- */
-function handLost(hand: SteelHand, cuts: readonly Cut[]): boolean {
-  const kept = (id: string) => cuts.some(({ lines }) => lines.has(id));
-  const named = (items: readonly { readonly line?: string }[] | undefined) =>
-    (items ?? []).some((item) => item.line !== undefined && !kept(item.line));
-  const { lines = [], braces, rods = [], beams = [], joins = [] } = hand;
-  const braced = typeof braces === 'string' ? [] : (braces ?? []);
-  return (
-    lines.some((line) => line.hand === true && !kept(line.id)) ||
-    named(hand.sizes) ||
-    named(hand.feet) ||
-    named(hand.bolts) ||
-    braced.some((brace) => !kept(brace.at)) ||
-    rods.some((rod) => !kept(rod)) ||
-    beams.some((beam) => !cuts.some(({ lines }) => lines.has(beam.from) && lines.has(beam.to))) ||
-    joins.some((join) => !cuts.some((cut) => holds(cut, join.at)))
-  );
-}
-
 const NO_LINES: ReadonlySet<string> = new Set();
 
 /**
@@ -160,14 +144,9 @@ export function steelSplit(
     );
     return { row, fromM, lengthM, lines: hand === undefined ? NO_LINES : lines };
   });
-  const fresh =
-    cuts.length > 1 &&
-    before.laid === laidOf(parent, spec) &&
-    (hand === undefined || !handLost(hand, cuts));
   const steelOf = (cut: Cut): SteelRow => ({
     ...plain,
     row: cut.row.id,
-    laid: fresh ? laidOf(cut.row, spec) : before.laid,
     ...(hand === undefined ? {} : { hand: handOn(hand, cut) }),
   });
   const ids = pieces.map(({ row }) => row.id);
@@ -207,7 +186,8 @@ export function steelCopied(
     if (source === undefined) return [];
     const copy = rows.get(row);
     const original = rows.get(from);
-    const inStep = copy !== undefined && original !== undefined && source.laid === sumOf(original);
+    const inStep =
+      copy !== undefined && original !== undefined && laidInStep(source.laid, sumOf(original));
     return [{ ...source, row, laid: inStep ? sumOf(copy) : source.laid }];
   });
   return added.length === 0

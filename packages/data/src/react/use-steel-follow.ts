@@ -1,6 +1,7 @@
 'use client';
 import {
   type History,
+  historyEveryState,
   NO_STEEL_AWAY,
   type StructureFoot,
   type StudioDocument,
@@ -8,6 +9,7 @@ import {
   steelAwayNumbered,
   steelAwayOf,
   steelAwaySeen,
+  steelSumsRenewed,
 } from '@heliogrid/domain';
 import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useState } from 'react';
@@ -19,10 +21,12 @@ import type { SteelFollowScreen } from './steel-follow-view';
 
 /**
  * What changed under the steel while the Structure step was away (`T-M05-005`): one note
- * names the rows — new steel, the steel a hand changed kept, gone with their panels. *Show* lights them on
- * the 3D; *Show* or × writes their new sums in one quiet save, never an Undo step, so the note comes
- * once on any device. A reader who may not change the design sees the note, and × only puts it away
- * here. The step list's amber dot counts the same rows, from any step.
+ * names the rows — new steel, the steel a hand changed kept, changed on an older app, gone with their
+ * panels. *Show* lights them on the 3D; *Show* or × writes their new sums into every state of the
+ * history in one quiet save, never an Undo step, so the note comes once on any device and never again
+ * on an Undo or a Redo. Sums of another method are taken again the same quiet way when the step opens.
+ * A reader who may not change the design sees the note, and × only puts it away here. The step list's
+ * amber dot counts the same rows, from any step.
  */
 
 export function useSteelFollow(input: {
@@ -64,9 +68,17 @@ export function useSteelFollow(input: {
       setPut(true);
       return;
     }
-    const seen = steelAwaySeen(at.present);
-    if (seen !== at.present) input.system({ ...at, present: seen });
+    const seen = historyEveryState(at, steelAwaySeen);
+    if (seen !== at) input.system(seen);
   }
+  // Sums of another method name nothing; the step takes them again once, quietly, for an editor.
+  const { editable, latest, system } = input;
+  useEffect(() => {
+    const at = latest.current;
+    if (!here || !editable || at === null || document === null) return;
+    const renewed = historyEveryState(at, steelSumsRenewed);
+    if (renewed !== at) system(renewed);
+  }, [here, editable, document, latest, system]);
   const shown = useMemo(() => {
     if (lit === null || answer === null || lit.length === 0) return null;
     const rows = new Set(lit);

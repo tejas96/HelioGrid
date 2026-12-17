@@ -44,9 +44,12 @@ export function FrameLengthInput({
       onBlur={() => {
         if (!wrong) setDraft(null);
       }}
-      // Esc takes the typing back, a length out of range too; the form puts back the length it had.
+      // Esc takes the typing back, a length out of range too, and keeps the form open: the field has had
+      // it. The form puts back a length set as it was typed.
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setDraft(null);
+        if (event.key !== 'Escape' || draft === null) return;
+        event.preventDefault();
+        setDraft(null);
       }}
     >
       <Input

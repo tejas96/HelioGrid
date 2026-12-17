@@ -2,7 +2,16 @@ import type { EdgeStripRule } from '../format/steel-facts';
 import type { SceneFace } from './roof-scene';
 import { type RoofZones, ridgesOf, roofZonesOf, zonesAlong } from './roof-zones';
 import type { SteelBarsAt, SteelFloor } from './steel';
-import { dot3, minus3, placeOn, type SteelTable, times3, unit3, type V3 } from './steel-maker';
+import {
+  cross3,
+  dot3,
+  minus3,
+  placeOn,
+  type SteelTable,
+  times3,
+  unit3,
+  type V3,
+} from './steel-maker';
 import { inRing, type P2, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
 
 /**
@@ -78,8 +87,8 @@ export function sideMeasureOf(
   const origin = corners[i] as V3;
   const along = unit3(minus3(corners[(i + 1) % corners.length] as V3, origin));
   // Up the slope, in the side's plane: square to the eave, on the side's far side from it.
-  const out = unit3(cross(along, minus3(corners[(i + 2) % corners.length] as V3, origin)));
-  const up = unit3(cross(out[2] < 0 ? times3(out, -1) : out, along));
+  const out = unit3(cross3(along, minus3(corners[(i + 2) % corners.length] as V3, origin)));
+  const up = unit3(cross3(out[2] < 0 ? times3(out, -1) : out, along));
   return { origin, along, up };
 }
 
@@ -98,12 +107,6 @@ export function roofSideOf(
   const ring = flat ? null : face.corners.map((c): P2 => [c.east, c.north]);
   return { floor: floorOf(roof, ring), ...sideMeasureOf(face, roof.ring), zones };
 }
-
-const cross = (a: V3, b: V3): V3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 
 /** A floor's bars as a grid of the side's measure; `null` where a person has not said. */
 export const gridOf = (bars: SteelBarsAt | undefined): SideGrid | null =>

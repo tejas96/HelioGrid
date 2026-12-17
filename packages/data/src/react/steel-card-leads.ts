@@ -6,7 +6,9 @@ import {
   type StudioSteel,
   steelSame,
 } from '@heliogrid/domain';
+import type { SteelKey } from './steel-card-keys';
 import type { CardOwn } from './steel-card-owns';
+import type { SteelLead } from './steel-change-view';
 import { steelChosen } from './use-steel-made';
 
 /**
@@ -51,14 +53,14 @@ export const asNowOf = (
  * spacing *Fewer legs* stands at, and the tiles whose steel is one of them, so no steel shows twice.
  */
 export interface CardLeads {
-  /** `null`: a frame's own tile is picked. */
-  readonly lead: 'now' | 'fewer' | null;
+  /** The lead whose steel the yes writes; `null`: a frame's own tile is picked. */
+  readonly lead: SteelLead | null;
   /** The legs apart at most of *Fewer legs*; `null` where the steel stands on no legs. */
   readonly fewerM: number | null;
   /** *Fewer legs* is the steel as it stands: the most before a sag rod moves no leg. */
   readonly fewerSame: boolean;
   /** The steel keys of tiles that are *As now* or *Fewer legs* again: each shows once, as that lead. */
-  readonly repeats: ReadonlySet<string>;
+  readonly repeats: ReadonlySet<SteelKey>;
 }
 
 /** What the card made, as the leads read it. */
@@ -75,7 +77,7 @@ interface LeadsInput {
   readonly picked: StudioSteel | null;
   readonly together: StudioSteel | null;
   /** Each frame's tile and company frame's tile, by its steel key. */
-  readonly tiles: ReadonlyMap<string, StudioSteel>;
+  readonly tiles: ReadonlyMap<SteelKey, StudioSteel>;
   /** Each line on the frame given, its legs at most `metres` apart. */
   readonly respaced: (
     metres: number,
@@ -115,12 +117,12 @@ export function steelOnLine(steel: StudioSteel, line: CardLine | null): StudioSt
  * tile against the rows of its own line, which are all a tile holds.
  */
 function repeatsOf(
-  tiles: ReadonlyMap<string, StudioSteel>,
+  tiles: ReadonlyMap<SteelKey, StudioSteel>,
   lines: readonly CardLine[],
   now: StudioSteel,
   fewer: StudioSteel | null,
-): ReadonlySet<string> {
-  const repeats = new Set<string>();
+): ReadonlySet<SteelKey> {
+  const repeats = new Set<SteelKey>();
   for (const [key, steel] of tiles) {
     const line =
       lines.length > 1

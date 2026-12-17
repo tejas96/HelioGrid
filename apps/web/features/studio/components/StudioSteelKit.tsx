@@ -5,20 +5,31 @@ import type {
   SteelMoves,
   SteelRoofMoves,
 } from '@heliogrid/data/react';
-import { CABLE_ANCHORS, TAKES_WEIGHTS } from '@heliogrid/domain';
+import {
+  CABLE_ANCHORS,
+  type MeasurementSystem,
+  type ReadyAsk,
+  TAKES_WEIGHTS,
+} from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Chip, IconButton, ShellGlyph, Switch } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { type FootUndo, StudioFootUndo } from './StudioFootUndo';
+import { AskRow } from './StudioSteelAskRow';
 import { CardSaid } from './StudioSteelCardChange';
+import { useNoteLine } from './steel-note-line';
 import { yesWord } from './steel-yes-word';
 
 interface KitFacts {
   readonly card: SteelCardView;
+  readonly units: MeasurementSystem;
   readonly kit: SteelKitView;
   readonly moves: SteelMoves;
   readonly roofs: SteelRoofMoves;
   readonly words: StudioCanvasWords;
   readonly footRef: Ref<HTMLElement> | null;
+  /** The step's Undo, first at the foot on a phone; `null` elsewhere. */
+  readonly undo: FootUndo | null;
 }
 
 /** One question's chips on the card, no answer picked at the start (`R24`). */
@@ -69,7 +80,6 @@ function MakerRow({ kit, roofs, words }: Pick<KitFacts, 'kit' | 'roofs' | 'words
       <ShellGlyph name={cable ? 'lines' : 'package'} size="md" tone="current" />
       <span className="hg-steel-more-said">
         <b>{kit.maker ?? said}</b>
-        {kit.maker === null ? null : <span>{maker.typed(kit.maker)}</span>}
       </span>
       {kit.maker === null && kit.read === 'failed' ? (
         <Button variant="ghost" size="sm" onClick={roofs.makersAgain}>
@@ -80,13 +90,48 @@ function MakerRow({ kit, roofs, words }: Pick<KitFacts, 'kit' | 'roofs' | 'words
   );
 }
 
+/** The questions this card asks itself, in its chips and its maker row; any other comes first in its row. */
+const ON_KIT_CARD: ReadonlySet<ReadyAsk> = new Set(['maker', 'cable_anchor', 'takes_weights']);
+
+/**
+ * The rows a cable frame cannot hold, a table short of anchors, an in-roof block not closed: each line
+ * names its rows and what to do (`R16`, `R17`), with the Panels step's move where rows move.
+ */
+function KitNotes({
+  kit,
+  roofs,
+  words,
+  units,
+}: Pick<KitFacts, 'kit' | 'roofs' | 'words' | 'units'>) {
+  const lineOf = useNoteLine(words.steel, units);
+  const maker = words.steel.roofs.sheets.maker;
+  return kit.notes.map(({ note, key, act }) => (
+    <div key={key} className="hg-steel-ask-row hg-steel-kit-note" role="note">
+      <ShellGlyph name="alert-triangle" size="md" tone="current" />
+      <span className="hg-steel-more-said">
+        <b>{lineOf(note)}</b>
+        <span>{words.steel.noteWhy(note)}</span>
+        {act === null ? null : (
+          <span className="hg-steel-kit-acts">
+            <Button variant="ghost" size="sm" onClick={roofs.toPanels}>
+              {act === 'move' ? maker.moveThem : maker.closeUp}
+            </Button>
+          </span>
+        )}
+      </span>
+    </div>
+  ));
+}
+
 /**
  * A maker's system picked on the card (`T-M05-005`, `R16`, `R17`, `R24`): a cable frame asks where its
  * cables pull and whether the roof carries weights, with no answer picked at the start; an in-roof kit
- * says the panels are the roof, and who makes the roof good round them. Only makers the company typed
- * are offered, with *Add a maker*; *Other frames* goes back to the frames.
+ * says the panels are the roof, and who makes the roof good round them. Each counts its table on the
+ * rows ("12 cable lines, 24 anchors…") and names the rows it cannot hold or close, with the move in
+ * Panels. Only makers the company typed are offered, with *Add a maker*; *Other frames* goes back to
+ * the frames.
  */
-export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitFacts) {
+export function StudioSteelKit({ card, kit, moves, roofs, words, footRef, undo, units }: KitFacts) {
   const said = words.steel.roofs;
   const sheets = said.sheets;
   const maker = sheets.maker;
@@ -96,7 +141,8 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitF
     (tile) => tile.kind === 'ready' && tile.ready !== kit.ready && tile.off === null,
   );
   const tile = card.tiles.find((each) => each.kind === 'ready' && each.ready === kit.ready);
-  const says = tile?.kind === 'ready' ? tile.says : [];
+  // The kit's title already says the panels are the roof: its tile's word for it is not said twice.
+  const says = (tile?.kind === 'ready' ? tile.says : []).filter((word) => word !== 'no_frame_roof');
   return (
     <section
       ref={footRef}
@@ -108,7 +154,7 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitF
         <div className="hg-panels-head">
           <span className="hg-panels-names">
             <span className="hg-panels-title">{title}</span>
-            {cable ? <span className="hg-panels-line">{maker.cableFrom}</span> : null}
+            <span className="hg-panels-line">{maker.typedBy}</span>
           </span>
           <IconButton label={words.closeCard} variant="ghost" onClick={moves.closeCard}>
             <ShellGlyph name="close" size="md" />
@@ -145,14 +191,24 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitF
               onChange={(on) => roofs.sayOn(kit.line, { coverScope: on ? 'ours' : null })}
             />
           ) : null}
+          {kit.counted === null ? null : (
+            <p className="hg-steel-ask-quiet">
+              {maker.counted(kit.counted.lines, kit.counted.parts)}
+            </p>
+          )}
           {says.map((word) => (
             <p key={word} className="hg-steel-ask-quiet">
               {said.says(word)}
             </p>
           ))}
+          <KitNotes kit={kit} roofs={roofs} words={words} units={units} />
+          {card.first !== null && !ON_KIT_CARD.has(card.first.ask) ? (
+            <AskRow card={card} roofs={roofs} words={words} units={units} />
+          ) : null}
           <CardSaid card={card} moves={moves} roofs={roofs} words={words.steel} />
         </div>
         <div className="hg-panels-foot hg-steel-ask-foot">
+          {undo === null ? null : <StudioFootUndo undo={undo} />}
           {other === undefined ? null : (
             <Button variant="ghost" size="md" onClick={() => moves.pick(kit.line, other.ready)}>
               {maker.otherFrames}
@@ -162,8 +218,8 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitF
             <Button
               variant="primary"
               size="md"
-              disabled={!card.ready && !card.busy}
-              loading={card.busy}
+              disabled={card.yesState === 'waits' || card.yesState === 'failed'}
+              loading={card.yesState === 'busy' || card.yesState === 'making'}
               onClick={moves.use}
             >
               {yesWord(card.yes, words)}

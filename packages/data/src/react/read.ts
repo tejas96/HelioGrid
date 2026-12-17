@@ -72,3 +72,13 @@ export function pausedWithNoValue(query: UseQueryResult<unknown>): boolean {
 export function failedBefore(query: UseQueryResult<unknown>): boolean {
   return query.data === undefined && query.errorUpdateCount > 0;
 }
+
+/**
+ * Where a read that has a value stands since it was last asked again: `out` while an ask is out,
+ * `failed` when the last ask failed and none is out — React Query keeps such a read failed while it is
+ * asked again, so it is `out` from the moment an ask goes — else `in`.
+ */
+export function askedAgainOf(query: UseQueryResult<unknown>): 'out' | 'failed' | 'in' {
+  if (query.isFetching) return 'out';
+  return query.isRefetchError ? 'failed' : 'in';
+}

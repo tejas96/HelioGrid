@@ -127,7 +127,7 @@
   display: inline-block;
   padding: var(--sp-1) var(--sp-2);
   border-radius: var(--r-pill);
-  /* biome-ignore lint/plugin/raw-white-css: a mark over the roof is a tag on the picture, as the board draws it */
+  /* biome-ignore lint/plugin/raw-white-css: a mark over the roof is a tag on the picture */
   background: var(--surface);
   box-shadow: 0 0 0 var(--sp-0-5) var(--accent);
   color: var(--text-primary);
@@ -136,4 +136,24 @@
   font-weight: var(--fw-semibold);
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* The land's classes: one under another, the code's name first, what it looks like after it. */
+.hg-weather-ask-acts[data-list="true"] {
+  flex-direction: column;
+}
+
+.hg-weather-ask-acts[data-list="true"] .hg-weather-answer {
+  display: flex;
+  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-2);
+  justify-content: flex-start;
+  align-items: baseline;
+  text-align: start;
+  font-weight: var(--fw-regular);
+}
+
+.hg-weather-ask-acts[data-list="true"] .hg-weather-answer b {
+  flex: none;
+  font-weight: var(--fw-medium);
 }

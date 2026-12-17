@@ -2,8 +2,8 @@ import { rodRoomOf, type StructureFoot, type StudioDocument } from '@heliogrid/d
 import { flat3, pointOf, type V3 } from '@heliogrid/domain/studio-kernel';
 import { partTargetOf } from './steel-acts-of';
 import type { RodFoot } from './steel-drawn';
+import type { SteelPartPull } from './steel-pull-view';
 import type { RowsSource } from './steel-rows-of';
-import type { SteelPartPull } from './steel-rows-view';
 
 /**
  * What a drag of the picked purlin, join or lightning rod reads (`T-M05-005`): the same ways and
@@ -21,18 +21,14 @@ function barPullOf(source: RowsSource, foot: StructureFoot | null): SteelPartPul
     const a = pointOf(source.made.bars.from, first);
     const b = pointOf(source.made.bars.to, first);
     const at: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-    return {
-      ...{ kind: 'purlin', bars: target.bars, at, ways: [target.up] },
-      reach: [[-target.onM, target.upM - target.onM]],
-    };
+    const way = { way: target.up, back: -target.onM, on: target.upM - target.onM };
+    return { kind: 'purlin', bars: target.bars, at, ways: [way] };
   }
   if (target?.kind === 'join') {
     const x = target.joins[target.index] ?? 0;
     const at = pointOf(source.made.spots.at, target.spot);
-    return {
-      ...{ kind: 'join', spot: target.spot, at, ways: [flat3(target.way)] },
-      reach: [[target.run.from - x, target.run.to - x]],
-    };
+    const way = { way: flat3(target.way), back: target.run.from - x, on: target.run.to - x };
+    return { kind: 'join', spot: target.spot, at, ways: [way] };
   }
   return null;
 }
@@ -59,9 +55,11 @@ function rodPullOf(
   const along: V3 = [Math.cos(r), -Math.sin(r), 0];
   const across: V3 = [Math.sin(r), Math.cos(r), 0];
   const top: V3 = [rod.foot[0], rod.foot[1], rod.foot[2] + rod.heightM];
-  const ways = [along, across];
-  const reach = ways.map((way) => rodRoomOf(document, rod.id, { east: way[0], north: way[1] }));
-  return { kind: 'rod', at: rod.foot, top, ways, reach };
+  const ways = [along, across].map((way) => {
+    const [back, on] = rodRoomOf(document, rod.id, { east: way[0], north: way[1] });
+    return { way, back, on };
+  });
+  return { kind: 'rod', at: rod.foot, top, ways };
 }
 
 /** What a drag of the picked part reads: a purlin, a join, or the rod open at the foot. */

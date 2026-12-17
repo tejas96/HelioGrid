@@ -8,7 +8,7 @@ import type {
 import { WEATHER_CYCLONE_REACH_KM, WEATHER_QUAKE_REACH_KM, type WindWay } from '@heliogrid/domain';
 import type { StudioWeatherWords } from '@heliogrid/i18n';
 import type { ShellGlyphName } from '@heliogrid/ui';
-import { bandWind, celsius, km, mm, type Say, windSpeeds } from './weather-units';
+import { bandWind, celsius, km, mm, type Say, speed, windSpeeds } from './weather-units';
 
 /** One fact of the list: its glyph, its name, its source under it, its number at the end. */
 export interface FactRow {
@@ -85,7 +85,7 @@ export function rowsOf(
   const { cyclones, quakes } = facts;
   const nearest = cyclones.kind === 'known' ? cyclones.value[0] : undefined;
   const strongest = quakes.kind === 'known' ? quakes.value[0] : undefined;
-  return [
+  const rows = [
     row(
       'code_wind',
       'wind',
@@ -116,7 +116,7 @@ export function rowsOf(
       words.all.gust,
       facts.gust,
       known(facts.gust, () =>
-        screen.storms.gustKmh === null ? none : format.withUnit(screen.storms.gustKmh, 'km/h'),
+        screen.storms.gustKmh === null ? none : speed(say, screen.storms.gustKmh),
       ),
     ),
     row(
@@ -181,4 +181,8 @@ export function rowsOf(
         : words.all.quakeSaid(km(say, strongest.km), format.date(strongest.day)),
     ),
   ];
+  // An ask again failed: a fact it did not bring was not read, never still coming nor not known.
+  return screen.failed === null
+    ? rows
+    : rows.map((one) => (one.coming ? { ...one, coming: false, value: words.notRead } : one));
 }

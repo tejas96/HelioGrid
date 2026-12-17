@@ -3,10 +3,12 @@ import type {
   ModelPoint,
   SightAt,
   SteelUse,
+  SteelWalk,
   WALK_GUARDS,
   WALK_PIECES,
   WALK_UPS,
   WalkCount,
+  WalkEdgeFall,
   WalkFault,
   WalkFix,
   WalkId,
@@ -15,6 +17,7 @@ import type {
   WalkMadeName,
   WalkOffersLook,
   WalkStart,
+  WalkWhere,
   WalkWhy,
 } from '@heliogrid/domain';
 import type { WalksLine } from './steel-walks-line';
@@ -91,8 +94,8 @@ export interface WalkListed {
   readonly id: WalkId;
   readonly number: number;
   readonly kind: WalkKindName;
-  /** The rows it runs beside. */
-  readonly rows: readonly number[];
+  /** Where it runs, as it was offered. */
+  readonly where: WalkWhere;
 }
 
 /** An edge of a walkway as its sheet offers it. */
@@ -128,8 +131,8 @@ export interface WalkOneView {
   } | null;
   /** From this climb a ladder takes a guard, and the rule that says so; `null` where no rule is known. */
   readonly guardFrom: { readonly fromM: number; readonly source: string } | null;
-  /** What it stands beside: the rows, and why it runs there. */
-  readonly where: { readonly why: WalkWhy | null; readonly rows: readonly number[] };
+  /** Where it runs, as it was offered. */
+  readonly where: WalkWhere;
   readonly count: WalkCount;
   readonly faults: readonly WalkFault[];
   readonly slope: {
@@ -285,4 +288,9 @@ export interface WalksScreen {
 export interface WalkCounted {
   readonly number: number;
   readonly count: WalkCount;
+  /** What it is made of, and whether a lifeline runs along it: the engineer's list says what they ask. */
+  readonly made: SteelWalk['made'];
+  readonly lifeline: boolean;
+  /** The fall at each edge, the roof's edge and the wall there (`walkEdgesOf`). */
+  readonly edges: readonly WalkEdgeFall[];
 }

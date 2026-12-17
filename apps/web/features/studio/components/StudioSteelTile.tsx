@@ -22,6 +22,14 @@ const Bone = ({ short = false }: { short?: boolean }) => (
 /** A figure the maker works out again: a quiet ring beside it, never a fade. */
 export const Working = () => <span className="hg-steel-spin" data-size="sm" aria-hidden="true" />;
 
+/** The orange number of what waits; while the steel it counts is made again, the ring beside it. */
+export const WaitingCount = ({ count, coming }: { count: number; coming: boolean }) => (
+  <span className="hg-steel-count" aria-hidden="true">
+    {count}
+    {coming ? <Working /> : null}
+  </span>
+);
+
 /**
  * A frame's kilos and what holds it, each a quiet place until it is worked out; one shown from before for
  * the same steel carries the working ring. A frame whose steel weighs nothing says no kilos.
@@ -87,8 +95,9 @@ export function TileBody({
   const kgSaid = useKgSaid();
   const { figures, frame } = shown;
   const holds = holdsWord(figures, frame, words);
-  let line: ReactNode = <TileLine kg={kgSaid(figures.kg)} holds={holds} coming={figures.coming} />;
-  if (figures.failed) {
+  const coming = figures.made === 'coming';
+  let line: ReactNode = <TileLine kg={kgSaid(figures.kg)} holds={holds} coming={coming} />;
+  if (figures.made === 'failed') {
     line = (
       <span className="hg-steel-tile-says" data-tone="warns">
         {words.card.tileFailed}
@@ -123,7 +132,7 @@ export function useTileSaid(words: Words) {
   const kgSaid = useKgSaid();
   return ({ name, figures, frame, spoken }: TileShown & { spoken?: Spoken }): string => {
     const kg = kgSaid(figures.kg);
-    if (kg === null || kg === false || figures.coming) return name;
+    if (kg === null || kg === false || figures.made === 'coming') return name;
     const holds = holdsWord(figures, frame, words);
     return spoken === undefined ? words.pickNamed(name, kg, holds) : spoken(kg, holds);
   };
@@ -141,7 +150,7 @@ export function TileSays({ tile, words }: { tile: SteelTile; words: Words }) {
   );
 }
 
-/** A company frame past a signed limit says so; *Lightest*, and *Saved* on a company frame. */
+/** A ready frame says *Lightest*; a company frame says *Saved*, and when it is past a signed limit. */
 export function TileTags({ tile, words }: { tile: SteelTile; words: Words }) {
   if (tile.kind === 'ready')
     return tile.lightest ? <span className="hg-steel-tag">{words.lightest}</span> : null;

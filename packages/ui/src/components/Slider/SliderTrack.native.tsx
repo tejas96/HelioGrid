@@ -1,5 +1,5 @@
 import { theme } from '@heliogrid/theme';
-import { type Ref, useRef, useState } from 'react';
+import { type Ref, useState } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
@@ -15,8 +15,8 @@ interface SliderTrackProps {
   label?: string;
   max: number;
   min: number;
-  /** Commit signal — fires ONCE, when the drag ends. */
-  onCommit: (value: number) => void;
+  /** The finger let go: the slide ends where it holds, committed only when it moved. */
+  onLift: () => void;
   /** Live signal — fires on every frame of the drag. */
   onLive: (value: number) => void;
   /** A touch another view took (a scroll): what was held is let go, and nothing is saved. */
@@ -48,7 +48,7 @@ export function SliderTrack({
   label,
   max,
   min,
-  onCommit,
+  onLift,
   onLive,
   onLet,
   onNudge,
@@ -60,7 +60,6 @@ export function SliderTrack({
   value,
 }: SliderTrackProps) {
   const [width, setWidth] = useState(0);
-  const lastRef = useRef(value);
   /* The rail is the control fill; the knob, the opposite of the rail, is the ground (`F7-15`). */
   const { ground, controlFill } = useGround();
 
@@ -68,9 +67,7 @@ export function SliderTrack({
     if (width <= 0) {
       return;
     }
-    const next = valueAtPoint(event.nativeEvent.locationX, 0, width, 0, { min, max, step });
-    lastRef.current = next;
-    onLive(next);
+    onLive(valueAtPoint(event.nativeEvent.locationX, 0, width, 0, { min, max, step }));
   };
 
   return (
@@ -91,7 +88,7 @@ export function SliderTrack({
       onMoveShouldSetResponder={() => !disabled}
       onResponderGrant={touch}
       onResponderMove={touch}
-      onResponderRelease={() => onCommit(lastRef.current)}
+      onResponderRelease={onLift}
       onResponderTerminate={onLet}
     >
       <View style={[styles.rail, { backgroundColor: controlFill }]} />

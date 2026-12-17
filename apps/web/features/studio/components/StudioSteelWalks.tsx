@@ -139,7 +139,7 @@ function ListedRow({ walk, facts }: { walk: WalkListed; facts: WalksFacts }) {
         <ShellGlyph name="walkway" size="md" tone="current" />
         <span className="hg-walks-offer-said">
           <b>{title}</b>
-          <span className="hg-panels-line">{own.one.where(walk.kind, walk.rows)}</span>
+          <span className="hg-panels-line">{own.one.where(walk.kind, walk.where)}</span>
         </span>
         <ShellGlyph name="chevron-right" size="md" tone="current" />
       </Pressable>

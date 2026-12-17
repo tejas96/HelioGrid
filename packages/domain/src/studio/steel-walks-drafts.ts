@@ -43,8 +43,9 @@ export interface WalkDraftFacts {
 export type WalkOffersLook = 'floor' | 'sheet' | 'cover' | 'tiles' | 'fragile' | 'tall';
 
 /**
- * No one may walk there without a walkway: every look but a floor to stand on. Its first offer stands
- * by itself, and an offer put off waits at its rows.
+ * No one may walk there without a walkway: every look but a floor to stand on. Its first offer
+ * stands by itself, and an offer put off waits as one line at the head of All steel until a
+ * walkway is laid.
  */
 export const walkLookAsks = (look: WalkOffersLook): boolean => look !== 'floor';
 

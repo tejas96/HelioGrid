@@ -1,5 +1,13 @@
 import type { WeatherFact, WeatherFactKey } from '@heliogrid/contracts';
-import type { CodeWindBand, ModelPoint, Read, SightAt, WindWay } from '@heliogrid/domain';
+import type {
+  CodeWindBand,
+  ModelPoint,
+  PackLabel,
+  Read,
+  SightAt,
+  SteelTapRefusal,
+  WindWay,
+} from '@heliogrid/domain';
 
 /**
  * The weather view of the Structure step (`T-M05-005`): one chip a fact, each with one
@@ -112,6 +120,8 @@ export interface RainShown {
   readonly drains: number;
   /** A tap on a slab's floor sets a drain there: an editor, with a slab among the roofs. */
   readonly tapDrains: boolean;
+  /** The last tap set no drain, and why; `null` once the design changes, or none was refused. */
+  readonly refused: SteelTapRefusal | null;
 }
 
 /** Heat on the longest bar. */
@@ -133,6 +143,8 @@ export interface WeatherMoves {
   readonly close: () => void;
   /** A factory, a chemical plant or a power plant within 1 km: asked once, kept for the engineer. */
   readonly factory: (yes: boolean) => void;
+  /** The land round the house (`SteelLand`): its class of the market's wind code, and a hill; kept for the engineer. */
+  readonly land: (said: { readonly terrain?: string; readonly hill?: boolean }) => void;
   /** *Engineer's list* (`W08`): the list where every fact of the place stands. */
   readonly engineer: () => void;
   /** A tap on the map while Rain shows: on a slab's floor it sets a drain, `true`; else `false`. */
@@ -145,6 +157,12 @@ export interface WeatherScreen {
    * it is in: the day of the answer.
    */
   readonly read: Read<string>;
+  /**
+   * An ask again failed after facts were read: those stay, each still missing says the weather could
+   * not be read, and this asks again; `null` while none failed, while an ask is out, and while nothing
+   * was read (`read` is failed then).
+   */
+  readonly failed: (() => void) | null;
   readonly on: WeatherChip;
   readonly facts: WeatherFacts;
   /** The rose, once known. */
@@ -161,6 +179,16 @@ export interface WeatherScreen {
   readonly resting: readonly WeatherChip[];
   /** What a person said of a factory within 1 km; `null`: not said yet. */
   readonly factory: boolean | null;
+  /**
+   * The land round the house as the market's wind code sorts it, and what a person said of it; `null`
+   * where the market's pack names no classes, so it is not asked.
+   */
+  readonly land: {
+    readonly code: string;
+    readonly classes: readonly { readonly short: string; readonly label: PackLabel }[];
+    readonly terrain: string | null;
+    readonly hill: boolean | null;
+  } | null;
   readonly editable: boolean;
   readonly moves: WeatherMoves;
 }

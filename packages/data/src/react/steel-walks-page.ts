@@ -34,7 +34,10 @@ export interface WalksPage {
   readonly pulling: { readonly index: number; readonly to: GroundPoint } | null;
   readonly splitting: boolean;
   readonly declined: boolean;
-  /** The sides × put away, each by its walkway and side: one that comes to lack a rail later still shows. */
+  /**
+   * The lines × put away, by walkway and side (`railKey`), or by walkway where the market has no rule
+   * (`ruleKey`): a side that comes to lack a rail later still shows.
+   */
   readonly hidden: ReadonlySet<string>;
 }
 

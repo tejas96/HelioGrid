@@ -18,38 +18,27 @@ export interface GroundBox {
   readonly north: number;
 }
 
-/** The box round a ring of ground points, `marginM` wider on every side. */
+/**
+ * The box round a ring of ground points, `marginM` wider on every side. One pass and no lists: a hot
+ * loop asks it of every row near another, and a long ring never meets the spread's argument limit.
+ */
 export function ringBox(ring: readonly GroundPoint[], marginM = 0): GroundBox {
-  const easts = ring.map((p) => p.east);
-  const norths = ring.map((p) => p.north);
-  return {
-    west: Math.min(...easts) - marginM,
-    east: Math.max(...easts) + marginM,
-    south: Math.min(...norths) - marginM,
-    north: Math.max(...norths) + marginM,
-  };
-}
-
-/** Each set of points' box, worked out once: a design's corners are never changed in place. */
-const KEPT_BOXES = new WeakMap<readonly GroundPoint[], GroundBox>();
-
-/** The box round a set of points, kept by the points: the same set asked again costs nothing. */
-export function keptBox(points: readonly GroundPoint[]): GroundBox {
-  const known = KEPT_BOXES.get(points);
-  if (known !== undefined) return known;
   let west = Number.POSITIVE_INFINITY;
   let east = Number.NEGATIVE_INFINITY;
   let south = Number.POSITIVE_INFINITY;
   let north = Number.NEGATIVE_INFINITY;
-  for (const point of points) {
+  for (const point of ring) {
     west = Math.min(west, point.east);
     east = Math.max(east, point.east);
     south = Math.min(south, point.north);
     north = Math.max(north, point.north);
   }
-  const box = { west, east, south, north };
-  KEPT_BOXES.set(points, box);
-  return box;
+  return {
+    west: west - marginM,
+    east: east + marginM,
+    south: south - marginM,
+    north: north + marginM,
+  };
 }
 
 /** Whether `outer` holds `inner`, give or take `slack` metres on each side. */

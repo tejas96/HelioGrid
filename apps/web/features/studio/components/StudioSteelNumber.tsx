@@ -6,7 +6,13 @@ import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
 import { useState } from 'react';
-import { LengthBox, type Marks, sameLength, useLengthDraft } from './StudioSteelLengthBox';
+import {
+  LengthBox,
+  type Marks,
+  sameLength,
+  TypedRange,
+  useLengthDraft,
+} from './StudioSteelLengthBox';
 import { boxOnDigit } from './slider-digit';
 
 /**
@@ -50,8 +56,8 @@ export function StudioSteelNumber({
   // never the map, whose arrows pan.
   const [slid, setSlid] = useState<number | null>(null);
   const { marks } = words;
-  const range = [text(length.typed.min), text(length.typed.max)] as const;
-  const box = useLengthDraft(length.metres, length.typed, typing, onSet);
+  const range = [text(length.min), text(length.max)] as const;
+  const box = useLengthDraft(length.metres, length, typing, onSet);
   const set = (metres: number) => {
     if (!sameLength(metres, length.metres)) onSet(metres);
   };
@@ -124,20 +130,12 @@ export function StudioSteelNumber({
               ? {}
               : { ticks: [{ value: now.metres, label: now.label }], nudge: 'step' as const })}
             onInput={setHeld}
-            onCommit={(metres) => {
-              setHeld(null);
-              set(metres);
-            }}
+            onCommit={set}
+            onEnd={() => setHeld(null)}
           />
         )}
-        {/* What may be typed, said while typing (`M24`): with Enter and Esc where a keyboard is, short
-            on a touch screen. The slider's track shows its own ends, so it needs no words. */}
-        {boxed && !box.wrong ? (
-          <>
-            <span className="hg-steel-number-range">{marks.range(...range, false)}</span>
-            <span className="hg-steel-number-range-short">{marks.range(...range, true)}</span>
-          </>
-        ) : null}
+        {/* What may be typed, said while typing; the slider's track shows its own ends. */}
+        {boxed && !box.wrong ? <TypedRange range={range} marks={marks} /> : null}
       </fieldset>
     </div>
   );

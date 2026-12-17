@@ -141,7 +141,7 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
         <div className="hg-panels-head">
           <span className="hg-panels-names">
             <span className="hg-panels-title">{title}</span>
-            <span className="hg-panels-line">{own.one.where(kindNow, one.where.rows)}</span>
+            <span className="hg-panels-line">{own.one.where(kindNow, one.where)}</span>
           </span>
         </div>
         <div className="hg-walks-scroll">

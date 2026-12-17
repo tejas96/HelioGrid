@@ -1,5 +1,6 @@
 import {
   CARD_FRAMES,
+  frameNamedBy,
   OWN_SIZES_SOURCE,
   type RoofMaterial,
   type SteelCardNote,
@@ -8,8 +9,15 @@ import {
   type StudioDocument,
   type StudioSteel,
   steelNotesOf,
+  steelSaidOf,
 } from '@heliogrid/domain';
-import { roofMaterialLike, type SteelAnswer, tableRailsOf } from '@heliogrid/domain/studio-kernel';
+import {
+  barCodeOf,
+  roofMaterialLike,
+  type SteelAnswer,
+  tableRailsOf,
+} from '@heliogrid/domain/studio-kernel';
+import type { SteelKitCounted } from './steel-card-view';
 import type { SteelBarView, SteelShown } from './steel-screen-view';
 import type { SteelGot } from './use-steel-reads';
 
@@ -28,14 +36,47 @@ export interface SteelFigures {
   /** Whole bars to buy. */
   readonly bars: number;
   readonly notes: readonly SteelCardNote[];
+  /**
+   * A maker's system counted from the table the company typed (`R16`, `R17`): its cable lines, its
+   * anchors and each part by its own name, summed over the roofs; `null` with no maker's parts.
+   */
+  readonly kit: SteelKitCounted | null;
 }
 
-/** The rows of the design with steel, each with its roof, hold and low edge. */
+const CABLE = barCodeOf('cable');
+
+/** A maker's parts over every roof, each by its name, and the anchors; a count not known stays so. */
+function partsOf(kits: NonNullable<Exclude<SteelGot, 'failed'>['list']>['kits']) {
+  const parts = new Map<string, number | null>();
+  let anchors: number | null = null;
+  for (const kit of kits) {
+    if (kit.anchors !== null) anchors = (anchors ?? 0) + kit.anchors;
+    for (const one of kit.counts) {
+      const was = parts.get(one.name);
+      parts.set(one.name, one.n === null || was === null ? null : (was ?? 0) + one.n);
+    }
+  }
+  return { anchors, parts: [...parts].map(([name, n]) => ({ name, n })) };
+}
+
+/** A maker's parts over every roof, each by its name, and the cable lines drawn. */
+function kitOf(got: Exclude<SteelGot, 'failed'>): SteelKitCounted | null {
+  const kits = got.list?.kits ?? [];
+  if (kits.length === 0) return null;
+  let lines = 0;
+  const { bars } = got.made;
+  for (let i = 0; i < bars.count; i++) if (bars.kind[i] === CABLE) lines += 1;
+  return { lines, ...partsOf(kits) };
+}
+
+/** The rows of the design with steel, each with its frame, roof, hold and low edge: none gone with its panels. */
 function rowsWithSteel(document: StudioDocument, steel: StudioSteel) {
   const rows = new Map((document.panels?.rows ?? []).map((row) => [row.id, row]));
   return steel.rows.flatMap((own) => {
     const row = rows.get(own.row);
-    return row === undefined ? [] : [{ roof: row.on, hold: row.hold, lowM: row.low.metres }];
+    return row === undefined
+      ? []
+      : [{ frame: own.frame, roof: row.on, hold: row.hold, lowM: row.low.metres }];
   });
 }
 
@@ -69,9 +110,11 @@ export function steelFiguresOf(
   const kg = list === null ? 0 : list.kg.steel + list.kg.aluminium;
   const bars = list === null ? 0 : list.sections.reduce((sum, section) => sum + section.bars, 0);
   const counts = legNotes(got);
-  const panelRows = document.panels?.rows.length ?? 0;
+  const panelRows = document.panels?.rows ?? [];
+  const rows = rowsWithSteel(document, steel);
+  const roofOf = new Map(panelRows.map((row) => [row.id, row.on]));
   const notes = steelNotesOf({
-    rows: rowsWithSteel(document, steel),
+    rows,
     floors: steel.floors,
     blocks: {
       count: list?.civil.blocks ?? 0,
@@ -79,10 +122,12 @@ export function steelFiguresOf(
     },
     moved: counts.moved,
     stuck: counts.stuck,
-    notMade: counts.notMade + Math.max(0, panelRows - steel.rows.length),
+    notMade: counts.notMade + panelRows.length - rows.length,
     ...(tied === null ? {} : { tied }),
+    said: steelSaidOf(got.made.rows, (row) => roofOf.get(row)),
+    marked: got.faults.length,
   });
-  return { legs, rails, kg, bars, notes };
+  return { legs, rails, kg, bars, notes, kit: kitOf(got) };
 }
 
 /** How many panels the design holds. */
@@ -104,36 +149,36 @@ export function codeOf(steel: StudioSteel | null): string | null {
 }
 
 /**
- * The frame most rows stand on, how many other kinds of frame the steel has, and the material of the
- * roof most of its rows stand on: a rail frame is named by what its roof gives ("Rails on the purlins").
+ * What the steel is: the kind of frame most rows stand on, each frame named by its real legs as a hand
+ * may have changed them (`frameNamedBy`: a tube frame given strut legs is a strut frame), never the
+ * card's last pick; how many other kinds the steel has; and the material of the roof most of its rows
+ * stand on: a rail frame is named by what its roof gives ("Rails on the purlins").
  */
 function frameNamed(document: StudioDocument, steel: StudioSteel) {
   const rowsOf = new Map<string, number>();
-  const kindOf = new Map(steel.frames.map((frame) => [frame.id, frame.ready]));
-  for (const row of steel.rows) {
+  const kindOf = new Map(steel.frames.map((frame) => [frame.id, frameNamedBy(frame)]));
+  for (const row of rowsWithSteel(document, steel)) {
     const kind = kindOf.get(row.frame);
     if (kind !== undefined) rowsOf.set(kind, (rowsOf.get(kind) ?? 0) + 1);
   }
   const [most] = [...rowsOf.entries()].sort((a, b) => b[1] - a[1]);
   const frame = CARD_FRAMES.find((kind) => kind === most?.[0]) ?? null;
-  const size = shownOf(steel.frames.find((each) => each.ready === frame));
+  const named = steel.frames.filter((each) => kindOf.get(each.id) === frame);
   return {
     frame,
-    size,
+    size: shownOf(named[0]),
     others: Math.max(0, rowsOf.size - 1),
-    material: frameMaterialOf(document, steel, frame),
+    material: frameMaterialOf(document, steel, named),
   };
 }
 
-/** The material of the roof most rows of a frame stand on; a design with no such row, plain RCC. */
+/** The material of the roof most rows of these frames stand on; a design with no such row, plain RCC. */
 function frameMaterialOf(
   document: StudioDocument,
   steel: StudioSteel,
-  frame: string | null,
+  frames: readonly SteelFrame[],
 ): RoofMaterial {
-  const framed = new Set(
-    steel.frames.filter((each) => each.ready === frame).map((each) => each.id),
-  );
+  const framed = new Set(frames.map((each) => each.id));
   const roofOf = new Map((document.panels?.rows ?? []).map((row) => [row.id, row.on]));
   const counts = new Map<string, number>();
   for (const row of steel.rows) {

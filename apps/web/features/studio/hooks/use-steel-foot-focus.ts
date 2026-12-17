@@ -1,5 +1,6 @@
 'use client';
 import { type Ref, type RefCallback, useCallback, useEffect, useRef } from 'react';
+import { focusFor, useKeyLast } from './use-key-last';
 
 /** What takes a key press. */
 const CONTROLS = 'button, [href], input, select, textarea, [tabindex]';
@@ -54,11 +55,19 @@ function firstOf(part: HTMLElement): HTMLElement | null {
   return body.find((control) => control.matches(PICKS)) ?? body[0] ?? stops[0] ?? null;
 }
 
+/** Where the focus is moved, and whether the person's last act was a key: then it shows its ring. */
+interface Moved {
+  readonly studio: ParentNode;
+  readonly keyed: boolean;
+}
+
+const QUIET: FocusOptions = { preventScroll: true };
+
 /** The first control found again of the parts closed, the newest first; `false` with none. */
-function givenBack(closed: readonly Opened[], studio: ParentNode): boolean {
+function givenBack(closed: readonly Opened[], { studio, keyed }: Moved): boolean {
   return [...closed].reverse().some((one) => {
     const control = one.from === null ? null : foundAt(one.from, studio);
-    control?.focus({ preventScroll: true });
+    focusFor(control, keyed, QUIET);
     return control !== null;
   });
 }
@@ -71,23 +80,23 @@ function focusSettled(
   node: HTMLElement | null,
   opened: readonly Opened[],
   { from, inPart }: { readonly from: Spot | null; readonly inPart: boolean },
-  studio: ParentNode,
+  moved: Moved,
 ): Opened[] {
   // Whatever took the dropped focus since (the map, the bar's blue button) took it by itself.
   if (node === null) {
-    if (inPart) givenBack(opened, studio);
+    if (inPart) givenBack(opened, moved);
     return [];
   }
   const part = node.dataset.part ?? '';
   const at = opened.findIndex((one) => one.part === part);
   if (at >= 0) {
     // Back to a part opened before: the parts over it are closed.
-    if (inPart && !givenBack(opened.slice(at + 1), studio)) {
-      firstOf(node)?.focus({ preventScroll: true });
+    if (inPart && !givenBack(opened.slice(at + 1), moved)) {
+      focusFor(firstOf(node), moved.keyed, QUIET);
     }
     return opened.slice(0, at + 1);
   }
-  if (!node.contains(document.activeElement)) firstOf(node)?.focus({ preventScroll: true });
+  if (!node.contains(document.activeElement)) focusFor(firstOf(node), moved.keyed, QUIET);
   return [...opened, { part, from }];
 }
 
@@ -97,10 +106,12 @@ function focusSettled(
  * choice, else its first control, so the arrows then move that control, never the map; closed, the focus
  * goes back to the control that opened it, found again where its part was drawn anew (All steel's row
  * after a row's sheet, the bar's place after a sheet). A focus the person moved elsewhere (a press on the
- * map) stays there. The returned ref stands in for `footRef` on the part.
+ * map) stays there; its ring shows only after a key (`focusFor`). The returned ref stands in for
+ * `footRef` on the part.
  */
 export function useSteelFootFocus(footRef: Ref<HTMLElement> | null): RefCallback<HTMLElement> {
   const shown = useRef<HTMLElement | null>(null);
+  const keyed = useKeyLast();
   /** The part at the foot while it stands, kept across a moment with no ref. */
   const kept = useRef<HTMLElement | null>(null);
   const opened = useRef<Opened[]>([]);
@@ -141,9 +152,14 @@ export function useSteelFootFocus(footRef: Ref<HTMLElement> | null): RefCallback
       requestAnimationFrame(() => {
         if (shown.current !== node) return;
         if (node === null) kept.current = null;
-        opened.current = focusSettled(node, opened.current, { from, inPart }, studio);
+        opened.current = focusSettled(
+          node,
+          opened.current,
+          { from, inPart },
+          { studio, keyed: keyed.current },
+        );
       });
     },
-    [footRef],
+    [footRef, keyed],
   );
 }

@@ -1,8 +1,11 @@
 import type { StudioDocument } from './document';
 import { roofMaterialLike } from './panel-holds';
 import { panelsOf } from './panels-edit';
-import type { SteelFloor, SteelFrame, SteelFrameId, SteelLimits, SteelReady } from './steel';
+import type { SteelFrame, SteelFrameId, SteelLimits, SteelReady } from './steel';
+import { SOIL_START_MM, STUB_START_MM } from './steel-ask-starts';
+import { steelRowsStanding } from './steel-away';
 import { floorOn } from './steel-card';
+import type { EngineerLeg, EngineerNote } from './steel-engineer-notes';
 import { floorIsSlab } from './steel-floor-asks';
 import type { SteelCardNote } from './steel-notes';
 import { rowsOnFrames } from './steel-own-frames';
@@ -28,36 +31,6 @@ export const ENGINEER_STARTS = [
   'coat',
 ] as const;
 export type EngineerStart = (typeof ENGINEER_STARTS)[number];
-
-/** What the maker and the design raise for an engineer, beside the card's own notes. */
-export type EngineerNote =
-  | SteelCardNote
-  /** Rows whose low edge stands under the pack's least. */
-  | { readonly kind: 'low_edge'; readonly rows: number; readonly leastM: number }
-  /** Rows people walk under: the free height under the beams. */
-  | { readonly kind: 'walk_under'; readonly rows: number; readonly freeM: number | null }
-  /** A frame on weights with no weight from a maker's table yet. */
-  | { readonly kind: 'weights' }
-  /** Rail-less brackets on a sheet: its thickness and its ribs. */
-  | { readonly kind: 'railless'; readonly sheetMm: number; readonly ribMm: number }
-  /** A cable frame's pull, and what takes it. */
-  | {
-      readonly kind: 'cable';
-      readonly maker: string;
-      readonly anchor: NonNullable<SteelFloor['cableAnchor']> | null;
-    }
-  /** An in-roof kit: heat behind the panels, and the maker's test papers. */
-  | { readonly kind: 'in_roof'; readonly maker: string }
-  /** A pergola whose beams no source sizes. */
-  | { readonly kind: 'pergola' }
-  /** Walkways: their loads and anchors. */
-  | { readonly kind: 'walks'; readonly count: number }
-  /** Caps on column stubs carry the frame. */
-  | { readonly kind: 'caps' }
-  /** A waterproof coat round the blocks, made good by others. */
-  | { readonly kind: 'coat_others'; readonly roofs: number }
-  /** No wind shield at the high edge where the market's rule asks one. */
-  | { readonly kind: 'shield'; readonly rows: number };
 
 /** A frame of the design as the list names it: its kind, its own name, its source and limits. */
 export interface EngineerFrame {
@@ -88,14 +61,26 @@ export interface EngineerInput {
   readonly shieldAsked: boolean;
   /** The free height the market asks under a walk-under frame; `null`: none. */
   readonly walkUnderFreeM: number | null;
-  /** The parts list counts caps on column stubs. */
-  readonly caps: boolean;
+  /** The legs that stand on caps cast on column stubs, as the maker made them. */
+  readonly caps: readonly EngineerLeg[];
+  /** Wet soil on a roof garden, kilos on a square metre for each 10 cm of it (the pack's). */
+  readonly soilKgM2Per10Cm: number;
+  /**
+   * The panel rows of each row of steel, in the order the step numbers them (from 1), as the maker
+   * answered; empty before it has: the rows a note names by number (#42).
+   */
+  readonly tables: readonly (readonly string[])[];
 }
+
+/** The feet that are blocks cast on site, whose size is a start value. */
+const BLOCKS: readonly string[] = ['block', 'tied', 'raised'];
+/** Soil's kilos are given for each this many mm of it. */
+const SOIL_PER_MM = 100;
 
 /** Every value of a frame that came with it, nobody changed: the list's start values. */
 function startsOf(frames: readonly SteelFrame[], document: StudioDocument): EngineerStart[] {
   const steel = document.steel;
-  const rows = steel?.rows ?? [];
+  const rows = steelRowsStanding(document);
   const system = (set: { readonly setBy: string } | null) => set !== null && set.setBy === 'system';
   const handed = (key: 'sizes' | 'feet' | 'bolts' | 'braces') =>
     rows.some((row) => row.hand?.[key] !== undefined);
@@ -111,9 +96,7 @@ function startsOf(frames: readonly SteelFrame[], document: StudioDocument): Engi
     sizes: !handed('sizes') && frames.some((frame) => Object.values(frame.parts).some(system)),
     spacing: frames.some((frame) => system(frame.spanM)),
     clamp: frames.some((frame) => system(frame.clampShare)),
-    blocks:
-      !handed('feet') &&
-      frames.some((frame) => frame.foot.kind === 'block' || frame.foot.kind === 'tied'),
+    blocks: !handed('feet') && frames.some((frame) => BLOCKS.includes(frame.foot.kind)),
     bolts: !handed('bolts'),
     braces: !handed('braces'),
     zinc: frames.some((frame) => frame.zincUm !== null),
@@ -134,14 +117,18 @@ function rowNotes(
   const rows = panelsOf(document).rows.filter((row) => onSteel.has(row.id));
   const least = frames[0]?.rules.lowEdgeM ?? null;
   const low = least === null ? [] : rows.filter((row) => row.low.metres < least);
+  const lowIds = new Set(low.map((row) => row.id));
+  const named = input.tables.flatMap((table, at) =>
+    table.some((row) => lowIds.has(row)) ? [at + 1] : [],
+  );
   const under = rows.filter((row) => row.hold === 'walk_under');
-  const unshielded = (steel?.rows ?? []).filter((row) => {
+  const unshielded = steelRowsStanding(document).filter((row) => {
     const frame = frames.find((each) => each.id === row.frame);
     return (row.hand?.shield ?? frame?.shield) === false;
   });
   return [
     ...(least !== null && low.length > 0
-      ? [{ kind: 'low_edge', rows: low.length, leastM: least } as const]
+      ? [{ kind: 'low_edge', rows: low.length, leastM: least, named } as const]
       : []),
     ...(under.length > 0
       ? [{ kind: 'walk_under', rows: under.length, freeM: input.walkUnderFreeM } as const]
@@ -172,19 +159,51 @@ function kindNotes(frames: readonly SteelFrame[], document: StudioDocument): Eng
   if (inRoof !== undefined) notes.push({ kind: 'in_roof', maker: inRoof.maker });
   if (frames.some((frame) => frame.pergola !== undefined && frame.pergola.beams === null))
     notes.push({ kind: 'pergola' });
+  if (frames.some((frame) => frame.hold === 'bolts')) notes.push({ kind: 'holes' });
   return notes;
+}
+
+/** The deepest wet soil on a roof garden the steel stands on; `null` with none. */
+function soilNote(document: StudioDocument, input: EngineerInput): EngineerNote | null {
+  const floors = document.steel?.floors;
+  const onSteel = new Set(steelRowsStanding(document).map((row) => row.row));
+  const roofs = new Set(
+    panelsOf(document).rows.flatMap((row) => (onSteel.has(row.id) ? [row.on] : [])),
+  );
+  const soils = document.roofs
+    .filter((roof) => roofs.has(roof.id) && roofMaterialLike(roof, floors) === 'roof_garden')
+    .map((roof) => floorOn(document, roof.id)?.soilMm?.value ?? null);
+  if (soils.length === 0) return null;
+  const said = soils.every((mm) => mm !== null);
+  const mm = Math.max(...soils.map((one) => one ?? SOIL_START_MM));
+  const perKg = input.soilKgM2Per10Cm;
+  return { kind: 'soil', mm, kgM2: (mm / SOIL_PER_MM) * perKg, perKg, said };
+}
+
+/** The caps on column stubs, with the stubs' sides a person gave on a floor, else the start. */
+function capsNote(document: StudioDocument, legs: readonly EngineerLeg[]): EngineerNote | null {
+  if (legs.length === 0) return null;
+  const floor = (document.steel?.floors ?? []).find(
+    (one) => one.stubLongMm !== undefined || one.stubWideMm !== undefined,
+  );
+  const long = floor?.stubLongMm?.value ?? STUB_START_MM;
+  const wide = floor?.stubWideMm?.value ?? STUB_START_MM;
+  return { kind: 'caps', legs, stubMm: [long, wide], said: floor !== undefined };
 }
 
 /** The notes of what stands round the steel: walkways, column-stub caps, a coat made good by others. */
 function roundNotes(document: StudioDocument, input: EngineerInput): EngineerNote[] {
   const steel = document.steel;
   const walks = steel?.walks.length ?? 0;
+  const soil = soilNote(document, input);
+  const caps = capsNote(document, input.caps);
   const coated = (steel?.floors ?? []).filter(
     (floor) => floor.coat === 'waterproof' && floor.coatScope !== 'ours',
   );
   return [
     ...(walks > 0 ? [{ kind: 'walks', count: walks } as const] : []),
-    ...(input.caps ? [{ kind: 'caps' } as const] : []),
+    ...(caps === null ? [] : [caps]),
+    ...(soil === null ? [] : [soil]),
     ...(coated.length > 0 ? [{ kind: 'coat_others', roofs: coated.length } as const] : []),
   ];
 }
@@ -194,7 +213,7 @@ export function engineerListOf(document: StudioDocument, input: EngineerInput): 
   const steel = document.steel;
   if (steel === undefined || steel.rows.length === 0)
     return { frames: [], starts: [], torqueNm: null, notes: [] };
-  const counts = rowsOnFrames(steel);
+  const counts = rowsOnFrames(document);
   const used = steel.frames.filter((frame) => (counts.get(frame.id) ?? 0) > 0);
   const main = used[0];
   return {

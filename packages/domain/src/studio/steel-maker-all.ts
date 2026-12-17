@@ -1,4 +1,5 @@
 import {
+  cross3,
   NO_KEY,
   OVERHEAD_BARS,
   pointOf,
@@ -74,11 +75,7 @@ function underOf(made: SteelMade, i: number, from: V3, to: V3): number {
   if ((made.bars.size[i] as number) === NO_KEY || size === undefined) return 0;
   const up = unit3(pointOf(made.bars.up, i));
   const way = unit3([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
-  const side = unit3([
-    way[1] * up[2] - way[2] * up[1],
-    way[2] * up[0] - way[0] * up[2],
-    way[0] * up[1] - way[1] * up[0],
-  ]);
+  const side = unit3(cross3(way, up));
   return (Math.abs(up[2]) * sizeH(size) + Math.abs(side[2]) * sizeB(size)) / 2;
 }
 

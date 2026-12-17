@@ -27,8 +27,14 @@ const AWAY = {
   keptMany: /*i18n*/ {
     id: '{count} rows you changed moved or changed. Your steel on them stays: check their legs.',
   },
+  older: /*i18n*/ {
+    id: '{count, plural, one {Row {rows} was changed on an older app: a leg you placed may be gone. Look at it.} other {Rows {rows} were changed on an older app: legs you placed may be gone. Look at them.}}',
+  },
+  olderMany: /*i18n*/ {
+    id: '{count} rows you changed were changed on an older app: legs you placed may be gone. Look at them.',
+  },
   gone: /*i18n*/ {
-    id: '{count, plural, one {A row you changed is gone with its panels.} other {# rows you changed are gone with their panels.}}',
+    id: '{count, plural, one {A row is gone with its panels.} other {# rows are gone with their panels.}}',
   },
   show: /*i18n*/ { id: 'Show' },
 } as const;
@@ -78,7 +84,7 @@ const rowsOf = (t: T, numbers: readonly number[]): TranslatedText =>
   );
 
 /** The one note of what changed while away, each kind its own sentence; `short` for a phone. */
-function awayLine(t: T, { fresh, kept, gone }: SteelAwayNumbers, short: boolean) {
+function awayLine(t: T, { fresh, kept, older, gone }: SteelAwayNumbers, short: boolean) {
   const lines: TranslatedText[] = [];
   if (fresh.length > NAMED_MOST) lines.push(t(AWAY.freshMany, { count: fresh.length }));
   else if (fresh.length > 0)
@@ -87,6 +93,9 @@ function awayLine(t: T, { fresh, kept, gone }: SteelAwayNumbers, short: boolean)
     );
   if (kept.length > NAMED_MOST) lines.push(t(AWAY.keptMany, { count: kept.length }));
   else if (kept.length > 0) lines.push(t(AWAY.kept, { count: kept.length, rows: rowsOf(t, kept) }));
+  if (older.length > NAMED_MOST) lines.push(t(AWAY.olderMany, { count: older.length }));
+  else if (older.length > 0)
+    lines.push(t(AWAY.older, { count: older.length, rows: rowsOf(t, older) }));
   if (gone > 0) lines.push(t(AWAY.gone, { count: gone }));
   return assembled(lines.join(' '));
 }

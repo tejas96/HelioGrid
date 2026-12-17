@@ -1,5 +1,5 @@
 import polygonClipping, { type MultiPolygon, type Pair, type Polygon } from 'polygon-clipping';
-import { type GroundPoint, keptBox } from './ground';
+import { type GroundPoint, ringBox } from './ground';
 import { nearestOn, withoutLeftCorners, withSharedCorners } from './roof-polygon-corners';
 import { type PlanPoint, ringArea } from './wavefront-lines';
 
@@ -154,8 +154,8 @@ export function metWith(
 
 /** Whether two sets of points lie too far apart to meet: their boxes are more than `MET_M` apart. */
 export function farApart(one: readonly GroundPoint[], other: readonly GroundPoint[]): boolean {
-  const a = keptBox(one);
-  const b = keptBox(other);
+  const a = ringBox(one);
+  const b = ringBox(other);
   return (
     b.west - MET_REACH_M > a.east + MET_REACH_M ||
     b.east + MET_REACH_M < a.west - MET_REACH_M ||

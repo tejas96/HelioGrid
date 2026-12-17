@@ -38,13 +38,13 @@ function partRoomOf(frame: HTMLElement | null): RevealRoom {
   };
 }
 
-interface Reach {
+export interface Reach {
   readonly box: GroundBox;
   readonly upM: number;
 }
 
 /** The ground a part's bars and small parts cover, with a little room round a short one, and their middle height. */
-function reachOf(part: SteelLit, made: SteelPartsDrawn): Reach | null {
+export function reachOf(part: SteelLit, made: SteelPartsDrawn): Reach | null {
   let [west, east, south, north, up, count] = [
     Number.POSITIVE_INFINITY,
     Number.NEGATIVE_INFINITY,
@@ -85,12 +85,21 @@ function reachOf(part: SteelLit, made: SteelPartsDrawn): Reach | null {
   };
 }
 
+/** The table a row's sheet opened from All steel is open on: its numbers, or its rails' supports. */
+export function steelRowListed({ step, steel }: StudioScreen): number | null {
+  const foot = step === 'structure' ? steel.foot : null;
+  if (foot?.kind === 'row') return foot.from?.kind === 'rows' ? foot.row : null;
+  if (foot?.kind === 'rails') return foot.from?.kind === 'rows' ? foot.pick.row : null;
+  return null;
+}
+
 /**
  * What is in hand on the steel — a picked part, or the part or row a sheet changes — comes whole into the
  * free room by the smallest move (`T-M05-005`, `E01`, `M08`, `M13`, `M19`): *Show* on the legs moved off a
  * thing picks a leg the person may not see, and a sheet opening at a laptop's right or a phone's foot may
  * stand over the part it changes. A part already in view moves nothing; the zoom and the angle stay. Each
- * new thing in hand, and each new room at the foot or the side while it is held, asks once. The last ask
+ * new thing in hand, and each new room at the foot or the side while it is held (never the keyboard's),
+ * asks once. The last ask
  * stands after it is let go: an older frame never takes over and flies the view back.
  */
 export function useSteelPartReveal(
@@ -98,7 +107,9 @@ export function useSteelPartReveal(
   frame: RefObject<HTMLElement | null>,
   room: { readonly bottom: number; readonly end: number },
 ): Reveal | null {
-  const part = studio.step === 'structure' ? studio.steel.hand.inHand.near : null;
+  // A row opened from All steel is flown to by its own frame (`useSteelRowFrame`).
+  const listed = steelRowListed(studio) !== null;
+  const part = studio.step === 'structure' && !listed ? studio.steel.hand.inHand.near : null;
   const made = studio.steelDrawn.made;
   const reach = useMemo(
     () => (part === null || made === null ? null : reachOf(part, made)),
@@ -106,13 +117,16 @@ export function useSteelPartReveal(
   );
   const key =
     part === null || reach === null ? null : `${part.bars.join(',')}|${part.spots.join(',')}`;
-  // The room is read only while something is in hand: letting go changes nothing the ask is keyed by.
-  const roomKey = `${room.bottom}|${room.end}`;
   const [held, setHeld] = useState<{
     readonly key: string;
     readonly reach: Reach;
     readonly room: string;
   } | null>(null);
+  // The room is read only while something is in hand: letting go changes nothing the ask is keyed by.
+  // The phone's keyboard is a passing room (`use-keyboard-room.ts`): while it is up the room asked in
+  // stands, and its going gives that room back, so typing a number never moves the camera.
+  const keyboardUp = frame.current?.dataset.keyboard === 'true';
+  const roomKey = keyboardUp && held !== null ? held.room : `${room.bottom}|${room.end}`;
   if (
     key !== null &&
     reach !== null &&

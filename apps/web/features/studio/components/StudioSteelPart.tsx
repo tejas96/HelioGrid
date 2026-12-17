@@ -18,6 +18,7 @@ import { type LegPullHeld, useLegHeld } from '../hooks/steel-leg-held';
 import { SteelSectionGlyph } from './StudioSteelArt';
 import { steelLookSaid } from './StudioSteelLook';
 import { StudioSteelSheetActs, steelBarName, steelBarSaid } from './StudioSteelSheetActs';
+import { stockLength } from './steel-bar-length';
 
 type PartStudio = Pick<SteadyStudio, 'steel' | 'editing' | 'canUndo' | 'moves' | 'units'>;
 
@@ -192,7 +193,7 @@ export function StudioSteelPart({
           moves={studio.steel.hand.moves}
           words={words}
           editable={editable}
-          barM={bar.kind === 'join' ? length(bar.barM) : ''}
+          barM={bar.kind === 'join' ? stockLength(format, bar.barM, studio.units) : ''}
           onShape={() => legs.moves.openSheet('shape')}
           onSupports={() => studio.steel.hand.moves.openRails(part.pick)}
         />

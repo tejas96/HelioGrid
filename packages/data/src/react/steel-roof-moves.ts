@@ -8,13 +8,14 @@ import {
   roofsMadeOf,
   rowsRaised,
   rowsSlidAlong,
-  STEEL_NOTE_SETS,
   type SteelStepEvent,
   type StepInHand,
   type StudioDocument,
   steelBeamPut,
   steelFloorsSaid,
+  steelNoteIsSet,
   steelNoteRows,
+  steelNoteSetOf,
   steelPergolaSaid,
   steelRelaid,
   steelSizeOf,
@@ -182,18 +183,24 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       });
     },
     openFloor: () => dispatch({ type: 'open_floor' }),
-    setNote: (kind) => {
+    setNote: (note) => {
       const document = context.document();
       if (document === null) return;
-      const [first] = steelNoteRows(kind, noteRowsOf(document));
-      if (first === undefined) return;
-      if (STEEL_NOTE_SETS[kind] === 'floor') {
-        context.setFloorRoof(first.roof);
+      const set = steelNoteSetOf(note);
+      const roof =
+        note.kind === 'asked'
+          ? note.roofs[0]
+          : steelNoteIsSet(note.kind)
+            ? steelNoteRows(note.kind, noteRowsOf(document))[0]?.roof
+            : undefined;
+      if (set === null || roof === undefined) return;
+      if (set === 'floor') {
+        context.setFloorRoof(roof);
         dispatch({ type: 'open_floor' });
         return;
       }
       const lines = cardLinesOf(document, cardFactsOf(context.source(), document));
-      const line = lines.find((each) => each.roofIds.includes(first.roof));
+      const line = lines.find((each) => each.roofIds.includes(roof));
       if (line !== undefined) dispatch({ type: 'open_ask', line: line.key, ask: 'beams' });
     },
     floorRoof: (roof) => context.setFloorRoof(roof),

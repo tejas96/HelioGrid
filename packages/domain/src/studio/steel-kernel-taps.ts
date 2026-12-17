@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { SteelMarketFacts } from '../format/steel-facts';
 import { STEEL_SPAN_M } from '../format/steel-ranges';
 import type { StudioDocument } from './document';
@@ -24,9 +25,10 @@ import { STEEL_FLOOR_MARKS_MAX, STEEL_RIB_M } from './steel-values';
  */
 
 const CM = 100;
-const MM = 1_000;
 const HALF_TURN = 180;
 const FULL_TURN = 360;
+/** A drain tapped this near one already set is that drain, m: the floor keeps one drain there. */
+const SAME_DRAIN_M = 0.01;
 const round = (metres: number, per: number) => Math.round(metres * per) / per;
 const person = (metres: number): SetMetres => ({ metres, setBy: 'person' });
 const system = (metres: number): SetMetres => ({ metres, setBy: 'system' });
@@ -105,7 +107,7 @@ function ribsSaid(
 ): FloorSaid | null {
   if (pair === null) return { ribAt: at };
   const [a, b] = pair;
-  const ribM = round(Math.abs(along(b) - along(a)), MM);
+  const ribM = round(Math.abs(along(b) - along(a)), MM_PER_M);
   if (ribM < STEEL_RIB_M.min || ribM > STEEL_RIB_M.max) return null;
   return { ribAt: a, ribM: person(ribM) };
 }
@@ -179,7 +181,7 @@ function tapSaid(
  * The newest of a run of taps on roof `roof` written on its floor, the taps already snapped
  * (`steelTapSnapped`), the newest last. A roof that keeps the most drains, joints or house ends a floor
  * takes refuses one more, even the first tap of a line; two taps too near or too far apart to be
- * neighbours are refused too.
+ * neighbours are refused too. A tap on a drain already set writes nothing.
  */
 export function steelTapped(
   document: StudioDocument,
@@ -191,7 +193,12 @@ export function steelTapped(
   const id = document.roofs[roof]?.id;
   const at = taps.at(-1);
   if (id === undefined || at === undefined) return { kind: 'kept', document };
-  const marks = marksOn(tap, floorOn(document, id));
+  const floor = floorOn(document, id);
+  const near = (one: GroundPoint) =>
+    Math.hypot(one.east - at.east, one.north - at.north) < SAME_DRAIN_M;
+  // A second tap on a drain sets no second one in its place: nothing is written.
+  if (tap === 'drains' && floor?.drains?.some(near) === true) return { kind: 'kept', document };
+  const marks = marksOn(tap, floor);
   if (marks !== null && marks >= STEEL_FLOOR_MARKS_MAX)
     return { kind: 'refused', refusal: { why: 'most', most: STEEL_FLOOR_MARKS_MAX } };
   if (steelTapWaits(tap, taps.length)) return { kind: 'waits' };

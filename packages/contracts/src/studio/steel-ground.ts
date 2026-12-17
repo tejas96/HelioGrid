@@ -22,6 +22,7 @@ import {
   STEEL_SHEET_MM,
   STEEL_SLAB_MM,
   STEEL_SPAN_M,
+  STEEL_STUB_MM,
   STEEL_THICK_MM,
   STEEL_USE_DAYS,
   STEEL_USE_HOURS,
@@ -90,6 +91,8 @@ const floorShape = {
   cobaMm: layer,
   tileMm: layer,
   soilMm: layer,
+  stubLongMm: setNumber(STEEL_STUB_MM).optional(),
+  stubWideMm: setNumber(STEEL_STUB_MM).optional(),
   fallIn: setNumber(STEEL_FALL_IN).optional(),
   fallTo: z
     .union([z.literal('drains'), z.object({ deg: within(STEEL_WAY_DEG) }).passthrough()])

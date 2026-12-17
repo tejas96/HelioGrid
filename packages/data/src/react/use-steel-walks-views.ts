@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import { walksDrawnOf } from './steel-walks-drawn';
 import type { WalksPage } from './steel-walks-page';
 import { offersViewOf, oneViewOf, shapeViewOf } from './steel-walks-shown';
-import { drawnDraftOf, rowsBeside } from './steel-walks-snap';
+import { drawnDraftOf, walkRoomOf, walkWheresOf } from './steel-walks-snap';
 import { NO_WALKS_DRAWN, type WalksSheet } from './steel-walks-view';
 
 /**
@@ -55,9 +55,15 @@ export function useWalksViews(input: {
     );
   }, [walks, page, inHand]);
 
+  // Where each walkway runs, as it was offered: worked out only while a sheet names them.
+  const named = sheet?.kind === 'offers' || sheet?.kind === 'one';
+  const where = useMemo(
+    () => (site === null || !named ? null : walkWheresOf(walks, site, walkRoomOf(facts, use))),
+    [site, named, walks, facts, use],
+  );
   const offersView = useMemo(
     () =>
-      offers === null || site === null || sheet?.kind !== 'offers'
+      offers === null || site === null || where === null || sheet?.kind !== 'offers'
         ? null
         : offersViewOf({
             offers,
@@ -68,19 +74,21 @@ export function useWalksViews(input: {
             raised: page.raised,
             first,
             walks,
+            where,
           }),
-    [offers, site, sheet, facts, use, page.unticked, page.raised, first, walks],
+    [offers, site, where, sheet, facts, use, page.unticked, page.raised, first, walks],
   );
   const one = useMemo(() => {
     const count = inHand === undefined ? undefined : counts.get(inHand.id);
     if (sheet?.kind !== 'one' || inHand === undefined || site === null || count === undefined)
       return null;
+    if (where === null) return null;
     return oneViewOf({
       ...{ walk: inHand, walks, site, facts, headRoomM: facts.rules.headRoomM, count, faults },
-      where: { why: null, rows: rowsBeside(site, inHand.on, inHand.line) },
+      where: where(inHand),
       all: page.all,
     });
-  }, [sheet, inHand, site, counts, walks, facts, faults, page.all]);
+  }, [sheet, inHand, site, where, counts, walks, facts, faults, page.all]);
   const shape = useMemo(
     () =>
       sheet?.kind !== 'shape' || inHand === undefined

@@ -5,7 +5,9 @@ import {
   type RoofFacts,
   type RoofScene,
   type SightAt,
+  type SteelLand,
   type SteelMarketFacts,
+  type SteelTapRefusal,
   type StudioDocument,
   steelLandSaid,
 } from '@heliogrid/domain';
@@ -75,6 +77,11 @@ export function useStudioWeather(input: {
   const [on, setOn] = useState<WeatherChip>('wind');
   const [side, setSide] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  // A drain tap refused, on the design it was refused on: any change of the design takes it away.
+  const [refused, setRefused] = useState<{
+    readonly refusal: SteelTapRefusal;
+    readonly on: StudioDocument;
+  } | null>(null);
   const wire = site.read.kind === 'ready' ? site.read.value : null;
   const facts = useMemo(() => weatherFactsOf(wire), [wire]);
   const read = useMemo(() => mapRead(site.read, (value) => value.asOf), [site.read]);
@@ -127,19 +134,29 @@ export function useStudioWeather(input: {
       const now = input.latest();
       if (on !== 'rain' || !input.editable || now === null) return false;
       const { scene: at, steel: facts, commit } = input;
-      return drainTapped({ now, scene: at, sight, roofs, facts, commit });
+      const told = drainTapped({ now, scene: at, sight, roofs, facts, commit });
+      if (told === null) return false;
+      setRefused(told.refused === null ? null : { refusal: told.refused, on: now });
+      return true;
     },
     // Kept with or without steel chosen: an Undo of the yes never loses the answer.
     factory: (yes: boolean) => void input.commit((now) => steelLandSaid(now, { factory: yes })),
+    land: (said: Pick<SteelLand, 'terrain' | 'hill'>) =>
+      void input.commit((now) => steelLandSaid(now, said)),
   });
   const tapDrains = input.editable && document !== null && drainsTaken(document, roofs);
+  const refusal = refused !== null && refused.on === document ? refused.refusal : null;
   const rain = useMemo(
-    () => ({ roofs: roofs.length, litres, drains: places?.rain.drains.length ?? 0, tapDrains }),
-    [roofs.length, litres, places, tapDrains],
+    () => ({
+      ...{ roofs: roofs.length, litres, drains: places?.rain.drains.length ?? 0, tapDrains },
+      refused: refusal,
+    }),
+    [roofs.length, litres, places, tapDrains, refusal],
   );
   const resting = useMemo(() => restingChipsOf(facts, edges !== null), [facts, edges]);
   const screen = useSameFields<WeatherScreen>({
     read,
+    failed: read.kind === 'ready' ? site.failed : null,
     on,
     facts,
     wind,
@@ -151,6 +168,7 @@ export function useStudioWeather(input: {
     heat,
     resting,
     factory: document?.steel?.land?.factory ?? null,
+    land: landOf(input.steel.land, document?.steel?.land),
     editable: input.editable,
     moves,
   });
@@ -171,4 +189,13 @@ export function useStudioWeather(input: {
     };
   }, [open, places, on, wind, bar, heat.growthMm, snowCm]);
   return { screen: open ? screen : null, drawn };
+}
+
+/** The land question and its answer; `null` where the market names no classes. */
+function landOf(
+  classes: SteelMarketFacts['land'],
+  said: SteelLand | undefined,
+): WeatherScreen['land'] {
+  if (classes === null) return null;
+  return { ...classes, terrain: said?.terrain ?? null, hill: said?.hill ?? null };
 }

@@ -1,6 +1,8 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { Translator } from '../runtime';
+import { assembled } from './assembled';
 import { nameInLine } from './in-line';
+import { listOf } from './list-of';
 
 type T = Translator['t'];
 
@@ -43,14 +45,19 @@ const MAKER = {
   notNow: /*i18n*/ { id: 'Not now' },
   keep: /*i18n*/ { id: 'Keep this maker' },
   failed: /*i18n*/ { id: 'Could not keep it. Try again.' },
-  typed: /*i18n*/ { id: 'Typed by your company: {maker}' },
   noneCable: /*i18n*/ { id: 'Add your cable frame’s maker first' },
   noneKit: /*i18n*/ { id: 'Add your in-roof kit’s maker first' },
   cableTitle: KIT_FRAME.cable,
-  cableFrom: /*i18n*/ { id: 'From a maker your company typed' },
+  typedBy: /*i18n*/ { id: 'From a maker your company typed' },
   kitTitle: /*i18n*/ { id: 'No frame: these panels are the roof' },
   kitScope: /*i18n*/ { id: 'Old cover off, roof made good' },
   otherFrames: /*i18n*/ { id: 'Other frames' },
+  counted: /*i18n*/ { id: '{counted}, from the table your company typed' },
+  lines: /*i18n*/ { id: '{count, plural, one {# cable line} other {# cable lines}}' },
+  partCounted: /*i18n*/ { id: '{n} {name}' },
+  partOpen: /*i18n*/ { id: '{name}: not counted' },
+  moveThem: /*i18n*/ { id: 'Move them in Panels' },
+  closeUp: /*i18n*/ { id: 'Close them up in Panels' },
 } as const;
 
 const FEET = {
@@ -59,9 +66,6 @@ const FEET = {
   },
   stuck: /*i18n*/ {
     id: '{count, plural, one {# leg stands on {thing}} other {# legs stand on {thing}}}',
-  },
-  stuckOthers: /*i18n*/ {
-    id: '{count, plural, one {# leg stands on {thing}} other {# legs stand on {thing} and other things}}',
   },
   stuckWhy: /*i18n*/ {
     id: '{count, plural, one {The two legs beside it can carry a beam over it. Your engineer sees this place in a list.} other {The two legs beside the first can carry a beam over it. Your engineer sees each place in a list.}}',
@@ -74,7 +78,7 @@ const FEET = {
   beam: /*i18n*/ { id: 'Put a beam over it' },
 } as const;
 
-const THING = {
+export const FEET_THING = {
   drain: /*i18n*/ { id: 'a drain' },
   opening: /*i18n*/ { id: 'a skylight or a hatch' },
   edge: /*i18n*/ { id: 'an edge' },
@@ -85,7 +89,12 @@ const THING = {
   thing: /*i18n*/ { id: 'a thing on the roof' },
   /** A thing of the Objects step by its kind's name: "the water tank". */
   named: /*i18n*/ { id: 'the {thing}' },
+  /** Past three things a line names: the rest at once. */
+  others: /*i18n*/ { id: 'other things' },
 } as const;
+
+/** A line names at most this many things before "other things". */
+const THINGS_NAMED = 3;
 
 const PERGOLA = {
   title: KIT_FRAME.pergola,
@@ -148,30 +157,58 @@ export function studioSteelKitsWords(t: T) {
       notNow: t(MAKER.notNow),
       keep: t(MAKER.keep),
       failed: t(MAKER.failed),
-      typed: (maker: string) => t(MAKER.typed, { maker }),
       noneCable: t(MAKER.noneCable),
       noneKit: t(MAKER.noneKit),
       cableTitle: t(MAKER.cableTitle),
-      cableFrom: t(MAKER.cableFrom),
+      typedBy: t(MAKER.typedBy),
       kitTitle: t(MAKER.kitTitle),
       kitScope: t(MAKER.kitScope),
       otherFrames: t(MAKER.otherFrames),
+      /**
+       * "12 cable lines, 24 anchors, 39 pads, from the table your company typed": each part by the name
+       * the company typed, as written; one counted by a unit this app does not know says so.
+       */
+      counted: (
+        lines: number,
+        parts: readonly { readonly name: string; readonly n: number | null }[],
+      ) =>
+        t(MAKER.counted, {
+          counted: assembled(
+            [
+              ...(lines > 0 ? [t(MAKER.lines, { count: lines })] : []),
+              ...parts.map(({ name, n }) =>
+                n === null ? t(MAKER.partOpen, { name }) : t(MAKER.partCounted, { n, name }),
+              ),
+            ].join(', '),
+          ),
+        }),
+      moveThem: t(MAKER.moveThem),
+      closeUp: t(MAKER.closeUp),
     },
     feet: {
       /** `by` already in the reader's units; `thing` from `thing`. */
       moved: (count: number, by: string, thing: TranslatedText) =>
         t(FEET.moved, { count, by, thing }),
-      /** "2 legs stand on the water tank"; with `others`, "… and other things". */
-      stuck: (count: number, thing: TranslatedText, others: boolean) =>
-        t(others ? FEET.stuckOthers : FEET.stuck, { count, thing }),
+      /**
+       * "5 legs stand on a walkway and a drain": each thing they stand on, already in words, the first
+       * first; past three, "and other things".
+       */
+      stuck: (count: number, things: readonly TranslatedText[]) =>
+        t(FEET.stuck, {
+          count,
+          thing: listOf(t, [
+            ...things.slice(0, THINGS_NAMED),
+            ...(things.length > THINGS_NAMED ? [t(FEET_THING.others)] : []),
+          ]),
+        }),
       stuckWhy: (count: number) => t(FEET.stuckWhy, { count }),
       stuckEnd: (count: number) => t(FEET.stuckEnd, { count }),
       show: t(FEET.show),
       moveRow: t(FEET.moveRow),
       beam: t(FEET.beam),
-      thing: (thing: Exclude<keyof typeof THING, 'named'>) => t(THING[thing]),
+      thing: (thing: Exclude<keyof typeof FEET_THING, 'named' | 'others'>) => t(FEET_THING[thing]),
       /** A thing of the Objects step by its kind's name, as a line says it: "the water tank". */
-      named: (kind: TranslatedText) => t(THING.named, { thing: nameInLine(kind) }),
+      named: (kind: TranslatedText) => t(FEET_THING.named, { thing: nameInLine(kind) }),
     },
     pergola: {
       title: t(PERGOLA.title),

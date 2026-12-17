@@ -15,6 +15,7 @@ import { useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 import { choiceOf, roofAsksOf } from './panels-asks';
 import type { PanelsCommit } from './panels-commit';
+import type { SteelYesState } from './steel-card-view';
 import type { SteelTurnedView } from './steel-rails-view';
 import type { PanelGround } from './use-panel-design';
 import { type LayoutWanted, layoutWanted, usePanelLayouts } from './use-panel-layouts';
@@ -127,7 +128,7 @@ export function useSteelTurn<Card extends TurnCard>(input: {
 
 /** What the turn reads of the card: its yes, its turning line's rows, and where the turned count goes. */
 interface TurnCard {
-  readonly ready: boolean;
+  readonly yesState: SteelYesState;
   readonly turn: {
     readonly rows: readonly string[];
     readonly turned: SteelTurnedView | null;
@@ -145,6 +146,7 @@ function useCardTurned<Card extends TurnCard>(
   return useMemo(() => {
     if (card === null || card.turn === null) return card;
     const lays = turned !== null && typeof turned === 'object' && turned.panels > 0;
-    return { ...card, ready: card.ready && lays, turn: { ...card.turn, turned } };
+    const yesState = card.yesState === 'open' && !lays ? 'waits' : card.yesState;
+    return { ...card, yesState, turn: { ...card.turn, turned } };
   }, [card, turned]);
 }

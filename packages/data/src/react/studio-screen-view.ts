@@ -220,8 +220,9 @@ export interface StudioScreen
    */
   readonly steelAsk: SteelHeldAsk | null;
   /**
-   * A thing put in the Objects step that a leg now stands on (`T-M05-005`): said at that step's
-   * foot with *Look*, until Structure is opened or × is pressed. `null` with none.
+   * A thing put in the Objects step that a leg now stands on, or that the steel could not be made to
+   * check them (`T-M05-005`): said at that step's foot with *Look* or *Try again*, until Structure is
+   * opened or × is pressed. `null` with none.
    */
   readonly objectsFeet: ObjectsFeetView | null;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */

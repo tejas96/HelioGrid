@@ -4,11 +4,15 @@ import type { MeasurementSystem, WindWay } from '@heliogrid/domain';
 import type { StudioCanvasWords, StudioWeatherWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useId, useState } from 'react';
+import type { FootUndo } from './StudioFootUndo';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
-import type { WeatherUndo } from './StudioWeatherParts';
+import { StudioWeatherLand } from './StudioWeatherLand';
 import { type FactRow, rowsOf } from './weather-fact-rows';
 
-/** Undo does not stand at a laptop's foot: there is nothing to press. */
+/**
+ * No Undo at the foot on a laptop, whose tools hold it, nor for a reader who may not change the steel:
+ * there is nothing to press.
+ */
 const standsNot = () => {};
 
 /** One fact: a tap shows the day it was read, and whether one source alone holds it. */
@@ -42,9 +46,10 @@ function Fact({ fact, words }: { fact: FactRow; words: StudioWeatherWords }) {
 
 /**
  * All the facts of the place in one list (`W08`), each with its number, its source and its day, and the
- * one question the weather asks: a factory near the house, kept for the engineer's list, which
- * *Engineer's list* at its foot opens. × closes the weather, in the same corner as the chips' ×. On a
- * phone the step's Undo stands first at its foot, as it does in the bar it stands in place of.
+ * questions the weather asks — a factory near the house, the land round it — kept for the engineer's
+ * list, which *Engineer's list* at its foot opens. × closes the weather, in the same corner as the chips' ×. On a
+ * phone the step's Undo stands first at its foot, as it does in the bar it stands in place of. An ask
+ * again that failed stands first, with *Try again*; the facts it did not bring read as not read yet.
  */
 export function StudioWeatherFacts({
   weather,
@@ -64,7 +69,7 @@ export function StudioWeatherFacts({
   /** A wind's side in words. */
   toWay: (way: WindWay) => string;
   footRef: Ref<HTMLElement> | null;
-  undo: WeatherUndo | null;
+  undo: FootUndo | null;
   canvas: StudioCanvasWords;
 }) {
   const format = useFormat();
@@ -89,6 +94,18 @@ export function StudioWeatherFacts({
         </div>
         <div className="hg-weather-facts-body">
           <div className="hg-weather-fact-list">
+            {weather.failed === null ? null : (
+              <div className="hg-weather-fact" role="alert">
+                <ShellGlyph name="cloud-off" size="md" tone="current" />
+                <span className="hg-weather-fact-said">
+                  <span>{words.failed}</span>
+                  <small>{words.failedWhy}</small>
+                </span>
+                <Button variant="ghost" size="sm" onClick={weather.failed}>
+                  {words.retry}
+                </Button>
+              </div>
+            )}
             {rowsOf(say, weather, toWay).map((fact) => (
               <Fact key={fact.key} fact={fact} words={words} />
             ))}
@@ -101,7 +118,7 @@ export function StudioWeatherFacts({
                   <Pressable
                     key={String(yes)}
                     className="hg-weather-answer"
-                    aria-pressed={factory === yes}
+                    accessibilityState={{ selected: factory === yes }}
                     disabled={!editable}
                     onPress={() => moves.factory(yes)}
                   >
@@ -112,6 +129,7 @@ export function StudioWeatherFacts({
               {factory === null ? null : <small>{words.all.kept}</small>}
             </fieldset>
           ) : null}
+          <StudioWeatherLand weather={weather} words={words} />
         </div>
         <StudioSteelPartFoot
           words={canvas}

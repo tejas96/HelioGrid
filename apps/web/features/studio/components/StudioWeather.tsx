@@ -4,9 +4,10 @@ import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import type { FootUndo } from './StudioFootUndo';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
 import { StudioWeatherFacts } from './StudioWeatherFacts';
-import { WeatherChips, WeatherSay, type WeatherUndo, WindLine } from './StudioWeatherParts';
+import { WeatherChips, WeatherSay, WindLine } from './StudioWeatherParts';
 import { weatherCaptionOf } from './weather-said';
 
 /**
@@ -30,7 +31,7 @@ export function StudioWeather({
   units: MeasurementSystem;
   footRef: Ref<HTMLElement> | null;
   /** The step's Undo, at a phone's foot while the weather stands there; `null` elsewhere. */
-  undo: WeatherUndo | null;
+  undo: FootUndo | null;
   /** Site details, where the district is set; `null` for a reader who may not change it. */
   onSite: (() => void) | null;
 }) {
@@ -81,13 +82,28 @@ export function StudioWeather({
     >
       {caption === null ? (
         <WeatherSay
-          caption={{ title: '', lines: [], source: null, said: null, coming: true, toSite: false }}
+          caption={{
+            title: '',
+            lines: [],
+            source: null,
+            said: null,
+            coming: true,
+            toSite: false,
+            retry: false,
+          }}
           words={said}
           onSite={null}
+          onRetry={null}
         />
       ) : (
         // A new fact starts closed: its day shows again only on a tap.
-        <WeatherSay key={caption.title} caption={caption} words={said} onSite={onSite} />
+        <WeatherSay
+          key={caption.title}
+          caption={caption}
+          words={said}
+          onSite={onSite}
+          onRetry={weather.failed}
+        />
       )}
       {wind === null ? null : (
         <WindLine

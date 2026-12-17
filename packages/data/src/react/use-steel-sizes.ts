@@ -10,6 +10,7 @@ import { pointOf, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useCallback, useMemo } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData } from './same-data';
+import { STANDING } from './steel-card-keys';
 import { jointMarksOf, steelPartOf } from './steel-joint-of';
 import { steelMarksOf } from './steel-marks-of';
 import { steelNumberOf } from './steel-number-of';
@@ -50,12 +51,19 @@ export function useSteelSizes(input: {
 }): SteelSizesView | null {
   const { answer, on, pick, loads } = input;
   const rows = input.document?.panels?.rows;
-  // The tilts come from the panel rows; the rest from the maker's answer.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the marks read only the rows of the design
-  const all = useMemo(
-    () => (answer === null ? NO_MARKS : steelMarksOf(answer, input.document, loads)),
-    [answer, rows, loads],
+  const part = useMemo(
+    () => (answer === null || pick === null ? null : steelPartOf(answer.made, pick)),
+    [answer, pick],
   );
+  // Every row's sizes only while *Sizes* is on; with it off, the picked part's table alone, so a change
+  // of the steel never works out ten thousand sizes no one sees. The tilts come from the panel rows;
+  // the rest from the maker's answer.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the marks read only the rows of the design
+  const all = useMemo(() => {
+    if (answer === null) return NO_MARKS;
+    if (on) return steelMarksOf(answer, input.document, loads);
+    return part === null ? NO_MARKS : steelMarksOf(answer, input.document, loads, part.pick.row);
+  }, [answer, rows, loads, on, part]);
   const groups = useMemo(() => {
     const by = new Map<string, SteelSizeMark[]>();
     for (const mark of all)
@@ -65,10 +73,6 @@ export function useSteelSizes(input: {
   const jointOf = useCallback(
     (leg: number) => (answer === null ? NO_MARKS : jointMarksOf(answer, leg)),
     [answer],
-  );
-  const part = useMemo(
-    () => (answer === null || pick === null ? null : steelPartOf(answer.made, pick)),
-    [answer, pick],
   );
   return useMemo(() => {
     if (answer === null || (!on && part === null)) return null;
@@ -116,7 +120,7 @@ export function useStepSizes(input: {
 }) {
   const { here, state, document } = input;
   const foot = here ? state.foot : null;
-  const got = input.cardShown ? undefined : input.answers.get('steel');
+  const got = input.cardShown ? undefined : input.answers.get(STANDING);
   const answer = got === undefined || got === 'failed' ? null : got;
   const on = here && state.sizes;
   const sizes = useSteelSizes({

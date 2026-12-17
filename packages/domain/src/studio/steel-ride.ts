@@ -3,7 +3,7 @@ import type { GroundPoint } from './ground';
 import { roofMovesOf } from './objects-ride';
 import type { PanelRow } from './panels';
 import { sizedMoveOn } from './panels-ride';
-import { laidOf, type StudioSteel } from './steel';
+import { laidFollowed, laidOf, laidRead, type StudioSteel } from './steel';
 import { steelPlaced } from './steel-places';
 
 /**
@@ -33,8 +33,15 @@ export function steelKeptInStep(before: StudioDocument, after: StudioDocument): 
   const rows = steel.rows.map((own) => {
     const row = was.get(own.row);
     const moved = now.get(own.row);
-    if (row === undefined || moved === undefined || own.laid !== sumOf(row)) return own;
-    const laid = sumOf(moved);
+    if (row === undefined || moved === undefined) return own;
+    const read = laidRead(own.laid, sumOf(row));
+    // A row followed here before stays named as it was, at its new place.
+    const laid =
+      read === 'same'
+        ? sumOf(moved)
+        : read === 'here'
+          ? (laidFollowed(own.laid, sumOf(row), sumOf(moved)) ?? own.laid)
+          : own.laid;
     if (laid === own.laid) return own;
     changed = true;
     return { ...own, laid };

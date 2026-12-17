@@ -42,6 +42,7 @@ const VIEW = {
   asOf: /*i18n*/ { id: 'As of {day}' },
   oneSource: /*i18n*/ { id: 'One source only' },
   unknown: /*i18n*/ { id: 'Not known' },
+  notRead: /*i18n*/ { id: 'Not read yet' },
   none: /*i18n*/ { id: 'None' },
   showSource: /*i18n*/ { id: 'Where {fact} comes from' },
 } as const;
@@ -50,7 +51,7 @@ const WIND = {
   mostly: /*i18n*/ { id: 'Mostly from {way}' },
   from: /*i18n*/ { id: 'From {way}' },
   hours: /*i18n*/ {
-    id: '{tenths, plural, =0 {Few hours come} =5 {About half of all hours come} =10 {Nearly all hours come} one {About 1 hour in 10 comes} other {About # hours in 10 come}} from {way} or close beside it, at {speed}.',
+    id: '{tenths, plural, =0 {Few hours} =5 {About half of all hours} =10 {Nearly all hours} one {About 1 hour in 10} other {About # hours in 10}}, from {way} or close beside it, at {speed}.',
   },
   second: /*i18n*/ { id: 'A smaller part comes from {way}.' },
   loose: /*i18n*/ { id: 'The wind here is not known well' },
@@ -149,6 +150,9 @@ const ALL = {
   no: /*i18n*/ { id: 'No' },
   kept: /*i18n*/ { id: "Kept for the engineer's list" },
   engineer: /*i18n*/ { id: "Engineer's list" },
+  land: /*i18n*/ { id: 'What is the land round the house like? {code}' },
+  hill: /*i18n*/ { id: 'Is the house on a hill or a ridge?' },
+  notKnown: /*i18n*/ { id: 'Not known' },
 } as const;
 
 /** The weather view's words, one group of the studio canvas's (`studioCanvasWords`). */
@@ -173,6 +177,8 @@ export function studioWeatherWords(t: T) {
     asOf: (day: string) => t(VIEW.asOf, { day }),
     oneSource: t(VIEW.oneSource),
     unknown: t(VIEW.unknown),
+    /** A fact an ask that failed did not bring, after others came: never not known. */
+    notRead: t(VIEW.notRead),
     none: t(VIEW.none),
     showSource: (fact: string) => t(VIEW.showSource, { fact }),
     wind: {
@@ -268,6 +274,10 @@ export function studioWeatherWords(t: T) {
       no: t(ALL.no),
       kept: t(ALL.kept),
       engineer: t(ALL.engineer),
+      /** The land's question, with the code that sorts it, as written. */
+      land: (code: string) => t(ALL.land, { code }),
+      hill: t(ALL.hill),
+      notKnown: t(ALL.notKnown),
     },
   };
 }

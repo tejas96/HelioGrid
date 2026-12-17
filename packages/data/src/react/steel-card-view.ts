@@ -23,6 +23,14 @@ import type { SteelTurnedView } from './steel-rails-view';
  * and one yes.
  */
 
+/** What a maker's table counts on the design's rows. */
+export interface SteelKitCounted {
+  /** Cable lines drawn; 0 for a kit with none. */
+  readonly lines: number;
+  readonly anchors: number | null;
+  readonly parts: readonly { readonly name: string; readonly n: number | null }[];
+}
+
 /**
  * A storm fact the feet start from that the weather, its asking done, does not know; and the source
  * that would hold it (`null` where the site's own details lack it: the district).
@@ -39,8 +47,11 @@ export type SteelStorm =
   | { readonly kind: 'failed'; readonly retry: () => void }
   | SteelStormMissing;
 
+/** Each kind of a union, without one of its keys. */
+type Without<Kind, Key extends PropertyKey> = Kind extends unknown ? Omit<Kind, Key> : never;
+
 /** The same, as the card and the feet's sheet say it: *Try again* is the step's own act. */
-export type SteelStormSaid = { readonly kind: 'asking' | 'failed' } | SteelStormMissing;
+export type SteelStormSaid = Without<SteelStorm, 'retry'>;
 
 /**
  * A frame on the card with its figures: a ready frame with what its roof says of it, or a company
@@ -120,7 +131,27 @@ export interface SteelKitView {
   readonly read: ReadKind;
   readonly floor: SteelFloor | null;
   readonly line: string;
+  /** What the maker's table counts on these rows (`R16`, `R17`); `null` until its steel is in. */
+  readonly counted: SteelKitCounted | null;
+  /**
+   * What the system says of its rows (`R16`, `R17`): rows it cannot hold or close, a table short of
+   * anchors — each with its key and the way on, the Panels step's move (`null`: none).
+   */
+  readonly notes: readonly {
+    readonly note: SteelCardNote;
+    readonly key: string;
+    readonly act: 'move' | 'close' | null;
+  }[];
 }
+
+/**
+ * How the yes stands: `open` to press; `waits`, off — a question it waits on, nothing to change, no
+ * roof that takes steel; `busy`, a steel it saves or reads is still worked out, so a quiet working mark
+ * sits on it; `making`, the same for longer than a moment, so the card says "Making the steel…";
+ * `failed`, a steel it takes could not be made, which is why it stands off (*Try again*:
+ * `moves.retry`).
+ */
+export type SteelYesState = 'open' | 'waits' | 'busy' | 'making' | 'failed';
 
 export interface SteelCardView {
   readonly panels: number;
@@ -129,6 +160,11 @@ export interface SteelCardView {
   readonly open: SteelCardLine | null;
   /** The open line's frames. */
   readonly tiles: readonly SteelTile[];
+  /**
+   * The lightest of the open line, by its key (a tile's, or a lead's): chosen once every weight is in,
+   * till then the one shown before; `null` with none.
+   */
+  readonly lightest: string | null;
   /** Every note of the steel picked, the most serious first. */
   readonly notes: readonly SteelCardNote[];
   readonly first: SteelCardAsk | null;
@@ -147,19 +183,14 @@ export interface SteelCardView {
   /** The yes; `null`: no roof can take steel until a question is answered. */
   readonly yes: SteelYes | null;
   /**
-   * Every steel the yes takes is made as asked now, and no question it waits on is open; a yes that
-   * turns the panels, once rail-less's own questions are answered and the turned count is in and lays
-   * at least one; over steel that stands, not while the yes would change nothing (*Nothing to change*).
+   * `open` once every steel the yes takes is made as asked now, and no question it waits on is open;
+   * a yes that turns the panels, once rail-less's own questions are answered and the turned count is in
+   * and lays at least one; over steel that stands, not while the yes would change nothing (*Nothing to
+   * change*).
    */
-  readonly ready: boolean;
-  /** The steel the yes saves is still worked out: a quiet working mark sits on the yes. */
-  readonly busy: boolean;
-  /** It has been worked out longer than a moment: the card says "Making the steel…". */
-  readonly making: boolean;
+  readonly yesState: SteelYesState;
   /** The notes' steel is still worked out: their row keeps its place, quiet, until they come. */
   readonly notesComing: boolean;
-  /** A steel the yes takes could not be made: why the yes stands off (*Try again*: `moves.retry`). */
-  readonly failed: boolean;
   /**
    * The company's own frames could not be read, so the lines show their ready frames alone (*Try
    * again*: `SteelRoofMoves.makersAgain`); a maker's own card says it in its maker row instead.

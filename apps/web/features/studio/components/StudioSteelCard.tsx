@@ -4,6 +4,8 @@ import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type ReactNode, type Ref, useEffect, useState } from 'react';
+import { type FootUndo, StudioFootUndo } from './StudioFootUndo';
+import { AskRow } from './StudioSteelAskRow';
 import { CardSaid, ChangeSpan, useChangeLeads, useChangeYes } from './StudioSteelCardChange';
 import { StudioSteelKit } from './StudioSteelKit';
 import { StudioSteelLines, StudioSteelNone } from './StudioSteelLines';
@@ -12,6 +14,7 @@ import { StudioSteelTiles } from './StudioSteelTiles';
 import { StudioSteelTurn } from './StudioSteelTurn';
 import { useNoteLine } from './steel-note-line';
 import { yesWord } from './steel-yes-word';
+import { speed } from './weather-units';
 
 interface CardFacts {
   readonly card: SteelCardView;
@@ -20,46 +23,8 @@ interface CardFacts {
   readonly words: StudioCanvasWords;
   readonly phone: boolean;
   readonly units: MeasurementSystem;
-}
-
-/** The question that comes first (`R02`, `R03`, `R05`, `R06`, `R12`): a press opens its sheet. */
-function AskRow({
-  card,
-  roofs,
-  words,
-  units,
-}: Pick<CardFacts, 'card' | 'roofs' | 'words' | 'units'>) {
-  const format = useFormat();
-  const first = card.first;
-  if (first === null) return null;
-  const said = words.steel.roofs;
-  const start = first.start === null ? null : format.steelLength(first.start, units);
-  const blocks = card.lines.find((line) => line.key === first.line)?.blocked ?? false;
-  const title =
-    first.ask === 'purlins' && start !== null && !first.waits
-      ? said.purlinsTaken(start)
-      : said.ask(first.ask);
-  const picked = card.lines.find((line) => line.key === first.line)?.picked;
-  const open = () => {
-    if (first.ask === 'maker') roofs.openMaker(picked === 'in_roof' ? 'in_roof' : 'cable');
-    else roofs.openAsk(first.line, first.ask);
-  };
-  return (
-    <Pressable className="hg-steel-notes-row hg-steel-asks" onPress={open}>
-      <ShellGlyph name="alert-triangle" size="md" tone="current" />
-      <span className="hg-steel-notes-said">
-        <b>{title}</b>
-        <span>
-          {said.askSaid({
-            waits: first.waits,
-            blocks,
-            start: first.ask === 'purlins' ? null : start,
-          })}
-        </span>
-      </span>
-      <ShellGlyph name="chevron-right" size="md" tone="current" />
-    </Pressable>
-  );
+  /** The step's Undo, first at the foot on a phone; `null` elsewhere. */
+  readonly undo: FootUndo | null;
 }
 
 /**
@@ -110,9 +75,7 @@ function SourceLine({ card, words, phone }: Pick<CardFacts, 'card' | 'words' | '
     return <span className="hg-steel-source">{words.steel.roofs.turnNone}</span>;
   }
   const wind =
-    card.windKmh === null
-      ? null
-      : card.windKmh.map((kmh) => format.withUnit(kmh, 'km/h')).join(', ');
+    card.windKmh === null ? null : card.windKmh.map((kmh) => speed({ format }, kmh)).join(', ');
   // A phone says the code by its first word (MNRE), the laptop by its whole name.
   const code =
     card.code === null ? null : phone ? (card.code.split(' ')[0] ?? card.code) : card.code;
@@ -152,12 +115,13 @@ export interface ChangeActs {
   readonly drop: ReactNode;
 }
 
-/** The yes at the card's foot, with where its sizes come from beside it. */
+/** The yes at the card's foot, with where its sizes come from beside it; a phone's Undo first. */
 export function CardFoot({
   card,
   moves,
   words,
   phone,
+  undo,
   change: hand = null,
 }: Omit<CardFacts, 'units'> & {
   /**
@@ -176,7 +140,8 @@ export function CardFoot({
     );
   return (
     <div className="hg-panels-foot hg-steel-foot">
-      <FootLead lead={lead} making={card.making} words={words} />
+      {undo === null ? null : <StudioFootUndo undo={undo} />}
+      <FootLead lead={lead} making={card.yesState === 'making'} words={words} />
       <span className="hg-panels-acts">
         {hand?.drop}
         {/* While the steel it saves is worked out, the yes holds a quiet ring in place of its words: it
@@ -184,8 +149,8 @@ export function CardFoot({
         <Button
           variant="primary"
           size="md"
-          disabled={!card.ready && !card.busy}
-          loading={card.busy}
+          disabled={card.yesState === 'waits' || card.yesState === 'failed'}
+          loading={card.yesState === 'busy' || card.yesState === 'making'}
           onClick={turn ? moves.turnRows : moves.use}
         >
           {turn ? yesWord(card.yes, words) : (change ?? yesWord(card.yes, words))}
@@ -197,7 +162,7 @@ export function CardFoot({
 
 /**
  * The card's middle: the lines, one a kind of roof; a roof that takes no steel; or the open line's
- * frames, after the steel *As now* on the card that changes it (`M18`).
+ * frames, after *As now* and *Fewer legs* on the card that changes it (`M18`).
  */
 function CardBody({ card, moves, roofs, words, phone, units }: CardFacts) {
   const { open, change } = card;

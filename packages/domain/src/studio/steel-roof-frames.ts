@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { SteelMarketFacts } from '../format/steel-facts';
 import type { SteelCable, SteelFrame, SteelFrameId, SteelInRoof, SteelRailless } from './steel';
 import { heightBandOf, OWN_SIZES_SOURCE, readyFrameOf } from './steel-ready';
@@ -11,7 +12,6 @@ import type { RoofFrame } from './steel-ready-words';
  */
 
 const SYSTEM = { setBy: 'system' } as const;
-const MM = 1_000;
 /** A pergola's posts at most this far apart, and its panels' overhang past them (ours, confirm). */
 const PERGOLA_SPAN_M = 4;
 const PERGOLA_OVERHANG_M = 0.8;
@@ -98,7 +98,8 @@ export function roofFrameOf(
  */
 export function frameLowM(frame: Pick<SteelFrame, 'ready' | 'railless' | 'inRoof'>): number | null {
   if (frame.ready === 'railless' && frame.railless !== undefined)
-    return frame.railless.heightMm.value / MM;
-  if (frame.ready === 'in_roof' && frame.inRoof !== undefined) return frame.inRoof.lowMm.value / MM;
+    return frame.railless.heightMm.value / MM_PER_M;
+  if (frame.ready === 'in_roof' && frame.inRoof !== undefined)
+    return frame.inRoof.lowMm.value / MM_PER_M;
   return null;
 }

@@ -8,7 +8,7 @@ import { SteelTapButton } from './StudioSteelTaps';
 
 /**
  * A roof's own numbers where no slab carries the steel (`T-M05-005`, `R02`, `R15`, `E32`): a sheet's
- * purlins and ribs, a seam roof's seams, a tiled roof's rafters. Its card asks them first, and The
+ * purlins and ribs, a seam roof's seams, a tiled roof's rafters. Its card asks them first, and the
  * floor keeps them, so each reads only what was said of the roof and where each number starts.
  */
 type RoofOwnFacts = Omit<AskFacts, 'ask'> & {
@@ -26,7 +26,7 @@ export function Rafters({ ask, moves, words, units }: RoofOwnFacts) {
       max={1.2}
       step={0.05}
       unit="m"
-      length={{ units, marks: words.steel.marks }}
+      length={units}
       digits={2}
       mark={ask.starts.raftersM}
       onSet={(metres) => moves.answer({ rafters: { every: { metres, ...person }, from: 0 } })}
@@ -53,7 +53,7 @@ export function Purlins({ ask, moves, words, units }: RoofOwnFacts) {
         max={2.5}
         step={0.05}
         unit="m"
-        length={{ units, marks: words.steel.marks }}
+        length={units}
         digits={2}
         mark={ask.starts.purlinsM}
         onSet={(metres) =>
@@ -108,7 +108,7 @@ export function Ribs({ ask, moves, words, seams, units }: RoofOwnFacts & { seams
         max={1}
         step={0.01}
         unit="m"
-        length={{ units, marks: words.steel.marks }}
+        length={units}
         digits={2}
         onSet={(metres) => moves.answer({ ribM: { metres, ...person } })}
       />

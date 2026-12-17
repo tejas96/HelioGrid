@@ -43,7 +43,6 @@ const SCOPE = {
 
 /** What a joint holds together, as its bolt's line says it. */
 const JOINT: Readonly<Record<SteelJoint, { id: string }>> = {
-  leg_plate: /*i18n*/ { id: 'Leg to its plate' },
   leg_rafter: /*i18n*/ { id: 'Leg to rafter' },
   rafter_purlin: /*i18n*/ { id: 'Angle cleat, rafter to purlin' },
   brace: /*i18n*/ { id: 'Brace to leg' },
@@ -96,6 +95,14 @@ const FEET = {
   },
   slabPicture: /*i18n*/ { id: 'The slab {slab} thick, the bolt {depth} into it' },
   other: /*i18n*/ { id: 'This leg stands on its roof’s own foot.' },
+  raised: /*i18n*/ {
+    id: 'A raised block on the slab, {above} over the soil, the plate in the dry. No bolt goes through the garden’s waterproofing.',
+  },
+  cap: /*i18n*/ {
+    id: 'A cap cast on the column stub, its J-bolts in it. An engineer checks the stub’s bars.',
+  },
+  stubLong: /*i18n*/ { id: 'Stub length' },
+  stubWide: /*i18n*/ { id: 'Stub width' },
 } as const;
 
 const LIST = {
@@ -184,7 +191,7 @@ export function studioSteelRowsWords(t: T) {
       change: (bolt: string) => t(BOLT.change, { bolt }),
     },
     feet: {
-      /** The sheet's title, as the board's: "Feet", on *This foot* too, as *Legs* is on *This leg*. */
+      /** The sheet's title: "Feet", on *This foot* too, as *Legs* is on *This leg*. */
       title: t(FEET.title, { sheet: 'feet' }),
       kind: { block: t(FEET.block), tied: t(FEET.tied), bolt: t(FEET.bolt) },
       blocksSay: t(FEET.blocksSay),
@@ -200,6 +207,11 @@ export function studioSteelRowsWords(t: T) {
       boltsCount: (count: number, longer: string) => t(FEET.boltsCount, { count, longer }),
       slabPicture: (slab: string, depth: string) => t(FEET.slabPicture, { slab, depth }),
       other: t(FEET.other),
+      /** "A raised block on the slab, 150 mm over the soil…": `above` already in the reader's format. */
+      raised: (above: string) => t(FEET.raised, { above }),
+      cap: t(FEET.cap),
+      stubLong: t(FEET.stubLong),
+      stubWide: t(FEET.stubWide),
     },
     list: {
       title: t(LIST.title),

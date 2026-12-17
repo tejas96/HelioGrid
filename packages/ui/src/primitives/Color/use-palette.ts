@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-type Scheme = 'light' | 'dark' | 'field';
+type Scheme = keyof typeof theme.palettes;
 
 /**
  * The scheme on screen: field mode (`data-field-mode="on"` on the page) lays its light palette over

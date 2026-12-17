@@ -29,7 +29,7 @@ export function useSteelStepDrawn(input: {
     readonly rods: readonly SteelRodDrawn[];
     readonly fall: readonly SteelFallDrawn[];
   };
-}): Omit<SteelDrawn, 'weather' | 'lit'> {
+}): Omit<SteelDrawn, 'weather' | 'lit' | 'marked'> {
   const { here, answers, frame, cardShown, walks, acts, split, document, scene, floor } = input;
   const zones = useMemo(
     () => (acts?.kind === 'purlin' ? { row: acts.row, zones: acts.zones } : null),

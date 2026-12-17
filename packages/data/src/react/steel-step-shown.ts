@@ -1,20 +1,19 @@
 import {
   CARD_FRAMES,
   type CardFrame,
-  type SteelCardNote,
-  type SteelNoteSet,
   type SteelStepState,
   type StructureFoot,
   type StudioDocument,
   type StudioSteel,
   steelCardStands,
-  steelNoteIsSet,
+  steelNoteKeyOf,
+  steelNoteSetOf,
 } from '@heliogrid/domain';
 import { STEEL_SPOT_KINDS, type SteelSpotKind } from '@heliogrid/domain/studio-kernel';
-import { PICKED } from './steel-card-keys';
+import { PICKED, STANDING, type SteelKey } from './steel-card-keys';
 import { type CardInput, steelCardOf } from './steel-card-of';
 import { NO_STEEL_DRAWN, type SpotFamily, type SteelDrawn } from './steel-drawn';
-import type { SteelFootHeld, SteelSaid, SteelScreen } from './steel-screen-view';
+import type { SteelFootHeld, SteelNotesShown, SteelSaid, SteelScreen } from './steel-screen-view';
 import { panelsIn, steelBarOf } from './steel-shown';
 import { type StepSteels, steelChosen } from './use-steel-made';
 
@@ -40,8 +39,8 @@ export interface SteelNow {
   /** The steel the step waits for first: the card's picks together, or the design's own. */
   readonly primaryIn: boolean;
   /**
-   * The card may stand: its picks are in, or its roofs take no steel yet (asbestos, a question not
-   * answered), so there is nothing to wait for.
+   * The card may stand: its picks are in, the steel drawn before stands while a newer ask is made, or
+   * its roofs take no steel yet (asbestos, a question not answered), so there is nothing to wait for.
    */
   readonly cardIn: boolean;
   readonly failed: boolean;
@@ -56,7 +55,7 @@ export interface SteelNow {
  */
 function cardStuck({ offers, answers, coming }: StepSteels): boolean {
   if (offers === null || offers.size === 0) return false;
-  const own = answers.has('steel') || coming.has('steel') ? ['steel'] : [];
+  const own: SteelKey[] = answers.has(STANDING) || coming.has(STANDING) ? [STANDING] : [];
   return [...offers.keys(), ...own].every((key) => answers.get(key) === 'failed');
 }
 
@@ -67,7 +66,7 @@ function cardStuck({ offers, answers, coming }: StepSteels): boolean {
  * say they are worked out meanwhile.
  */
 export function steelNowOf(steels: StepSteels, cardShown: boolean): SteelNow {
-  const primary = cardShown ? (steels.offers?.has(PICKED) === true ? PICKED : null) : 'steel';
+  const primary = cardShown ? (steels.offers?.has(PICKED) === true ? PICKED : null) : STANDING;
   const got = primary === null ? undefined : steels.answers.get(primary);
   const primaryIn = primary !== null && !steels.coming.has(primary) && got !== undefined;
   const before = primary === null ? undefined : steels.drawn.get(primary);
@@ -121,10 +120,6 @@ type HeldFrom = Pick<
   | 'follow'
 >;
 
-/** The kinds of notes a person answers, among those shown: each has its *Set it*. */
-const notesSetOf = (notes: readonly SteelCardNote[]): readonly SteelNoteSet[] =>
-  notes.flatMap((note) => (steelNoteIsSet(note.kind) ? [note.kind] : []));
-
 /** A part that holds the foot when its view is there; `null` while it is not. */
 const heldIf = (shown: boolean, held: SteelFootHeld): SteelFootHeld | null => (shown ? held : null);
 
@@ -137,7 +132,15 @@ function openHeld(screen: HeldFrom, foot: StructureFoot): SteelFootHeld | null {
     case 'more':
       return { kind: 'more' };
     case 'notes':
-      return notes === null ? null : { kind: 'notes', notes, sets: notesSetOf(notes) };
+      return notes === null
+        ? null
+        : {
+            kind: 'notes',
+            notes: notes.notes,
+            keys: notes.notes.map(steelNoteKeyOf),
+            sets: notes.notes.map(steelNoteSetOf),
+            coming: notes.coming,
+          };
     // A picked part's pill stands in the bar's own place: it holds no foot.
     case 'part':
       return null;
@@ -244,14 +247,22 @@ export function barOf({ document, steels, said, cardShown }: StepShown) {
   const steel = document?.steel;
   if (document === null || steel === undefined || !steelChosen(document)) return null;
   if (said !== null || cardShown) return null;
-  return steelBarOf(document, steel, steels.own, steels.coming.has('steel'));
+  return steelBarOf(document, steel, steels.own, steels.coming.has(STANDING));
 }
 
-/** The foot's notes: of the card's picks, or of the design's own steel. */
-export function notesShownOf(foot: StructureFoot | null, steels: StepSteels) {
+/**
+ * The foot's notes: of the card's picks, or of the design's own steel. While that steel is made again
+ * the notes it had stand, marked `coming`, until its new ones are in — never none for want of them.
+ */
+export function notesShownOf(
+  foot: StructureFoot | null,
+  steels: StepSteels,
+): SteelNotesShown | null {
   if (foot?.kind !== 'notes') return null;
-  const figures = foot.from === 'card' ? steels.tiles.get(PICKED) : steels.own;
-  return figures?.notes ?? [];
+  const key = foot.from === 'card' ? PICKED : STANDING;
+  const figures =
+    key === PICKED ? (steels.tiles.get(PICKED) ?? steels.before.get(PICKED)) : steels.own;
+  return { notes: figures?.notes ?? [], coming: steels.coming.has(key) };
 }
 
 /** How the page draws each kind of small part; a kind a later maker brings is a small piece. */
@@ -265,6 +276,9 @@ const FAMILY: Partial<Record<SteelSpotKind, SpotFamily>> = {
   anchor: 'bolt',
   panel_bolt: 'bolt',
   screw: 'bolt',
+  purlin_screw: 'bolt',
+  j_hook: 'bolt',
+  coach_screw: 'bolt',
   mid: 'clamp',
   end: 'clamp',
   seam_clamp: 'clamp',
@@ -288,9 +302,9 @@ export function steelDrawnOf(
   answers: StepSteels['drawn'],
   frame: CardFrame | null,
   cardShown: boolean,
-): Omit<SteelDrawn, 'weather' | 'walks' | 'zones' | 'lit' | 'taps' | 'rods' | 'fall'> {
+): Omit<SteelDrawn, 'weather' | 'walks' | 'zones' | 'lit' | 'marked' | 'taps' | 'rods' | 'fall'> {
   if (!here) return NO_STEEL_DRAWN;
-  const own = cardShown ? undefined : answers.get('steel');
+  const own = cardShown ? undefined : answers.get(STANDING);
   const got = own ?? answers.get(PICKED);
   const made = got === undefined || got === 'failed' ? null : got.made;
   return {

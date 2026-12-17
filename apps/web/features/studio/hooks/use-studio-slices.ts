@@ -26,6 +26,7 @@ export function useStudioSlices(
   // All steel (`E11`) on the laptop's left bar, while rows have steel.
   const steelRows = studio.steel.hand.rowsCount;
   const allSteel = studio.steel.hand.moves.openRows;
+  const allSteelOpen = step === 'structure' && studio.steel.foot?.kind === 'rows';
   // Yes-or-no facts, not the objects they are read from: a hover moves the bar, a slide the sun.
   const roofPicked = bar?.kind === 'roofs' && bar.picked !== null;
   const sunOpen = sunBar.view !== null;
@@ -47,6 +48,7 @@ export function useStudioSlices(
       addLeg,
       steelRows,
       allSteel,
+      allSteelOpen,
     }),
     [
       moves,
@@ -64,6 +66,7 @@ export function useStudioSlices(
       addLeg,
       steelRows,
       allSteel,
+      allSteelOpen,
     ],
   );
   const zoomIn = useCallback(() => drive.current?.zoomIn(), [drive]);

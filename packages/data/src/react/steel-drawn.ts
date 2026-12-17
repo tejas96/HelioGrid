@@ -62,6 +62,12 @@ export interface SteelPartsDrawn {
   }[];
 }
 
+/** Parts of the drawn steel by their place in the maker's lists. */
+export interface SteelMarkedDrawn {
+  readonly bars: readonly number[];
+  readonly spots: readonly number[];
+}
+
 /** How the page draws a small part: a block, a plate, a bolt, a clamp, or any other small piece. */
 export type SpotFamily = 'block' | 'plate' | 'bolt' | 'clamp' | 'small';
 
@@ -92,6 +98,11 @@ export interface SteelDrawn {
   } | null;
   /** The rows *Show* lit after the panels changed while the step was away; `null` with none. */
   readonly lit: SteelPartsDrawn | null;
+  /**
+   * The parts drawn orange on the design's own steel (`E02`, `E25`): the checker's marks while the
+   * engineer's list is open, or the legs with no free place and their feet while their note shows.
+   */
+  readonly marked: SteelMarkedDrawn;
   /** What the floor keeps of the kind being tapped, on the 3D; `null` while no taps run. */
   readonly taps: SteelTapsDrawn | null;
   /** The lightning rods on their own feet, with their earth strips; the one open at the foot picked. */
@@ -169,6 +180,7 @@ export const NO_STEEL_DRAWN: SteelDrawn = {
   walks: NO_WALKS_DRAWN,
   zones: null,
   lit: null,
+  marked: { bars: [], spots: [] },
   taps: null,
   rods: [],
   fall: [],

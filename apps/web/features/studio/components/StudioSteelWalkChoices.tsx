@@ -91,10 +91,8 @@ export function WalkNumber({
           words={sliderWords(t)}
           {...(ticks === undefined ? {} : { ticks, nudge: 'step' as const })}
           onInput={setHeld}
-          onCommit={(value) => {
-            setHeld(null);
-            onSet(value);
-          }}
+          onCommit={onSet}
+          onEnd={() => setHeld(null)}
         />
       )}
     </div>

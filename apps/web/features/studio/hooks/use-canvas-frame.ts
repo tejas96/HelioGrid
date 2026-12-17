@@ -13,7 +13,7 @@ import { useNewestFrame, useSheetFraming } from './use-newest-frame';
 import { usePanelsFrame } from './use-panels-frame';
 import { useRoofTops } from './use-roof-tops';
 import { useRowFrame } from './use-row-frame';
-import { useSteelCardBack, useSteelChangeKept } from './use-steel-card-back';
+import { useSteelCardBack, useSteelChangeStood, useSteelViewKept } from './use-steel-card-back';
 import { steelKeepsOne, useSteelFrames } from './use-steel-frames';
 import { useSteelPartReveal } from './use-steel-part-reveal';
 import type { SteelTapFrame } from './use-steel-tap-frame';
@@ -60,8 +60,9 @@ export function useCanvasFrame(
   const thing = useThingReveal(studio, frame, free.bottom);
   const steelPart = useSteelPartReveal(studio, frame, free);
   const steelFrames = useSteelFrames(studio);
-  const cardBack = useSteelCardBack(studio, frame);
-  const changeKept = useSteelChangeKept(studio, frame);
+  const changeStood = useSteelChangeStood(studio);
+  const cardBack = useSteelCardBack(studio, frame, changeStood);
+  const steelKept = useSteelViewKept(studio, frame, changeStood);
   const { inPanels, inSteel, inRows } = rowsStepOf(studio.step);
   const panelsOpen = footHolder === 'panels';
   const onOne = keepsOne(studio);
@@ -69,7 +70,7 @@ export function useCanvasFrame(
   const wayUp = useWayUpReveal(studio.panels, aimM, free.bottom);
   const pages = card === REST ? null : card;
   const panels = usePanelsFrame(inRows, panelsOpen, pages, onOne, free, frame, {
-    givesBack: changeKept.keep !== null,
+    givesBack: steelKept.keep !== null,
   });
   const frameOn = useNewestFrame([
     sheetFraming,
@@ -98,8 +99,7 @@ export function useCanvasFrame(
     ) ?? roofReveal;
   // Its own box: the road view's house, a thing checked one by one, the row whose panels are changed,
   // what is in hand on the steel while it is held — one too big for the room at this zoom is
-  // framed itself, never the whole house — the roofs being tapped, a slab joint a split asks about, the
-  // walkways a rail line names, the table How it is built lights, and the roofs over the notes.
+  // framed itself, never the whole house — and the Structure step's own frames (`useSteelFrames`).
   const sightBox = sight == null ? null : { ask: sight.ask, box: sight.box, upM: null };
   const steelBox =
     steelPart === null || !steelInHand(studio)
@@ -118,7 +118,7 @@ export function useCanvasFrame(
     [box, fit, upM, dropM, tops, later, inRows, inSteel],
   );
   const heldView = heldViewOf(studio, inPanels && onOne, steelFrames.tap);
-  const kept = inSteel ? changeKept : sizeKept;
+  const kept = inSteel ? steelKept : sizeKept;
   return { fit, rigFit, reveal, frameOn, kept, free, heldView };
 }
 

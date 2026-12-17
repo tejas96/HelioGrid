@@ -27,7 +27,7 @@ export function roofsWord(roofs: SteelLineRoofs, words: StudioCanvasWords) {
 function LineFigures({ line, words }: { line: SteelCardLine; words: StudioCanvasWords }) {
   const format = useFormat();
   const said = words.steel.roofs;
-  if (line.failed) return <span data-tone="warns">{words.steel.card.tileFailed}</span>;
+  if (line.made === 'failed') return <span data-tone="warns">{words.steel.card.tileFailed}</span>;
   const holds = holdsWord(line, line.picked, words.steel);
   const kg = line.kg === null || line.kg <= 0 ? null : format.withUnit(Math.round(line.kg), 'kg');
   const figures =
@@ -37,9 +37,9 @@ function LineFigures({ line, words }: { line: SteelCardLine; words: StudioCanvas
         ? words.steel.rows.list.line(line.panels, holds, false)
         : said.lineFigures(line.panels, holds, kg);
   return (
-    <span aria-busy={line.coming}>
+    <span aria-busy={line.made === 'coming'}>
       {figures}
-      {line.coming ? <Working /> : null}
+      {line.made === 'coming' ? <Working /> : null}
     </span>
   );
 }

@@ -4,6 +4,7 @@ import { CARD_FRAMES } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Checkbox, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useState } from 'react';
+import { ROW_OPENS, useRowEnterOpens } from '../hooks/use-row-enter';
 import { SteelSectionGlyph } from './StudioSteelArt';
 import type { SheetStudio } from './StudioSteelSheetFrame';
 import { holdsWord } from './steel-holds-word';
@@ -60,7 +61,7 @@ function RowLine({
   }
   const lit = rows.lit === line.table;
   return (
-    <div className="hg-steel-hand-pick" data-on={lit}>
+    <div className="hg-steel-hand-pick" data-on={lit} {...{ [ROW_OPENS]: line.table }}>
       <Pressable
         className="hg-steel-hand-line-press"
         accessibilityState={{ selected: lit }}
@@ -94,9 +95,9 @@ function WalkLater({ studio, words }: { studio: SheetStudio; words: StudioCanvas
 
 /**
  * All steel (`T-M05-005`, `E11`, `E12`): every row with its legs and kilos, grouped by roof; a tap lights
- * the row on the roof and in the list, the arrow opens its numbers. *Undo my changes…* asks first how
- * many rows it takes back. *Pick many* ticks rows; *Change them* opens a row's sheet whose one change
- * goes to each picked row as its own, in one Undo.
+ * the row on the roof and in the list, the arrow — or Enter on the row — opens its numbers. *Undo my
+ * changes…* asks first how many rows it takes back. *Pick many* ticks rows; *Change them* opens a row's
+ * sheet whose one change goes to each picked row as its own, in one Undo.
  */
 export function StudioSteelSheetRows({
   rows,
@@ -112,6 +113,7 @@ export function StudioSteelSheetRows({
   const [asking, setAsking] = useState(false);
   const own = words.steel.rows.list;
   const { moves } = studio.steel.hand;
+  useRowEnterOpens((table) => moves.openRow(table, true));
   const editable = studio.editing.kind === 'editor';
   const { picked } = rows;
   const all = rows.groups.flatMap((group) => group.rows.map((line) => line.table));

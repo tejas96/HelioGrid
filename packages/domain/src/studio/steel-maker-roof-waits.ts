@@ -2,8 +2,8 @@ import type { RoofMaterial } from './roof-material';
 import type { SteelNote } from './steel-maker';
 import type { SteelMakerSite, SteelRoofSite, SteelRowAsk } from './steel-maker-input';
 import type { RoofFoot } from './steel-maker-roof-run';
-import type { RoofNone } from './steel-maker-roof-say';
 import type { RoofSide } from './steel-maker-roof-site';
+import type { RoofNone } from './steel-said';
 
 /**
  * What each sloped roof's material says of a row's rails on it (`T-M05-005`): each material's own
@@ -14,27 +14,27 @@ import type { RoofSide } from './steel-maker-roof-site';
 /** Each material's own foot under a rail; a material with none holds no rail. */
 export const FEET: Partial<Record<RoofMaterial, RoofFoot>> = {
   // Hanger bolt M12 in resin, into the concrete (under the tile).
-  rcc: { spot: 'hanger', grid: null, screws: 0 },
-  tiles_on_rcc: { spot: 'hanger', grid: null, screws: 0 },
+  rcc: { spot: 'hanger', grid: null, screws: 0, fixing: 'screw' },
+  tiles_on_rcc: { spot: 'hanger', grid: null, screws: 0, fixing: 'screw' },
   // Through the crown, into a solid board.
-  country_tile: { spot: 'hanger', grid: null, screws: 0 },
-  // A foot on each purlin; its fixing follows the purlin's kind.
-  trapezoidal_sheet: { spot: 'roof_foot', grid: 'purlins', screws: 0 },
-  corrugated_gi: { spot: 'hanger', grid: 'purlins', screws: 0 },
-  puf_panel: { spot: 'hanger', grid: 'purlins', screws: 0 },
-  fibre_cement: { spot: 'hanger', grid: 'purlins', screws: 0 },
+  country_tile: { spot: 'hanger', grid: null, screws: 0, fixing: 'screw' },
+  // A foot on each purlin; its fixing follows the purlin's kind (`steel-maker-roof.ts`).
+  trapezoidal_sheet: { spot: 'roof_foot', grid: 'purlins', screws: 0, fixing: 'screw' },
+  corrugated_gi: { spot: 'hanger', grid: 'purlins', screws: 0, fixing: 'screw' },
+  puf_panel: { spot: 'hanger', grid: 'purlins', screws: 0, fixing: 'screw' },
+  fibre_cement: { spot: 'hanger', grid: 'purlins', screws: 0, fixing: 'screw' },
   // No hole: a clamp on the seam.
-  standing_seam: { spot: 'seam_clamp', grid: 'seams', screws: 0 },
-  // A hook to the rafter, two screws in it, never the batten.
-  stone_coated_metal_tile: { spot: 'hook', grid: 'rafters', screws: 2 },
-  clay_tile: { spot: 'hook', grid: 'rafters', screws: 2 },
-  concrete_tile: { spot: 'hook', grid: 'rafters', screws: 2 },
-  slate: { spot: 'hook', grid: 'rafters', screws: 2 },
-  // A flashed foot, a lag bolt in the rafter.
-  wood_shake: { spot: 'flashing', grid: 'rafters', screws: 1 },
-  asphalt_shingle: { spot: 'flashing', grid: 'rafters', screws: 1 },
+  standing_seam: { spot: 'seam_clamp', grid: 'seams', screws: 0, fixing: 'screw' },
+  // A hook to the rafter, two coach screws in it, never the batten.
+  stone_coated_metal_tile: { spot: 'hook', grid: 'rafters', screws: 2, fixing: 'coach_screw' },
+  clay_tile: { spot: 'hook', grid: 'rafters', screws: 2, fixing: 'coach_screw' },
+  concrete_tile: { spot: 'hook', grid: 'rafters', screws: 2, fixing: 'coach_screw' },
+  slate: { spot: 'hook', grid: 'rafters', screws: 2, fixing: 'coach_screw' },
+  // A flashed foot, a coach (lag) screw in the rafter.
+  wood_shake: { spot: 'flashing', grid: 'rafters', screws: 1, fixing: 'coach_screw' },
+  asphalt_shingle: { spot: 'flashing', grid: 'rafters', screws: 1, fixing: 'coach_screw' },
   // Past 5° of slope: rails on posts, each one sealed by a roofer.
-  membrane: { spot: 'roof_foot', grid: null, screws: 0 },
+  membrane: { spot: 'roof_foot', grid: null, screws: 0, fixing: 'screw' },
 };
 
 /** The metal sheets a short rail is screwed into, across two of its crests. */

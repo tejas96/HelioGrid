@@ -2,7 +2,6 @@ import type {
   CardFrame,
   RoofMaterial,
   SteelCardNote,
-  SteelNoteSet,
   SteelOwnSheet,
   StructureFoot,
 } from '@heliogrid/domain';
@@ -16,7 +15,7 @@ import type { SteelViewsScreen } from './steel-views-view';
 import type { WalksScreen } from './steel-walks-view';
 import type { WeatherScreen } from './weather-view';
 
-// The card's own shapes live with the roofs' screens: one copy.
+// The card's own shapes live in `steel-card-view.ts`; the roofs' screens re-export them.
 export type { SteelCardView, SteelShown, SteelStorm, SteelTile } from './steel-roofs-view';
 
 /**
@@ -27,7 +26,7 @@ export type { SteelCardView, SteelShown, SteelStorm, SteelTile } from './steel-r
 
 /** The steel at rest, in one line. */
 export interface SteelBarView {
-  /** The frame most rows stand on, and how many other frames the steel has. */
+  /** The kind of frame most rows stand on, by its real legs (`frameNamedBy`); `others` counts the other kinds. */
   readonly frame: CardFrame | null;
   /** The material of the roof most of its rows stand on: a rail frame is named by it. */
   readonly material: RoofMaterial;
@@ -44,6 +43,13 @@ export interface SteelBarView {
   readonly coming: boolean;
   /** Notes that wait under More. */
   readonly notes: number;
+}
+
+/** The notes as their sheet shows them: while their steel is made again, its last notes, `coming`. */
+export interface SteelNotesShown {
+  readonly notes: readonly SteelCardNote[];
+  /** Their steel is worked out again: the notes stand, the quiet ring beside them. */
+  readonly coming: boolean;
 }
 
 /** What the step says while it has no steel to show. */
@@ -85,11 +91,17 @@ export type SteelPlace = (typeof STEEL_PLACES)[number];
 export type SteelFootHeld =
   | { readonly kind: 'card'; readonly card: SteelCardView }
   | { readonly kind: 'more' }
-  /** Every note; `sets`, the kinds among them a person answers, each with its *Set it* (`M22`). */
+  /**
+   * Every note, each with its own key (`keys`) and where a person answers it (`sets`: the floor's sheet,
+   * the beams' question; `null`: it only says something) — one a person answers has its *Set it* (`M22`).
+   */
   | {
       readonly kind: 'notes';
       readonly notes: readonly SteelCardNote[];
-      readonly sets: readonly SteelNoteSet[];
+      readonly keys: readonly string[];
+      readonly sets: readonly ('floor' | 'beams' | null)[];
+      /** Their steel is worked out again (`SteelNotesShown`). */
+      readonly coming: boolean;
     }
   /** Parts, the leg plan, how it is built, the walk, the customer's look: `views` says which. */
   | { readonly kind: 'view' }
@@ -179,10 +191,10 @@ export interface SteelScreen {
   readonly card: SteelCardView | null;
   /** The bar at rest; `null` with no steel, or while something holds the foot (`footOpen`). */
   readonly bar: SteelBarView | null;
-  /** More; `null` while it is closed. */
-  readonly more: { readonly notes: number } | null;
+  /** More, with the notes of the design's own steel; `null` while it is closed. */
+  readonly more: { readonly notes: number; readonly coming: boolean } | null;
   /** The notes, opened from the card or from More; `null` while closed. */
-  readonly notes: readonly SteelCardNote[] | null;
+  readonly notes: SteelNotesShown | null;
   /** The one line said while there is no steel to show; `null` with none. */
   readonly said: SteelSaid | null;
   /** What waits for a person's look: the amber dot in the step list. */

@@ -47,10 +47,18 @@ import { BAR_PAST_M, barMostOf, longRunOf, runsOf } from './steel-maker-run';
  */
 
 /**
- * A foot on a cold-formed purlin takes self-drilling screws, on an angle or a channel a J-hook bolt,
- * on wood a coach screw: how many each foot takes is ours, confirm.
+ * A foot on a cold-formed purlin up to 3 mm takes self-drilling screws, on a thicker one, an angle or a
+ * channel a J-hook bolt round its flange, on wood a coach screw: how many each foot takes is ours,
+ * confirm.
  */
-const PURLIN_SCREWS = { cold: 2, angle: 1, channel: 1, wood: 1 } as const;
+const PURLIN_FIXINGS = {
+  cold: { fixing: 'purlin_screw', screws: 2 },
+  angle: { fixing: 'j_hook', screws: 1 },
+  channel: { fixing: 'j_hook', screws: 1 },
+  wood: { fixing: 'coach_screw', screws: 1 },
+} as const;
+/** A self-drilling screw drills cold-formed steel up to this thick, mm. */
+const SELF_DRILL_MOST_MM = 3;
 
 const none = (notes: SteelNote[]): TableMade => ({ ...NOTHING, notes });
 const said = (notes: SteelNote[], note: SteelNote) => {
@@ -97,12 +105,13 @@ function gridFor(foot: RoofFoot, side: RoofSide, notes: SteelNote[]) {
 /** A foot on a sheet's purlin takes the fixing of the purlin's kind; not known, none is counted. */
 function footOn(material: RoofMaterial, foot: RoofFoot, side: RoofSide, notes: SteelNote[]) {
   if (material !== 'trapezoidal_sheet') return foot;
-  const kind = side.floor?.purlin?.kind;
-  if (kind === undefined) {
+  const purlin = side.floor?.purlin;
+  if (purlin === undefined) {
     said(notes, { kind: 'asks', fact: 'purlin_kind' });
     return foot;
   }
-  return { ...foot, screws: PURLIN_SCREWS[kind] };
+  const thick = purlin.kind === 'cold' && (purlin.mm?.value ?? 0) > SELF_DRILL_MOST_MM;
+  return { ...foot, ...(thick ? PURLIN_FIXINGS.channel : PURLIN_FIXINGS[purlin.kind]) };
 }
 
 /** The quads of a band's panels seen from above, for the edge strip. */

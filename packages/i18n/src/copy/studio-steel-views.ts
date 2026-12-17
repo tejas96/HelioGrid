@@ -16,7 +16,6 @@ const PLAN = {
   rowTapped: /*i18n*/ { id: 'Row {row}: now tap the way the tape runs' },
   start: /*i18n*/ { id: 'Start here: {mm} high' },
   startHere: /*i18n*/ { id: 'Start here' },
-  on: /*i18n*/ { id: '{leg} + {length}' },
   next: /*i18n*/ { id: 'Next row' },
   before: /*i18n*/ { id: 'Row before' },
   legs: /*i18n*/ { id: 'Leg plan of row {row}' },
@@ -24,7 +23,6 @@ const PLAN = {
 
 const STEP: Readonly<Record<SteelBuildStep, { id: string }>> = {
   blocks: /*i18n*/ { id: 'Blocks' },
-  plates: /*i18n*/ { id: 'Base plates' },
   feet: /*i18n*/ { id: 'Feet on the roof' },
   base: /*i18n*/ { id: 'Base rails' },
   legs: /*i18n*/ { id: 'Legs' },
@@ -38,12 +36,12 @@ const STEP: Readonly<Record<SteelBuildStep, { id: string }>> = {
 
 /**
  * What a person does in each step, in one or two plain lines; the blocks say how long they cure, and
- * the plates how many stand on each kind of fixing.
+ * legs on base plates how many stand on each kind of fixing (`LEGS`).
  */
-const DO: Readonly<Record<Exclude<SteelBuildStep, 'blocks' | 'plates'>, { id: string }>> = {
+const DO: Readonly<Record<Exclude<SteelBuildStep, 'blocks'>, { id: string }>> = {
   feet: /*i18n*/ { id: 'Fix each foot to the roof at its mark.' },
   base: /*i18n*/ { id: 'Lay each base rail on its mats, square to the row.' },
-  legs: /*i18n*/ { id: 'Stand each leg on its plate. Finger tight now.' },
+  legs: /*i18n*/ { id: 'Stand each leg at its place. Finger tight now.' },
   rafters: /*i18n*/ { id: 'Bolt each rafter to its legs. Finger tight now.' },
   purlins: /*i18n*/ { id: 'Lay the purlins on the rafters, the open side up the slope.' },
   rails: /*i18n*/ { id: 'Bolt each rail to its feet, straight along the row.' },
@@ -56,18 +54,21 @@ const DO: Readonly<Record<Exclude<SteelBuildStep, 'blocks' | 'plates'>, { id: st
   },
 };
 
-/** The plates by what holds them down: J-bolts cast in a block, or anchors set in the slab. */
-const PLATES = {
+/**
+ * Legs on base plates: each comes with its plate welded on in the workshop, and stands over J-bolts
+ * cast in its block, or has its anchors set in the slab through the plate's holes.
+ */
+const LEGS = {
+  welded: /*i18n*/ { id: 'Each leg comes with its base plate welded on: {weld}.' },
   cast: /*i18n*/ {
-    id: '{count, plural, one {Set # base plate on its J-bolts. Level it to the start block.} other {Set # base plates on their J-bolts. Level each to the start block.}}',
+    id: '{count, plural, one {Stand # leg over its J-bolts. Level it to the start block; its nuts finger tight now.} other {Stand # legs over their J-bolts. Level each to the start block; the nuts finger tight now.}}',
   },
   set: /*i18n*/ {
-    id: '{count, plural, one {Set # base plate at its mark, then drill and set its anchors.} other {Set # base plates at their marks, then drill and set their anchors.}}',
+    id: '{count, plural, one {Stand # leg at its mark, then drill and set its anchors through the plate’s holes. Finger tight now.} other {Stand # legs at their marks, then drill and set their anchors through the plates’ holes. Finger tight now.}}',
   },
 } as const;
 
 const TIGHTEN: Readonly<Record<SteelBuildTight, { id: string }>> = {
-  leg_plate: /*i18n*/ { id: 'Tighten the leg to plate bolts, {bolt}: {nm}' },
   leg_rafter: /*i18n*/ { id: 'Tighten the leg to rafter bolts, {bolt}: {nm}' },
   rafter_purlin: /*i18n*/ { id: 'Tighten the rafter to purlin bolts, {bolt}: {nm}' },
   brace: /*i18n*/ { id: 'Tighten the brace bolts, {bolt}: {nm}' },
@@ -83,7 +84,6 @@ const TIGHTEN: Readonly<Record<SteelBuildTight, { id: string }>> = {
  * an anchor in the slab its own maker's setting torque.
  */
 const TIGHTEN_MAKER: Readonly<Record<SteelBuildTight, { id: string }>> = {
-  leg_plate: /*i18n*/ { id: "Tighten the leg to plate bolts, {bolt}, to the bolt maker's value" },
   leg_rafter: /*i18n*/ { id: "Tighten the leg to rafter bolts, {bolt}, to the bolt maker's value" },
   rafter_purlin: /*i18n*/ {
     id: "Tighten the rafter to purlin bolts, {bolt}, to the bolt maker's value",
@@ -155,8 +155,6 @@ export function studioSteelViewsWords(t: T) {
       /** "Start here: 300 mm high": `mm` already in the reader's format; `null` with no block. */
       start: (mm: string | null): TranslatedText =>
         mm === null ? t(PLAN.startHere) : t(PLAN.start, { mm }),
-      /** "9 + 2.47": on from leg 9, the length already in the reader's units. */
-      on: (leg: number, length: string) => t(PLAN.on, { leg, length }),
       next: t(PLAN.next),
       before: t(PLAN.before),
       legs: (row: number) => t(PLAN.legs, { row }),
@@ -165,9 +163,11 @@ export function studioSteelViewsWords(t: T) {
       title: t(BUILD.title),
       step: (step: SteelBuildStep) => t(STEP[step]),
       of: (at: number, of: number) => t(BUILD.of, { at, of }),
-      does: (step: Exclude<SteelBuildStep, 'blocks' | 'plates'>) => t(DO[step]),
-      /** "Set 42 base plates at their marks…": the plates on one kind of fixing. */
-      plates: (cast: boolean, count: number) => t(cast ? PLATES.cast : PLATES.set, { count }),
+      does: (step: Exclude<SteelBuildStep, 'blocks'>) => t(DO[step]),
+      /** "Each leg comes with its base plate welded on: ER70S-6, all round.": the pack's weld, as written. */
+      welded: (weld: string) => t(LEGS.welded, { weld }),
+      /** "Stand 42 legs over their J-bolts…": the legs on one kind of fixing. */
+      legs: (cast: boolean, count: number) => t(cast ? LEGS.cast : LEGS.set, { count }),
       cure: (days: number) => t(BUILD.cure, { days }),
       coat: (count: number) => t(BUILD.coat, { count }),
       /** One joint's torque, `nm` already says its unit; `null`: the maker's value. */

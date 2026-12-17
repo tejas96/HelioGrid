@@ -16,6 +16,7 @@ import {
   isOfferedRateBasis,
   type MinorUnits,
   minorUnitsOfDecimal,
+  type OfferedRateBasis,
   PLATFORM_DEFAULT_MARGIN,
   type PriceBookRateBasis,
   STEEL_RATE_BASIS,
@@ -154,13 +155,15 @@ export class CatalogPriceBookService {
 }
 
 type RateBases = readonly { readonly name: string; readonly basis: PriceBookRateBasis }[];
+type SentRates = PriceBookPublish['rates'];
+type OfferedRates = (SentRates[number] & { readonly basis: OfferedRateBasis })[];
 
 /**
  * A publish takes only a basis the picker offers (`PRICE_BOOK_RATE_BASES_OFFERED`). Every basis is
  * read a release before it is offered, so no page in use meets a rate it cannot read; the wire takes
- * every read basis only so a page sends a rate it did not change back as it was read.
+ * any basis only so a page sends a rate it did not change, or could not read, back as it was read.
  */
-function refuseBasisNotOffered(rates: RateBases): void {
+function refuseBasisNotOffered(rates: SentRates): asserts rates is OfferedRates {
   const refused = rates.flatMap((rate, index) =>
     isOfferedRateBasis(rate.basis)
       ? []
