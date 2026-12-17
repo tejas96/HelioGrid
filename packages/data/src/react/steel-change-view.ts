@@ -51,6 +51,13 @@ export interface SteelChangeView {
    * never while it stands grey. `null`: a frame's own tile is picked.
    */
   readonly lead: SteelLead | null;
+  /**
+   * The lead the rows shown stand on, whose tile is the picked one: on a line among several that line's
+   * own, so a line nobody touched stays *As now* while another takes a frame; else `lead`.
+   */
+  readonly shown: SteelLead | null;
+  /** Each line's own lead, by its key (`CardLeads.lines`): its share of that lead is what it says. */
+  readonly lines: Readonly<Record<string, SteelLead>>;
   /** `null` where the steel stands on no legs, so their spacing changes nothing. */
   readonly fewer: SteelFewerView | null;
   readonly yes: SteelChangeYes;

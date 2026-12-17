@@ -5,6 +5,7 @@ import {
   cleatPathsOf,
   jointPathOf,
   PART_SCOPES,
+  rafterLongOf,
   STEEL_BOLT_COUNT,
   type SteelFrame,
   type SteelJoint,
@@ -177,6 +178,7 @@ export function jointOf(
       : {
           ...line,
           stored: stored.bolt,
+          rafterSide: rafterLongOf(stored.bolt),
           sizes: small ? SMALL_BOLTS : FRAME_BOLTS,
           longs: longsOf(stored.frame, line, plateMm, facts.joints),
           most: STEEL_BOLT_COUNT.max,

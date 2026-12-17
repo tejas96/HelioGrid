@@ -1,6 +1,7 @@
 import type {
   GroundBox,
   GroundPoint,
+  PurlinSides,
   SteelBuildStep,
   SteelBuildTight,
   SteelPartGroup,
@@ -180,6 +181,8 @@ export interface SteelBuildView {
   readonly fixings: readonly { readonly cast: boolean; readonly plates: number }[];
   /** The legs' step: the weld of each base plate to its leg, as the pack writes it; `null`: no plate. */
   readonly weld: string | null;
+  /** The purlins' step: how its purlins lie by their sections (`purlinSidesOf`); `null` for another. */
+  readonly purlins: PurlinSides | null;
   /** Each joint it tightens: its bolt, and the torque of the pack's table (`null`: the maker's value). */
   readonly tightens: readonly {
     readonly joint: SteelBuildTight;

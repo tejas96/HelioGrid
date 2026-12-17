@@ -16,4 +16,9 @@ export interface SteelTileFigures {
    * one", never a bone that waits.
    */
   readonly made: 'in' | 'coming' | 'failed';
+  /**
+   * `coming` with the figures it showed before its steel changed — another steel's, not its own: its
+   * working mark shows at once, never after a moment, so they are never read as the new ones.
+   */
+  readonly before: boolean;
 }

@@ -83,6 +83,8 @@ export interface SteelBoltLine {
  */
 export interface SteelBoltOpen extends SteelBoltLine {
   readonly stored: SteelBolt;
+  /** `stored`'s least length through the plate and the rafter, as the maker reads it (`rafterLongOf`). */
+  readonly rafterSide: number;
   readonly sizes: readonly BoltSize[];
   readonly longs: readonly number[];
   readonly most: number;

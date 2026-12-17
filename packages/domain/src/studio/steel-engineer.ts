@@ -9,7 +9,7 @@ import type { EngineerLeg, EngineerNote } from './steel-engineer-notes';
 import { floorIsSlab } from './steel-floor-asks';
 import type { SteelCardNote } from './steel-notes';
 import { rowsOnFrames } from './steel-own-frames';
-import { frameNamedBy } from './steel-ready';
+import { frameNamedBy, frameRaftersNamed } from './steel-ready';
 
 /**
  * The list an engineer checks (`T-M05-005`): each line one fact and where it comes from — the
@@ -39,6 +39,8 @@ export interface EngineerFrame {
   readonly name: string | null;
   /** The kind it is named by: a frame on legs by its real legs (`frameNamedBy`). */
   readonly named: SteelReady;
+  /** Its rafters' section mark where its legs are another kind than its own (`frameRaftersNamed`). */
+  readonly rafters: string | null;
   /** The company frame it came from, by its row's id. */
   readonly own: string | null;
   readonly limits: SteelLimits;
@@ -240,6 +242,7 @@ export function engineerListOf(document: StudioDocument, input: EngineerInput): 
       ready: frame.ready,
       name: frame.name ?? null,
       named: frameNamedBy(frame),
+      rafters: frameRaftersNamed(frame),
       own: frame.own ?? null,
       limits: frame.limits,
       rows: counts.get(frame.id) ?? 0,

@@ -1,6 +1,7 @@
 import {
   CARD_FRAMES,
   frameNamedBy,
+  frameRaftersNamed,
   OWN_SIZES_SOURCE,
   type RoofMaterial,
   type SteelCardNote,
@@ -11,7 +12,6 @@ import {
   steelNotesOf,
   steelRowsByEngineer,
   steelSaidOf,
-  steelSectionMark,
 } from '@heliogrid/domain';
 import {
   barCodeOf,
@@ -209,12 +209,10 @@ function frameNamed(document: StudioDocument, steel: StudioSteel) {
   const [most] = [...rowsOf.entries()].sort((a, b) => b[1] - a[1]);
   const frame = CARD_FRAMES.find((kind) => kind === most?.[0]) ?? null;
   const named = steel.frames.filter((each) => kindOf.get(each.id) === frame);
-  // Legs a hand made another kind than the frame's own: its rafters stay the frame's, so both are named.
   const first = named[0];
-  const rafter = first !== undefined && first.ready !== frame ? first.parts.rafter : null;
   return {
     frame,
-    rafters: rafter === null ? null : steelSectionMark(rafter.shape),
+    rafters: first === undefined ? null : frameRaftersNamed(first),
     size: shownOf(named[0]),
     others: Math.max(0, rowsOf.size - 1),
     material: frameMaterialOf(document, steel, named),

@@ -181,9 +181,9 @@ export function useSteelStep(input: SteelInput): {
   const starts = useMemo(() => steelAskStartsOf(formats.steel, null), [formats.steel]);
   // The lightest the card showed: it keeps its tag while the weights it is chosen among are made again.
   const [lightestWas, setLightestWas] = useState<SteelCardView['lightest']>(null);
+  const open = openAmongOf(offered.lines, state.line);
   const change = changeOf(document, steels, {
-    ...{ spanM, keepOwn: state.keepOwn, leads: offered.leads },
-    line: openAmongOf(offered.lines, state.line),
+    ...{ spanM, keepOwn: state.keepOwn, leads: offered.leads, line: open },
   });
   const offeredCard = useSameData(
     cardOf(shown, {
@@ -280,7 +280,8 @@ export function useSteelStep(input: SteelInput): {
     // A slide that lands on *Now* is the steel as it is: each frame keeps its own spacing.
     cardSpan: (metres: number | null) =>
       dispatch({ type: 'card_span', metres: cardSpanOf(metres, spanNowOf(steel)) }),
-    cardNow: (metres: number | null) => dispatch({ type: 'card_now', metres }),
+    cardNow: (metres: number | null) =>
+      dispatch({ type: 'card_now', metres, line: open?.key ?? null }),
     turnRows: turned.turn,
     turnAgain: turned.again,
     weatherAgain: () => {

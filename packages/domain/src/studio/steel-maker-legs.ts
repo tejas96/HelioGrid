@@ -1,5 +1,5 @@
 import { MM_PER_M } from '../format/measurement';
-import type { LegEnd, PartId, SteelBolt, SteelSize } from './steel';
+import { type LegEnd, type PartId, rafterLongOf, type SteelBolt, type SteelSize } from './steel';
 import { boltMadeOf, castBoltMadeOf, cleatPathsOf } from './steel-bolt-fit';
 import { CAST_FEET } from './steel-list-feet';
 import {
@@ -141,8 +141,9 @@ function cleatPlate(
   const paths = cleatPathsOf({ ...given, plateMm: given.thickMm, slots: run.ask.frame.slots });
   const inLeg = pieces.boltKey(boltMadeOf(given.bolt, [paths.leg], 1, joints));
   // A length a person chose before the two sides were apart is both sides' least, as it was then.
-  const least = given.bolt.rafterLong ?? given.bolt.long;
-  const inRafter = pieces.boltKey(boltMadeOf(given.bolt, [paths.rafter], 1, joints, least));
+  const inRafter = pieces.boltKey(
+    boltMadeOf(given.bolt, [paths.rafter], 1, joints, rafterLongOf(given.bolt)),
+  );
   for (const drop of cleat.legDrops)
     pieces.spot('bolt', raised3(face, -drop), open, way, {
       ...place,

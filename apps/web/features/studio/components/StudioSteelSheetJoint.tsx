@@ -28,14 +28,13 @@ function BoltOpen({
   const format = useFormat();
   const own = words.steel.rows.bolt;
   const { moves } = studio.steel.hand;
-  const { bolt, joint, side, stored } = open;
+  const { bolt, joint, side, stored, rafterSide } = open;
   const editable = studio.editing.kind === 'editor';
   const set = (next: Partial<Pick<SteelBolt, 'd' | 'long' | 'n'>>) => {
     const { long: picked, ...size } = next;
     const long = side === 'rafter' ? stored.long : (picked ?? bolt.long);
     // Each side of a leg's cleat plate keeps its own length: the rafter side's is always written (an
     // absent one reads as `long`), so a length chosen on the leg side never reaches the rafter.
-    const rafterSide = stored.rafterLong ?? stored.long;
     const rafterLong =
       side === 'rafter' ? (picked ?? rafterSide) : side === 'leg' ? rafterSide : undefined;
     moves.bolt(joint, {

@@ -102,6 +102,15 @@ const OWN_WAITS: Partial<Record<CardFrame, ReadonlySet<ReadyAsk>>> = {
 export const offerWaits = (offer: Pick<CardOffer, 'ask' | 'ready'>): boolean =>
   offer.ask !== null && (WAITS.has(offer.ask) || OWN_WAITS[offer.ready]?.has(offer.ask) === true);
 
+/**
+ * The words a frame's tile says when it stands against the market's subsidy rules (MNRE 3.12 ii asks a
+ * base on the purlin; an in-roof kit takes no subsidy): such a frame is not known to meet them, so the
+ * card never calls it *Lightest*.
+ */
+const AGAINST_RULES: ReadonlySet<ReadyWord> = new Set(['not_on_purlins', 'subsidy_no']);
+export const offerAgainstRules = (offer: Pick<CardOffer, 'says'>): boolean =>
+  offer.says.some((word) => AGAINST_RULES.has(word));
+
 /** A floor a person spoke of: the roof's own, never one side's. */
 export const floorOn = (document: StudioDocument, roof: string): SteelFloor | undefined =>
   document.steel?.floors.find((floor) => floor.on === roof && floor.side === undefined);

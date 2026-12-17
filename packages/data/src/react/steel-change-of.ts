@@ -10,7 +10,7 @@ import { tableRailsOf, tablesKgOf } from '@heliogrid/domain/studio-kernel';
 import { FEWER, PICKED, STANDING } from './steel-card-keys';
 import { type CardLeads, steelOnLine } from './steel-card-leads';
 import { madeOf } from './steel-card-tiles';
-import type { SteelChangeMade } from './steel-change-view';
+import type { SteelChangeMade, SteelLead } from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';
 import { steelLengthOf } from './steel-number-of';
 import type { SteelChangeYes, SteelFewerView } from './steel-roofs-view';
@@ -83,12 +83,29 @@ interface LeadsShown {
    * The steel as it is; while it is made again, the figures it stood on, shown with its working mark
    * and never decided on (`ownIn`).
    */
-  readonly now: Omit<SteelTileFigures, 'made'> & { readonly frame: CardFrame | null };
-  /** *Fewer legs*'s figures once its own answer is in, and what its tile says meanwhile. */
-  readonly fewer: { readonly made: LeadFigures | null; readonly shown: LeadFigures | null };
+  readonly now: Omit<SteelTileFigures, 'made' | 'before'> & { readonly frame: CardFrame | null };
+  /**
+   * *Fewer legs*'s figures once its own answer is in, what its tile says meanwhile, and whether that is
+   * what it showed before its steel changed.
+   */
+  readonly fewer: {
+    readonly made: LeadFigures | null;
+    readonly shown: LeadFigures | null;
+    readonly before: boolean;
+  };
   readonly fewerSize: SteelShown | null;
   /** The rows shown stand on legs: *Fewer legs* moves some. */
   readonly onLegs: boolean;
+}
+
+/** *Fewer legs*'s figures: its own once in, else what it showed before its steel changed (`was`). */
+function fewerShownOf(
+  said: LeadFigures | null,
+  was: () => LeadFigures | null,
+  fewerIn: boolean,
+): LeadsShown['fewer'] {
+  const before = said === null ? was() : null;
+  return { made: fewerIn ? said : null, shown: said ?? before, before: before !== null };
 }
 
 function leadsShownOf(
@@ -108,7 +125,7 @@ function leadsShownOf(
         ...{ frame: bar.frame, size: bar.size, kg: bar.kg, legs: bar.legs },
         rails: bar.rails,
       },
-      fewer: { made: fewerIn ? said : null, shown: said ?? steels.before.get(FEWER) ?? null },
+      fewer: fewerShownOf(said, () => steels.before.get(FEWER) ?? null, fewerIn),
       fewerSize: shownOf(fewerSteel?.frames[0]),
       onLegs: true,
     };
@@ -125,20 +142,18 @@ function leadsShownOf(
       ...{ frame: bar.frame, size: bar.size },
       ...{ kg: share?.kg ?? null, legs: share?.legs ?? null, rails: share?.rails ?? null },
     },
-    fewer: {
-      made: fewerIn ? said : null,
-      shown: said ?? lineShareOf(steels.drawn.get(FEWER), line),
-    },
+    fewer: fewerShownOf(said, () => lineShareOf(steels.drawn.get(FEWER), line), fewerIn),
     fewerSize: respaced?.size ?? null,
     onLegs: bar.frame !== null && frameOnLegs(bar.frame),
   };
 }
 
 /**
- * Each line's figures over steel that stands while *As now* or *Fewer legs* is picked: that lead's own
- * share of the line's rows, as the lead's tile on an open line weighs them, so a line never names a
- * frame's own figures the yes would not write. With one line, the whole steel, as the bar weighs it.
- * `null` with no lead picked: each line says its picked frame's figures.
+ * Each line's figures over steel that stands where its rows stand on *As now* or *Fewer legs*: that
+ * lead's own share of the line's rows, as the lead's tile on an open line weighs them, so a line never
+ * names a frame's own figures the yes would not write — a line nobody touched says the steel it keeps
+ * while another line takes a frame. With one line, the whole steel, as the bar weighs it. A line with
+ * no lead says its picked frame's figures; `null` where none has one.
  */
 export function leadLinesOf(
   document: StudioDocument | null,
@@ -147,13 +162,14 @@ export function leadLinesOf(
   change: SteelChangeMade | null,
 ): ReadonlyMap<string, SteelTileFigures> | null {
   const steel = document?.steel;
-  const lead = change?.lead ?? null;
-  if (document === null || steel === undefined || lead === null) return null;
-  const key = lead === 'now' ? STANDING : FEWER;
-  const made = madeOf(steels.answers.get(key) === 'failed', steels.coming.has(key));
+  if (document === null || steel === undefined || change === null) return null;
   const one = lines.length === 1;
   return new Map(
-    lines.map((line) => {
+    lines.flatMap((line): [string, SteelTileFigures][] => {
+      const lead = change.lines[line.key];
+      if (lead === undefined) return [];
+      const key = lead === 'now' ? STANDING : FEWER;
+      const made = madeOf(steels.answers.get(key) === 'failed', steels.coming.has(key));
       const shown = leadsShownOf(document, steel, steels, one ? null : line);
       const said = shown.fewer.shown;
       const { size, kg, legs, rails } =
@@ -163,7 +179,8 @@ export function leadLinesOf(
               size: shown.fewerSize,
               ...{ kg: said?.kg ?? null, legs: said?.legs ?? null, rails: said?.rails ?? null },
             };
-      return [line.key, { size, kg, legs, rails, made }];
+      const before = made === 'coming' && lead === 'fewer' && shown.fewer.before;
+      return [[line.key, { size, kg, legs, rails, made, before }]];
     }),
   );
 }
@@ -201,6 +218,7 @@ function fewerViewOf(
   const { made, shown: said } = shown.fewer;
   const nowLegs = ownIn(steels) ? shown.now.legs : null;
   const set = card.spanM !== null;
+  const tile = madeOf(steels.answers.get(FEWER) === 'failed', steels.coming.has(FEWER));
   const fewest =
     !set && (leads.fewerSame || (made !== null && nowLegs !== null && made.legs >= nowLegs));
   return {
@@ -210,7 +228,8 @@ function fewerViewOf(
     kg: said?.kg ?? null,
     legs: said?.legs ?? null,
     rails: said?.rails ?? null,
-    made: madeOf(steels.answers.get(FEWER) === 'failed', steels.coming.has(FEWER)),
+    made: tile,
+    before: tile === 'coming' && shown.fewer.before,
     off: fewest ? 'fewest' : card.same ? 'same' : null,
   };
 }
@@ -231,6 +250,43 @@ function changeYesOf(
       : { kind: 'back', rows: hand.changed };
   }
   return from !== null && to !== null && from !== to ? { kind: 'legs', from, to } : { kind: 'use' };
+}
+
+/**
+ * A lead as the card shows it: a spacing set that makes the steel as it stands is *As now*, and *Fewer
+ * legs* leads only from its own open tile — grey or not shown, its steel is a frame's own tile's.
+ */
+function leadShown(
+  made: SteelLead | null,
+  same: boolean,
+  fewer: SteelFewerView | null,
+): SteelLead | null {
+  if (made !== 'fewer') return made;
+  if (same) return 'now';
+  return fewer === null || fewer.off !== null ? null : made;
+}
+
+/** The lines the yes reads a frame's own steel for: one on *As now* or *Fewer legs* says its share. */
+export const linesPicked = (
+  change: Pick<SteelChangeMade, 'lines'> | null,
+  taking: readonly CardLine[],
+): readonly CardLine[] => taking.filter((line) => change?.lines[line.key] === undefined);
+
+/**
+ * Each line's lead as the card shows it: the open line's, or with none open each line's, as its tile
+ * shows it (`leadShown`); another line's, its share as made.
+ */
+function linesShown(
+  leads: CardLeads,
+  open: CardLine | null,
+  shown: (made: SteelLead | null) => SteelLead | null,
+): Readonly<Record<string, SteelLead>> {
+  const lines: Record<string, SteelLead> = {};
+  for (const [key, made] of leads.lines) {
+    const own = open === null || key === open.key ? shown(made) : made;
+    if (own !== null) lines[key] = own;
+  }
+  return lines;
 }
 
 /**
@@ -265,20 +321,20 @@ export function changeOf(
     card.spanM !== null && leads.lead === 'fewer' && ownIn(steels) && figuresAlike(figures, bar);
   const shown = leadsShownOf(document, steel, steels, card.line);
   const fewer = fewerViewOf(steels, leads, { spanM: card.spanM, same }, shown);
-  // *Fewer legs* leads only from its own open tile: grey or not shown, its steel is a frame's own tile's.
-  const lead = same
-    ? 'now'
-    : leads.lead === 'fewer' && (fewer === null || fewer.off !== null)
-      ? null
-      : leads.lead;
+  const lead = leadShown(leads.lead, same, fewer);
+  const lines = linesShown(leads, card.line, (made) => leadShown(made, same, fewer));
   const changed = steel.rows.filter((row) => row.hand !== undefined).length;
   return {
     now: {
       ...shown.now,
       // The design's own steel could not be made: *As now* says so, and the other frames stay to pick.
       made: madeOf(steels.answers.get(STANDING) === 'failed', steels.coming.has(STANDING)),
+      // The design's own steel keeps its last answer while a change of it is made (`StepSteels`).
+      before: false,
     },
     lead,
+    shown: card.line === null ? lead : (lines[card.line.key] ?? null),
+    lines,
     fewer,
     yes: changeYesOf(
       lead,

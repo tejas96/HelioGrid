@@ -10,11 +10,12 @@ type BuildWords = StudioCanvasWords['steel']['views']['build'];
 type Format = ReturnType<typeof useFormat>;
 
 /**
- * What a person does in the step: the blocks' days to cure; legs on base plates with their weld, a
- * tube leg's vent and each kind of fixing; else the step's own line.
+ * What a person does in the step: the blocks' days to cure; purlins by how their sections lie; legs on
+ * base plates with their weld, a tube leg's vent and each kind of fixing; else the step's own line.
  */
 function doesOf(build: SteelBuildView, own: BuildWords, format: Format): string[] {
   if (build.step === 'blocks') return build.cureDays === null ? [] : [own.cure(build.cureDays)];
+  if (build.step === 'purlins' && build.purlins !== null) return [own.purlins(build.purlins)];
   if (build.step !== 'legs' || build.fixings.length === 0) return [own.does(build.step)];
   return [
     ...(build.weld === null ? [] : [own.welded(build.weld)]),

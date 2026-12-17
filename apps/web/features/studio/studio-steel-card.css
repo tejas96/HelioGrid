@@ -168,6 +168,11 @@
   }
 }
 
+/* A figure shown from before its steel changed is not the new one: its ring stands at once. */
+.hg-steel-spin[data-size="sm"][data-now] {
+  animation-name: hg-steel-spin;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hg-steel-spin[data-size="sm"] {
     animation: hg-steel-spin-later var(--dur-standard) step-end;

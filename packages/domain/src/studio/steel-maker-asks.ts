@@ -1,6 +1,5 @@
 import { MM_PER_M } from '../format/measurement';
 import type { StudioDocument } from './document';
-import { tableFrontOf } from './panel-holds';
 import {
   filledCells,
   normalOf,
@@ -23,6 +22,7 @@ import {
   type SteelRowAsk,
   type SteelSideAsk,
 } from './steel-maker-input';
+import { steelTablesOf } from './steel-tables';
 
 /**
  * Each table of panels as the steel maker reads it (`T-M05-005`), from the app's own reading of a row
@@ -132,17 +132,6 @@ function faceOf(scene: Pick<RoofScene, 'faces'>, { roof, surface }: Laid): Scene
 const frameOf = (steel: StudioSteel, own: SteelRow): SteelFrame | undefined =>
   steel.frames.find((frame) => frame.id === own.frame);
 
-/** The rows that stand behind another in one table of two ways, by the row they stand behind. */
-function tablesOf(rows: readonly PanelRow[], kinds: readonly PanelKind[]): Map<string, PanelRow> {
-  const among = { kinds, among: rows };
-  const behindOf = new Map<string, PanelRow>();
-  for (const row of rows) {
-    const front = row.form === 'row' ? tableFrontOf(row, among) : undefined;
-    if (front?.form === 'row' && !behindOf.has(front.id)) behindOf.set(front.id, row);
-  }
-  return behindOf;
-}
-
 /**
  * The back row's own frame or hand, which a table its front row leads does not use: the front row's
  * hand holds every change of the table, so any hand on the back row is never read.
@@ -201,19 +190,14 @@ export function steelAsksOf(
 ): SteelRowAsk[] {
   const rows = document.panels?.rows ?? [];
   const steelOf = new Map(steel.rows.map((own) => [own.row, own]));
-  const behindOf = tablesOf(
-    rows.filter((row) => steelOf.has(row.id)),
-    document.panels?.kinds ?? [],
-  );
+  const tables = steelTablesOf(document, steel);
   // A row behind another is asked as the table its front row leads.
-  const leadOf = new Map([...behindOf].map(([lead, back]) => [back.id, lead]));
-  const order = new Set(
-    (only ?? steel.rows.map((own) => own.row)).map((id) => leadOf.get(id) ?? id),
-  );
+  const order =
+    only === undefined ? tables.leads : new Set(only.map((id) => tables.leadOf.get(id) ?? id));
   const byId = new Map(rows.map((row) => [row.id, row]));
   const asks: SteelRowAsk[] = [];
   for (const id of order) {
-    const back = behindOf.get(id);
+    const back = tables.behind.get(id);
     const table = {
       own: steelOf.get(id),
       row: byId.get(id),

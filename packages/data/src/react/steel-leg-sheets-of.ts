@@ -40,6 +40,7 @@ import type {
   SteelSizeOffer,
 } from './steel-legs-view';
 import { steelPartAt } from './steel-pick';
+import { rowNameOf } from './steel-rows-of';
 
 /**
  * The picked leg's two sheets as the step shows them (`T-M05-005`): the sections the
@@ -197,7 +198,7 @@ export function heightSheetOf(input: {
   const shown = partScopesShown(HEIGHT_SCOPES, scope, all.length);
   const shade = rowsShadeOf(ready, rows, shown.on === 'all');
   return {
-    number: rows.findIndex((one) => one.id === row.id) + 1,
+    number: rowNameOf(pick.row),
     // The Panels step's own number: typed as far as it slides, as on that step.
     low: { metres, hand: row.low.setBy === 'person', min, max },
     leastM,

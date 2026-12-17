@@ -167,7 +167,13 @@ function ridePose(rig: CameraControlsImpl, pose: () => void, invalidate: () => v
 interface FrameView {
   readonly camera: Camera;
   readonly size: Size;
-  readonly free: { readonly top: number; readonly bottom: number };
+  /** The room round the picture, and the canvas's own size as the same layout measured it. */
+  readonly free: {
+    readonly top: number;
+    readonly bottom: number;
+    readonly wide: number;
+    readonly high: number;
+  };
   readonly still: boolean;
   readonly invalidate: () => void;
   /** How far the view's middle has still to glide (`useGlidingMiddle`). */
@@ -229,9 +235,10 @@ export function useFrameOn(
   pose: (move: boolean) => void,
 ): void {
   const riding = useRef<(() => void) | null>(null);
+  // A frame asked while the picture still has its old size waits for its new one (`resizing`).
+  const waiting = useRef(false);
   useEffect(() => () => riding.current?.(), []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new close is what asks for the frame
-  useEffect(() => {
+  const frame = () => {
     if (frameOn === null) return;
     riding.current?.();
     const rig = controls.current;
@@ -243,7 +250,29 @@ export function useFrameOn(
     if (rig === null || shift === null) riding.current = posed(rig, view, pose);
     else if (shift.lengthSq() === 0) riding.current = null;
     else riding.current = moveBy(rig, shift, !view.still && glides(ahead), view);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new close is what asks for the frame
+  useEffect(() => {
+    waiting.current = frameOn !== null && resizing(view);
+    if (!waiting.current) frame();
   }, [frameOn]);
+  const { size, free } = view;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the picture taking the frame's size runs the frame that waits
+  useEffect(() => {
+    if (!waiting.current || resizing(view)) return;
+    waiting.current = false;
+    frame();
+  }, [size.width, size.height, free.wide, free.high]);
+}
+
+/**
+ * The picture's size and the room round it come from two layouts while the canvas takes a new size
+ * (the phone's keyboard going down, the phone turned): the room is the new one, the picture still the
+ * old. A frame worked out then finds no room for its part and poses it close up; it waits instead.
+ */
+function resizing({ size, free }: FrameView): boolean {
+  if (free.wide <= 0 || free.high <= 0) return false;
+  return Math.abs(size.width - free.wide) > 1 || Math.abs(size.height - free.high) > 1;
 }
 
 /**

@@ -2,6 +2,7 @@ import type { StudioDocument } from './document';
 import type { PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
 import { laidOf, type SteelHand, type SteelRow, type StudioSteel } from './steel';
+import { steelRowNumberOf, steelTablesOf } from './steel-tables';
 
 /**
  * What a change of the panels or the roofs would take of the steel a person changed by hand
@@ -19,7 +20,10 @@ export type SteelLostWhy = (typeof STEEL_LOST_WHYS)[number];
 export interface SteelLost {
   /** The rows that lose something a hand placed, by panel row id as they were before the change. */
   readonly rows: readonly string[];
-  /** Their numbers as the person knew them: places among the design's rows before the change, from 1. */
+  /**
+   * Their numbers as the person knew them: each row's table's place among the steel's tables before the
+   * change, from 1 (`steelRowNumberOf`), as All steel says it.
+   */
   readonly numbers: readonly number[];
   /** Legs a hand moved or put on those rows. */
   readonly legs: number;
@@ -107,7 +111,7 @@ function lostRowsOf(
     lost.push(own);
     into.push(...kept.map((each) => each.row));
   }
-  return { lost, into, rowBefore, rowAfter, order: beforeRows.rows.map((row) => row.id) };
+  return { lost, into, rowBefore, rowAfter };
 }
 
 /**
@@ -120,7 +124,8 @@ export function steelLostOf(before: StudioDocument, after: StudioDocument): Stee
   const now = after.steel;
   if (was === undefined || now === undefined) return null;
   if (before.panels === after.panels && before.roofs === after.roofs) return null;
-  const { lost, into, rowBefore, rowAfter, order } = lostRowsOf(before, after, was, now);
+  const { lost, into, rowBefore, rowAfter } = lostRowsOf(before, after, was, now);
+  const tables = steelTablesOf(before, was);
   if (lost.length === 0) return null;
   const lostRows = lost.flatMap((own) => rowBefore.get(own.row) ?? []);
   const standing = lostRows.filter((row) => rowAfter.has(row.id));
@@ -128,7 +133,7 @@ export function steelLostOf(before: StudioDocument, after: StudioDocument): Stee
   const intoSet = new Set(into);
   return {
     rows: lost.map((own) => own.row),
-    numbers: lost.map((own) => order.indexOf(own.row) + 1),
+    numbers: lost.flatMap((own) => steelRowNumberOf(tables, own.row) ?? []),
     legs: lost.reduce((sum, own) => sum + legsOf(own.hand), 0),
     why: standing.length > 0 ? 'changed' : goneWhy(before, after, lostRows),
     panels:

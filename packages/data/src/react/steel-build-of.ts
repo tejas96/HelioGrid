@@ -1,4 +1,6 @@
 import {
+  type PurlinSides,
+  purlinSidesOf,
   STEEL_BUILD_PARTS,
   STEEL_BUILD_STEPS,
   type SteelBarKind,
@@ -12,6 +14,7 @@ import {
   type SteelAnswer,
   type SteelMade,
   type SteelSpotKind,
+  sizeAt,
   spotKindOf,
 } from '@heliogrid/domain/studio-kernel';
 import { buildJointsOf } from './steel-build-joints';
@@ -225,6 +228,15 @@ export function buildDrawnOf(made: SteelMade, step: SteelBuildStep) {
   };
 }
 
+/** How the purlins the answer lists lie: by each one's section (`purlinSidesOf`). */
+function purlinsOf({ list, made }: Answered): PurlinSides | null {
+  const shapes = list.pieces.flatMap((piece) => {
+    const shape = piece.kind === 'purlin' ? sizeAt(made, piece.size)?.shape : undefined;
+    return shape === undefined ? [] : [shape];
+  });
+  return purlinSidesOf(shapes);
+}
+
 /** One step of how it is built: its parts from the lines of Parts (`lines`), bolts and torques. */
 export function steelBuildOf(
   answer: Answered,
@@ -247,6 +259,7 @@ export function steelBuildOf(
     panels: null,
     ...buildJointsOf(list, step),
     weld: step === 'legs' && list.plates.length > 0 ? facts.weld : null,
+    purlins: step === 'purlins' ? purlinsOf(answer) : null,
     cureDays: blocks > 0 ? facts.cureDays : null,
     coatCuts: blocks > 0 && facts.coat ? blocks : null,
     playing: false,

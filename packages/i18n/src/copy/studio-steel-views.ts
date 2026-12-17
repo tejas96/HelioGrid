@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelBuildStep, SteelBuildTight } from '@heliogrid/domain';
+import type { PurlinSides, SteelBuildStep, SteelBuildTight } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];
@@ -45,7 +45,7 @@ const DO: Readonly<Record<Exclude<SteelBuildStep, 'blocks'>, { id: string }>> = 
   rafters: /*i18n*/ {
     id: 'Bolt a cleat plate to the top of each leg, then each rafter to its legs’ plates. Finger tight now.',
   },
-  purlins: /*i18n*/ { id: 'Lay the purlins on the rafters, the open side up the slope.' },
+  purlins: /*i18n*/ { id: 'Lay the purlins on the rafters, straight along the row.' },
   rails: /*i18n*/ { id: 'Bolt each rail to its feet, straight along the row.' },
   braces: /*i18n*/ {
     id: 'Bolt the braces. Measure both diagonals of each row: they must be the same.',
@@ -53,6 +53,17 @@ const DO: Readonly<Record<Exclude<SteelBuildStep, 'blocks'>, { id: string }>> = 
   clamps: /*i18n*/ { id: 'Set the clamps on the purlins where the panels will lie.' },
   panels: /*i18n*/ {
     id: 'Lay each panel and clamp it. Tighten each bolt to its torque once the row is level and square.',
+  },
+};
+
+/**
+ * Purlins by their sections: an open channel, Z or angle lies its open side up the slope; a closed tube
+ * has no open side (`DO.purlins`).
+ */
+const PURLINS: Readonly<Record<Exclude<PurlinSides, 'none'>, { id: string }>> = {
+  all: /*i18n*/ { id: 'Lay the purlins on the rafters, the open side up the slope.' },
+  some: /*i18n*/ {
+    id: 'Lay the purlins on the rafters: each C, Z or angle purlin with its open side up the slope.',
   },
 };
 
@@ -181,6 +192,8 @@ export function studioSteelViewsWords(t: T) {
       step: (step: SteelBuildStep) => t(STEP[step]),
       of: (at: number, of: number) => t(BUILD.of, { at, of }),
       does: (step: Exclude<SteelBuildStep, 'blocks'>) => t(DO[step]),
+      /** The purlins' step by how its purlins lie: a closed tube is never told to turn an open side. */
+      purlins: (sides: PurlinSides) => t(sides === 'none' ? DO.purlins : PURLINS[sides]),
       /** "Each leg comes with its base plate welded on: ER70S-6, all round.": the pack's weld, as written. */
       welded: (weld: string) => t(LEGS.welded, { weld }),
       /** "Stand 42 legs over their J-bolts…": the legs on one kind of fixing. */

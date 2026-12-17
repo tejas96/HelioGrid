@@ -19,8 +19,7 @@ import { steelChosen } from './use-steel-made';
 
 /**
  * Over steel that stands, each line's frame as it is now — the kind its rows stand on, where the line
- * still offers it — then the frames a person picked: the card never moves a line nobody touched to
- * another frame.
+ * still offers it — then the frames a person picked: the frame a line nobody touched is named by.
  */
 export function picksOver(
   document: StudioDocument,
@@ -38,6 +37,31 @@ export function picksOver(
   });
   return nows.length === 0 ? picks : { ...Object.fromEntries(nows), ...picks };
 }
+
+/**
+ * Over steel that stands, the rows the yes keeps on their own frames: those of each line nobody picked a
+ * frame or a company frame on — on legs at the card's spacing where one is set (`steelPickedOf`) — so a
+ * pick on one roof never makes another roof's steel again, and *Fewer legs* is the steel as it stands
+ * with its legs moved apart. None on the first card.
+ */
+export function keptRowsOf(
+  document: StudioDocument,
+  lines: readonly CardLine[],
+  touched: {
+    readonly picks: Readonly<Record<string, CardFrame>>;
+    readonly owned: readonly CardOwn[];
+  },
+): ReadonlySet<string> {
+  if (!steelChosen(document)) return NO_ROWS;
+  const owned = new Set(touched.owned.map((each) => each.line.key));
+  return new Set(
+    lines
+      .filter((line) => !(line.key in touched.picks) && !owned.has(line.key))
+      .flatMap((line) => line.rows),
+  );
+}
+
+const NO_ROWS: ReadonlySet<string> = new Set();
 
 /** *As now*: steel stands, and the card that changes it has no pick, no company frame and no spacing. */
 export const asNowOf = (
@@ -61,6 +85,11 @@ export interface CardLeads {
   readonly fewerSame: boolean;
   /** The steel keys of tiles that are *As now* or *Fewer legs* again: each shows once, as that lead. */
   readonly repeats: ReadonlySet<SteelKey>;
+  /**
+   * The lead each line's own rows stand on in what the yes writes, by the line's key: a line nobody
+   * touched is *As now* while another line takes a frame. With one line, the yes's own lead.
+   */
+  readonly lines: ReadonlyMap<string, SteelLead>;
 }
 
 /** What the card made, as the leads read it. */
@@ -78,11 +107,8 @@ interface LeadsInput {
   readonly together: StudioSteel | null;
   /** Each frame's tile and company frame's tile, by its steel key. */
   readonly tiles: ReadonlyMap<SteelKey, StudioSteel>;
-  /** Each line on the frame given, its legs at most `metres` apart. */
-  readonly respaced: (
-    metres: number,
-    picks: Readonly<Record<string, CardFrame>>,
-  ) => StudioSteel | null;
+  /** The steel as it stands, its frames on legs at most `metres` apart. */
+  readonly respaced: (metres: number) => StudioSteel | null;
 }
 
 /** Two steels the yes would write alike; neither is there: not alike. */
@@ -90,15 +116,15 @@ const alike = (steel: StudioSteel | null, like: StudioSteel | null): boolean =>
   steel !== null && like !== null && steelSame(steel, like);
 
 /**
- * *Fewer legs*: each line on its frame now, its legs at the card's spacing where one is set, else at the
- * most before a sag rod; with no pick and a spacing set it is the picks together. None where the steel
- * stands on no legs.
+ * *Fewer legs*: the steel as it stands, each frame on legs at the card's spacing where one is set, else
+ * at the most before a sag rod; with no pick and a spacing set it is the picks together. None where the
+ * steel stands on no legs.
  */
 function fewerOf(input: LeadsInput) {
   const nows = picksOver(input.document, input.lines, {});
   if (!Object.values(nows).some(frameOnLegs)) return { metres: null, steel: null };
   const metres = input.spanM ?? input.mostM;
-  const steel = input.bare && input.spanM !== null ? input.together : input.respaced(metres, nows);
+  const steel = input.bare && input.spanM !== null ? input.together : input.respaced(metres);
   return { metres, steel };
 }
 
@@ -110,6 +136,37 @@ export function steelOnLine(steel: StudioSteel, line: CardLine | null): StudioSt
   if (line === null) return steel;
   const rows = new Set(line.rows);
   return { ...steel, rows: steel.rows.filter((row) => rows.has(row.row)) };
+}
+
+/**
+ * Two steels' rows on one line the yes would write alike, whatever else of them differs; neither is
+ * there: not alike.
+ */
+function lineAlike(steel: StudioSteel | null, like: StudioSteel | null, line: CardLine): boolean {
+  if (steel === null || like === null) return false;
+  const own = { ...like, frames: steel.frames, rows: steelOnLine(steel, line).rows };
+  return steelSame(own, steelOnLine(like, line));
+}
+
+/** The lead each line's rows stand on in what the yes writes; with one line, the yes's own. */
+function linesLeadOf(
+  lines: readonly CardLine[],
+  steels: { readonly picked: StudioSteel | null; readonly now: StudioSteel },
+  fewer: StudioSteel | null,
+  lead: SteelLead | null,
+): ReadonlyMap<string, SteelLead> {
+  const { picked, now } = steels;
+  const leadOf = (line: CardLine): SteelLead | null => {
+    if (lines.length === 1) return lead;
+    if (lineAlike(picked, now, line)) return 'now';
+    return lineAlike(picked, fewer, line) ? 'fewer' : null;
+  };
+  return new Map(
+    lines.flatMap((line): [string, SteelLead][] => {
+      const own = leadOf(line);
+      return own === null ? [] : [[line.key, own]];
+    }),
+  );
 }
 
 /**
@@ -148,5 +205,6 @@ export function leadsOf(
     fewer: fewer.steel,
     fewerSame: alike(fewer.steel, now),
     repeats: repeatsOf(input.tiles, input.lines, now, fewer.steel),
+    lines: linesLeadOf(input.lines, { picked: input.picked, now }, fewer.steel, lead),
   };
 }

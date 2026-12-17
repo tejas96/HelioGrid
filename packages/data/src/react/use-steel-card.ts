@@ -20,7 +20,7 @@ import {
 } from '@heliogrid/domain';
 import { useMemo } from 'react';
 import { FEWER, linePickOf, linesTaking, PICKED, type SteelKey, tileKey } from './steel-card-keys';
-import { asNowOf, type CardLeads, leadsOf, picksOver } from './steel-card-leads';
+import { asNowOf, type CardLeads, keptRowsOf, leadsOf, picksOver } from './steel-card-leads';
 import {
   type CardOwn,
   ownedPicks,
@@ -131,8 +131,9 @@ function cardOwnsOf(
 }
 
 /**
- * The steel the card's yes writes: *As now*, the steel as it stands; else every line on its frame now,
- * a company frame's copy under the rows of each line it was picked on. `null` where no row takes a frame.
+ * The steel the card's yes writes: *As now*, the steel as it stands; else each line a person touched on
+ * its frame, a company frame's copy under the rows of each line it was picked on, and every other line
+ * as it stands. `null` where no row takes a frame.
  */
 export function cardSteelOf(
   document: StudioDocument,
@@ -143,25 +144,29 @@ export function cardSteelOf(
   const { ready: picks, own } = picksApart(linePicks);
   const owned = ownedPicks(cardOwnsOf(document, source, lines).owns, own);
   if (asNowOf(document, source.spanM, picks, owned)) return document.steel ?? null;
-  return togetherOf(document, source, lines, picksOver(document, lines, picks), owned);
+  return togetherOf(document, source, lines, picks, owned).steel;
 }
 
-/** The picks together, each company frame picked put under its own line's rows. */
+/**
+ * The picks a person made together — over steel that stands, each other line as it stands — each company
+ * frame picked put under its own line's rows; and the rows kept as they stand.
+ */
 function togetherOf(
   document: StudioDocument,
   source: CardSource,
   lines: readonly CardLine[],
   picks: Readonly<Record<string, CardFrame>>,
   owned: readonly CardOwn[],
-): StudioSteel | null {
-  const chosen = cardPicksOf(lines, picksWithOwns(picks, owned));
-  const steel = steelPickedOf(document, source.formats.steel, chosen, pickKitsOf(source));
-  return steelOwnedOf(document, steel, owned);
+): { readonly steel: StudioSteel | null; readonly kept: ReadonlySet<string> } {
+  const chosen = cardPicksOf(lines, picksWithOwns(picksOver(document, lines, picks), owned));
+  const kept = keptRowsOf(document, lines, { picks, owned });
+  const steel = steelPickedOf(document, source.formats.steel, chosen, pickKitsOf(source), kept);
+  return { steel: steelOwnedOf(document, steel, owned), kept };
 }
 
 /**
  * Each frame of each line that takes steel, for its tile; one line alone shares its pick's steel with the
- * picks together.
+ * picks together, unless it stands as it is there.
  */
 function tilesMade(
   document: StudioDocument,
@@ -169,17 +174,20 @@ function tilesMade(
   lines: readonly CardLine[],
   picks: Readonly<Record<string, CardFrame>>,
   owned: readonly CardOwn[],
-  together: StudioSteel | null,
+  together: { readonly steel: StudioSteel | null; readonly kept: ReadonlySet<string> },
 ): ReadonlyMap<SteelKey, StudioSteel> {
   const kits = pickKitsOf(source);
   const made = new Map<SteelKey, StudioSteel>();
   const [only, ...more] = cardPicksOf(lines, picksWithOwns(picks, owned));
-  const alone = more.length === 0 && owned.length === 0;
+  const alone =
+    more.length === 0 &&
+    owned.length === 0 &&
+    !only?.line.rows.some((row) => together.kept.has(row));
   for (const line of linesTaking(lines)) {
     for (const offer of line.offers.filter((each) => each.off === null)) {
       const shared = alone && only?.line === line && only.ready === offer.ready;
       const steel = shared
-        ? together
+        ? together.steel
         : steelPickedOf(document, source.formats.steel, [{ line, ready: offer.ready }], kits);
       if (steel !== null) made.set(tileKey(line.key, offer.ready), steel);
     }
@@ -201,16 +209,16 @@ function cardOffersOf(
   ownSteels: ReadonlyMap<SteelKey, StudioSteel>,
 ): { readonly offers: ReadonlyMap<SteelKey, StudioSteel>; readonly leads: CardLeads | null } {
   const over = picksOver(document, lines, picks);
-  const together = togetherOf(document, source, lines, over, owned);
+  const together = togetherOf(document, source, lines, picks, owned);
   const asNow = asNowOf(document, source.spanM, picks, owned);
-  const picked = asNow ? (document.steel ?? null) : together;
+  const picked = asNow ? (document.steel ?? null) : together.steel;
   const tiles = new Map(tilesMade(document, source, lines, over, owned, together));
   for (const [key, steel] of ownSteels) tiles.set(key, steel);
   const leads = leadsOf({
-    ...{ document, lines, spanM: source.spanM, picked, together, tiles },
+    ...{ document, lines, spanM: source.spanM, picked, together: together.steel, tiles },
     mostM: source.formats.steel.spanM.walkUnder,
     bare: Object.keys(picks).length === 0 && owned.length === 0,
-    respaced: (metres, nows) => togetherOf(document, { ...source, spanM: metres }, lines, nows, []),
+    respaced: (metres) => togetherOf(document, { ...source, spanM: metres }, lines, {}, []).steel,
   });
   // *Fewer legs* is the second tile: asked right after the picks together.
   const fewer = leads?.fewer ?? null;

@@ -23,6 +23,7 @@ import { byEngineerRelaid } from './steel-by-engineer';
 import { type CardLine, rowFrameOf, rowHoldOnFrame } from './steel-card';
 import { toMm } from './steel-edit';
 import {
+  CARD_FRAMES,
   type CardFrame,
   heightBandOf,
   LEG_FRAMES,
@@ -148,18 +149,21 @@ function keyOf(ready: CardFrame, row: PanelRow, facts: SteelMarketFacts, garden:
 
 /**
  * The steel the picks would write: each picked line's rows on its frame, in step with its panels; what
- * a person said of the floors, walkways and land stays, and so does each row's own hand. `null` where no
- * row takes a frame.
+ * a person said of the floors, walkways and land stays, and so does each row's own hand. Over steel that
+ * stands, a row in `kept` stays as it stands — its own frame (on legs at the card's spacing where one is
+ * set), its hand, its sum, or no steel where it had none — so a pick on one roof never changes another.
+ * `null` where no row takes a frame.
  */
 export function steelPickedOf(
   document: StudioDocument,
   facts: SteelMarketFacts,
   picks: readonly CardPick[],
   kits: PickKits,
+  kept: ReadonlySet<string> = new Set(),
 ): StudioSteel | null {
   const { rows, kinds } = panelsOf(document);
   const byId = new Map(rows.map((row) => [row.id, row]));
-  const handOf = new Map((document.steel?.rows ?? []).map((row) => [row.row, row.hand]));
+  const standing = new Map((document.steel?.rows ?? []).map((row) => [row.row, row]));
   const floors = document.steel?.floors;
   const gardens = new Set(
     document.roofs
@@ -168,29 +172,57 @@ export function steelPickedOf(
   );
   const frames: SteelFrame[] = [];
   const made = new Map<string, SteelFrame | null>();
-  /** A row's frame of a kind: made once a kind, hold, band and garden, no more than a design keeps. */
-  const frameFor = (kind: CardFrame, row: PanelRow): SteelFrame | null => {
-    const garden = gardens.has(row.on);
-    const key = keyOf(kind, row, facts, garden);
+  /** The frame a row stands on here, under the next id; `null` past what a design keeps. */
+  const frameAdded = (key: string, make: (id: SteelFrame['id']) => SteelFrame | null) => {
     const had = made.get(key);
     if (had !== undefined) return had;
     const id = frames.length < STEEL_FRAMES_MAX ? steelFrameIdOf(frames.length + 1) : null;
-    const frame = id === null ? null : frameMade(kind, row, facts, id, { ...kits, garden });
+    const frame = id === null ? null : make(id);
     if (frame !== null) frames.push(frame);
     made.set(key, frame);
     return frame;
   };
+  /** A row's frame of a kind: made once a kind, hold, band and garden. */
+  const frameFor = (kind: CardFrame, row: PanelRow): SteelFrame | null => {
+    const garden = gardens.has(row.on);
+    return frameAdded(keyOf(kind, row, facts, garden), (id) =>
+      frameMade(kind, row, facts, id, { ...kits, garden }),
+    );
+  };
+  const standingFrames = new Map((document.steel?.frames ?? []).map((frame) => [frame.id, frame]));
+  /**
+   * A kept row as it stands, its own frame carried over once — on legs, at the spacing a person set on
+   * the card, every part of it kept — and none where it had no steel.
+   */
+  const keptRow = (id: string): SteelRow[] => {
+    const own = standing.get(id);
+    const was = own === undefined ? undefined : standingFrames.get(own.frame);
+    if (own === undefined || was === undefined) return [];
+    const kind = CARD_FRAMES.find((each) => each === was.ready);
+    const frame = frameAdded(`kept|${was.id}`, (next) => {
+      const carried = { ...was, id: next };
+      return kind !== undefined && frameOnLegs(kind)
+        ? spaced(carried, kits.spanM ?? null)
+        : carried;
+    });
+    return frame === null ? [] : [{ ...own, frame: frame.id }];
+  };
+  const reached = new Set<string>();
   const steelRows = picks.flatMap(({ line, ready }) =>
     line.rows.flatMap((id): SteelRow[] => {
+      reached.add(id);
+      if (kept.has(id)) return keptRow(id);
       const row = byId.get(id);
       const kind = row === undefined ? null : rowFrameOf(line, ready, row);
       const frame = row === undefined || kind === null ? null : frameFor(kind, row);
       if (row === undefined || frame === null) return [];
       const panel = kinds.find((each) => each.id === row.kind)?.spec;
-      const hand = handOf.get(row.id);
+      const hand = standing.get(row.id)?.hand;
       return [{ row: row.id, frame: frame.id, laid: laidOf(row, panel), ...(hand && { hand }) }];
     }),
   );
+  // A kept row on a line with no frame to pick still stands as it is.
+  for (const id of kept) if (!reached.has(id)) steelRows.push(...keptRow(id));
   if (steelRows.length === 0) return null;
   return {
     ...(document.steel ?? { floors: [], walks: [] }),

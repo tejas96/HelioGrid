@@ -23,6 +23,8 @@ export interface DesignFrameShown {
   readonly name: string | null;
   /** The kind it is named by: a frame on legs by its real legs (`frameNamedBy`). */
   readonly named: SteelReady;
+  /** Its rafters' section mark where its legs are another kind than its own (`frameRaftersNamed`). */
+  readonly rafters: string | null;
   /** Its legs' section by name, as they stand; `null`: no legs. */
   readonly legs: string | null;
   readonly rows: number;

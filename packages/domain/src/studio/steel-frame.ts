@@ -115,6 +115,10 @@ export interface SteelBolt extends SteelBoltStart {
   readonly rafterLong?: number;
 }
 
+/** A leg to rafter bolt's least length through the plate and the rafter: `long` where none is written. */
+export const rafterLongOf = (bolt: Pick<SteelBolt, 'long' | 'rafterLong'>): number =>
+  bolt.rafterLong ?? bolt.long;
+
 /**
  * tied: a block tied into the slab with bars; raised: a garden block that rises above the soil; cap: a
  * cap cast on a column stub, made by the maker where a stub stands near a foot. Read as an open name: a

@@ -16,6 +16,7 @@ import type {
   SteelReady,
   SteelSize,
 } from './steel';
+import { steelSectionMark } from './steel-section-name';
 
 /**
  * The ready frames a card offers (`T-M05-005`): each made from the market's own facts — its
@@ -46,6 +47,18 @@ export function frameNamedBy(frame: Pick<SteelFrame, 'ready' | 'parts'>): SteelR
   return (
     (onLegs === undefined || legs === null ? null : legFrameOfShape(legs.shape)) ?? frame.ready
   );
+}
+
+/**
+ * A frame's rafters by their section mark where a hand made its legs another kind than its own (a square
+ * tube frame given strut legs is "Slotted strut legs, RHS rafters"), so it never shares the name of the
+ * ready frame of its legs; `null` where its legs are its own. Every place that names a frame says both.
+ */
+export function frameRaftersNamed(frame: Pick<SteelFrame, 'ready' | 'parts'>): string | null {
+  const rafter = frame.parts.rafter;
+  return rafter !== null && frameNamedBy(frame) !== frame.ready
+    ? steelSectionMark(rafter.shape)
+    : null;
 }
 /** The frames of a row that lies on its roof, and the pergola (`steel-ready-roofs.ts` offers them). */
 export const ROOF_FRAMES = [

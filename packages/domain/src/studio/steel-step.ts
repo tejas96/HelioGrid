@@ -114,9 +114,10 @@ export type SteelStepEvent =
   | { readonly type: 'card_span'; readonly metres: number | null }
   /**
    * The card over steel that stands: the steel as it is, its picks let go — *As now* with `null`,
-   * *Fewer legs* with the legs apart at most it stands at.
+   * *Fewer legs* with the legs apart at most it stands at. On the line open among several (`line`), only
+   * that line's pick: a lead on one roof never lets go of another roof's frame.
    */
-  | { readonly type: 'card_now'; readonly metres: number | null }
+  | { readonly type: 'card_now'; readonly metres: number | null; readonly line: string | null }
   /** × on the card: with no steel, the design goes on without it. */
   | { readonly type: 'card_closed'; readonly hasSteel: boolean }
   /** The yes was saved. */
@@ -179,6 +180,13 @@ const footOpened = (state: SteelStepState, foot: StructureFoot): SteelStepState 
 const partPicked = (state: SteelStepState, pick: SteelPick): SteelStepState =>
   steelViewHoldsScene(state.foot) ? state : { ...state, foot: { kind: 'part', pick } };
 
+/** The card's picks let go: every line's, or on a line open among several (`line`) its own alone. */
+const picksLetGo = (
+  picks: SteelStepState['picks'],
+  line: string | null,
+): SteelStepState['picks'] =>
+  line === null ? {} : Object.fromEntries(Object.entries(picks).filter(([key]) => key !== line));
+
 /** The notes open over what stands now: the card, or More. */
 const notesFrom = (foot: StructureFoot | null): 'card' | 'more' =>
   foot?.kind === 'more' ? 'more' : 'card';
@@ -200,7 +208,7 @@ export function steelStepAfter(state: SteelStepState, event: SteelStepEvent): St
     case 'card_span':
       return state.spanM === event.metres ? state : { ...state, spanM: event.metres };
     case 'card_now':
-      return { ...state, picks: {}, spanM: event.metres };
+      return { ...state, picks: picksLetGo(state.picks, event.line), spanM: event.metres };
     case 'card_closed':
       return {
         ...state,

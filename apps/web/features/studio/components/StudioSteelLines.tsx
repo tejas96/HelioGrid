@@ -39,7 +39,7 @@ function LineFigures({ line, words }: { line: SteelCardLine; words: StudioCanvas
   return (
     <span aria-busy={line.made === 'coming'}>
       {figures}
-      {line.made === 'coming' ? <Working /> : null}
+      {line.made === 'coming' ? <Working now={line.before} /> : null}
     </span>
   );
 }

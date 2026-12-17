@@ -130,7 +130,7 @@ export type SteelHeightSun =
 
 /** The row's height: the Panels step's own number, the rule's least, the legs it gives. */
 export interface SteelHeightSheet {
-  /** The row's number among the design's rows, from 1. */
+  /** The row's number as All steel says it: its table's place, from 1 (`rowNameOf`). */
   readonly number: number;
   readonly low: SteelLegLength;
   /** The least low edge the rule asks, and the free height a walk-under frame starts at. */

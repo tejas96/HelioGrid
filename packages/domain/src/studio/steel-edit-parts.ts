@@ -2,15 +2,16 @@ import type { StudioDocument } from './document';
 import { rowHeldOn } from './panel-row-edit';
 import type { PanelHold } from './panels';
 import { panelsOf } from './panels-edit';
-import type {
-  LegEnd,
-  PartId,
-  SteelBolt,
-  SteelFoot,
-  SteelHand,
-  SteelJoint,
-  SteelOnLine,
-  SteelSize,
+import {
+  type LegEnd,
+  type PartId,
+  rafterLongOf,
+  type SteelBolt,
+  type SteelFoot,
+  type SteelHand,
+  type SteelJoint,
+  type SteelOnLine,
+  type SteelSize,
 } from './steel';
 import { steelRelaid, toMm } from './steel-edit';
 import { handWithLines, idsFrom } from './steel-edit-lines';
@@ -63,6 +64,7 @@ function atPlace(
 const sameBolt = (a: SteelBolt, b: SteelBolt) =>
   a.d === b.d &&
   a.long === b.long &&
+  rafterLongOf(a) === rafterLongOf(b) &&
   a.n === b.n &&
   a.finish === b.finish &&
   a.torqueNm === b.torqueNm;

@@ -33,6 +33,7 @@ import {
   lineSoilOf,
   tilesOf,
 } from './steel-card-tiles';
+import { linesPicked } from './steel-change-of';
 import { STEEL_LEADS, type SteelChangeView, type SteelLead } from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';
 import type {
@@ -189,20 +190,20 @@ function pickWaits(input: CardInput, line: CardLine): boolean {
 }
 
 /**
- * A steel whose figures the yes reads is still worked out: the picks together, each line's own, and
- * over steel that stands the steel as it is and *Fewer legs*, by which `changeOf` picks *As now* and
+ * A steel whose figures the yes reads is still worked out: the picks together, each picked line's own,
+ * and over steel that stands the steel as it is and *Fewer legs*, by which `changeOf` picks *As now* and
  * names the legs. Until each is in, the yes holds its working mark and waits.
  */
 function yesWaits(input: CardInput, taking: readonly CardLine[]): boolean {
-  const lines = taking.map((line) => lineKeyOf(input, line));
+  const lines = linesPicked(input.change, taking).map((line) => lineKeyOf(input, line));
   const leads = input.change === null ? [] : [STANDING, FEWER];
   return [PICKED, ...lines, ...leads].some((key) => key !== null && input.coming.has(key));
 }
 
 /**
  * The yes may be pressed: every steel it reads is made as asked now, none of its frames waits on a
- * question, and no row is left with no frame. Turning the panels waits on rail-less's own questions only: a rib too wide would leave
- * the panels turned for nothing.
+ * question, and no row is left with no frame. Turning the panels waits on rail-less's own questions
+ * only: a rib too wide would leave the panels turned for nothing.
  */
 function readyOf(
   input: CardInput,
@@ -214,17 +215,17 @@ function readyOf(
   if (yes.kind === 'turn') return turning !== undefined && !pickWaits(input, turning);
   const picked = input.figures.get(PICKED) ?? null;
   if (yesWaits(input, taking) || picked === null || kitLeavesRows(picked)) return false;
-  return taking.every((line) => {
+  return linesPicked(input.change, taking).every((line) => {
     const key = lineKeyOf(input, line);
     if (key === null || pickWaits(input, line)) return false;
     return (input.figures.get(key) ?? null) !== null;
   });
 }
 
-/** A steel the yes takes could not be made: the picks together, or a line's own pick. */
+/** A steel the yes takes could not be made: the picks together, or a picked line's own. */
 function failedOf(input: CardInput, taking: readonly CardLine[]): boolean {
   if (input.failed.has(PICKED)) return true;
-  return taking.some((line) => {
+  return linesPicked(input.change, taking).some((line) => {
     const key = lineKeyOf(input, line);
     return key !== null && input.failed.has(key);
   });

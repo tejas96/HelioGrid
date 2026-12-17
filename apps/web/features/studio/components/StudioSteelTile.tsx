@@ -19,8 +19,13 @@ const Bone = ({ short = false }: { short?: boolean }) => (
   <span className="hg-panel-bone" data-short={short} />
 );
 
-/** A figure the maker works out again: a quiet ring beside it, never a fade. */
-export const Working = () => <span className="hg-steel-spin" data-size="sm" aria-hidden="true" />;
+/**
+ * A figure the maker works out again: a quiet ring beside it, never a fade. `now`: the figure is the one
+ * shown before its steel changed, so the ring stands at once.
+ */
+export const Working = ({ now = false }: { now?: boolean }) => (
+  <span className="hg-steel-spin" data-size="sm" data-now={now || undefined} aria-hidden="true" />
+);
 
 /** The orange number of what waits; while the steel it counts is made again, the ring beside it. */
 export const WaitingCount = ({ count, coming }: { count: number; coming: boolean }) => (
@@ -31,17 +36,20 @@ export const WaitingCount = ({ count, coming }: { count: number; coming: boolean
 );
 
 /**
- * A frame's kilos and what holds it, each a quiet place until it is worked out; one shown from before for
- * the same steel carries the working ring. A frame whose steel weighs nothing says no kilos.
+ * A frame's kilos and what holds it, each a quiet place until it is worked out; one shown from before
+ * carries the working ring, at once where its steel changed (`before`). A frame whose steel weighs
+ * nothing says no kilos.
  */
 function TileLine({
   kg,
   holds,
   coming,
+  before,
 }: {
   kg: string | false | null;
   holds: string | null;
   coming: boolean;
+  before: boolean;
 }) {
   const waiting = kg === null;
   return (
@@ -51,7 +59,7 @@ function TileLine({
       ) : kg === false ? null : (
         <span className="hg-steel-tile-kg">
           <b>{kg}</b>
-          {coming ? <Working /> : null}
+          {coming ? <Working now={before} /> : null}
         </span>
       )}
       {holds !== null ? <span>{holds}</span> : waiting ? <Bone short /> : null}
@@ -96,7 +104,9 @@ export function TileBody({
   const { figures, frame } = shown;
   const holds = holdsWord(figures, frame, words);
   const coming = figures.made === 'coming';
-  let line: ReactNode = <TileLine kg={kgSaid(figures.kg)} holds={holds} coming={coming} />;
+  let line: ReactNode = (
+    <TileLine kg={kgSaid(figures.kg)} holds={holds} coming={coming} before={figures.before} />
+  );
   if (figures.made === 'failed') {
     line = (
       <span className="hg-steel-tile-says" data-tone="warns">

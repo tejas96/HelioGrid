@@ -5,6 +5,7 @@ import {
   type CodeSizes,
   floorOn,
   lineBlocked,
+  offerAgainstRules,
   offerWaits,
   type SteelMarketFacts,
   type StudioDocument,
@@ -30,8 +31,9 @@ import { type SteelFigures, shownOf } from './steel-shown';
 /**
  * The open line's frames on the card (`T-M05-005`, `A1`, `R01`): each ready frame and company frame a
  * tile with its section, its figures, whether they are still worked out or could not be made, and the
- * lightest marked once every weight is in — only among frames that meet the market's sizes for their
- * height. Pure: the card hands it the maker's figures, and the lightest chosen before.
+ * lightest marked once every weight is in — only among frames known to meet the market's sizes for
+ * their height and its subsidy rules. Pure: the card hands it the maker's figures, and the lightest
+ * chosen before.
  */
 
 /** What the card's tiles are worked out from. */
@@ -95,9 +97,11 @@ export function lineSoilOf(
   return { mm, kgM2: soilKgM2Of(mm, facts.soilKgM2Per10Cm) };
 }
 
-/** A steel the card may call *Lightest*: one that meets the market's sizes for its height. */
-const meets = (input: CardTilesInput, key: SteelKey): boolean =>
-  (input.sized.get(key) ?? 'meets') === 'meets';
+/**
+ * A steel the card may call *Lightest*: one known to meet the market's sizes for its height. One not
+ * read against them is not known to.
+ */
+const meets = (input: CardTilesInput, key: SteelKey): boolean => input.sized.get(key) === 'meets';
 
 /** Where a steel's figures stand: it could not be made, is still worked out, or is in. */
 export const madeOf = (failed: boolean, coming: boolean): SteelTileFigures['made'] =>
@@ -105,21 +109,27 @@ export const madeOf = (failed: boolean, coming: boolean): SteelTileFigures['made
 
 /**
  * A steel's figures as its tile or line says them, by its key: while a changed steel is made again, the
- * ones it showed before, marked as coming, so a tile never goes blank.
+ * ones it showed before, marked as coming and as before, so a tile never goes blank and never passes
+ * them for the new ones.
  */
 export function figuresOn(input: CardTilesInput, key: SteelKey | null): SteelTileFigures {
-  const figures = key === null ? null : (input.figures.get(key) ?? input.before.get(key) ?? null);
+  const own = key === null ? null : (input.figures.get(key) ?? null);
+  const was = key === null || own !== null ? null : (input.before.get(key) ?? null);
+  const figures = own ?? was;
+  const made = key === null ? 'in' : madeOf(input.failed.has(key), input.coming.has(key));
   return {
     size: key === null ? null : shownOf(input.offers.get(key)?.frames[0]),
     kg: figures?.kg ?? null,
     legs: figures?.legs ?? null,
     rails: figures?.rails ?? null,
-    made: key === null ? 'in' : madeOf(input.failed.has(key), input.coming.has(key)),
+    made,
+    before: made === 'coming' && was !== null,
   };
 }
 
-/** *As now* or *Fewer legs* is picked over steel that stands: no frame's own tile is. */
-const leadPicked = ({ change }: CardTilesInput): boolean => change !== null && change.lead !== null;
+/** The open rows stand on *As now* or *Fewer legs* over steel that stands: no frame's own tile is picked. */
+const leadPicked = ({ change }: CardTilesInput): boolean =>
+  change !== null && change.shown !== null;
 
 /** The company frames that suit a line, after its ready frames: *Saved*, and the limits it goes past. */
 function ownTilesOf(input: CardTilesInput, line: CardLine): SteelTile[] {
@@ -200,17 +210,24 @@ export function lightestKeyOf(
 ): SteelLightest | null {
   const open = shownOffers(input, line).filter(
     (offer) =>
-      offer.off === null && !offerWaits(offer) && meets(input, tileKey(line.key, offer.ready)),
+      offer.off === null &&
+      !offerWaits(offer) &&
+      !offerAgainstRules(offer) &&
+      meets(input, tileKey(line.key, offer.ready)),
   );
   const frames = open.map((offer): Weighed => {
     const key = tileKey(line.key, offer.ready);
     const { kg, made } = figuresOn(input, key);
     return { key, kg, coming: made === 'coming' };
   });
+  // The steel as it stands is the frame it stands on: one against the rules is never the lightest.
+  const nowOffer = line.offers.find((offer) => offer.ready === input.change?.now.frame);
+  const nowMeets =
+    meets(input, STANDING) && !(nowOffer !== undefined && offerAgainstRules(nowOffer));
   const weights = [
     ...frames,
     ...leads
-      .filter(({ lead }) => meets(input, lead === 'now' ? STANDING : FEWER))
+      .filter(({ lead }) => (lead === 'now' ? nowMeets : meets(input, FEWER)))
       .map(({ lead, kg, coming }) => ({ key: leadKeyOf(line.key, lead), kg, coming })),
   ];
   return lightestOf(weights, input.lightestWas);
