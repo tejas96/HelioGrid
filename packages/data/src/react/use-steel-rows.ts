@@ -1,6 +1,7 @@
 'use client';
 import type { SiteWeatherWire } from '@heliogrid/contracts';
 import type {
+  CardLine,
   History,
   SteelMarketFacts,
   SteelStepEvent,
@@ -15,6 +16,7 @@ import { useStableMoves } from './stable-moves';
 import type { HeatC } from './steel-acts-of';
 import { partActsOf } from './steel-acts-shown';
 import { STANDING } from './steel-card-keys';
+import type { ActedLine } from './steel-change-span';
 import type { RodFoot } from './steel-drawn';
 import { steelInHandOf } from './steel-in-hand';
 import { jointOf } from './steel-joint-bolts';
@@ -61,8 +63,15 @@ function moreOf(document: StudioDocument | null) {
     slopeRoof: document?.panels?.rows.find((one) => one.id === lead)?.on ?? null,
     rod: firstRodOf(document) !== null,
     rowsCount: rows.length,
-    changed: rows.filter((one) => one.hand !== undefined).length,
   };
+}
+
+/** The rows of the card's line a hand changed: what *Keep the rows I changed* counts; none with no line. */
+function changedOn(document: StudioDocument | null, line: CardLine | null): number {
+  if (line === null) return 0;
+  const rows = new Set(line.rows);
+  return (document?.steel?.rows ?? []).filter((one) => one.hand !== undefined && rows.has(one.row))
+    .length;
 }
 
 /**
@@ -89,6 +98,11 @@ export function useSteelRows(input: {
   readonly walksLater: boolean;
   /** The lightning rods on their roofs' floors: a drag of the open one reads its foot. */
   readonly rods: readonly RodFoot[];
+  /**
+   * The line the card that changes the steel acts on — the only one, or the one open among several —
+   * whose rows *Keep the rows I changed* counts and acts on; `null` with several and none open.
+   */
+  readonly acted: ActedLine | null;
 }): SteelRowsScreen {
   const { here, state, document, facts, answers } = input;
   const [lit, setLit] = useState<number | null>(null);
@@ -110,7 +124,7 @@ export function useSteelRows(input: {
     foot?.kind === 'rod';
   const context = {
     ...{ state, dispatch: input.dispatch, commit: input.commit, editable: input.editable },
-    light: setLit,
+    ...{ light: setLit, cardLine: input.acted?.line.key ?? null },
   };
   const sourceNow = () => ({ document: input.latest.current?.present ?? null, made, facts });
   const moves = useStableMoves({
@@ -124,8 +138,10 @@ export function useSteelRows(input: {
     () => steelInHandOf(made, document, foot, state.picked, lit),
     [made, document, foot, state.picked, lit],
   );
-  const { slopeRoof, rod, rowsCount, changed } = useSameData(moreOf(document));
-  const keep = state.keepOwn;
+  const { slopeRoof, rod, rowsCount } = useSameData(moreOf(document));
+  const cardLine = input.acted?.line ?? null;
+  const changed = useMemo(() => changedOn(document, cardLine), [document, cardLine]);
+  const keep = cardLine === null || !(cardLine.key in state.takeBack);
   const change = useMemo(
     () => (foot?.kind === 'card' && rowsCount > 0 ? { changed, keep } : null),
     [foot?.kind, rowsCount, changed, keep],

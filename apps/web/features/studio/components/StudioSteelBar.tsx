@@ -10,6 +10,7 @@ import { MORE_OPENER, type MoreStudio, StudioSteelMorePop, useMorePop } from './
 import { StudioSteelPart } from './StudioSteelPart';
 import { WaitingCount, Working } from './StudioSteelTile';
 import { stockLength } from './steel-bar-length';
+import { frameKindNamed } from './steel-frame-name';
 import { holdsWord } from './steel-holds-word';
 
 interface BarFacts {
@@ -83,10 +84,8 @@ function Place({
  * kinds — and how many other frames there are; `null` with none.
  */
 function barNameOf(bar: SteelBarView, words: StudioCanvasWords['steel']) {
-  const frame = bar.frame === null ? null : words.frame(bar.frame, bar.material);
-  if (frame === null) return null;
-  const kind = bar.rafters === null ? frame : words.mixedName(frame, bar.rafters);
-  return words.barName(kind, bar.others);
+  if (bar.frame === null) return null;
+  return words.barName(frameKindNamed({ ...bar, named: bar.frame }, words), bar.others);
 }
 
 /** The steel in one line: its name (a press brings the card again), legs, kilos and bars to buy. */

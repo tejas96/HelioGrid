@@ -3,6 +3,7 @@ import type {
   LimitLine,
   Read,
   RoofHere,
+  RoofMaterial,
   SteelFrameId,
   SteelLimits,
   SteelReady,
@@ -25,6 +26,8 @@ export interface DesignFrameShown {
   readonly named: SteelReady;
   /** Its rafters' section mark where its legs are another kind than its own (`frameRaftersNamed`). */
   readonly rafters: string | null;
+  /** The roof most of its rows stand on, which a rail frame is named by (`frameMaterialOf`). */
+  readonly material: RoofMaterial;
   /** Its legs' section by name, as they stand; `null`: no legs. */
   readonly legs: string | null;
   readonly rows: number;

@@ -1,7 +1,6 @@
 'use client';
 import {
   type Coordinate,
-  cardSpanOf,
   type FormatPack,
   type History,
   type RoofFacts,
@@ -24,7 +23,9 @@ import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import type { HeatC } from './steel-acts-of';
 import { openAmongOf, STANDING } from './steel-card-keys';
-import { changeOf, leadLinesOf, spanNowOf } from './steel-change-of';
+import { rowsOnLines } from './steel-card-leads';
+import { changeOf, leadLinesOf } from './steel-change-of';
+import { actedLineOf, changeSpanMoves, changeSpansOf } from './steel-change-span';
 import type { SteelDrawn } from './steel-drawn';
 import { steelOfferMoves } from './steel-offer-moves';
 import type { SteelOwnSaid } from './steel-own-said';
@@ -127,13 +128,6 @@ function ownAnswerOf(steels: StepSteels, cardShown: boolean) {
 const lookedOf = (card: SteelCardView | null) =>
   card?.open?.picked ?? card?.lines[0]?.picked ?? null;
 
-/**
- * The legs apart set on the card that changes the steel: the first card, after *No steel*, has none, so
- * it never asks for frames at the spacing the steel stood at.
- */
-const changeSpanOf = (document: StudioDocument | null, spanM: number | null) =>
-  steelChosen(document) ? spanM : null;
-
 /** The frame a design's steel was chosen as; `null` with none chosen. */
 const chosenOf = (document: StudioDocument | null, steel: StudioSteel | null) =>
   steel === null || !steelChosen(document) ? null : cardFrameOf(steel);
@@ -154,8 +148,8 @@ export function useSteelStep(input: SteelInput): {
   const cardShown = steelCardShown({ here, editable, document, state });
   const { ahead, wants } = useSteelAhead(input, cardShown);
   const stormSaid = stormSaidOf(input.storm);
-  const spanM = changeSpanOf(document, state.spanM);
-  const { source, makers } = useCardSource({ ...input, here: wants.source, spanM });
+  const spans = changeSpansOf(document, state.spans);
+  const { source, makers } = useCardSource({ ...input, here: wants.source, spans });
   const offered = useSteelCard({ ...source, cardShown: wants.card, picks: state.picks });
   const offers = useAheadOffers(ahead, offered.offers);
   const owns = useCardOwns({
@@ -182,8 +176,14 @@ export function useSteelStep(input: SteelInput): {
   // The lightest the card showed: it keeps its tag while the weights it is chosen among are made again.
   const [lightestWas, setLightestWas] = useState<SteelCardView['lightest']>(null);
   const open = openAmongOf(offered.lines, state.line);
+  // The spacing, *As now* and *Fewer legs* act on one roof's line alone: every other roof stands as it is.
+  const acted = actedLineOf(offered.lines, state.line, state.picks, offered.leads);
+  const back = useMemo(
+    () => rowsOnLines(offered.lines, state.takeBack),
+    [offered.lines, state.takeBack],
+  );
   const change = changeOf(document, steels, {
-    ...{ spanM, keepOwn: state.keepOwn, leads: offered.leads, line: open },
+    ...{ spans, back, leads: offered.leads, line: open, acted },
   });
   const offeredCard = useSameData(
     cardOf(shown, {
@@ -258,7 +258,7 @@ export function useSteelStep(input: SteelInput): {
   const hand = useSteelRows({
     ...{ here, state, dispatch, cardShown, answers: steels.answers, document, editable, commit },
     ...{ latest: input.latest, facts: formats.steel, tied, storm: stormSaid, heat: input.heat },
-    ...{ walksLater: walks.screen.later, rods: floorDrawn.rods },
+    ...{ walksLater: walks.screen.later, rods: floorDrawn.rods, acted },
   });
   const moves = useStableMoves({
     ...sized.moves,
@@ -277,11 +277,7 @@ export function useSteelStep(input: SteelInput): {
       toStep: input.toStep,
       openPlace: (place) => placeOpened(dispatch, place),
     }),
-    // A slide that lands on *Now* is the steel as it is: each frame keeps its own spacing.
-    cardSpan: (metres: number | null) =>
-      dispatch({ type: 'card_span', metres: cardSpanOf(metres, spanNowOf(steel)) }),
-    cardNow: (metres: number | null) =>
-      dispatch({ type: 'card_now', metres, line: open?.key ?? null }),
+    ...changeSpanMoves(dispatch, steel, open, acted),
     turnRows: turned.turn,
     turnAgain: turned.again,
     weatherAgain: () => {

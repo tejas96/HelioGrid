@@ -50,7 +50,10 @@ export interface SteelRowsMoves {
   readonly lightRow: (table: number) => void;
   readonly pickRows: (tables: readonly number[] | null) => void;
   readonly changeThem: () => void;
-  /** On the card that changes the steel: keep the rows changed by hand, or *No steel*. */
+  /**
+   * On the card that changes the steel: keep the rows changed by hand on the roof it acts on (that roof
+   * alone), or *No steel*.
+   */
   readonly keepOwn: (keep: boolean) => void;
   readonly noSteel: () => void;
   /** *All automatic*, after its question: every row's hand taken back. */

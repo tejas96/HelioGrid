@@ -227,11 +227,20 @@ export function steelShieldSet(document: StudioDocument, to: RowsTo, on: boolean
  * *All automatic*: every row's hand goes, so the maker works out each row again;
  * the frames, floors and walkways stay. The design asks first how many rows it takes back.
  */
-export function steelHandsTakenBack(document: StudioDocument): StudioDocument {
+export const steelHandsTakenBack = (document: StudioDocument): StudioDocument =>
+  steelHandsTakenBackOn(document, () => true);
+
+/**
+ * The hand of each row `on` holds goes, so the maker works that row out again; every other row keeps its
+ * own (the card's yes on the roofs *Keep the rows I changed* is off on).
+ */
+export function steelHandsTakenBackOn(
+  document: StudioDocument,
+  on: (row: string) => boolean,
+): StudioDocument {
   const steel = document.steel;
-  if (steel === undefined || steel.rows.every((own) => own.hand === undefined)) return document;
-  return {
-    ...document,
-    steel: { ...steel, rows: steel.rows.map((own) => withHand(own, undefined)) },
-  };
+  if (steel === undefined || !steel.rows.some((own) => own.hand !== undefined && on(own.row)))
+    return document;
+  const rows = steel.rows.map((own) => (on(own.row) ? withHand(own, undefined) : own));
+  return { ...document, steel: { ...steel, rows } };
 }

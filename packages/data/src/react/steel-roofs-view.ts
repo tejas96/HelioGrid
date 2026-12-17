@@ -32,6 +32,7 @@ export type {
   SteelCardLine,
   SteelCardView,
   SteelKitView,
+  SteelLineKept,
   SteelLineRoofs,
   SteelStorm,
   SteelStormMissing,

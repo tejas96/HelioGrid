@@ -5,12 +5,13 @@ import type {
   SteelLineRoofs,
   SteelRoofMoves,
 } from '@heliogrid/data/react';
-import { FALL_THROUGH_CLEAR_M, type MeasurementSystem } from '@heliogrid/domain';
+import { type CardFrame, FALL_THROUGH_CLEAR_M, type MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { SteelFrameArt } from './StudioSteelArt';
 import { Working } from './StudioSteelTile';
+import { frameKindNamed } from './steel-frame-name';
 import { holdsWord } from './steel-holds-word';
 
 /**
@@ -23,12 +24,19 @@ export function roofsWord(roofs: SteelLineRoofs, words: StudioCanvasWords) {
   return words.steel.barName(said.roofName(roofs.roof), roofs.others);
 }
 
+/**
+ * The frame a line shows: the steel the yes keeps there as it stands (`SteelCardLine.kept`), else its
+ * picked frame; `null` where the roof gets no steel.
+ */
+const lineFrameOf = (line: SteelCardLine): CardFrame | null =>
+  line.kept === null ? line.picked : line.kept.frame;
+
 /** A line's figures: its panels, what holds them and their kilos; the maker failing on it, said. */
 function LineFigures({ line, words }: { line: SteelCardLine; words: StudioCanvasWords }) {
   const format = useFormat();
   const said = words.steel.roofs;
   if (line.made === 'failed') return <span data-tone="warns">{words.steel.card.tileFailed}</span>;
-  const holds = holdsWord(line, line.picked, words.steel);
+  const holds = holdsWord(line, lineFrameOf(line), words.steel);
   const kg = line.kg === null || line.kg <= 0 ? null : format.withUnit(Math.round(line.kg), 'kg');
   const figures =
     holds === null
@@ -44,7 +52,24 @@ function LineFigures({ line, words }: { line: SteelCardLine; words: StudioCanvas
   );
 }
 
-/** One kind of roof: its picked frame as a picture, "Roof 1: C section", and its numbers. */
+/** What a line's frame is called: a roof that takes none says why, a kept one names its steel as the bar does. */
+function lineFrameName(line: SteelCardLine, words: StudioCanvasWords) {
+  const said = words.steel.roofs;
+  if (line.none !== null) return line.none === 'asbestos' ? said.noDrill : said.noneLine;
+  if (line.kept !== null) {
+    const { frame } = line.kept;
+    return frame === null
+      ? said.noneLine
+      : frameKindNamed({ ...line.kept, named: frame }, words.steel);
+  }
+  if (line.picked === null) return said.noneLine;
+  return line.name ?? words.steel.frame(line.picked, line.material);
+}
+
+/**
+ * One kind of roof: its frame as a picture, "Roof 1: C section", and its numbers — the steel it keeps
+ * where the yes keeps it as it stands.
+ */
 function Line({
   line,
   roofs,
@@ -56,14 +81,8 @@ function Line({
 }) {
   const said = words.steel.roofs;
   const roof = roofsWord(line, words);
-  const frame =
-    line.none !== null
-      ? line.none === 'asbestos'
-        ? said.noDrill
-        : said.noneLine
-      : line.picked === null
-        ? said.noneLine
-        : (line.name ?? words.steel.frame(line.picked, line.material));
+  const frame = lineFrameName(line, words);
+  const art = line.none === null ? lineFrameOf(line) : null;
   return (
     <Pressable
       className={line.none === null ? 'hg-steel-line' : 'hg-steel-line hg-steel-line-none'}
@@ -71,7 +90,7 @@ function Line({
       onPress={() => roofs.openLine(line.key)}
     >
       <span className="hg-steel-line-art">
-        {line.picked === null || line.none !== null ? null : <SteelFrameArt frame={line.picked} />}
+        {art === null ? null : <SteelFrameArt frame={art} />}
       </span>
       <span className="hg-steel-line-said">
         <b>{said.line(roof, frame)}</b>

@@ -301,8 +301,9 @@ export interface SteelRowsScreen {
   /** Rows with steel: what More says of All steel. */
   readonly rowsCount: number;
   /**
-   * The card opened on steel that stands: the rows a hand changed, whether the yes keeps them,
-   * and *No steel*; `null` while the card offers the first steel.
+   * The card opened on steel that stands: the rows a hand changed on the roof it acts on, whether the
+   * yes keeps them (none with several roofs and none open), and *No steel*; `null` while the card
+   * offers the first steel.
    */
   readonly change: { readonly changed: number; readonly keep: boolean } | null;
   /**

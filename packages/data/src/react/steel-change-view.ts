@@ -61,8 +61,12 @@ export interface SteelChangeView {
   /** `null` where the steel stands on no legs, so their spacing changes nothing. */
   readonly fewer: SteelFewerView | null;
   readonly yes: SteelChangeYes;
-  /** The legs apart at most the new steel takes (*Now*: what it stands at); `hand`: set on the card. */
-  readonly span: SteelLengthView & { readonly now: number };
+  /**
+   * The legs apart at most the line the card acts on takes (*Now*: what its rows stand at); `hand`: set
+   * on the card. `null` where a spacing moves no leg: with several roofs and none open, or where the
+   * roof's frame stands on no legs.
+   */
+  readonly span: (SteelLengthView & { readonly now: number }) | null;
   /**
    * The lead that weighs least among the open line's tiles that may be picked, once every weight shows
    * (*Lightest*); `null`: a frame's own tile does.

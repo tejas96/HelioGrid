@@ -43,8 +43,11 @@ export interface CardSource {
   readonly owns: readonly OwnFrameTaken[];
   /** Block feet start tied into the slab. */
   readonly tied: boolean;
-  /** The legs apart at most set on the card that changes the steel; `null`: each frame's own. */
-  readonly spanM: number | null;
+  /**
+   * The legs apart at most set on the card that changes the steel, by the key of the line it was set on
+   * (`SteelStepState.spans`); a line with none, each frame's own.
+   */
+  readonly spans: Readonly<Record<string, number>>;
 }
 
 /**
@@ -58,18 +61,18 @@ export function useCardSource(input: {
   readonly here: boolean;
   readonly editable: boolean;
   readonly tied: SteelTiedWhy | null;
-  readonly spanM: number | null;
+  readonly spans: Readonly<Record<string, number>>;
 }): { readonly source: CardSource; readonly makers: SteelMakers } {
-  const { document, formats, facts, tied, spanM } = input;
+  const { document, formats, facts, tied, spans } = input;
   const makers = useSteelMakers(input.here && input.editable, formats.steel);
   const { cable, inRoof, frames: owns } = makers;
   const kits = useMemo(() => ({ cable, inRoof }), [cable, inRoof]);
   const source = useMemo(
     (): CardSource => ({
       ...{ document, formats, facts, makers: kits, owns },
-      ...{ tied: tied !== null, spanM },
+      ...{ tied: tied !== null, spans },
     }),
-    [document, formats, facts, kits, owns, tied, spanM],
+    [document, formats, facts, kits, owns, tied, spans],
   );
   return { source, makers };
 }
@@ -82,11 +85,16 @@ export const cardFactsOf = (source: CardSource, document: StudioDocument): CardF
   makers: source.makers,
 });
 
-export const pickKitsOf = (source: CardSource): PickKits => ({
-  ...source.makers,
-  tied: source.tied,
-  spanM: source.spanM,
-});
+/** What a pick reads besides the market: each row's spacing is the one set on its own roof's line. */
+export function pickKitsOf(source: CardSource, lines: readonly CardLine[]): PickKits {
+  const spans = new Map(
+    lines.flatMap((line) => {
+      const metres = source.spans[line.key];
+      return metres === undefined ? [] : line.rows.map((row) => [row, metres] as const);
+    }),
+  );
+  return { ...source.makers, tied: source.tied, spans };
+}
 
 /** Each line that takes steel with the yes, on its frame now. */
 export function cardPicksOf(
@@ -111,7 +119,7 @@ function cardOwnsOf(
 ): { readonly owns: readonly CardOwn[]; readonly steels: ReadonlyMap<SteelKey, StudioSteel> } {
   const owns: CardOwn[] = [];
   const steels = new Map<SteelKey, StudioSteel>();
-  const kits = pickKitsOf(source);
+  const kits = pickKitsOf(source, lines);
   for (const line of linesTaking(lines)) {
     for (const own of source.owns) {
       const ready = ownReadyOf(own);
@@ -131,9 +139,10 @@ function cardOwnsOf(
 }
 
 /**
- * The steel the card's yes writes: *As now*, the steel as it stands; else each line a person touched on
- * its frame, a company frame's copy under the rows of each line it was picked on, and every other line
- * as it stands. `null` where no row takes a frame.
+ * The steel the card's yes writes: *As now*, the steel as it stands; else each line a person picked a
+ * frame on, on that frame, a company frame's copy under the rows of each line it was picked on, and
+ * every other line as it stands, at the spacing set on that line alone. `null` where no row takes a
+ * frame.
  */
 export function cardSteelOf(
   document: StudioDocument,
@@ -143,7 +152,7 @@ export function cardSteelOf(
 ): StudioSteel | null {
   const { ready: picks, own } = picksApart(linePicks);
   const owned = ownedPicks(cardOwnsOf(document, source, lines).owns, own);
-  if (asNowOf(document, source.spanM, picks, owned)) return document.steel ?? null;
+  if (asNowOf(document, source.spans, picks, owned)) return document.steel ?? null;
   return togetherOf(document, source, lines, picks, owned).steel;
 }
 
@@ -160,7 +169,13 @@ function togetherOf(
 ): { readonly steel: StudioSteel | null; readonly kept: ReadonlySet<string> } {
   const chosen = cardPicksOf(lines, picksWithOwns(picksOver(document, lines, picks), owned));
   const kept = keptRowsOf(document, lines, { picks, owned });
-  const steel = steelPickedOf(document, source.formats.steel, chosen, pickKitsOf(source), kept);
+  const steel = steelPickedOf(
+    document,
+    source.formats.steel,
+    chosen,
+    pickKitsOf(source, lines),
+    kept,
+  );
   return { steel: steelOwnedOf(document, steel, owned), kept };
 }
 
@@ -176,7 +191,7 @@ function tilesMade(
   owned: readonly CardOwn[],
   together: { readonly steel: StudioSteel | null; readonly kept: ReadonlySet<string> },
 ): ReadonlyMap<SteelKey, StudioSteel> {
-  const kits = pickKitsOf(source);
+  const kits = pickKitsOf(source, lines);
   const made = new Map<SteelKey, StudioSteel>();
   const [only, ...more] = cardPicksOf(lines, picksWithOwns(picks, owned));
   const alone =
@@ -210,15 +225,15 @@ function cardOffersOf(
 ): { readonly offers: ReadonlyMap<SteelKey, StudioSteel>; readonly leads: CardLeads | null } {
   const over = picksOver(document, lines, picks);
   const together = togetherOf(document, source, lines, picks, owned);
-  const asNow = asNowOf(document, source.spanM, picks, owned);
+  const asNow = asNowOf(document, source.spans, picks, owned);
   const picked = asNow ? (document.steel ?? null) : together.steel;
   const tiles = new Map(tilesMade(document, source, lines, over, owned, together));
   for (const [key, steel] of ownSteels) tiles.set(key, steel);
   const leads = leadsOf({
-    ...{ document, lines, spanM: source.spanM, picked, together: together.steel, tiles },
+    ...{ document, lines, spans: source.spans, picked, together: together.steel, tiles },
     mostM: source.formats.steel.spanM.walkUnder,
     bare: Object.keys(picks).length === 0 && owned.length === 0,
-    respaced: (metres) => togetherOf(document, { ...source, spanM: metres }, lines, {}, []).steel,
+    respaced: (spans) => togetherOf(document, { ...source, spans }, lines, {}, []).steel,
   });
   // *Fewer legs* is the second tile: asked right after the picks together.
   const fewer = leads?.fewer ?? null;
@@ -260,11 +275,11 @@ export function useSteelCard(
     readonly picks: Readonly<Record<string, CardLinePick>>;
   },
 ): SteelCardOffered {
-  const { document, cardShown, formats, facts, makers, owns, tied, spanM } = source;
+  const { document, cardShown, formats, facts, makers, owns, tied, spans } = source;
   const { ready: picks, own: ownPicks } = useMemo(() => picksApart(source.picks), [source.picks]);
   const card = useMemo(
-    (): CardSource => ({ document, formats, facts, makers, owns, tied, spanM }),
-    [document, formats, facts, makers, owns, tied, spanM],
+    (): CardSource => ({ document, formats, facts, makers, owns, tied, spans }),
+    [document, formats, facts, makers, owns, tied, spans],
   );
   const lines = useMemo(
     () =>

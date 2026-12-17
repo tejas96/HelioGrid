@@ -19,8 +19,11 @@ export interface SteelHandState {
   readonly picked: readonly number[] | null;
   /** Slab joints a person said a row's split is not for (*The joint is not here*), by key. */
   readonly notHere: readonly string[];
-  /** The card's yes keeps each row's own changes; off, it takes them back with the new steel. */
-  readonly keepOwn: boolean;
+  /**
+   * The lines of the card *Keep the rows I changed* is off on, by the line's key: the yes takes back the
+   * own changes of those roofs' rows with the new steel; every other roof keeps its rows' own changes.
+   */
+  readonly takeBack: Readonly<Record<string, true>>;
 }
 
 export type SteelHandEvent =
@@ -47,8 +50,8 @@ export type SteelHandEvent =
    * close; or from All steel (`rows`), a row with no legs, which comes back instead.
    */
   | { readonly type: 'open_rails'; readonly pick: SteelPick; readonly from: 'rows' | null }
-  /** *Keep the rows I changed* on the card that changes the steel. */
-  | { readonly type: 'keep_own'; readonly keep: boolean }
+  /** *Keep the rows I changed* on the card that changes the steel, on the line it acts on alone. */
+  | { readonly type: 'keep_own'; readonly keep: boolean; readonly line: string }
   /** *The joint is not here*: that slab joint's split is offered no more this time. */
   | { readonly type: 'not_here'; readonly key: string };
 
@@ -132,8 +135,14 @@ export function steelHandAfter<State extends SteelHandState>(
         ...{ kind: 'rails', pick: event.pick },
         from: allSteelOf(state.foot, event.from),
       });
-    case 'keep_own':
-      return state.keepOwn === event.keep ? state : { ...state, keepOwn: event.keep };
+    case 'keep_own': {
+      const { takeBack } = state;
+      // Kept where it is not taken back, taken back where it is: nothing changes.
+      if (event.keep !== event.line in takeBack) return state;
+      const others = Object.entries(takeBack).filter(([key]) => key !== event.line);
+      const back = event.keep ? others : [...others, [event.line, true] as const];
+      return { ...state, takeBack: Object.fromEntries(back) };
+    }
     case 'not_here':
       return state.notHere.includes(event.key)
         ? state

@@ -169,13 +169,14 @@ export interface SteelMoves {
   /** The weather asked again, where the storm facts could not be read (`SteelCardView.storm`). */
   readonly weatherAgain: () => void;
   /**
-   * The card that changes the steel: its legs apart at most, or back to each frame's own (`null`); its
-   * steels are made again with it. Nothing is saved until the yes.
+   * The card that changes the steel: the legs apart at most of the roof it acts on, or back to its
+   * frames' own (`null`); that roof's steels are made again with it, every other roof's stay. Nothing
+   * is saved until the yes.
    */
   readonly cardSpan: (metres: number | null) => void;
   /**
-   * The card that changes the steel: the steel as it is, its picks let go — *As now* with `null`,
-   * *Fewer legs* with the legs apart at most it stands at.
+   * The card that changes the steel, on the roof it acts on: its steel as it is, its pick let go — *As
+   * now* with `null`, *Fewer legs* with the legs apart at most it stands at.
    */
   readonly cardNow: (metres: number | null) => void;
 }

@@ -14,19 +14,19 @@ import {
 } from '@heliogrid/domain';
 import {
   FEWER,
-  leadKeyOf,
   linePickOf,
   linesTaking,
   PICKED,
   STANDING,
   type SteelKey,
-  type SteelLightest,
   tileKey,
 } from './steel-card-keys';
 import { kitLeavesRows, kitOf } from './steel-card-kit';
+import { lineKeptOf } from './steel-card-leads';
 import { ownKey } from './steel-card-owns';
 import {
   type CardTilesInput,
+  changeWeighed,
   figuresOn,
   leadWeightsOf,
   lightestKeyOf,
@@ -34,7 +34,6 @@ import {
   tilesOf,
 } from './steel-card-tiles';
 import { linesPicked } from './steel-change-of';
-import { STEEL_LEADS, type SteelChangeView, type SteelLead } from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';
 import type {
   SteelCardAsk,
@@ -136,7 +135,7 @@ function roofsOf(document: StudioDocument, line: CardLine): SteelLineRoofs {
   };
 }
 
-/** A line of the card with its picked frame's numbers. */
+/** A line of the card with its picked frame's numbers, or the steel it keeps. */
 function lineOf(input: CardInput, line: CardLine): SteelCardLine {
   const own = input.owns.find(
     (each) => each.line === line.key && each.id === input.ownPicked[line.key],
@@ -147,6 +146,7 @@ function lineOf(input: CardInput, line: CardLine): SteelCardLine {
     key: line.key,
     panels: line.panels,
     picked: linePickOf(line, input.picks),
+    kept: lineKeptOf(input.document, line, input.change?.lines[line.key]),
     name: own?.name ?? null,
     none: line.none,
     blocked: lineBlocked(line),
@@ -167,7 +167,7 @@ function turningOf(input: CardInput, taking: readonly CardLine[]): CardLine | un
   });
 }
 
-/** The yes: turning the panels first, one line, several, or the others of a roof that holds none. */
+/** The yes: turning the panels first, one line, several, or the others of a roof that gets no steel. */
 function yesOf(
   input: CardInput,
   taking: readonly CardLine[],
@@ -243,17 +243,6 @@ function turnOf(document: StudioDocument, turning: CardLine | undefined): SteelC
   };
 }
 
-/** Over steel that stands, the change with the lead that weighs least among the open line's tiles. */
-function changeWeighed(
-  input: CardInput,
-  line: string | undefined,
-  lightest: SteelLightest | null,
-): SteelChangeView | null {
-  if (input.change === null) return null;
-  const weighed = (lead: SteelLead) => line !== undefined && leadKeyOf(line, lead) === lightest;
-  return { ...input.change, lightest: STEEL_LEADS.find(weighed) ?? null };
-}
-
 /**
  * How the yes stands: a steel it takes that could not be made first, then one still worked out; over
  * steel that stands, a yes that would change nothing waits.
@@ -284,7 +273,8 @@ export function steelCardOf(input: CardInput): SteelCardView | null {
   const open = openLine === undefined ? null : (views[lines.indexOf(openLine)] ?? null);
   const taking = linesTaking(lines);
   const turning = turningOf(input, taking);
-  const yes = yesOf(input, taking, turning);
+  const writing = taking.filter((line) => views[lines.indexOf(line)]?.kept?.frame !== null);
+  const yes = yesOf(input, writing, turning);
   const kit = kitOf(input, openLine);
   const coming = yes !== null && yes.kind !== 'turn' && yesWaits(input, taking);
   const leads = leadWeightsOf(input.change);
@@ -312,6 +302,6 @@ export function steelCardOf(input: CardInput): SteelCardView | null {
     ownsFailed: input.makers.read === 'failed' && kit === null,
     turn: turnOf(document, turning),
     kit,
-    change: changeWeighed(input, openLine?.key, lightest),
+    change: changeWeighed(input.change, openLine?.key, lightest),
   };
 }

@@ -1,6 +1,7 @@
 import type { StudioDocument } from './document';
 import { roofMaterialLike } from './panel-holds';
 import { panelsOf } from './panels-edit';
+import type { RoofMaterial } from './roof-material';
 import type { SteelFrame, SteelFrameId, SteelLimits, SteelReady } from './steel';
 import { SOIL_START_MM, STUB_START_MM } from './steel-ask-starts';
 import { steelRowsStanding } from './steel-away';
@@ -8,7 +9,7 @@ import { floorOn } from './steel-card';
 import type { EngineerLeg, EngineerNote } from './steel-engineer-notes';
 import { floorIsSlab } from './steel-floor-asks';
 import type { SteelCardNote } from './steel-notes';
-import { rowsOnFrames } from './steel-own-frames';
+import { frameMaterialOf, rowsOnFrames } from './steel-own-frames';
 import { frameNamedBy, frameRaftersNamed } from './steel-ready';
 
 /**
@@ -41,6 +42,8 @@ export interface EngineerFrame {
   readonly named: SteelReady;
   /** Its rafters' section mark where its legs are another kind than its own (`frameRaftersNamed`). */
   readonly rafters: string | null;
+  /** The roof most of its rows stand on, which a rail frame is named by (`frameMaterialOf`). */
+  readonly material: RoofMaterial;
   /** The company frame it came from, by its row's id. */
   readonly own: string | null;
   readonly limits: SteelLimits;
@@ -243,6 +246,7 @@ export function engineerListOf(document: StudioDocument, input: EngineerInput): 
       name: frame.name ?? null,
       named: frameNamedBy(frame),
       rafters: frameRaftersNamed(frame),
+      material: frameMaterialOf(document, steel, [frame]),
       own: frame.own ?? null,
       limits: frame.limits,
       rows: counts.get(frame.id) ?? 0,

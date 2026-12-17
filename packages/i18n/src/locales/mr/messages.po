@@ -1704,8 +1704,8 @@ msgstr "{count, plural, one {# मिनिटापासून प्रती
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-follow.ts:58
-msgid "{count, plural, one {You changed # leg there by hand.} other {You changed # legs there by hand.}}"
-msgstr "{count, plural, one {तुम्ही तिथे # पाय हाताने बदलला.} other {तुम्ही तिथे # पाय हाताने बदलले.}}"
+msgid "{count, plural, one {You changed # pair of legs there by hand.} other {You changed # pairs of legs there by hand.}}"
+msgstr "{count, plural, one {तुम्ही तिथे पायांची # जोडी हाताने बदलली.} other {तुम्ही तिथे पायांच्या # जोड्या हाताने बदलल्या.}}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-said-why.ts:76

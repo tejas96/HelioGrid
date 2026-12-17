@@ -3,10 +3,11 @@ import {
   type SteelStepEvent,
   type SteelStepState,
   type StepInHand,
-  steelHandsTakenBack,
+  steelHandsTakenBackOn,
   steelPickUsed,
 } from '@heliogrid/domain';
 import type { PanelsCommit } from './panels-commit';
+import { rowsOnLines } from './steel-card-leads';
 import type { SteelMoves, SteelPlace } from './steel-screen-view';
 import { type CardSource, cardFactsOf, cardSteelOf } from './use-steel-card';
 
@@ -54,8 +55,9 @@ export function steelOfferMoves(context: {
           : cardSteelOf(now, source, lines, state.picks);
         if (steel === null) return null;
         const picked = steelPickUsed(now, steel, source.formats.panels, lines);
-        // *Keep the rows I changed* off: the new steel takes every row's own changes back.
-        return state.keepOwn ? picked : steelHandsTakenBack(picked);
+        // *Keep the rows I changed* off on a roof: the new steel takes back its rows' own changes alone.
+        const back = rowsOnLines(lines, state.takeBack);
+        return steelHandsTakenBackOn(picked, (row) => back.has(row));
       });
       if (used) dispatch({ type: 'used' });
     },

@@ -87,10 +87,11 @@ export interface SteelStepState extends SteelHandState, SteelRoofsState {
   /** *Sizes* on the bar: the marks on the steel show; a picked part shows its own either way. */
   readonly sizes: boolean;
   /**
-   * The legs apart at most set on the card that changes the steel, metres: its steels are made with it;
-   * `null`: each frame's own start. Never remembered past the card.
+   * The legs apart at most set on the card that changes the steel, metres, by the key of the line it was
+   * set on: that roof's steels are made with it, and every other roof stands as it is; a line with none,
+   * each frame's own start. Never remembered past the card.
    */
-  readonly spanM: number | null;
+  readonly spans: Readonly<Record<string, number>>;
 }
 
 export const STEEL_STEP_START: SteelStepState = {
@@ -101,23 +102,23 @@ export const STEEL_STEP_START: SteelStepState = {
   declined: false,
   tries: 0,
   sizes: false,
-  spanM: null,
+  spans: {},
   picked: null,
   notHere: [],
-  keepOwn: true,
+  takeBack: {},
 };
 
 export type SteelStepEvent =
   /** The card: *Choose steel*, or the steel's name on the bar. */
   | { readonly type: 'open_card' }
-  /** The card's legs apart at most, or back to each frame's own with `null`. */
-  | { readonly type: 'card_span'; readonly metres: number | null }
+  /** The legs apart at most of the line the card acts on (`line`), or back to its frames' own with `null`. */
+  | { readonly type: 'card_span'; readonly metres: number | null; readonly line: string }
   /**
-   * The card over steel that stands: the steel as it is, its picks let go — *As now* with `null`,
-   * *Fewer legs* with the legs apart at most it stands at. On the line open among several (`line`), only
-   * that line's pick: a lead on one roof never lets go of another roof's frame.
+   * The card over steel that stands, on the line it acts on (`line`: the only one, or the one open among
+   * several): that roof's steel as it is, its pick let go — *As now* with `null`, *Fewer legs* with the
+   * legs apart at most it stands at. Every other line keeps its own pick and spacing.
    */
-  | { readonly type: 'card_now'; readonly metres: number | null; readonly line: string | null }
+  | { readonly type: 'card_now'; readonly metres: number | null; readonly line: string }
   /** × on the card: with no steel, the design goes on without it. */
   | { readonly type: 'card_closed'; readonly hasSteel: boolean }
   /** The yes was saved. */
@@ -180,12 +181,22 @@ const footOpened = (state: SteelStepState, foot: StructureFoot): SteelStepState 
 const partPicked = (state: SteelStepState, pick: SteelPick): SteelStepState =>
   steelViewHoldsScene(state.foot) ? state : { ...state, foot: { kind: 'part', pick } };
 
-/** The card's picks let go: every line's, or on a line open among several (`line`) its own alone. */
-const picksLetGo = (
-  picks: SteelStepState['picks'],
-  line: string | null,
-): SteelStepState['picks'] =>
-  line === null ? {} : Object.fromEntries(Object.entries(picks).filter(([key]) => key !== line));
+/** One line's entry of the card let go; every other line's stays. */
+const lineLetGo = <Value>(
+  of: Readonly<Record<string, Value>>,
+  line: string,
+): Readonly<Record<string, Value>> =>
+  line in of ? Object.fromEntries(Object.entries(of).filter(([key]) => key !== line)) : of;
+
+/** One line's spacing set, or let go with `null`; every other line's stays. */
+const spanSet = (
+  spans: SteelStepState['spans'],
+  line: string,
+  metres: number | null,
+): SteelStepState['spans'] => {
+  if (metres === null) return lineLetGo(spans, line);
+  return spans[line] === metres ? spans : { ...spans, [line]: metres };
+};
 
 /** The notes open over what stands now: the card, or More. */
 const notesFrom = (foot: StructureFoot | null): 'card' | 'more' =>
@@ -202,26 +213,32 @@ export function steelStepAfter(state: SteelStepState, event: SteelStepEvent): St
         declined: false,
         picks: {},
         line: null,
-        keepOwn: true,
-        spanM: null,
+        takeBack: {},
+        spans: {},
       };
-    case 'card_span':
-      return state.spanM === event.metres ? state : { ...state, spanM: event.metres };
+    case 'card_span': {
+      const spans = spanSet(state.spans, event.line, event.metres);
+      return spans === state.spans ? state : { ...state, spans };
+    }
     case 'card_now':
-      return { ...state, picks: picksLetGo(state.picks, event.line), spanM: event.metres };
+      return {
+        ...state,
+        picks: lineLetGo(state.picks, event.line),
+        spans: spanSet(state.spans, event.line, event.metres),
+      };
     case 'card_closed':
       return {
         ...state,
         foot: null,
         picks: {},
         line: null,
-        spanM: null,
+        spans: {},
         declined: !event.hasSteel,
       };
     case 'used':
       return {
         ...state,
-        ...{ foot: null, picks: {}, ownPicks: {}, line: null, spanM: null },
+        ...{ foot: null, picks: {}, line: null, spans: {} },
         ...{ declined: false, feetSeen: false },
       };
     case 'open_more':

@@ -20,6 +20,8 @@ export function steelManyMoves(context: {
   readonly commit: PanelsCommit;
   readonly editable: boolean;
   readonly light: (table: number | null) => void;
+  /** The key of the line the card that changes the steel acts on; `null` with several and none open. */
+  readonly cardLine: string | null;
   /** The design now and the steel its list was read off: a row on the roof's rails has no legs. */
   readonly source: () => RowsSource;
 }): Pick<
@@ -45,7 +47,9 @@ export function steelManyMoves(context: {
     allAutomatic: () => {
       if (context.editable) context.commit(steelHandsTakenBack);
     },
-    keepOwn: (keep) => dispatch({ type: 'keep_own', keep }),
+    keepOwn: (keep) => {
+      if (context.cardLine !== null) dispatch({ type: 'keep_own', keep, line: context.cardLine });
+    },
     // One Undo brings the steel back.
     noSteel: () => {
       if (context.editable) context.commit(steelRemoved);

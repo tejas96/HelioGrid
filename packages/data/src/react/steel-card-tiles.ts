@@ -24,7 +24,12 @@ import {
 } from './steel-card-keys';
 import { type CardOwnShown, ownKey } from './steel-card-owns';
 import type { SteelTile } from './steel-card-view';
-import type { SteelChangeMade, SteelLead } from './steel-change-view';
+import {
+  STEEL_LEADS,
+  type SteelChangeMade,
+  type SteelChangeView,
+  type SteelLead,
+} from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';
 import { type SteelFigures, shownOf } from './steel-shown';
 
@@ -231,6 +236,17 @@ export function lightestKeyOf(
       .map(({ lead, kg, coming }) => ({ key: leadKeyOf(line.key, lead), kg, coming })),
   ];
   return lightestOf(weights, input.lightestWas);
+}
+
+/** Over steel that stands, the change with the lead that weighs least among the open line's tiles. */
+export function changeWeighed(
+  change: SteelChangeMade | null,
+  line: string | undefined,
+  lightest: SteelLightest | null,
+): SteelChangeView | null {
+  if (change === null) return null;
+  const weighed = (lead: SteelLead) => line !== undefined && leadKeyOf(line, lead) === lightest;
+  return { ...change, lightest: STEEL_LEADS.find(weighed) ?? null };
 }
 
 /** The open line's frames, ready ones first, then the company's own that suit it. */

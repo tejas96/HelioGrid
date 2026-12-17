@@ -1,6 +1,7 @@
 'use client';
 import type { SteelFrameRow } from '@heliogrid/contracts';
 import {
+  frameMaterialOf,
   frameNamedBy,
   frameRaftersNamed,
   holdsOutright,
@@ -99,6 +100,7 @@ function designShown(document: StudioDocument | null): DesignFrameShown[] {
     name: frame.name ?? null,
     named: frameNamedBy(frame),
     rafters: frameRaftersNamed(frame),
+    material: frameMaterialOf(document, steel, [frame]),
     legs: frame.parts.leg === null ? null : steelSectionName(frame.parts.leg),
     rows: counts.get(frame.id) ?? 0,
     own: frame.own ?? null,

@@ -88,11 +88,25 @@ export interface SteelLineRoofs {
   readonly material: RoofMaterial;
 }
 
+/**
+ * Over steel that stands, the steel of a line the yes keeps as it stands (*As now*, *Fewer legs*), named
+ * as the bar names a steel: its frame by its real legs (`frameNamedBy`), its rafters where a hand made
+ * the two of other kinds (`frameRaftersNamed`), the material of its roof; `frame` `null`: the roof stands
+ * with no steel, and the yes writes none there.
+ */
+export interface SteelLineKept {
+  readonly frame: CardFrame | null;
+  readonly rafters: string | null;
+  readonly material: RoofMaterial;
+}
+
 /** One kind of roof on the card: its picked frame and that frame's numbers. */
 export interface SteelCardLine extends SteelLineRoofs, SteelTileFigures {
   readonly key: string;
   readonly panels: number;
   readonly picked: CardFrame | null;
+  /** The steel the yes keeps on the line as it stands; `null`: the yes writes its picked frame. */
+  readonly kept: SteelLineKept | null;
   /** The company frame picked on the line, by its name; `null`: a ready frame. */
   readonly name: string | null;
   /** The roof takes no frame, and why. */

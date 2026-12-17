@@ -1704,8 +1704,8 @@ msgstr "{count, plural, one {Waiting # minute} other {Waiting # minutes}}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-follow.ts:58
-msgid "{count, plural, one {You changed # leg there by hand.} other {You changed # legs there by hand.}}"
-msgstr "{count, plural, one {You changed # leg there by hand.} other {You changed # legs there by hand.}}"
+msgid "{count, plural, one {You changed # pair of legs there by hand.} other {You changed # pairs of legs there by hand.}}"
+msgstr "{count, plural, one {You changed # pair of legs there by hand.} other {You changed # pairs of legs there by hand.}}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-said-why.ts:76

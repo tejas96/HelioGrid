@@ -15,6 +15,7 @@ import {
   type SteelRow,
   type StudioSteel,
 } from './steel';
+import { steelRowNumberOf, steelTablesOf } from './steel-tables';
 
 /**
  * What changed under the steel while the Structure step was away (`T-M05-005`). Each row
@@ -52,7 +53,11 @@ export interface SteelAway {
 
 export const NO_STEEL_AWAY: SteelAway = { fresh: [], kept: [], older: [], gone: [] };
 
-/** What the note names, by each row's number among the design's rows, from 1; rows gone are counted. */
+/**
+ * What the note names, by each row's number as All steel says it — its table's place among the steel's
+ * tables, from 1 (`steelRowNumberOf`), the steel as the note's answer writes it, so a row new since the
+ * yes takes the number it will stand at — rows gone counted.
+ */
 export interface SteelAwayNumbers {
   readonly fresh: readonly number[];
   readonly kept: readonly number[];
@@ -60,10 +65,22 @@ export interface SteelAwayNumbers {
   readonly gone: number;
 }
 
-/** The rows the note names by their numbers, as a person knows them. */
+/**
+ * The rows the note names by their numbers, as a person knows them: each by its table among the steel's
+ * tables once the note's answer writes the new rows in; a row in none (past what a design keeps) after
+ * every table, so no two rows share a number.
+ */
 export function steelAwayNumbered(document: StudioDocument, away: SteelAway): SteelAwayNumbers {
-  const order = new Map(panelsOf(document).rows.map((row, at) => [row.id, at + 1]));
-  const numbers = (ids: readonly string[]) => ids.map((id) => order.get(id) ?? 0);
+  const seen = steelAwaySeen(document, () => true);
+  const tables = seen.steel === undefined ? null : steelTablesOf(seen, seen.steel);
+  let past = tables?.leads.length ?? 0;
+  const numberOf = (id: string) => {
+    const number = tables === null ? null : steelRowNumberOf(tables, id);
+    if (number !== null) return number;
+    past += 1;
+    return past;
+  };
+  const numbers = (ids: readonly string[]) => ids.map(numberOf);
   return {
     fresh: numbers(away.fresh),
     kept: numbers(away.kept),

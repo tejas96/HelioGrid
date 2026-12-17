@@ -12,8 +12,11 @@ const LYING_RAILS: ReadonlySet<number> = new Set(
   (['roof_rail', 'under_rail', 'short_rail'] as const).map(barCodeOf),
 );
 
-/** A table's kilos: its bars and its small parts. */
-function tableKgOf(made: SteelMade, row: SteelRowMade): number {
+/**
+ * A table's kilos: its bars and its small parts. A roof's share is its own tables' kilos summed, then
+ * rounded once, so another roof's tables never move it by a kilo.
+ */
+export function tableKgOf(made: SteelMade, row: SteelRowMade): number {
   let kg = 0;
   for (let i = row.bars[0]; i < row.bars[1]; i++) kg += barKg(made, i);
   for (let i = row.spots[0]; i < row.spots[1]; i++) kg += spotKg(made, i);

@@ -1,18 +1,17 @@
 import {
-  CARD_FRAMES,
   type CardFrame,
   type CardLine,
   frameOnLegs,
   type StudioDocument,
   type StudioSteel,
 } from '@heliogrid/domain';
-import { tableRailsOf, tablesKgOf } from '@heliogrid/domain/studio-kernel';
+import { tableKgOf, tableRailsOf } from '@heliogrid/domain/studio-kernel';
 import { FEWER, PICKED, STANDING } from './steel-card-keys';
 import { type CardLeads, steelOnLine } from './steel-card-leads';
 import { madeOf } from './steel-card-tiles';
+import { type ActedLine, actedHereOf, changeSpanOf } from './steel-change-span';
 import type { SteelChangeMade, SteelLead } from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';
-import { steelLengthOf } from './steel-number-of';
 import type { SteelChangeYes, SteelFewerView } from './steel-roofs-view';
 import { type SteelFigures, shownOf, steelBarOf } from './steel-shown';
 import type { SteelShown } from './steel-sizes-view';
@@ -24,22 +23,6 @@ import type { SteelGot } from './use-steel-reads';
  * leads, the legs apart at most the new steel takes, and what the yes says. Pure: the step's hook hands
  * it the answers and the leads.
  */
-
-/**
- * The legs apart at most the card that changes the steel marks *Now*: the widest of the frames on legs
- * the rows stand on, for no leg stands farther from the next. A slide past it moves every frame's legs
- * apart, never closer, so it never gives more legs; a design with no frame on legs, its first frame's.
- */
-export function spanNowOf(steel: StudioSteel | null | undefined): number {
-  if (steel == null) return 0;
-  const used = new Set(steel.rows.map((row) => row.frame));
-  const spans = steel.frames.flatMap((frame) => {
-    const ready = CARD_FRAMES.find((kind) => kind === frame.ready);
-    const onLegs = used.has(frame.id) && ready !== undefined && frameOnLegs(ready);
-    return onLegs ? [frame.spanM.metres] : [];
-  });
-  return spans.length > 0 ? Math.max(...spans) : (steel.frames[0]?.spanM.metres ?? 0);
-}
 
 /**
  * How *Fewer legs* stands against the steel as it is: by name at the most before a sag rod; at a spacing
@@ -59,15 +42,18 @@ function legsAreOf(
 /** What a tile of the two leads weighs. */
 type LeadFigures = Pick<SteelFigures, 'kg' | 'legs' | 'rails'>;
 
-/** A line's own share of a made steel: the tables of its rows, as the rows of a list count them. */
+/**
+ * A line's own share of a made steel: the tables of its rows, their kilos as they are — never each
+ * rounded among every roof's tables (`tablesKgOf`), so another roof's change never moves this roof's
+ * figure by a kilo, and a roof's share reads as its own steel alone does.
+ */
 function lineShareOf(got: SteelGot | undefined, line: CardLine): LeadFigures | null {
   if (got === undefined || got === 'failed') return null;
   const rows = new Set(line.rows);
-  const kgs = tablesKgOf(got.made);
   const share = { kg: 0, legs: 0, rails: 0 };
-  for (const [i, table] of got.made.rows.entries()) {
+  for (const table of got.made.rows) {
     if (!table.rows.some((row) => rows.has(row))) continue;
-    share.kg += kgs[i] ?? 0;
+    share.kg += tableKgOf(got.made, table);
     share.legs += table.legs;
     share.rails += tableRailsOf(got.made, table);
   }
@@ -193,7 +179,7 @@ const ownIn = (steels: StepSteels): boolean => !steels.coming.has(STANDING);
 
 /** Two steels' figures a person cannot tell apart: as many legs, and the same kilos to the kilo. */
 const figuresAlike = (
-  made: SteelFigures | null,
+  made: Pick<SteelFigures, 'kg' | 'legs'> | null,
   now: { readonly kg: number | null; readonly legs: number | null },
 ): boolean =>
   made !== null &&
@@ -202,17 +188,28 @@ const figuresAlike = (
   Math.round(made.kg) === Math.round(now.kg);
 
 /**
- * *Fewer legs* as its tile says it: at the card's spacing, else at the most before a sag rod; grey where
- * that moves no leg of the rows shown (`fewest`) or where the spacing set makes the steel as it stands
- * (`same`). `null` where the rows shown stand on no legs.
+ * A spacing set that makes the steel as it stands is *As now*: nothing would change, so the yes waits.
+ * Both steels' own answers decide it (`ownIn`); until both are in, *Fewer legs* stays picked.
+ */
+const spacedAsNow = (
+  set: boolean,
+  lead: SteelLead | null,
+  steels: StepSteels,
+  figures: Parameters<typeof figuresAlike>,
+): boolean => set && lead === 'fewer' && ownIn(steels) && figuresAlike(...figures);
+
+/**
+ * *Fewer legs* as its tile says it: at the spacing set on its line, else at the most before a sag rod
+ * (`metres`); grey where that moves no leg of the rows shown (`fewest`) or where the spacing set makes
+ * the steel as it stands (`same`). `null` where the rows shown stand on no legs.
  */
 function fewerViewOf(
   steels: StepSteels,
   leads: CardLeads,
-  card: { readonly spanM: number | null; readonly same: boolean },
+  card: { readonly metres: number | null; readonly spanM: number | null; readonly same: boolean },
   shown: LeadsShown,
 ): SteelFewerView | null {
-  const metres = leads.fewerM;
+  const { metres } = card;
   if (metres === null || !shown.onLegs) return null;
   // Its tile says what it showed before while its changed steel is made again; nothing decides on it.
   const { made, shown: said } = shown.fewer;
@@ -236,19 +233,16 @@ function fewerViewOf(
 
 /**
  * What the yes over steel that stands says: nothing would change (it waits); the rows changed by hand
- * taken back; the legs before and after where they differ; else the card's own words.
+ * taken back (`back`: those on the roofs *Keep the rows I changed* is off on); the legs before and after
+ * where they differ; else the card's own words.
  */
 function changeYesOf(
   lead: CardLeads['lead'],
-  hand: { readonly keepOwn: boolean; readonly changed: number },
+  back: number,
   from: number | null,
   to: number | null,
 ): SteelChangeYes {
-  if (lead === 'now') {
-    return hand.keepOwn || hand.changed === 0
-      ? { kind: 'same' }
-      : { kind: 'back', rows: hand.changed };
-  }
+  if (lead === 'now') return back === 0 ? { kind: 'same' } : { kind: 'back', rows: back };
   return from !== null && to !== null && from !== to ? { kind: 'legs', from, to } : { kind: 'use' };
 }
 
@@ -273,17 +267,17 @@ export const linesPicked = (
 ): readonly CardLine[] => taking.filter((line) => change?.lines[line.key] === undefined);
 
 /**
- * Each line's lead as the card shows it: the open line's, or with none open each line's, as its tile
- * shows it (`leadShown`); another line's, its share as made.
+ * Each line's lead as the card shows it: the line the card acts on, as its tile shows it (`leadShown`);
+ * every other line, its share as made.
  */
 function linesShown(
   leads: CardLeads,
-  open: CardLine | null,
+  acted: CardLine | null,
   shown: (made: SteelLead | null) => SteelLead | null,
 ): Readonly<Record<string, SteelLead>> {
   const lines: Record<string, SteelLead> = {};
   for (const [key, made] of leads.lines) {
-    const own = open === null || key === open.key ? shown(made) : made;
+    const own = key === acted?.key ? shown(made) : made;
     if (own !== null) lines[key] = own;
   }
   return lines;
@@ -291,19 +285,24 @@ function linesShown(
 
 /**
  * What the card over steel that stands changes (`M18`): the steel as it is, *As now* picked while
- * nothing else is, *Fewer legs* and its legs, the legs apart at most the new steel takes, and what the
- * yes says; `null` on the first card. On a line among several (`R11`) the two leads show that line's
- * rows alone, as its frames' tiles do; the yes still names the whole steel it writes.
+ * nothing else is, *Fewer legs* and its legs, the legs apart at most the new steel takes on the line the
+ * card acts on, and what the yes says; `null` on the first card. On a line among several (`R11`) the two
+ * leads and the spacing are that line's alone, as its frames' tiles are; the yes still names the whole
+ * steel it writes.
  */
 export function changeOf(
   document: StudioDocument | null,
   steels: StepSteels,
   card: {
-    readonly spanM: number | null;
-    readonly keepOwn: boolean;
+    /** The legs apart at most set on the card, by line key (`SteelStepState.spans`). */
+    readonly spans: Readonly<Record<string, number>>;
+    /** The rows whose own changes the yes takes back: the roofs *Keep the rows I changed* is off on. */
+    readonly back: ReadonlySet<string>;
     readonly leads: CardLeads | null;
     /** The line open among several; `null` with one line, or none open. */
     readonly line: CardLine | null;
+    /** The line the card acts on (`actedLineOf`). */
+    readonly acted: ActedLine | null;
   },
 ): SteelChangeMade | null {
   const steel = document?.steel;
@@ -312,18 +311,20 @@ export function changeOf(
     return null;
   }
   const bar = steelBarOf(document, steel, steels.own, false);
-  const nowM = spanNowOf(steel);
-  const set = card.spanM === null ? undefined : { metres: card.spanM, setBy: 'person' as const };
   const figures = steels.coming.has(FEWER) ? null : (steels.tiles.get(FEWER) ?? null);
-  // A spacing set that makes the steel as it stands is *As now*: nothing would change, so the yes waits.
-  // Both steels' own answers decide it; until both are in, *Fewer legs* stays picked.
-  const same =
-    card.spanM !== null && leads.lead === 'fewer' && ownIn(steels) && figuresAlike(figures, bar);
+  // The whole steel decides the yes; the line the card acts on, its own tile and lead.
+  const spanSet = Object.keys(card.spans).length > 0;
+  const same = spacedAsNow(spanSet, leads.lead, steels, [figures, bar]);
   const shown = leadsShownOf(document, steel, steels, card.line);
-  const fewer = fewerViewOf(steels, leads, { spanM: card.spanM, same }, shown);
+  const here = actedHereOf(card.acted, card.spans, leads);
+  const fewerHere: Parameters<typeof figuresAlike> = [shown.fewer.made, shown.now];
+  const sameHere = spacedAsNow(here.spanM !== null, here.lead, steels, fewerHere);
+  const { spanM } = here;
+  const fewer = fewerViewOf(steels, leads, { metres: here.fewerM, spanM, same: sameHere }, shown);
   const lead = leadShown(leads.lead, same, fewer);
-  const lines = linesShown(leads, card.line, (made) => leadShown(made, same, fewer));
-  const changed = steel.rows.filter((row) => row.hand !== undefined).length;
+  const acted = card.acted?.line ?? null;
+  const lines = linesShown(leads, acted, (made) => leadShown(made, sameHere, fewer));
+  const back = steel.rows.filter((row) => row.hand !== undefined && card.back.has(row.row)).length;
   return {
     now: {
       ...shown.now,
@@ -338,10 +339,10 @@ export function changeOf(
     fewer,
     yes: changeYesOf(
       lead,
-      { keepOwn: card.keepOwn, changed },
+      back,
       ownIn(steels) ? bar.legs : null,
       steels.coming.has(PICKED) ? null : (steels.tiles.get(PICKED)?.legs ?? null),
     ),
-    span: { ...steelLengthOf('span', set, nowM), now: nowM },
+    span: changeSpanOf(steel, card.line, card.acted, spanM),
   };
 }

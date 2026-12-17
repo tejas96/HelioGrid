@@ -53,10 +53,10 @@ export interface PickKits {
   /** Block feet start tied into the slab. */
   readonly tied: boolean;
   /**
-   * The legs apart at most a person set on the card that changes the steel, metres; absent or `null`:
-   * each frame's own start.
+   * The legs apart at most a person set on the card that changes the steel, metres, by panel row id: each
+   * row of the roof it was set on; a row with none, its frame's own start.
    */
-  readonly spanM?: number | null;
+  readonly spans?: ReadonlyMap<string, number>;
 }
 
 /** A frame on legs at the spacing a person set on the card; as it came with none. */
@@ -66,7 +66,7 @@ function spaced(frame: SteelFrame | null, spanM: number | null): SteelFrame | nu
   return { ...frame, spanM: { metres, setBy: 'person' } };
 }
 
-/** A frame that stands on legs: the card's legs apart at most change it. */
+/** A frame that stands on legs: the legs apart at most set on its roof's line of the card change it. */
 export const frameOnLegs = (ready: CardFrame): ready is LegFrame | 'weights' =>
   ready === 'weights' || (LEG_FRAMES as readonly string[]).includes(ready);
 
@@ -112,19 +112,20 @@ export function steelSame(a: StudioSteel, b: StudioSteel): boolean {
 
 /**
  * One frame of a kind for rows of one hold and height; `null` where the pack or the maker lacks a part.
- * `garden`: the rows stand on a roof garden, on raised blocks.
+ * `garden`: the rows stand on a roof garden, on raised blocks; `span`: the legs apart at most set on
+ * their roof's line of the card, `null` with none.
  */
 function frameMade(
   ready: CardFrame,
   row: PanelRow,
   facts: SteelMarketFacts,
   id: SteelFrame['id'],
-  kits: PickKits & { readonly garden: boolean },
+  kits: PickKits & { readonly garden: boolean; readonly span: number | null },
 ): SteelFrame | null {
   if (frameOnLegs(ready)) {
     const band = ready === 'weights' ? 0 : heightBandOf(facts, row.low.metres);
     const made = readyFrameOf(ready, facts, row.hold, band, id, kits.garden);
-    const frame = spaced(made, kits.spanM ?? null);
+    const frame = spaced(made, kits.span);
     if (frame === null || !kits.tied || frame.foot.kind !== 'block') return frame;
     return { ...frame, foot: { ...frame.foot, kind: 'tied', bars: facts.foot.tiedBars } };
   }
@@ -139,20 +140,27 @@ function frameMade(
 }
 
 /**
- * The key rows share a frame by: its kind, the hold, the height band a frame on legs reads, and whether
- * it stands on a roof garden.
+ * The key rows share a frame by: its kind, the hold, the height band a frame on legs reads, whether it
+ * stands on a roof garden, and the legs apart at most set on its roof's line, so two roofs set apart
+ * never share one.
  */
-function keyOf(ready: CardFrame, row: PanelRow, facts: SteelMarketFacts, garden: boolean): string {
+function keyOf(
+  ready: CardFrame,
+  row: PanelRow,
+  facts: SteelMarketFacts,
+  at: { readonly garden: boolean; readonly span: number | null },
+): string {
   const band = frameOnLegs(ready) || ready === 'pergola' ? heightBandOf(facts, row.low.metres) : 0;
-  return `${ready}|${row.hold}|${band}|${garden}`;
+  return `${ready}|${row.hold}|${band}|${at.garden}|${at.span ?? ''}`;
 }
 
 /**
  * The steel the picks would write: each picked line's rows on its frame, in step with its panels; what
  * a person said of the floors, walkways and land stays, and so does each row's own hand. Over steel that
- * stands, a row in `kept` stays as it stands — its own frame (on legs at the card's spacing where one is
- * set), its hand, its sum, or no steel where it had none — so a pick on one roof never changes another.
- * `null` where no row takes a frame.
+ * stands, a row in `kept` stays as it stands — its own frame (on legs at the spacing set on its own roof's
+ * line, where one is), its hand, its sum, or no steel where it had none. A row's frame reads only its own
+ * line's spacing, so a pick or a spacing on one roof never changes another. `null` where no row takes a
+ * frame.
  */
 export function steelPickedOf(
   document: StudioDocument,
@@ -182,29 +190,29 @@ export function steelPickedOf(
     made.set(key, frame);
     return frame;
   };
-  /** A row's frame of a kind: made once a kind, hold, band and garden. */
+  /** The legs apart at most set on a row's roof's line of the card; `null` with none. */
+  const spanOf = (row: string): number | null => kits.spans?.get(row) ?? null;
+  /** A row's frame of a kind: made once a kind, hold, band, garden and spacing. */
   const frameFor = (kind: CardFrame, row: PanelRow): SteelFrame | null => {
-    const garden = gardens.has(row.on);
-    return frameAdded(keyOf(kind, row, facts, garden), (id) =>
-      frameMade(kind, row, facts, id, { ...kits, garden }),
+    const at = { garden: gardens.has(row.on), span: spanOf(row.id) };
+    return frameAdded(keyOf(kind, row, facts, at), (id) =>
+      frameMade(kind, row, facts, id, { ...kits, ...at }),
     );
   };
   const standingFrames = new Map((document.steel?.frames ?? []).map((frame) => [frame.id, frame]));
   /**
-   * A kept row as it stands, its own frame carried over once — on legs, at the spacing a person set on
-   * the card, every part of it kept — and none where it had no steel.
+   * A kept row as it stands, its own frame carried over once for each spacing its rows are set to — on
+   * legs, at the spacing set on its roof's line, every part of it kept — and none where it had no steel.
    */
   const keptRow = (id: string): SteelRow[] => {
     const own = standing.get(id);
     const was = own === undefined ? undefined : standingFrames.get(own.frame);
     if (own === undefined || was === undefined) return [];
     const kind = CARD_FRAMES.find((each) => each === was.ready);
-    const frame = frameAdded(`kept|${was.id}`, (next) => {
-      const carried = { ...was, id: next };
-      return kind !== undefined && frameOnLegs(kind)
-        ? spaced(carried, kits.spanM ?? null)
-        : carried;
-    });
+    const span = kind !== undefined && frameOnLegs(kind) ? spanOf(id) : null;
+    const frame = frameAdded(`kept|${was.id}|${span ?? ''}`, (next) =>
+      spaced({ ...was, id: next }, span),
+    );
     return frame === null ? [] : [{ ...own, frame: frame.id }];
   };
   const reached = new Set<string>();

@@ -1,9 +1,9 @@
 import {
   CARD_FRAMES,
+  frameMaterialOf,
   frameNamedBy,
   frameRaftersNamed,
   OWN_SIZES_SOURCE,
-  type RoofMaterial,
   type SteelCardNote,
   type SteelFrame,
   type SteelTiedWhy,
@@ -13,12 +13,7 @@ import {
   steelRowsByEngineer,
   steelSaidOf,
 } from '@heliogrid/domain';
-import {
-  barCodeOf,
-  roofMaterialLike,
-  type SteelAnswer,
-  tableRailsOf,
-} from '@heliogrid/domain/studio-kernel';
+import { barCodeOf, type SteelAnswer, tableRailsOf } from '@heliogrid/domain/studio-kernel';
 import type { SteelKitCounted } from './steel-card-view';
 import type { SteelBarView, SteelShown } from './steel-screen-view';
 import type { SteelGot } from './use-steel-reads';
@@ -195,20 +190,26 @@ export function codeOf(steel: StudioSteel | null): string | null {
 /**
  * What the steel is: the kind of frame most rows stand on, each frame named by its real legs as a hand
  * may have changed them (`frameNamedBy`: a tube frame given strut legs is a strut frame), never the
- * card's last pick — and then its rafters' section too, which stay the frame's own; how many other
- * kinds the steel has; and the material of the roof most of its rows stand on: a rail frame is named
- * by what its roof gives ("Rails on the purlins").
+ * card's last pick — and then the rafters' section of the frame of that kind most rows stand on, which
+ * stay the frame's own; how many other kinds the steel has; and the material of the roof most of its
+ * rows stand on: a rail frame is named by what its roof gives ("Rails on the purlins"). A frame no row
+ * of these stands on names nothing, so one roof's rows are never named by another roof's frame.
  */
 function frameNamed(document: StudioDocument, steel: StudioSteel) {
   const rowsOf = new Map<string, number>();
+  const onFrame = new Map<string, number>();
   const kindOf = new Map(steel.frames.map((frame) => [frame.id, frameNamedBy(frame)]));
   for (const row of rowsWithSteel(document, steel)) {
     const kind = kindOf.get(row.frame);
-    if (kind !== undefined) rowsOf.set(kind, (rowsOf.get(kind) ?? 0) + 1);
+    if (kind === undefined) continue;
+    rowsOf.set(kind, (rowsOf.get(kind) ?? 0) + 1);
+    onFrame.set(row.frame, (onFrame.get(row.frame) ?? 0) + 1);
   }
   const [most] = [...rowsOf.entries()].sort((a, b) => b[1] - a[1]);
   const frame = CARD_FRAMES.find((kind) => kind === most?.[0]) ?? null;
-  const named = steel.frames.filter((each) => kindOf.get(each.id) === frame);
+  const named = steel.frames
+    .filter((each) => kindOf.get(each.id) === frame && onFrame.has(each.id))
+    .sort((a, b) => (onFrame.get(b.id) ?? 0) - (onFrame.get(a.id) ?? 0));
   const first = named[0];
   return {
     frame,
@@ -217,24 +218,6 @@ function frameNamed(document: StudioDocument, steel: StudioSteel) {
     others: Math.max(0, rowsOf.size - 1),
     material: frameMaterialOf(document, steel, named),
   };
-}
-
-/** The material of the roof most rows of these frames stand on; a design with no such row, plain RCC. */
-function frameMaterialOf(
-  document: StudioDocument,
-  steel: StudioSteel,
-  frames: readonly SteelFrame[],
-): RoofMaterial {
-  const framed = new Set(frames.map((each) => each.id));
-  const roofOf = new Map((document.panels?.rows ?? []).map((row) => [row.id, row.on]));
-  const counts = new Map<string, number>();
-  for (const row of steel.rows) {
-    const roof = framed.has(row.frame) ? roofOf.get(row.row) : undefined;
-    if (roof !== undefined) counts.set(roof, (counts.get(roof) ?? 0) + 1);
-  }
-  const [top] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  const roof = document.roofs.find((each) => each.id === top?.[0]);
-  return roof === undefined ? 'rcc' : roofMaterialLike(roof, steel.floors);
 }
 
 /** The bar at rest. */

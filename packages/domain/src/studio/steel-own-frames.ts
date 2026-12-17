@@ -1,4 +1,6 @@
 import type { StudioDocument } from './document';
+import { roofMaterialLike } from './panel-holds';
+import type { RoofMaterial } from './roof-material';
 import {
   STEEL_FRAMES_MAX,
   type SteelFrame,
@@ -118,6 +120,28 @@ export function rowsOnFrames(document: StudioDocument): ReadonlyMap<SteelFrameId
     counts.set(row.frame, (counts.get(row.frame) ?? 0) + 1);
   }
   return counts;
+}
+
+/**
+ * The material of the roof most rows of these frames stand on — a rail frame is named by what its roof
+ * gives ("Rails on the purlins") — so the bar, the card and every list name a frame alike; a steel with
+ * no such row, plain RCC.
+ */
+export function frameMaterialOf(
+  document: StudioDocument,
+  steel: StudioSteel,
+  frames: readonly Pick<SteelFrame, 'id'>[],
+): RoofMaterial {
+  const framed = new Set(frames.map((each) => each.id));
+  const roofOf = new Map((document.panels?.rows ?? []).map((row) => [row.id, row.on]));
+  const counts = new Map<string, number>();
+  for (const row of steel.rows) {
+    const roof = framed.has(row.frame) ? roofOf.get(row.row) : undefined;
+    if (roof !== undefined) counts.set(roof, (counts.get(roof) ?? 0) + 1);
+  }
+  const [top] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const roof = document.roofs.find((each) => each.id === top?.[0]);
+  return roof === undefined ? 'rcc' : roofMaterialLike(roof, steel.floors);
 }
 
 /** The design's frames, the least used first: the ones a 13th frame asks to put aside. */
