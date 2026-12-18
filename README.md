@@ -1,4 +1,4 @@
-# HelioGrid
+# Raylinea
 
 Multi-tenant SaaS for Indian solar EPC companies — CRM → survey (remote + physical) →
 3D Design Studio → proposal → tokenised customer link → AI voice-agent follow-up →
@@ -144,7 +144,7 @@ pnpm infra:up
 
 Or from inside the app's own directory, plain `pnpm dev`/`pnpm start` works the same way.
 
-**A server never kills what is already on its port.** A running HelioGrid server is reused as it
+**A server never kills what is already on its port.** A running Raylinea server is reused as it
 is. A launch configuration that finds its port busy refuses to start and says so — it never kills
 the listener and never moves to another port (`next dev` would otherwise drift to 3003). A stale or
 foreign listener on 3002, 8084 or 8081 is freed on purpose, by you, with the `clean-dev-ports`
@@ -161,7 +161,7 @@ own port, only a `--port` flag, so this is the standard convention almost every 
 ## Ports
 
 **A port here is dedicated and never reassigned** (`CLAUDE.md` §5): a busy one is reused when it is
-a healthy HelioGrid service, else freed with `clean-dev-ports` — never a reason to move to another.
+a healthy Raylinea service, else freed with `clean-dev-ports` — never a reason to move to another.
 The full list, the object store `9000` included,
 is `CLAUDE.md` §5. The table says where each is set, for when you are
 chasing one down — not as an invitation to change it.
