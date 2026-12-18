@@ -8153,8 +8153,8 @@ msgstr "From a maker your company typed"
 
 #. js-lingui-explicit-id
 #: src/copy/notifications.ts:38
-msgid "From HelioGrid · product news"
-msgstr "From HelioGrid · product news"
+msgid "From Raylinea · product news"
+msgstr "From Raylinea · product news"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-weather.ts:112
@@ -8683,36 +8683,6 @@ msgstr "Held by"
 #: src/copy/studio-steel-checked.ts:32
 msgid "held in a way this roof does not allow"
 msgstr "held in a way this roof does not allow"
-
-#. js-lingui-explicit-id
-#: src/copy/sign-in.ts:91
-msgid "HelioGrid accounts are mobile numbers. Google never makes a second account."
-msgstr "HelioGrid accounts are mobile numbers. Google never makes a second account."
-
-#. js-lingui-explicit-id
-#: src/copy/connection.ts:11
-msgid "HelioGrid could not be reached"
-msgstr "HelioGrid could not be reached"
-
-#. js-lingui-explicit-id
-#: src/copy/sign-in.ts:57
-msgid "HelioGrid could not be reached, from your side or ours."
-msgstr "HelioGrid could not be reached, from your side or ours."
-
-#. js-lingui-explicit-id
-#: src/copy/api-error.ts:89
-msgid "HelioGrid could not be reached, from your side or ours. If you were saving, check whether it saved before trying again."
-msgstr "HelioGrid could not be reached, from your side or ours. If you were saving, check whether it saved before trying again."
-
-#. js-lingui-explicit-id
-#: src/copy/api-error.ts:92
-msgid "HelioGrid did not answer in time. If you were saving, check whether it saved before trying again."
-msgstr "HelioGrid did not answer in time. If you were saving, check whether it saved before trying again."
-
-#. js-lingui-explicit-id
-#: src/copy/api-error.ts:95
-msgid "HelioGrid's answer could not be read. If you were saving, check whether it saved before trying again."
-msgstr "HelioGrid's answer could not be read. If you were saving, check whether it saved before trying again."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-engineer.ts:38
@@ -11473,8 +11443,8 @@ msgstr "New"
 
 #. js-lingui-explicit-id
 #: src/copy/sign-in.ts:15
-msgid "New company on HelioGrid?"
-msgstr "New company on HelioGrid?"
+msgid "New company on Raylinea?"
+msgstr "New company on Raylinea?"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-tags.ts:45
@@ -13094,8 +13064,8 @@ msgstr "Opening Google sign-in"
 
 #. js-lingui-explicit-id
 #: src/copy/boot.ts:6
-msgid "Opening HelioGrid"
-msgstr "Opening HelioGrid"
+msgid "Opening Raylinea"
+msgstr "Opening Raylinea"
 
 #. js-lingui-explicit-id
 #: src/copy/dedupe-sheet.ts:40
@@ -14796,6 +14766,36 @@ msgstr "Rates"
 #: src/copy/price-book.ts:35
 msgid "Rates in force"
 msgstr "Rates in force"
+
+#. js-lingui-explicit-id
+#: src/copy/sign-in.ts:91
+msgid "Raylinea accounts are mobile numbers. Google never makes a second account."
+msgstr "Raylinea accounts are mobile numbers. Google never makes a second account."
+
+#. js-lingui-explicit-id
+#: src/copy/connection.ts:11
+msgid "Raylinea could not be reached"
+msgstr "Raylinea could not be reached"
+
+#. js-lingui-explicit-id
+#: src/copy/sign-in.ts:57
+msgid "Raylinea could not be reached, from your side or ours."
+msgstr "Raylinea could not be reached, from your side or ours."
+
+#. js-lingui-explicit-id
+#: src/copy/api-error.ts:89
+msgid "Raylinea could not be reached, from your side or ours. If you were saving, check whether it saved before trying again."
+msgstr "Raylinea could not be reached, from your side or ours. If you were saving, check whether it saved before trying again."
+
+#. js-lingui-explicit-id
+#: src/copy/api-error.ts:92
+msgid "Raylinea did not answer in time. If you were saving, check whether it saved before trying again."
+msgstr "Raylinea did not answer in time. If you were saving, check whether it saved before trying again."
+
+#. js-lingui-explicit-id
+#: src/copy/api-error.ts:95
+msgid "Raylinea's answer could not be read. If you were saving, check whether it saved before trying again."
+msgstr "Raylinea's answer could not be read. If you were saving, check whether it saved before trying again."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:67
@@ -17016,8 +17016,8 @@ msgstr "Sticks out {length} · to check"
 
 #. js-lingui-explicit-id
 #: src/copy/connection.ts:13
-msgid "Still no answer from HelioGrid."
-msgstr "Still no answer from HelioGrid."
+msgid "Still no answer from Raylinea."
+msgstr "Still no answer from Raylinea."
 
 #. js-lingui-explicit-id
 #: src/copy/dropzone.ts:24
@@ -19456,8 +19456,8 @@ msgstr "This is the way from the stairs."
 
 #. js-lingui-explicit-id
 #: src/copy/shell.ts:70
-msgid "This is version {current}. HelioGrid now needs version {required} or later."
-msgstr "This is version {current}. HelioGrid now needs version {required} or later."
+msgid "This is version {current}. Raylinea now needs version {required} or later."
+msgstr "This is version {current}. Raylinea now needs version {required} or later."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-rows.ts:40
@@ -19752,8 +19752,8 @@ msgstr "This side is off. It gets {percent} % of the sun of the best side."
 
 #. js-lingui-explicit-id
 #: src/copy/api-error.ts:98
-msgid "This stopped before HelioGrid answered. If you were saving, check whether it saved before trying again."
-msgstr "This stopped before HelioGrid answered. If you were saving, check whether it saved before trying again."
+msgid "This stopped before Raylinea answered. If you were saving, check whether it saved before trying again."
+msgstr "This stopped before Raylinea answered. If you were saving, check whether it saved before trying again."
 
 #. js-lingui-explicit-id
 #: src/copy/customer-page-proposal.ts:86
@@ -20424,11 +20424,6 @@ msgid "Up to: {limits}"
 msgstr "Up to: {limits}"
 
 #. js-lingui-explicit-id
-#: src/copy/shell.ts:69
-msgid "Update HelioGrid"
-msgstr "Update HelioGrid"
-
-#. js-lingui-explicit-id
 #: src/copy/shell.ts:105
 msgid "Update on Google Play"
 msgstr "Update on Google Play"
@@ -20437,6 +20432,11 @@ msgstr "Update on Google Play"
 #: src/copy/shell.ts:104
 msgid "Update on the App Store"
 msgstr "Update on the App Store"
+
+#. js-lingui-explicit-id
+#: src/copy/shell.ts:69
+msgid "Update Raylinea"
+msgstr "Update Raylinea"
 
 #. js-lingui-explicit-id
 #: src/copy/plan-selection.ts:25
@@ -22164,8 +22164,8 @@ msgstr "Your makers could not be read."
 
 #. js-lingui-explicit-id
 #: src/copy/sign-in.ts:10
-msgid "Your mobile number is your HelioGrid account."
-msgstr "Your mobile number is your HelioGrid account."
+msgid "Your mobile number is your Raylinea account."
+msgstr "Your mobile number is your Raylinea account."
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-document.ts:33

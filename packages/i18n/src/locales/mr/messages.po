@@ -8153,8 +8153,8 @@ msgstr "तुमच्या कंपनीने नोंदवलेल्�
 
 #. js-lingui-explicit-id
 #: src/copy/notifications.ts:38
-msgid "From HelioGrid · product news"
-msgstr "HelioGrid कडून · प्रॉडक्ट बातमी"
+msgid "From Raylinea · product news"
+msgstr "Raylinea कडून · प्रॉडक्ट बातमी"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-weather.ts:112
@@ -8683,36 +8683,6 @@ msgstr "कशावर टिकलेले"
 #: src/copy/studio-steel-checked.ts:32
 msgid "held in a way this roof does not allow"
 msgstr "या छताला न चालणाऱ्या पद्धतीने धरले आहे"
-
-#. js-lingui-explicit-id
-#: src/copy/sign-in.ts:91
-msgid "HelioGrid accounts are mobile numbers. Google never makes a second account."
-msgstr "HelioGrid खाती मोबाइल नंबर असतात. Google मुळे कधीही दुसरे खाते तयार होत नाही."
-
-#. js-lingui-explicit-id
-#: src/copy/connection.ts:11
-msgid "HelioGrid could not be reached"
-msgstr "HelioGrid शी संपर्क होऊ शकला नाही"
-
-#. js-lingui-explicit-id
-#: src/copy/sign-in.ts:57
-msgid "HelioGrid could not be reached, from your side or ours."
-msgstr "HelioGrid शी संपर्क होऊ शकला नाही, तुमच्या बाजूने किंवा आमच्या."
-
-#. js-lingui-explicit-id
-#: src/copy/api-error.ts:89
-msgid "HelioGrid could not be reached, from your side or ours. If you were saving, check whether it saved before trying again."
-msgstr "HelioGrid पर्यंत पोहोचता आले नाही — तुमच्या बाजूने किंवा आमच्या. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
-
-#. js-lingui-explicit-id
-#: src/copy/api-error.ts:92
-msgid "HelioGrid did not answer in time. If you were saving, check whether it saved before trying again."
-msgstr "HelioGrid ने वेळेत उत्तर दिले नाही. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
-
-#. js-lingui-explicit-id
-#: src/copy/api-error.ts:95
-msgid "HelioGrid's answer could not be read. If you were saving, check whether it saved before trying again."
-msgstr "HelioGrid चे उत्तर वाचता आले नाही. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-engineer.ts:38
@@ -11480,8 +11450,8 @@ msgstr "नवीन"
 
 #. js-lingui-explicit-id
 #: src/copy/sign-in.ts:15
-msgid "New company on HelioGrid?"
-msgstr "HelioGrid वर नवीन कंपनी?"
+msgid "New company on Raylinea?"
+msgstr "Raylinea वर नवीन कंपनी?"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-tags.ts:45
@@ -13101,8 +13071,8 @@ msgstr "Google साइन इन उघडत आहोत"
 
 #. js-lingui-explicit-id
 #: src/copy/boot.ts:6
-msgid "Opening HelioGrid"
-msgstr "HelioGrid उघडत आहे"
+msgid "Opening Raylinea"
+msgstr "Raylinea उघडत आहे"
 
 #. js-lingui-explicit-id
 #: src/copy/dedupe-sheet.ts:40
@@ -14803,6 +14773,36 @@ msgstr "दर"
 #: src/copy/price-book.ts:35
 msgid "Rates in force"
 msgstr "लागू दर"
+
+#. js-lingui-explicit-id
+#: src/copy/sign-in.ts:91
+msgid "Raylinea accounts are mobile numbers. Google never makes a second account."
+msgstr "Raylinea खाती मोबाइल नंबर असतात. Google मुळे कधीही दुसरे खाते तयार होत नाही."
+
+#. js-lingui-explicit-id
+#: src/copy/connection.ts:11
+msgid "Raylinea could not be reached"
+msgstr "Raylinea शी संपर्क होऊ शकला नाही"
+
+#. js-lingui-explicit-id
+#: src/copy/sign-in.ts:57
+msgid "Raylinea could not be reached, from your side or ours."
+msgstr "Raylinea शी संपर्क होऊ शकला नाही, तुमच्या बाजूने किंवा आमच्या."
+
+#. js-lingui-explicit-id
+#: src/copy/api-error.ts:89
+msgid "Raylinea could not be reached, from your side or ours. If you were saving, check whether it saved before trying again."
+msgstr "Raylinea पर्यंत पोहोचता आले नाही — तुमच्या बाजूने किंवा आमच्या. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
+
+#. js-lingui-explicit-id
+#: src/copy/api-error.ts:92
+msgid "Raylinea did not answer in time. If you were saving, check whether it saved before trying again."
+msgstr "Raylinea ने वेळेत उत्तर दिले नाही. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
+
+#. js-lingui-explicit-id
+#: src/copy/api-error.ts:95
+msgid "Raylinea's answer could not be read. If you were saving, check whether it saved before trying again."
+msgstr "Raylinea चे उत्तर वाचता आले नाही. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:67
@@ -17023,8 +17023,8 @@ msgstr "{length} बाहेर आले आहे · तपासायचे
 
 #. js-lingui-explicit-id
 #: src/copy/connection.ts:13
-msgid "Still no answer from HelioGrid."
-msgstr "HelioGrid कडून अजूनही उत्तर नाही."
+msgid "Still no answer from Raylinea."
+msgstr "Raylinea कडून अजूनही उत्तर नाही."
 
 #. js-lingui-explicit-id
 #: src/copy/dropzone.ts:24
@@ -19467,8 +19467,8 @@ msgstr "ही जिन्याची वाट आहे."
 
 #. js-lingui-explicit-id
 #: src/copy/shell.ts:70
-msgid "This is version {current}. HelioGrid now needs version {required} or later."
-msgstr "हे व्हर्जन {current} आहे. HelioGrid ला आता व्हर्जन {required} किंवा त्यानंतरचे हवे आहे."
+msgid "This is version {current}. Raylinea now needs version {required} or later."
+msgstr "हे व्हर्जन {current} आहे. Raylinea ला आता व्हर्जन {required} किंवा त्यानंतरचे हवे आहे."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-rows.ts:40
@@ -19763,8 +19763,8 @@ msgstr "ही बाजू बंद आहे. तिला सर्वात
 
 #. js-lingui-explicit-id
 #: src/copy/api-error.ts:98
-msgid "This stopped before HelioGrid answered. If you were saving, check whether it saved before trying again."
-msgstr "HelioGrid ने उत्तर देण्यापूर्वी हे थांबले. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
+msgid "This stopped before Raylinea answered. If you were saving, check whether it saved before trying again."
+msgstr "Raylinea ने उत्तर देण्यापूर्वी हे थांबले. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
 
 #. js-lingui-explicit-id
 #: src/copy/customer-page-proposal.ts:86
@@ -20435,11 +20435,6 @@ msgid "Up to: {limits}"
 msgstr "कुठपर्यंत: {limits}"
 
 #. js-lingui-explicit-id
-#: src/copy/shell.ts:69
-msgid "Update HelioGrid"
-msgstr "HelioGrid अपडेट करा"
-
-#. js-lingui-explicit-id
 #: src/copy/shell.ts:105
 msgid "Update on Google Play"
 msgstr "Google Play वर अपडेट करा"
@@ -20448,6 +20443,11 @@ msgstr "Google Play वर अपडेट करा"
 #: src/copy/shell.ts:104
 msgid "Update on the App Store"
 msgstr "App Store वर अपडेट करा"
+
+#. js-lingui-explicit-id
+#: src/copy/shell.ts:69
+msgid "Update Raylinea"
+msgstr "Raylinea अपडेट करा"
 
 #. js-lingui-explicit-id
 #: src/copy/plan-selection.ts:25
@@ -22175,8 +22175,8 @@ msgstr "तुमचे निर्माते वाचता आले न�
 
 #. js-lingui-explicit-id
 #: src/copy/sign-in.ts:10
-msgid "Your mobile number is your HelioGrid account."
-msgstr "तुमचा मोबाइल नंबर हेच तुमचे HelioGrid खाते आहे."
+msgid "Your mobile number is your Raylinea account."
+msgstr "तुमचा मोबाइल नंबर हेच तुमचे Raylinea खाते आहे."
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-document.ts:33
