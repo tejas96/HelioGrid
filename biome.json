@@ -13,7 +13,6 @@
       "!**/node_modules",
       "!packages/contracts/openapi",
       "!packages/i18n/src/locales/**/messages.ts",
-      "!graphify-out",
       "!packages/ui/src/components/LottieMoment/moments",
       "!apps/web/public/studio/draco"
     ]
