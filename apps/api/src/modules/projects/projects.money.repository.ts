@@ -5,8 +5,8 @@ import {
   projectTranche,
   trancheRequestShare,
   userAccount,
-} from '@heliogrid/db';
-import { dueSinceOf, type ProjectStage, type StageArrival } from '@heliogrid/domain';
+} from '@raylinea/db';
+import { dueSinceOf, type ProjectStage, type StageArrival } from '@raylinea/domain';
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { memberNameOf } from '../crm/crm.public';

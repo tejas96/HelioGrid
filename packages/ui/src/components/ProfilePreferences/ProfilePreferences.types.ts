@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   MeasurementSystem,
   NotificationTypeGroup,
@@ -7,10 +7,10 @@ import type {
   Read,
   RolePreset,
   UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode } from 'react';
 
-/** Every word the page draws, already translated: `@heliogrid/i18n`'s `profilePreferencesWords`. */
+/** Every word the page draws, already translated: `@raylinea/i18n`'s `profilePreferencesWords`. */
 export interface ProfilePreferencesWords {
   /** The page's title — the web draws it as the page's heading; the phone's bar holds it. */
   readonly title: TranslatedText;

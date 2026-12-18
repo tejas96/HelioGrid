@@ -1,7 +1,7 @@
 'use client';
-import type { PanelsDrawn, ScenePlate } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
-import { ShellGlyph } from '@heliogrid/ui';
+import type { PanelsDrawn, ScenePlate } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
+import { ShellGlyph } from '@raylinea/ui';
 import { Html, Line } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, type RefObject, useEffect, useMemo, useRef } from 'react';

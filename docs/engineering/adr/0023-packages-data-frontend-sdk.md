@@ -24,12 +24,12 @@ Create `packages/data` as the ONLY data path for `apps/web` and `apps/mobile`.
 
 **Three entry points, and the split is the whole design:**
 
-- `@heliogrid/data` — repositories, transport, the ts-rest client, errors, the session
+- `@raylinea/data` — repositories, transport, the ts-rest client, errors, the session
   store, `createDataLayer`. Framework-free: no React, no React Query. Usable from a route
   handler or a script.
-- `@heliogrid/data/react` — the React Query adapter, `<DataProvider>` and the hooks.
+- `@raylinea/data/react` — the React Query adapter, `<DataProvider>` and the hooks.
   Replacing the query library touches this directory and nothing else.
-- `@heliogrid/data/server` — added 2026-08-25. `createServerDataContext({ baseUrl, headers })`
+- `@raylinea/data/server` — added 2026-08-25. `createServerDataContext({ baseUrl, headers })`
   returns one render-scoped `{ queryClient, repositories }` for a Next server component or
   server action. It exists because the framework-free entry alone cannot express the thing
   that actually matters here: a server render's repositories are bound to ONE caller's
@@ -37,7 +37,7 @@ Create `packages/data` as the ONLY data path for `apps/web` and `apps/mobile`.
   previous visitor's forwarded cookie and cached data, and nothing in the type system says
   so. Naming the scope makes the request-boundedness the only way to construct it.
 
-**It may import:** `@heliogrid/contracts`, `@heliogrid/domain`, `@ts-rest/core`, `zod`.
+**It may import:** `@raylinea/contracts`, `@raylinea/domain`, `@ts-rest/core`, `zod`.
 React and `@tanstack/react-query` are peer dependencies, used only under `src/react/` and
 `src/server/`.
 
@@ -47,7 +47,7 @@ any app.
 **Layering:**
 
 ```
-Screen → useSession() / use<Thing>()   ← @heliogrid/data/react
+Screen → useSession() / use<Thing>()   ← @raylinea/data/react
               ↓
         Repository (interface + factory)
               ↓
@@ -64,7 +64,7 @@ Screen → useSession() / use<Thing>()   ← @heliogrid/data/react
 A Next server render enters the same stack one level higher:
 
 ```
-Server component → createServerDataContext({ baseUrl, headers })   ← @heliogrid/data/server
+Server component → createServerDataContext({ baseUrl, headers })   ← @raylinea/data/server
               ↓            (request-scoped QueryClient + repositories)
         Registry → client → Transport(mode: 'server')
 ```
@@ -127,7 +127,7 @@ verified to FIRE by injecting the violation it names — two of them were silent
 first authoring, matching nothing. Re-probed 2026-08-25 with the `./server` entry: raw
 ts-rest in an app and React Query in the data core both go red, `src/server/` stays green,
 and a resolvable deep path into `src/` goes red. The BARE-specifier deep import
-(`@heliogrid/data/src/...`) is held by the COMPILER instead — every package here declares
+(`@raylinea/data/src/...`) is held by the COMPILER instead — every package here declares
 `exports`, so it cannot resolve and fails typecheck with TS2307 before dep-cruiser is
 reached. A gate is not evidence for a case the compiler already refuses.
 

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { COMPONENT_KINDS, type ComponentKind, type ImportContinueGate } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { COMPONENT_KINDS, type ComponentKind, type ImportContinueGate } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { catalogImportFields } from './catalog-import-fields';

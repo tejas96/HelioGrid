@@ -1,5 +1,5 @@
-import { OTP_LENGTH } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { OTP_LENGTH } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { Button } from '../Button/Button.native';

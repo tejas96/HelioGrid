@@ -1,7 +1,7 @@
-import type { SettingsRow } from '@heliogrid/domain';
-import { isComingRow, onItsWayWords, SHELL } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { EmptyState } from '@heliogrid/ui';
+import type { SettingsRow } from '@raylinea/domain';
+import { isComingRow, onItsWayWords, SHELL } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { EmptyState } from '@raylinea/ui';
 import type { ComponentProps } from 'react';
 import { ComingPageBody } from '../../shell/components/ComingPageBody';
 import { ShellPage } from '../../shell/components/ShellPage';

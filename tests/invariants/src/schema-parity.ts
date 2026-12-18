@@ -1,4 +1,4 @@
-import { schema as dbSchema } from '@heliogrid/db';
+import { schema as dbSchema } from '@raylinea/db';
 import { getTableColumns, getTableName, is, SQL, Table } from 'drizzle-orm';
 import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';
 

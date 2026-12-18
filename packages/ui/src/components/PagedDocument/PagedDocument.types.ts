@@ -6,7 +6,7 @@
  * print scoping have no React Native equivalent, and a phone never produces the artefact.
  * This file still has to stay platform-neutral because both tsconfig projects compile it.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { DisclosureKind, DisclosureSpec } from '../Disclosure';
 import type { RichTextMetrics } from '../RichText/RichText.types';

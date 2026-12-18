@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { pushDevice } from '@heliogrid/db';
-import { MS_PER_DAY, pushDueAt, TRIAL_DAYS, TRIAL_NUDGE_LEAD_DAYS } from '@heliogrid/domain';
+import { pushDevice } from '@raylinea/db';
+import { MS_PER_DAY, pushDueAt, TRIAL_DAYS, TRIAL_NUDGE_LEAD_DAYS } from '@raylinea/domain';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { BillingNoticeService } from '../../src/modules/billing/billing-notice.service';
 import { settingsServicesOf } from '../settings/support';

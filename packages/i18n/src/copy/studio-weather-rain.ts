@@ -1,4 +1,4 @@
-import type { SteelTapRefusal } from '@heliogrid/domain';
+import type { SteelTapRefusal } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { tapRefusedOf } from './studio-steel-taps';
 

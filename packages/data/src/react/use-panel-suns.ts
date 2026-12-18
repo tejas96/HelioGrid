@@ -1,6 +1,6 @@
 'use client';
-import type { PanelKind, PanelRow } from '@heliogrid/domain';
-import type { PlacedRowSun } from '@heliogrid/domain/studio-kernel';
+import type { PanelKind, PanelRow } from '@raylinea/domain';
+import type { PlacedRowSun } from '@raylinea/domain/studio-kernel';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 import type { PanelGround } from './use-panel-design';

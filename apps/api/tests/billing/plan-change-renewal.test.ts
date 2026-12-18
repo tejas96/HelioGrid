@@ -1,5 +1,5 @@
-import { billingCheckout, overageAddOn, subscription } from '@heliogrid/db';
-import { MS_PER_DAY, minorUnits } from '@heliogrid/domain';
+import { billingCheckout, overageAddOn, subscription } from '@raylinea/db';
+import { MS_PER_DAY, minorUnits } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cycleEnd } from '../../src/modules/billing/internal/cycle-end';

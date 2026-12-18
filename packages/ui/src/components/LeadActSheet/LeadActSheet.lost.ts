@@ -1,4 +1,4 @@
-import type { LeadPostponeDays, LostReason } from '@heliogrid/domain';
+import type { LeadPostponeDays, LostReason } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { ISODate } from '../DatePicker/DatePicker.types';
 import type { HueTileProps } from '../HueTile/HueTile.types';

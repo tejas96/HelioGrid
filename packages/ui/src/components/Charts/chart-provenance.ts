@@ -1,5 +1,5 @@
-import type { ProvenanceStanding, ProvenanceTier, TranslatedText } from '@heliogrid/contracts';
-import type { EnergySource, Freshness } from '@heliogrid/domain';
+import type { ProvenanceStanding, ProvenanceTier, TranslatedText } from '@raylinea/contracts';
+import type { EnergySource, Freshness } from '@raylinea/domain';
 import {
   FRESHNESS_MARK,
   freshnessWarning,

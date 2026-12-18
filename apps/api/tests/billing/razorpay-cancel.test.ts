@@ -1,4 +1,4 @@
-import type { CollectionKind } from '@heliogrid/domain';
+import type { CollectionKind } from '@raylinea/domain';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RazorpayBillingGateway } from '../../src/modules/billing/internal/billing-gateway.razorpay';
 import { silentLogger } from './support';

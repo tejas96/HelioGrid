@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadLifecycleState } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadLifecycleState } from '@raylinea/domain';
 
 /**
  * A lead's R9 state (`M02-49`…`M02-55`) — parked or closed — as glyph, word and tint. An active
@@ -8,7 +8,7 @@ import type { LeadLifecycleState } from '@heliogrid/domain';
 export interface LeadStateBadgeProps {
   state: LeadLifecycleState;
   /**
-   * The state's words, from `@heliogrid/i18n`'s `leadStateLabel`: its word ("Dormant"), or a
+   * The state's words, from `@raylinea/i18n`'s `leadStateLabel`: its word ("Dormant"), or a
    * snoozed lead's wake day ("Snoozed till 14 Nov") where the screen shows it.
    */
   label: TranslatedText;

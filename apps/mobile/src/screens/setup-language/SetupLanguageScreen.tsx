@@ -1,7 +1,7 @@
-import { useSetupLanguage } from '@heliogrid/data/react';
-import { setupLanguageWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { SetupLanguage } from '@heliogrid/ui';
+import { useSetupLanguage } from '@raylinea/data/react';
+import { setupLanguageWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { SetupLanguage } from '@raylinea/ui';
 import { InsetDoor } from '../shared/InsetDoor';
 
 /**

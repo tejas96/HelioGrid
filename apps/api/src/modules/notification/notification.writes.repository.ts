@@ -4,7 +4,7 @@ import {
   notification,
   tenantMembership,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   FOUNDER_ROLE,
   type NotificationType,
@@ -12,7 +12,7 @@ import {
   type QuietWindow,
   type SubjectKind,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { NoticeWords } from './notification.words';
 

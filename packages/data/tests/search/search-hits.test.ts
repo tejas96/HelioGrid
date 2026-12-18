@@ -1,4 +1,4 @@
-import type { SearchResults } from '@heliogrid/contracts';
+import type { SearchResults } from '@raylinea/contracts';
 import { describe, expect, it } from 'vitest';
 import { searchHitsOf } from '../../src/search/search-hits';
 

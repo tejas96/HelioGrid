@@ -1,5 +1,5 @@
 'use client';
-import type { GroundPoint } from '@heliogrid/domain';
+import type { GroundPoint } from '@raylinea/domain';
 import { Html } from '@react-three/drei';
 
 /** Over the scene, under the page's own parts. */

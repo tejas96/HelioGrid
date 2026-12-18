@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type HandFaceRows, type HandFacesDrawn, ROOF_HAND_FACES_MAX } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type HandFaceRows, type HandFacesDrawn, ROOF_HAND_FACES_MAX } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { compassWord } from './studio-sheet';
 

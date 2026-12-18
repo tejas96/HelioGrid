@@ -1,6 +1,6 @@
-import { lead, proposal, task } from '@heliogrid/db';
-import { FOUNDER_ROLE, PROPOSAL_FOLLOW_UP_AFTER_MS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { lead, proposal, task } from '@raylinea/db';
+import { FOUNDER_ROLE, PROPOSAL_FOLLOW_UP_AFTER_MS } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { answerOn, customersLink, linkAct } from '../customer-link/support';

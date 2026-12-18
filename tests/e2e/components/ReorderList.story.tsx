@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { createTranslator, reorderListWords } from '@heliogrid/i18n';
-import { IconButton, ReorderList, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { createTranslator, reorderListWords } from '@raylinea/i18n';
+import { IconButton, ReorderList, ShellGlyph } from '@raylinea/ui';
 import { useState } from 'react';
 
 const en = await createTranslator('en');

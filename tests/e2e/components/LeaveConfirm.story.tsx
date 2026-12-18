@@ -1,5 +1,5 @@
-import type { LeaveConfirmProps } from '@heliogrid/ui';
-import { LeaveConfirm } from '@heliogrid/ui';
+import type { LeaveConfirmProps } from '@raylinea/ui';
+import { LeaveConfirm } from '@raylinea/ui';
 import { useState } from 'react';
 
 /**

@@ -1,10 +1,10 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   catalogAvailabilitySchema,
   catalogProvenanceSchema,
   marketCodeSchema,
-} from '@heliogrid/contracts';
-import { catalogSpecSchema, certificationVerdict, type MarketPack } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { catalogSpecSchema, certificationVerdict, type MarketPack } from '@raylinea/domain';
 import { z } from 'zod';
 import { MarketPackService } from '../market/market.public';
 import {

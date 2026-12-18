@@ -1,7 +1,7 @@
 /* ReorderList's defaults — platform-neutral, so both halves place and key rows alike. Its sentences
    are the caller's (`ReorderListWords`). */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import type {
   ReorderListControls,

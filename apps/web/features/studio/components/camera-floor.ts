@@ -1,8 +1,8 @@
 'use client';
-import type { StudioPointing } from '@heliogrid/data/react/studio';
-import type { ModelPoint, ModelView, ViewPin, ViewStand } from '@heliogrid/domain';
+import type { StudioPointing } from '@raylinea/data/react/studio';
+import type { ModelPoint, ModelView, ViewPin, ViewStand } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone keeps out of the house; the phone opens the studio in its web view
-import { eyeOf, pinnedView } from '@heliogrid/domain';
+import { eyeOf, pinnedView } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
 import type { FrameTo } from './camera-framing';

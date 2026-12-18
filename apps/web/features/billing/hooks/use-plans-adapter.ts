@@ -1,5 +1,5 @@
 'use client';
-import type { PlanSelectionAdapter } from '@heliogrid/data/react';
+import type { PlanSelectionAdapter } from '@raylinea/data/react';
 import { useRouter } from 'next/navigation';
 import { BILLING_PATH } from '../constants';
 import { useBillingAdapter } from './use-billing-adapter';

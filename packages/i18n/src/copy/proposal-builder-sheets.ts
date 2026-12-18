@@ -1,4 +1,4 @@
-import { type ComponentCategory, PROPOSAL_LIMITS } from '@heliogrid/domain';
+import { type ComponentCategory, PROPOSAL_LIMITS } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { numberFieldWords } from './number-field';
 

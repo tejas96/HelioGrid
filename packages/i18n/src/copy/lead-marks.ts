@@ -3,7 +3,7 @@
  * labels `LeadSourceMark` and `LeadStateBadge` take): a stage's place in the funnel, a source's
  * word, a state's word and how long a lead has waited — or since it was last contacted.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   isUnassignedOverdue,
   LEAD_SOURCES,
@@ -11,7 +11,7 @@ import {
   type LeadLifecycleState,
   type LeadSource,
   type LeadStage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { LEAD_SOURCE_WORD, LEAD_STAGE_WORD, LEAD_STATE_WORD } from './crm-vocabulary';

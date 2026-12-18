@@ -1,4 +1,4 @@
-# @heliogrid/theme — every visual value, typed once
+# @raylinea/theme — every visual value, typed once
 
 - **`src/tokens/` is the one source.** Colours (`colors.ts`: light, dark, and field mode as a light
   variant), type, spacing, radius, elevation and motion are typed TypeScript. A colour name is
@@ -6,7 +6,7 @@
   does not compile.
 - **A new colour pair is declared in `src/contrast.ts`** with its floor, in light, dark and field
   mode.
-- Consumers read `dist/`: after editing `src/`, run `pnpm --filter @heliogrid/theme build`.
+- Consumers read `dist/`: after editing `src/`, run `pnpm --filter @raylinea/theme build`.
 - The build's outputs are the `package.json` exports; `dist/android-res/` (the palette as Android
   `values` and `values-night`) is also added as a resource folder by the phone's `build.gradle`.
 

@@ -1,8 +1,8 @@
 'use client';
-import type { SpotFamily, SteelMarkedDrawn, SteelPartsDrawn } from '@heliogrid/data/react';
-import { MM_PER_M } from '@heliogrid/domain';
-import { pointOf } from '@heliogrid/domain/studio-kernel';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { SpotFamily, SteelMarkedDrawn, SteelPartsDrawn } from '@raylinea/data/react';
+import { MM_PER_M } from '@raylinea/domain';
+import { pointOf } from '@raylinea/domain/studio-kernel';
+import type { ThemePalette } from '@raylinea/theme';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {

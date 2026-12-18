@@ -2,8 +2,8 @@ import {
   PRICE_BOOK_RATE_BASES,
   PRICE_BOOK_RATE_BASES_OFFERED,
   type PriceBookRateBasis,
-} from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';

@@ -1,4 +1,4 @@
-import { createTranslator, provenanceWords } from '@heliogrid/i18n';
+import { createTranslator, provenanceWords } from '@raylinea/i18n';
 import {
   type FactDensity,
   type FactForm,
@@ -8,7 +8,7 @@ import {
   type FactRowsForm,
   type ProvenanceTierSpec,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type ReactNode, useState } from 'react';
 
 const READERS = {

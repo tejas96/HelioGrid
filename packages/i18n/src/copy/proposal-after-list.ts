@@ -1,5 +1,5 @@
-import type { ProposalEntryDesign, ProposalRow, TranslatedText } from '@heliogrid/contracts';
-import type { ProposalEntryFilter, ProposalStanding } from '@heliogrid/domain';
+import type { ProposalEntryDesign, ProposalRow, TranslatedText } from '@raylinea/contracts';
+import type { ProposalEntryFilter, ProposalStanding } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { dataTableWords } from './data-table';

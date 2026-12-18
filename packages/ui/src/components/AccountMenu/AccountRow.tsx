@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

@@ -1,4 +1,4 @@
-import type { KnownHold } from '@heliogrid/domain';
+import type { KnownHold } from '@raylinea/domain';
 
 /** Each hold as a small drawing: the roof's line, the tilted panel over it, and what stands between. */
 const DRAWN: Readonly<Record<KnownHold, readonly { readonly d: string; readonly look: string }[]>> =

@@ -4,7 +4,7 @@ import type {
   PanelsStepEvent,
   PanelsStepState,
   StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useRef, useState } from 'react';
 
 /** The card waits for the step to come back, and the roof it lays still stands. */

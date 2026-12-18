@@ -1,7 +1,7 @@
-import { COMPANY_SIGNUP, createTranslator } from '@heliogrid/i18n';
-import { LoadingBars } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { COMPANY_SIGNUP, createTranslator } from '@raylinea/i18n';
+import { LoadingBars } from '@raylinea/ui';
 import { bottomOf, settledBox } from '../support/layout';
 import { resolvedColour, resolvedLength, resolvedShadow } from '../support/token';
 

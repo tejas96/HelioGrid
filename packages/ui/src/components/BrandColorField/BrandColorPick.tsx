@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { DEFAULT_BRAND_COLOUR } from './brand-swatches';
 
 /**

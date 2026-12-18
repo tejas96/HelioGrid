@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { MarketFormat } from '../../utils/format';
 import type { ActorClassName, ActorClassWords } from '../ActorClass';
@@ -59,7 +59,7 @@ export interface ActivityKindSpec {
 export type ActivityKindLook = Omit<ActivityKindSpec, 'label'>;
 
 /**
- * `@heliogrid/i18n`'s `activityStreamWords`: what the stream draws and speaks of its own — and what
+ * `@raylinea/i18n`'s `activityStreamWords`: what the stream draws and speaks of its own — and what
  * `filterDimensions` names its options with.
  */
 export interface ActivityStreamWords {

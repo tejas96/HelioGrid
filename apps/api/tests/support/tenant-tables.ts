@@ -50,7 +50,7 @@ import {
   trancheTemplate,
   trancheTemplateLine,
   usageEvent,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 
 /**
  * The tenant-scoped rows a fixture's companies may own, each list in the order its rows can be

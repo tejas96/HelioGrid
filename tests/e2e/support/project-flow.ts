@@ -5,7 +5,7 @@ import {
   projectDetailWords,
   projectSheetWords,
   projectToastWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   FIRST_PERSON_ROW,
   FIRST_STEP,

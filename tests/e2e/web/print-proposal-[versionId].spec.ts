@@ -1,5 +1,5 @@
-import { PRINT_READY_ATTRIBUTE, PRINT_REFUSED_ATTRIBUTE } from '@heliogrid/contracts/workflows';
 import { expect, test } from '@playwright/test';
+import { PRINT_READY_ATTRIBUTE, PRINT_REFUSED_ATTRIBUTE } from '@raylinea/contracts/workflows';
 import { expectNoSidewaysScroll } from '../support/layout';
 
 /** A version nobody generated, and a grant nobody signed. */

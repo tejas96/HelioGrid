@@ -1,5 +1,5 @@
-import { FOUNDER_ROLE, type UiLanguage } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { FOUNDER_ROLE, type UiLanguage } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Act } from '../../src/common/auth/session-context';
 import { ContractException } from '../../src/common/errors/contract-exception';

@@ -1,7 +1,7 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeaveAsk } from '@heliogrid/data/react';
-import type { BrandingWords } from '@heliogrid/i18n';
-import { Button, LeaveConfirm, Modal, ModalActions, Text } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeaveAsk } from '@raylinea/data/react';
+import type { BrandingWords } from '@raylinea/i18n';
+import { Button, LeaveConfirm, Modal, ModalActions, Text } from '@raylinea/ui';
 
 /**
  * *Remove your logo?* (`SCR-M01-18` s18-q): a danger ask the person may close or dismiss; nothing

@@ -1,5 +1,5 @@
-import { checklistWords, createTranslator } from '@heliogrid/i18n';
-import { Checklist, type ChecklistProps } from '@heliogrid/ui';
+import { checklistWords, createTranslator } from '@raylinea/i18n';
+import { Checklist, type ChecklistProps } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = checklistWords(en.t);

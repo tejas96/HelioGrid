@@ -1,4 +1,4 @@
-import type { BillingCycle, Tier } from '@heliogrid/domain';
+import type { BillingCycle, Tier } from '@raylinea/domain';
 import { ShellGlyph } from '../AppShell';
 import { BillingValueText } from '../BillingStrip/BillingValue';
 import { Block } from '../Block';

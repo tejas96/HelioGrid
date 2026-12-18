@@ -1,5 +1,5 @@
-import { CLIENT_VERSION_HEADER } from '@heliogrid/contracts';
 import { HttpStatus } from '@nestjs/common';
+import { CLIENT_VERSION_HEADER } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readMinimumClientVersion } from '../../src/common/client-version';
 import { bootHttp, type Http, skipWithoutHarness } from '../support/http';

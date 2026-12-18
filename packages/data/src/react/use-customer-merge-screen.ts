@@ -15,7 +15,7 @@ import {
   mergeViewOf,
   type Read,
   subjectAddressOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { queryKeys } from '../cache/keys';

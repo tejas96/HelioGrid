@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 
 /** Customer Merge's own layout on the phone; the compare, the moves and the done are `packages/ui`'s. */

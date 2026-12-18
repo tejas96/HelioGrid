@@ -20,7 +20,7 @@ import {
   type RoofScene,
   type SiteObject,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type DragSpot, type HeldNumber, type HoverSpot, heldSize } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
 import { type GroundShift, shiftsOf } from './objects-shifts';

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { OBJECT_KIND_FACTS, OBJECT_KINDS } from '@heliogrid/domain';
+import { OBJECT_KIND_FACTS, OBJECT_KINDS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 
 /**

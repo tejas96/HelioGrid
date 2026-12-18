@@ -1,9 +1,9 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import { COMPARE_STEP, LINE_UP_LIFT_MAX_M, LINE_UP_STEP_M } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import type { SteadyStudio } from '@raylinea/data/react';
+import { COMPARE_STEP, LINE_UP_LIFT_MAX_M, LINE_UP_STEP_M } from '@raylinea/domain';
+import { type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { IconButton, ShellGlyph, Slider, useFormat } from '@raylinea/ui';
 import { type Ref, useEffect, useRef } from 'react';
 
 const PER_CENT = 100;

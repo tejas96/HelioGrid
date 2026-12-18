@@ -1,5 +1,5 @@
-import { OBJECT_STORE } from '@heliogrid/contracts';
 import { Module, type Provider } from '@nestjs/common';
+import { OBJECT_STORE } from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 import { ENV } from '../../config/env';
 import { BillingModule } from '../billing/billing.public';

@@ -1,4 +1,4 @@
-import { teamStatusFilterOf } from '@heliogrid/domain';
+import { teamStatusFilterOf } from '@raylinea/domain';
 /* Cross-component imports in a native half point at the NATIVE file — see NextAction.native.tsx. */
 import { FilterChips } from '../FilterBar/FilterChips.native';
 import { SearchField } from '../SearchField/SearchField.native';

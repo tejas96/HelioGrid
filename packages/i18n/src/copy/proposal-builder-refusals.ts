@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { AMOUNT_TOO_LARGE, AMOUNT_WHOLE_DIGITS_MAX } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { AMOUNT_TOO_LARGE, AMOUNT_WHOLE_DIGITS_MAX } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { partsLimitWords } from './proposal-builder-sheets';
 

@@ -3,14 +3,9 @@
  * catalog by whoever manages it outright, confirmed only when its first bytes are the declared
  * spreadsheet, and refused to Finance, whose catalog grant is to view prices and never to write.
  */
-import {
-  can,
-  FILE_SUBJECT_RULES,
-  limitsOn,
-  ROLE_PRESETS,
-  type RolePreset,
-} from '@heliogrid/domain';
+
 import { HttpStatus } from '@nestjs/common';
+import { can, FILE_SUBJECT_RULES, limitsOn, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sha256Of } from '../../src/modules/file/internal/object-store.memory';
 import {

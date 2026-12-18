@@ -1,5 +1,5 @@
-import type { BillingHome, BillingStanding, TranslatedText } from '@heliogrid/contracts';
-import { MS_PER_DAY, scaledPower, TRIAL_DAYS } from '@heliogrid/domain';
+import type { BillingHome, BillingStanding, TranslatedText } from '@raylinea/contracts';
+import { MS_PER_DAY, scaledPower, TRIAL_DAYS } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import { workingOf } from './BillingHome.needs';
 import type { BillingCountdown, BillingFact, BillingPlanView } from './BillingHome.types';

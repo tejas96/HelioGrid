@@ -1,5 +1,5 @@
-import { collectionsSettings, type TenantPool, userAccount } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import { collectionsSettings, type TenantPool, userAccount } from '@raylinea/db';
 import { eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

@@ -1,6 +1,6 @@
 'use client';
-import type { GroundPoint } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { GroundPoint } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { Line } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';

@@ -12,7 +12,7 @@ or {
     $union <: contains TsStringLiteralType() as $waiting where {
       $waiting <: r"[\x22\x27](?:loading|pending|error|failed)[\x22\x27]"
     },
-    register_diagnostic(span=$union, message="A private read state — take Read<T> from @heliogrid/domain (shell/read.ts) instead of a 'ready' union.")
+    register_diagnostic(span=$union, message="A private read state — take Read<T> from @raylinea/domain (shell/read.ts) instead of a 'ready' union.")
   },
   or {
     JsStringLiteralExpression(),
@@ -26,6 +26,6 @@ or {
       JsCaseClause()
     } ,
     not $word <: within TsUnionType() ,
-    register_diagnostic(span=$word, message="A private read state — take Read<T> from @heliogrid/domain (shell/read.ts) instead of writing 'loading'.")
+    register_diagnostic(span=$word, message="A private read state — take Read<T> from @raylinea/domain (shell/read.ts) instead of writing 'loading'.")
   }
 }

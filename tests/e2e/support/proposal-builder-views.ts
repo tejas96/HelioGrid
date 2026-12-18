@@ -4,7 +4,7 @@ import {
   PROPOSAL_LIMITS,
   type ProposalStep,
   type ProposalVersionSnapshot,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   proposalBankStepWords,
   proposalClientStepWords,
@@ -18,8 +18,8 @@ import {
   proposalTimelineStepWords,
   proposalTrackRecordStepWords,
   type Translator,
-} from '@heliogrid/i18n';
-import type { ProposalStepView } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import type { ProposalStepView } from '@raylinea/ui';
 import type { moneyOf } from './proposal-document-money';
 import { COMPANY, CUSTOMER, MONTHLY_KWH } from './proposal-document-sample';
 import type { blockWordsOf } from './proposal-document-words';

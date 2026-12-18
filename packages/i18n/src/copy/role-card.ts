@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of the role card (`SCR-M01-10`) for the lines `roleCard` decides — authored once for
  * both lives and both platforms (Law 11). Lists join with a per-language *and* or *or* message:
@@ -11,7 +11,7 @@ import {
   type RoleCardLineKey,
   type RoleCardNames,
   type RolePreset,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { homeTitle } from './homes';
 import { joinAnd } from './list-join';

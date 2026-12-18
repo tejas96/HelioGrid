@@ -1,9 +1,9 @@
-import type { CatalogItemWire } from '@heliogrid/contracts';
-import { useAddCatalogItem } from '@heliogrid/data/react';
-import type { ComponentKind } from '@heliogrid/domain';
-import { type AddItemCaller, catalogAddItemWords, catalogItemFailuresOf } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { CatalogItemForm } from '@heliogrid/ui';
+import type { CatalogItemWire } from '@raylinea/contracts';
+import { useAddCatalogItem } from '@raylinea/data/react';
+import type { ComponentKind } from '@raylinea/domain';
+import { type AddItemCaller, catalogAddItemWords, catalogItemFailuresOf } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { CatalogItemForm } from '@raylinea/ui';
 
 /**
  * The add sheet opened from Catalog settings on the phone (`SCR-M01-16`): `useAddCatalogItem`

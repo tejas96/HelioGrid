@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type CrewMessageFact,
   type FormatPack,
@@ -10,7 +10,7 @@ import {
   type UiLanguage,
   VERSION_IN_FORCE_REFUSALS,
   type VersionInForceRefusal,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { attemptFailureMessageId } from './api-error';
 import { assembled, shownAsSent } from './assembled';

@@ -1,4 +1,5 @@
-import type { DealSegment, DedupeMatchWire, LeadDetail } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { DealSegment, DedupeMatchWire, LeadDetail } from '@raylinea/contracts';
 import {
   customer,
   type DbTransaction,
@@ -6,9 +7,8 @@ import {
   lead,
   referral,
   type TenantPool,
-} from '@heliogrid/db';
-import type { MessagingWindow } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import type { MessagingWindow } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

@@ -1,7 +1,7 @@
-import type { OwnerDashboard as Dashboard } from '@heliogrid/contracts';
-import { needsYouKindsOf, type UiLanguage, winRateOf } from '@heliogrid/domain';
-import { createTranslator, ownerDashboardWords, provenanceWords } from '@heliogrid/i18n';
-import { type NeedOpen, OwnerDashboard, ProvenanceWordsProvider } from '@heliogrid/ui';
+import type { OwnerDashboard as Dashboard } from '@raylinea/contracts';
+import { needsYouKindsOf, type UiLanguage, winRateOf } from '@raylinea/domain';
+import { createTranslator, ownerDashboardWords, provenanceWords } from '@raylinea/i18n';
+import { type NeedOpen, OwnerDashboard, ProvenanceWordsProvider } from '@raylinea/ui';
 import { useRef, useState } from 'react';
 
 const READERS = {

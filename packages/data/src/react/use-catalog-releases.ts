@@ -1,5 +1,5 @@
 'use client';
-import { type CatalogReleasePreviewWire, DEFAULT_PAGE_LIMIT } from '@heliogrid/contracts';
+import { type CatalogReleasePreviewWire, DEFAULT_PAGE_LIMIT } from '@raylinea/contracts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

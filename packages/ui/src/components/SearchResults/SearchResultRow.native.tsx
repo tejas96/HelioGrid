@@ -1,5 +1,5 @@
-import type { SearchLeadRow, SearchNumber, SearchRow } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { SearchLeadRow, SearchNumber, SearchRow } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';

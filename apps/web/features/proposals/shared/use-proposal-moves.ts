@@ -1,5 +1,5 @@
 'use client';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
 import { useRouter } from 'next/navigation';
 import { copyText } from '../../../lib/copy-text';
 import { openExternal } from '../../../lib/open-external';

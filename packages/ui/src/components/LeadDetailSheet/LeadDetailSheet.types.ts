@@ -4,7 +4,7 @@ import type {
   DedupeMatchWire,
   LeadDetail,
   TranslatedText,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type {
   DisqualifyReason,
   LeadActDays,
@@ -13,7 +13,7 @@ import type {
   LeadMember,
   LostReason,
   Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ISODate } from '../DatePicker/DatePicker.types';
 import type {
   LeadActForm,
@@ -94,7 +94,7 @@ export interface LeadDetailSheetScreen {
   readonly canMerge: boolean;
 }
 
-/** Every form's words, built in `@heliogrid/i18n` (`leadActSheetWords`). */
+/** Every form's words, built in `@raylinea/i18n` (`leadActSheetWords`). */
 export interface LeadActFormWords {
   readonly log: LeadLogWords;
   readonly visit: (mode: 'book' | 'reschedule') => LeadVisitWords;
@@ -109,7 +109,7 @@ export interface LeadActFormWords {
   readonly details: LeadDetailsWords;
 }
 
-/** Every word the sheet says, built in `@heliogrid/i18n` (`leadDetailSheetWords`). */
+/** Every word the sheet says, built in `@raylinea/i18n` (`leadDetailSheetWords`). */
 export interface LeadDetailSheetWords {
   readonly forms: LeadActFormWords;
   /** Why a send came back undone, said inside the sheet above its send. */

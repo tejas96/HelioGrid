@@ -1,4 +1,4 @@
-import type { Read, ReadKind } from '@heliogrid/domain';
+import type { Read, ReadKind } from '@raylinea/domain';
 
 /** A story's read in the state its spec names: `value` once ready, `retry` once failed. */
 export function readIn<T>(kind: ReadKind, value: T, retry: () => void): Read<T> {

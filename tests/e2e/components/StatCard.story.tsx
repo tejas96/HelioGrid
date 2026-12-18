@@ -1,5 +1,5 @@
-import { createTranslator, statCardWords } from '@heliogrid/i18n';
-import { StatCard, type StatCardProps } from '@heliogrid/ui';
+import { createTranslator, statCardWords } from '@raylinea/i18n';
+import { StatCard, type StatCardProps } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = statCardWords(en.t);

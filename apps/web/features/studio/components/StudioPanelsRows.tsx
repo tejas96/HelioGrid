@@ -1,7 +1,7 @@
 'use client';
-import type { PanelsScreen, RowListed } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { PanelsScreen, RowListed } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type CSSProperties, memo, type Ref, useEffect, useId, useRef } from 'react';
 import { useRadioKeys } from '../hooks/use-radio-panel';
 import { StudioPanelHead } from './StudioPanelHead';

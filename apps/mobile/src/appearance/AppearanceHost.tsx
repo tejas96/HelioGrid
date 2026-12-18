@@ -1,4 +1,4 @@
-import type { Appearance } from '@heliogrid/domain';
+import type { Appearance } from '@raylinea/domain';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { Platform, StatusBar, Appearance as SystemAppearance, useColorScheme } from 'react-native';
 import { keepAppearance, readAppearance } from './appearance-storage';

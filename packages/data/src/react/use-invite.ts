@@ -1,12 +1,12 @@
 'use client';
-import { type CreateInvitation, inviteFormSchema } from '@heliogrid/contracts';
+import { type CreateInvitation, inviteFormSchema } from '@raylinea/contracts';
 import {
   type FormatPack,
   type InviteOutcome,
   type InviteRefusal,
   inviteOutcome,
   inviteRefusal,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import { answerOf } from '../errors/errors';
 import { useAction } from './action';

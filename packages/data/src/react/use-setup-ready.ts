@@ -1,5 +1,5 @@
 'use client';
-import { type DemoDoor, mapRead, type Read } from '@heliogrid/domain';
+import { type DemoDoor, mapRead, type Read } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../cache/keys';
 import { useAction } from './action';

@@ -5,7 +5,7 @@ import {
   type ItemDraft,
   type ItemDraftEvent,
   type SchemeDraft,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { figureOf } from '../CatalogRates/CatalogRates.logic';
 import type { InputProps } from '../Input/Input.types';
 import type { NumberFieldProps } from '../NumberField/NumberField.types';

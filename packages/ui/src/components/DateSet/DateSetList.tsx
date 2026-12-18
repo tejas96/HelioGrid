@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { useRef } from 'react';
 import type { ComplianceFloorSpec, ComplianceFloorWords } from '../ComplianceFloor';
 import type { MarketFormat } from '../DatePicker/DatePicker.types';

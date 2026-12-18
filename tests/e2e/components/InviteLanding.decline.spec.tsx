@@ -1,7 +1,7 @@
-import type { InviteFacts, InviteLandingEvent } from '@heliogrid/domain';
-import { createTranslator, INVITE_DECLINE, INVITE_LANDING, SIGN_IN } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator, Page } from '@playwright/test';
+import type { InviteFacts, InviteLandingEvent } from '@raylinea/domain';
+import { createTranslator, INVITE_DECLINE, INVITE_LANDING, SIGN_IN } from '@raylinea/i18n';
 import { bottomOf, expectNoSidewaysScroll, settledBox } from '../support/layout';
 import { animationsSettled } from '../support/motion';
 import { resolvedLength } from '../support/token';

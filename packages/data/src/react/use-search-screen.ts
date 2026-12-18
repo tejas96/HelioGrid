@@ -12,7 +12,7 @@ import {
   searchFoundNothing,
   searchViewOf,
   shellViewFor,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { MarketFormat } from '../../utils/format';
 import type { SurfaceState } from '../UnavailableNote/UnavailableNote.types';
 import type { ActivityGroup } from './ActivityStream.kinds';

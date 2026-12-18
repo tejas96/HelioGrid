@@ -1,5 +1,5 @@
 'use client';
-import type { ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ProposalFieldSetWire } from '@raylinea/contracts';
 import { onlineManager } from '@tanstack/react-query';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { type ProposalActFailure, useProposalCache } from './proposal-cache';

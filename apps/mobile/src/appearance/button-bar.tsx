@@ -1,4 +1,4 @@
-import { colors } from '@heliogrid/ui';
+import { colors } from '@raylinea/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';

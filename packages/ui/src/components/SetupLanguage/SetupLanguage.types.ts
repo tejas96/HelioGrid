@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { UiLanguage } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { UiLanguage } from '@raylinea/domain';
 import type { ExplainerProps } from '../Explainer/Explainer.types';
 
 /** One language as its card shows it: its own name under its own tag, and where an unmade choice came from. */
@@ -11,7 +11,7 @@ export interface SetupLanguageOption {
   currentLabel?: TranslatedText;
 }
 
-/** Every word the screen draws; `@heliogrid/i18n`'s `setupLanguageWords` writes them. */
+/** Every word the screen draws; `@raylinea/i18n`'s `setupLanguageWords` writes them. */
 export interface SetupLanguageWords {
   title: TranslatedText;
   /** Where the choice lives afterwards, and that it follows the person — behind the ask. */

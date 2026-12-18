@@ -5,7 +5,7 @@ import {
   ROLE_PRESETS,
   type SessionUser,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { profilePreferencesWords } from '../src/copy/profile-preferences';
 import { createTranslator } from '../src/runtime';

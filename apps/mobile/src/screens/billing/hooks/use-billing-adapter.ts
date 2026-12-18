@@ -1,5 +1,5 @@
-import type { BillingHomeAdapter } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
+import type { BillingHomeAdapter } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
 import { useNavigation } from '@react-navigation/native';
 import { Linking } from 'react-native';
 

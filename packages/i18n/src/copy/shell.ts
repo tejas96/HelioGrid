@@ -1,4 +1,4 @@
-import type { RolePreset, TranslatedText } from '@heliogrid/contracts';
+import type { RolePreset, TranslatedText } from '@raylinea/contracts';
 import {
   type CentreVerb,
   type ComposedHome,
@@ -7,7 +7,7 @@ import {
   type StandingDestination,
   type StorePlatform,
   waitingHomeBlocks,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { homeTitle } from './homes';
 import { SIGN_IN } from './sign-in';

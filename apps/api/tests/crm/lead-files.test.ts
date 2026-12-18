@@ -1,6 +1,6 @@
-import type { LeadDetail, LeadFiles, ProjectDetail } from '@heliogrid/contracts';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { LeadDetail, LeadFiles, ProjectDetail } from '@raylinea/contracts';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   aLead,

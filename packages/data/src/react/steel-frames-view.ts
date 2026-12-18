@@ -1,4 +1,4 @@
-import type { SteelFrameSigned } from '@heliogrid/contracts';
+import type { SteelFrameSigned } from '@raylinea/contracts';
 import type {
   EngineerFrame,
   LimitLine,
@@ -7,7 +7,7 @@ import type {
   SteelFrameId,
   SteelLimits,
   SteelReady,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * A company's own frames in the Structure step (`T-M05-005`): More → *Your own frames* lists the

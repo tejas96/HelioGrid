@@ -1,4 +1,4 @@
-import { ENERGY_DATABASES, type MonthlyFigures } from '@heliogrid/domain';
+import { ENERGY_DATABASES, type MonthlyFigures } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

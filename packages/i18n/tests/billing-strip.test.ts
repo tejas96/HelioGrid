@@ -1,9 +1,4 @@
-import {
-  BILLING_CAPABILITIES,
-  FIGURE_SLOT,
-  UI_LANGUAGES,
-  type UiLanguage,
-} from '@heliogrid/domain';
+import { BILLING_CAPABILITIES, FIGURE_SLOT, UI_LANGUAGES, type UiLanguage } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { billingStripWords } from '../src/copy/billing-strip';
 import { createTranslator } from '../src/runtime';

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { formatMoney, IN_FORMATS } from '@heliogrid/domain';
-import { createTranslator, ownerDashboardWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/test';
+import { formatMoney, IN_FORMATS } from '@raylinea/domain';
+import { createTranslator, ownerDashboardWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

@@ -5,7 +5,7 @@ import {
   DESIGN_PICTURE_REFUSALS,
   DESIGN_PICTURE_STATES,
   DESIGN_STATUSES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,

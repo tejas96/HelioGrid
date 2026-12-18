@@ -1,5 +1,5 @@
-import { firstNameOf } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { firstNameOf } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { Pressable } from '../../primitives/Pressable/Pressable.native';

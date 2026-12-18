@@ -1,5 +1,5 @@
-import { proposalTrackWords } from '@heliogrid/i18n';
-import { ProposalTrack } from '@heliogrid/ui';
+import { proposalTrackWords } from '@raylinea/i18n';
+import { ProposalTrack } from '@raylinea/ui';
 import { useRef } from 'react';
 import { detailAt } from '../support/proposal-after-sample';
 import { DATE_TEXT, NUMBER, SNAPSHOT } from '../support/proposal-document-sample';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import { UnavailableNote } from '../UnavailableNote';
 import { retryOf, surfaceStateOf } from '../UnavailableNote/UnavailableNote.read';

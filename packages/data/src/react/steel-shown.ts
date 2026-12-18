@@ -12,8 +12,8 @@ import {
   steelNotesOf,
   steelRowsByEngineer,
   steelSaidOf,
-} from '@heliogrid/domain';
-import { barCodeOf, type SteelAnswer, tableRailsOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { barCodeOf, type SteelAnswer, tableRailsOf } from '@raylinea/domain/studio-kernel';
 import type { SteelKitCounted } from './steel-card-view';
 import type { SteelBarView, SteelShown } from './steel-screen-view';
 import type { SteelGot } from './use-steel-reads';

@@ -10,7 +10,7 @@
      not recorded     a NamedGap — "Language not recorded" — never a guess and never silence
    Per-turn `language` is accepted for exactly one job: deriving where the switch fell. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   LanguageSwitch,
   TranscriptLanguage,

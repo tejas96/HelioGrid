@@ -1,4 +1,4 @@
-import type { SessionLanding } from '@heliogrid/domain';
+import type { SessionLanding } from '@raylinea/domain';
 import { useNavigationLanding, useNavigationPhase } from './phase';
 
 /**

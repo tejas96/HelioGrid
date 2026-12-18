@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   type CreateTenant,
   IDEMPOTENCY_KEY_HEADER,
   type SessionProjection,
-} from '@heliogrid/contracts';
-import { subscription, subscriptionStateHistory } from '@heliogrid/db';
-import { MS_PER_DAY, TRIAL_DAYS } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { subscription, subscriptionStateHistory } from '@raylinea/db';
+import { MS_PER_DAY, TRIAL_DAYS } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openPools } from '../support/fixture';

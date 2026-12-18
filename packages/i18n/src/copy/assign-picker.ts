@@ -3,7 +3,7 @@
  * given, each person's load, and the people read's own states — and, on Lead Detail, the line an
  * assign draws while it is out and why one came back undone (`LeadAssignPickerWords`).
  */
-import type { LeadActFailure } from '@heliogrid/domain';
+import type { LeadActFailure } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { leadActFailureWords } from './lead-act-failure';
 import { SHELL } from './shell';

@@ -7,7 +7,7 @@ import {
   objectsAdded,
   objectsSettled,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { objectOfFound } from './objects-screen-of';
 
 /**

@@ -1,9 +1,10 @@
+import { Inject, Injectable } from '@nestjs/common';
 import type {
   ProposalEntries,
   ProposalEntry,
   ProposalList,
   ProposalRow,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   can,
   draftProgress,
@@ -13,9 +14,8 @@ import {
   type ProposalEntryFilter,
   type ProposalListFilter,
   proposalStandingOf,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal, proposalNumberOf } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal, proposalNumberOf } from '@raylinea/domain/server';
 import { type LeadReader, memberRefOf } from '../crm/crm.public';
 import { SettingsService } from '../settings/settings.public';
 import {

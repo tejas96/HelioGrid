@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ComponentCategory, ComponentLine, ProjectChainStage } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ComponentCategory, ComponentLine, ProjectChainStage } from '@raylinea/domain';
 
 /**
  * The blocks' own words, built in `packages/i18n` (`proposalBlockWords`) for one voice: the person

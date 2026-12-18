@@ -5,7 +5,7 @@
  * the source, and the places the words were corrected are recorded in `T-M01-036`. The join
  * steer and the request-sent state are `T-M01-035`'s (`M01-09`).
  */
-import type { CreateTenant, TranslatedText } from '@heliogrid/contracts';
+import type { CreateTenant, TranslatedText } from '@raylinea/contracts';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import type { ExplainerWords } from './explainer';

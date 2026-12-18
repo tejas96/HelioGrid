@@ -1,5 +1,5 @@
 'use client';
-import { createTenantSchema } from '@heliogrid/contracts';
+import { createTenantSchema } from '@raylinea/contracts';
 import {
   type CompanySignup,
   failureOf,
@@ -7,9 +7,9 @@ import {
   useCompanySignupScreen,
   useSessionPhase,
   useSteerDroppedOnEdit,
-} from '@heliogrid/data/react';
-import type { SessionUser } from '@heliogrid/domain';
-import { fieldBinder, useZodForm } from '@heliogrid/forms';
+} from '@raylinea/data/react';
+import type { SessionUser } from '@raylinea/domain';
+import { fieldBinder, useZodForm } from '@raylinea/forms';
 import {
   COMPANY_SIGNUP,
   companyFacts,
@@ -25,8 +25,8 @@ import {
   signInWords,
   signupExplainers,
   signupStepsWords,
-} from '@heliogrid/i18n';
-import { useLanguageChoice, useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useLanguageChoice, useTranslate } from '@raylinea/i18n/react';
 import {
   DoorCodeStep,
   DoorLanguage,
@@ -37,7 +37,7 @@ import {
   SignupSteps,
   SuccessDwell,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { HOME_ROUTE, LOGIN_ROUTE } from './constants';

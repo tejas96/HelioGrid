@@ -1,8 +1,8 @@
 'use client';
-import type { ModelView } from '@heliogrid/domain';
+import type { ModelView } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone answers its own asks; the phone opens the studio in its web view
-import { cameraAnswer } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { cameraAnswer } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import type CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect, useRef } from 'react';
 import { type Camera, Vector3 } from 'three';

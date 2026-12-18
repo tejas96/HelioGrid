@@ -1,5 +1,5 @@
-import { CATALOG_SETTINGS, createTranslator, SIGN_IN } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { CATALOG_SETTINGS, createTranslator, SIGN_IN } from '@raylinea/i18n';
 import { settledBox } from '../support/layout';
 import { resolvedColour, resolvedLength } from '../support/token';
 import { MIN_TOUCH_TARGET } from '../support/touch-target';

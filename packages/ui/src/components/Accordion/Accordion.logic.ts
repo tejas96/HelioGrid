@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { AccordionItem, StandingPlace } from './Accordion.types';
 import { accordionStateWord, standingPlace } from './Accordion.types';
 

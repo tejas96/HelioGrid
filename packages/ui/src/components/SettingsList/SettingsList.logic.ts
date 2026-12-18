@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { RolePreset, SettingsListGroup, SettingsRow } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { RolePreset, SettingsListGroup, SettingsRow } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 
 /** Each row's glyph, as the record names them (Lucide-shaped, drawn once in `ShellGlyph`). */

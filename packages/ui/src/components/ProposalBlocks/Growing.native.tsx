@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, type StyleProp, View, type ViewStyle } from 'react-native';
 import { useReducedMotion } from '../../primitives/use-reduced-motion.native';

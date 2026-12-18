@@ -1,6 +1,6 @@
-import { formatMoney, IN_FORMATS, IN_PRICE_BOOK } from '@heliogrid/domain';
-import { createTranslator, PRICING, SIGN_IN } from '@heliogrid/i18n';
 import { expect, type Page, test } from '@playwright/test';
+import { formatMoney, IN_FORMATS, IN_PRICE_BOOK } from '@raylinea/domain';
+import { createTranslator, PRICING, SIGN_IN } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Assignee, LeadListRow, Member, SessionProjection } from '@heliogrid/contracts';
-import { IN_FORMATS, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import type { Assignee, LeadListRow, Member, SessionProjection } from '@raylinea/contracts';
+import { IN_FORMATS, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';

@@ -1,6 +1,6 @@
 'use client';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable } from '@heliogrid/ui';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable } from '@raylinea/ui';
 import { type RoadBoxSized, useRoadBoxSize } from '../hooks/use-road-box-size';
 
 /**

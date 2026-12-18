@@ -1,12 +1,12 @@
-import { useProposalReaderScreen } from '@heliogrid/data/react';
+import { useProposalReaderScreen } from '@raylinea/data/react';
 import {
   proposalDocumentSummary,
   proposalPageHeadWords,
   proposalReaderWords,
   proposalScreenSaid,
   SHELL,
-} from '@heliogrid/i18n';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { theme } from '@raylinea/theme';
 import {
   BrandBloom,
   LargeTitle,
@@ -15,7 +15,7 @@ import {
   readerPageWidth,
   ShellAction,
   ShellGlyph,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { useRef } from 'react';
 import { useWindowDimensions, View } from 'react-native';

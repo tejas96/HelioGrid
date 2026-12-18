@@ -1,10 +1,11 @@
+import { HttpStatus } from '@nestjs/common';
 import {
   DESIGN_ACT_REFUSED,
   type DesignDetail,
   type DesignSubjectWire,
   type DesignWire,
   designActRefusedEnvelope,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type DesignActRefusal,
   homeTariffOf,
@@ -15,9 +16,8 @@ import {
   type RoofType,
   requiredSubsidySchemes,
   type SiteRoofHint,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal, unitsOfBill, unitsOfHomeBill } from '@heliogrid/domain/server';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal, unitsOfBill, unitsOfHomeBill } from '@raylinea/domain/server';
 import {
   type ContractException,
   refusalWithFacts,

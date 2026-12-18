@@ -1,7 +1,7 @@
 'use client';
-import type { PanelRowShown, PanelsSunDrawn, RoofSunDrawn } from '@heliogrid/data/react';
-import type { ModelPoint } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { PanelRowShown, PanelsSunDrawn, RoofSunDrawn } from '@raylinea/data/react';
+import type { ModelPoint } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { Html, Line } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { memo, type RefObject, useEffect, useMemo } from 'react';

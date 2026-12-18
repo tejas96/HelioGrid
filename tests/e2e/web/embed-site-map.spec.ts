@@ -1,11 +1,11 @@
+import { expect, type Page, test } from '@playwright/test';
 import {
   readSiteMapMessage,
   SITE_MAP_BRIDGE_VERSION,
   type SiteMapSaid,
   type SiteMapShow,
   siteMapSaidSchema,
-} from '@heliogrid/contracts';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/contracts';
 import { expectNoSeriousViolations } from '../support/axe';
 import { SITE_POINT, withoutMapService } from '../support/studio';
 

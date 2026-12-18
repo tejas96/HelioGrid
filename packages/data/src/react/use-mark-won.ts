@@ -1,5 +1,5 @@
 'use client';
-import { MARK_WON_VALUE_REFUSAL } from '@heliogrid/domain';
+import { MARK_WON_VALUE_REFUSAL } from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

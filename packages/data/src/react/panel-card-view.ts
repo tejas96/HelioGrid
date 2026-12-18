@@ -11,7 +11,7 @@ import type {
   RoofShape,
   RoofTakesNone,
   RoofTight,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { CardChange } from './panel-change-view';
 import type { PanelOffered } from './panel-kind-of';
 import type { MoreRoomView } from './panel-place-view';

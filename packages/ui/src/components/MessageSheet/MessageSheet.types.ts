@@ -1,5 +1,5 @@
-import type { ComposedMessage, TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { ComposedMessage, TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { AfterSummaryRow } from '../ProposalAfterParts/ProposalAfterParts.types';
 
 /** The sheet's words — the share sheet's, the thank-you's or the crew message's, by shape. */

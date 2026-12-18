@@ -1,3 +1,4 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   BILLING_OVERAGE_SCHEDULE_ID,
   BILLING_RECONCILE_SCHEDULE_ID,
@@ -8,8 +9,7 @@ import {
   billingOverageWorkflow,
   billingReconcileWorkflow,
   billingTimersWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { BillingService } from './billing.service';
 import { OverageService } from './overage.service';

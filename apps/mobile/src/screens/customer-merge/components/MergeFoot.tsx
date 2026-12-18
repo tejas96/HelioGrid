@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

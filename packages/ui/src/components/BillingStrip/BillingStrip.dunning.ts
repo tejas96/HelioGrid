@@ -1,4 +1,4 @@
-import type { BillingStripFact } from '@heliogrid/domain';
+import type { BillingStripFact } from '@raylinea/domain';
 import {
   actOf,
   type BillingStripContext,

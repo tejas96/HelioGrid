@@ -10,7 +10,7 @@ import {
   type projectActsContract,
   type VersionInForcePreview,
   type WonBasisWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ClientInferRequest } from '@ts-rest/core';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { FILE_SUBJECT_RULES } from '@heliogrid/domain';
+import { FILE_SUBJECT_RULES } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { PickedFile } from '../../src/react/picked-file';

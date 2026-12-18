@@ -3,8 +3,8 @@ import type {
   BillingStanding,
   TenantOwners,
   TranslatedText,
-} from '@heliogrid/contracts';
-import type { BillingNeed, CancellationReason, PackLabel, Read } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { BillingNeed, CancellationReason, PackLabel, Read } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import { type BillingHomeView, billingHomeViewOf } from './BillingHome.logic';
 import { summaryOf } from './BillingHome.plan';
@@ -24,7 +24,7 @@ export type BillingPageFacts =
 export type BillingSheetName = 'invoices' | 'reminders' | 'history' | 'cancel' | 'refund';
 
 /**
- * The page's state and acts as both screens hold them — `@heliogrid/data`'s `useBillingHomeScreen`
+ * The page's state and acts as both screens hold them — `@raylinea/data`'s `useBillingHomeScreen`
  * gives exactly this — so the body, the lists and the asks are assembled once (Law 11).
  */
 export interface BillingScreenState {
@@ -46,7 +46,7 @@ export interface BillingScreenState {
   refund(): void;
 }
 
-/** The page's words in the reader's language — `@heliogrid/i18n`'s `billingPageWords` gives them. */
+/** The page's words in the reader's language — `@raylinea/i18n`'s `billingPageWords` gives them. */
 export interface BillingPageWords {
   readonly home: BillingHomeWords;
   readonly view: BillingViewWords;

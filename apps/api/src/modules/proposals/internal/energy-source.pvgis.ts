@@ -3,13 +3,13 @@ import type {
   EnergyPlane,
   EnergySourceOfRecord,
   PlaneAnswer,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type Coordinate,
   ENERGY_DATABASES,
   type EnergyDatabase,
   equatorBearing,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 
 /**

@@ -1,4 +1,4 @@
-# @heliogrid/config — shared build config: tsconfig presets and Biome plugins
+# @raylinea/config — shared build config: tsconfig presets and Biome plugins
 
 - A preset is strict JSON (Biome refuses a comment), so a preset's reasons go in this file.
 - Two things the presets do NOT cover: a package with no matching preset extends

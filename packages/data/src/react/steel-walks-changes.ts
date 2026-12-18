@@ -20,7 +20,7 @@ import {
   walkRaised,
   walkStartOf,
   walksChanged,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import type { WalkEdgeChoice } from './steel-walks-view';
 

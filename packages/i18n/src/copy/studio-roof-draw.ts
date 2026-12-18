@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type DraftRefusal,
   ROOF_CORNERS_MAX,
   ROOFS_MAX,
   type RoofName,
   type SnapOwner,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { studioFacesWords } from './studio-faces';
 import { roofNameWord } from './studio-roof-kinds';

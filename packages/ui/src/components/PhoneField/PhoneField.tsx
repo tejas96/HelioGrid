@@ -1,6 +1,6 @@
 // biome-ignore-all lint/a11y/noAutofocus: `autoFocus` is the caller's contract (.d.ts) — the desktop door has one task, the number.
 
-import { phoneFieldE164Of } from '@heliogrid/domain';
+import { phoneFieldE164Of } from '@raylinea/domain';
 import type { CSSProperties } from 'react';
 import { useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { classNames } from '../../primitives/class-names';

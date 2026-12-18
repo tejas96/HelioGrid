@@ -1,18 +1,18 @@
 import { isDeepStrictEqual } from 'node:util';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   proposalTemplateSettings,
   type TenantPool,
   type TenantScopedDb,
   timelineTemplate,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import type {
   CoverPicture,
   StoredProposalTemplate,
   StoredTimelineTemplate,
   TimelinePhase,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

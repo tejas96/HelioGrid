@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';
 import type { SurfaceRead } from '../UnavailableNote/UnavailableNote.types';
 
@@ -23,7 +23,7 @@ export interface AssignPickerPending {
   readonly line: PendingActionSpec;
 }
 
-/** Every word the picker says, built in `@heliogrid/i18n` (`assignPickerWords`). */
+/** Every word the picker says, built in `@raylinea/i18n` (`assignPickerWords`). */
 export interface AssignPickerWords {
   /** "Give to". */
   title: TranslatedText;

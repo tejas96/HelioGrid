@@ -2,7 +2,7 @@ import type {
   CustomerPage,
   customerLinkPublicContract,
   ProposalDocument,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ClientInferRequest, ClientInferResponseBody } from '@ts-rest/core';
 import type { ApiClient } from '../client/client';
 import { ApiError, bodyAt, bodyOrRefusalAt } from '../errors/errors';

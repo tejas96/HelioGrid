@@ -3,7 +3,7 @@ import {
   monthShifted,
   monthSpan as monthSpanOf,
   winRateWindowStart,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /*
  * The owner dashboard's periods as the database reads them: the domain's company-clock instants
@@ -15,7 +15,7 @@ export {
   monthOf,
   SUMMARY_TIME,
   summaryMonthDue,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** The month before `month`. */
 export const monthBefore = (month: Month): Month => monthShifted(month, -1);

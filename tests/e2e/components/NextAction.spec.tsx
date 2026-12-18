@@ -1,7 +1,7 @@
-import { createTranslator, presetName, SIGN_IN, TEAM, teamStatusWord } from '@heliogrid/i18n';
-import { Avatar, Badge, Button, ProgressBar, RecordCard, TileAction } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { createTranslator, presetName, SIGN_IN, TEAM, teamStatusWord } from '@raylinea/i18n';
+import { Avatar, Badge, Button, ProgressBar, RecordCard, TileAction } from '@raylinea/ui';
 import { CATEGORY_HUES } from '../support/hues';
 import { settledBox } from '../support/layout';
 import {

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BillingCycle, MinorUnits, Tier } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BillingCycle, MinorUnits, Tier } from '@raylinea/domain';
 import type { Ref } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter/FocusAfter.types';
 import type { BillingChip, BillingFact } from '../BillingHome/BillingHome.types';

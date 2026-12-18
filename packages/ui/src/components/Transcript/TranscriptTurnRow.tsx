@@ -4,7 +4,7 @@
    Every turn states its speaker: a conversation alternates, so there is no run of turns for a
    heading to cover. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { Pressable } from '../../primitives/Pressable';
 import { ActorGlyph } from '../ActorClass';
 import { renderMarks } from '../ChipGroup';

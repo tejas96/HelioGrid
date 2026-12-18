@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SearchGroupView } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SearchGroupView } from '@raylinea/domain';
 import { useId, useRef } from 'react';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { CardRows } from '../CardRows';

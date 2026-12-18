@@ -1,5 +1,5 @@
-import type { ProposalFieldSetWire } from '@heliogrid/contracts';
-import { basisPointsToPercent, PROPOSAL_LIMITS } from '@heliogrid/domain';
+import type { ProposalFieldSetWire } from '@raylinea/contracts';
+import { basisPointsToPercent, PROPOSAL_LIMITS } from '@raylinea/domain';
 import {
   amountWire,
   editDeal,

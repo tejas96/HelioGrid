@@ -1,4 +1,4 @@
-import { type Coordinate, staticPictureOf } from '@heliogrid/domain';
+import { type Coordinate, staticPictureOf } from '@raylinea/domain';
 import type { SkyPictureSource, SourcePicture } from './sky-picture-source';
 import { staticMapsAddressOf } from './static-maps-address';
 

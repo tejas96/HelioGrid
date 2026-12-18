@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Read, ReleaseChangeKind } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Read, ReleaseChangeKind } from '@raylinea/domain';
 
 /**
  * **A catalog release's body** (`SCR-M01-15`, `M01-43`): the publish summary — a name for the
@@ -80,7 +80,7 @@ export interface CatalogEarlierRelease {
   readonly when: string;
 }
 
-/** `@heliogrid/i18n`'s `catalogReleaseWords`. */
+/** `@raylinea/i18n`'s `catalogReleaseWords`. */
 export interface CatalogReleaseWords {
   readonly releaseName: TranslatedText;
   readonly newValue: TranslatedText;

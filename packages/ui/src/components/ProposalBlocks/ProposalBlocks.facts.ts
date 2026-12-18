@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type BankDetails,
   type ComponentCategory,
@@ -7,7 +7,7 @@ import {
   type ProposalPhase,
   type ProvenanceTier,
   STATED_FIGURE_TIER,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type {

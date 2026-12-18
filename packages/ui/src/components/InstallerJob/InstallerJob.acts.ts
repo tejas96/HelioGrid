@@ -1,4 +1,4 @@
-import type { ProjectFile, ProjectJob } from '@heliogrid/contracts';
+import type { ProjectFile, ProjectJob } from '@raylinea/contracts';
 import type { InstallerJobProps, InstallerPhotoPlace } from './InstallerJob.types';
 
 /** What the job's acts send and read — `useProjectScreen`'s, by shape. */

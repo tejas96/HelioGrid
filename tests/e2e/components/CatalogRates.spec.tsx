@@ -1,13 +1,13 @@
-import type { UiLanguage } from '@heliogrid/domain';
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Page } from '@playwright/test';
+import type { UiLanguage } from '@raylinea/domain';
 import {
   catalogAttributionWords,
   catalogRatesWords,
   catalogVersionWords,
   createTranslator,
   PRICE_BOOK,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Page } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll, expectNothingClipped } from '../support/layout';
 import {

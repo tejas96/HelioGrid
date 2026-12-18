@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { IN_FORMATS } from '@heliogrid/domain';
-import { skylineAtBearing } from '@heliogrid/domain/studio-kernel';
+import { IN_FORMATS } from '@raylinea/domain';
+import { skylineAtBearing } from '@raylinea/domain/studio-kernel';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { readSiteInPlace } from '../../src/react/site-readers';

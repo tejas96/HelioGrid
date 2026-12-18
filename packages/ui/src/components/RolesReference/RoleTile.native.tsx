@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ReadKind } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ReadKind } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { Pressable } from '../../primitives/Pressable/Pressable.native';

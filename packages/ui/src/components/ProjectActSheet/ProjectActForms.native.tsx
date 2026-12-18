@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Input } from '../Input/Input.native';
 import { Textarea } from '../Textarea/Textarea.native';

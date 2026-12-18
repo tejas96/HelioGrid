@@ -1,6 +1,6 @@
-// biome-ignore lint/style/noRestrictedImports: one throwaway connection, no tenant data — see below
-import { createDb, ping } from '@heliogrid/db';
 import { Injectable } from '@nestjs/common';
+// biome-ignore lint/style/noRestrictedImports: one throwaway connection, no tenant data — see below
+import { createDb, ping } from '@raylinea/db';
 import { ENV } from '../../config/env';
 
 /**

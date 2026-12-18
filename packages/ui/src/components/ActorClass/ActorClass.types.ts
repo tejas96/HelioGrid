@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { ACTIVITY_ACTORS, type ActivityActor } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { ACTIVITY_ACTORS, type ActivityActor } from '@raylinea/domain';
 import type { ReactElement } from 'react';
 import type { ThemeColor } from '../../primitives/Color/colors';
 
@@ -30,7 +30,7 @@ export interface ActorClassProps {
   rule?: string;
   size?: number;
   color?: ThemeColor;
-  /** The class's words in the reader's language (`@heliogrid/i18n`'s `actorClassWords`). */
+  /** The class's words in the reader's language (`@raylinea/i18n`'s `actorClassWords`). */
   words: ActorClassWords;
 }
 

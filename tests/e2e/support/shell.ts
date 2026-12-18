@@ -1,5 +1,5 @@
-import { destinationLabel, firstRunMarkWords, SHELL, type Translator } from '@heliogrid/i18n';
 import { expect, type Page } from '@playwright/test';
+import { destinationLabel, firstRunMarkWords, SHELL, type Translator } from '@raylinea/i18n';
 
 /** A new owner's one first-run mark, on the verb: its own Got it passes it, for good. */
 export async function passTheOwnersMark(page: Page, t: Translator): Promise<void> {

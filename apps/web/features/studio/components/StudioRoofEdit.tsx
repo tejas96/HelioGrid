@@ -1,8 +1,8 @@
 'use client';
-import type { SunlessStudio } from '@heliogrid/data/react';
-import type { EdgeView, GroundPoint, RoofGrip, RoofMarksView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { type FocusAfter, landFocusOn, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SunlessStudio } from '@raylinea/data/react';
+import type { EdgeView, GroundPoint, RoofGrip, RoofMarksView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { type FocusAfter, landFocusOn, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { useMemo, useRef } from 'react';
 import type { PressActs } from '../hooks/use-roof-press';
 import { pointText } from './roof-marks-place';

@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/theme",
+  "name": "@raylinea/theme",
   "version": "0.0.1",
   "private": true,
   "description": "Design tokens — one typed source (src/tokens), emitted as web CSS (light, dark, field), the phone theme object and Android colour resources.",
@@ -27,7 +27,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
+    "@raylinea/config": "workspace:*",
     "@types/fontkit": "2.0.9",
     "@types/node": "22.20.1",
     "fontkit": "2.0.4",

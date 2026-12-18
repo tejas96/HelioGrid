@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { ACTIVITY_KINDS, type ActivityKind } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { ACTIVITY_KINDS, type ActivityKind } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type {
   ActivityKindLook,

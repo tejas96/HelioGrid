@@ -1,7 +1,7 @@
-import { createTranslator, destinationLabel, SHELL } from '@heliogrid/i18n';
-import { AppRail, BottomNav, ShellGlyph } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator, Page } from '@playwright/test';
+import { createTranslator, destinationLabel, SHELL } from '@raylinea/i18n';
+import { AppRail, BottomNav, ShellGlyph } from '@raylinea/ui';
 import { resolvedColour } from '../support/token';
 
 /**

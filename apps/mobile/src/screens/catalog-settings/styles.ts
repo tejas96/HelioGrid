@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 
 /* Catalog settings' sheet feet (`SCR-M01-15` sheetFoot): the line centred, *Cancel* 1 to the

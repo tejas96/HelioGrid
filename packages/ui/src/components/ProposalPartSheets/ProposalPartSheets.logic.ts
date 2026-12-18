@@ -5,7 +5,7 @@ import {
   INVERTER_TYPES,
   isCountedCategory,
   PANEL_TECHNOLOGIES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ProposalPartPickerProps } from './ProposalPartSheets.types';
 
 /** How one of a line's print facts is typed in the edit sheet (`M06-29`). */

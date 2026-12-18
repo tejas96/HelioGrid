@@ -1,5 +1,5 @@
-import type { TenantOwners, TranslatedText } from '@heliogrid/contracts';
-import { type BillingCycle, type BillingState, FIGURE_SLOT, type Tier } from '@heliogrid/domain';
+import type { TenantOwners, TranslatedText } from '@raylinea/contracts';
+import { type BillingCycle, type BillingState, FIGURE_SLOT, type Tier } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { bannerWords } from './banner';
 import { DATA_TABLE, dataTableWords } from './data-table';

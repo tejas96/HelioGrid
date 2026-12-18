@@ -1,5 +1,5 @@
-import type { ProjectJob } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { ProjectJob } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { type RefObject, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';

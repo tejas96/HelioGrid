@@ -1,4 +1,4 @@
-import type { IdentityProvider, IdentityVerdict } from '@heliogrid/contracts';
+import type { IdentityProvider, IdentityVerdict } from '@raylinea/contracts';
 import { ENV } from '../../../config/env';
 
 /** A token the double accepts: `test-google:<subject>`, or `test-google:<subject>:<nonce>`. */

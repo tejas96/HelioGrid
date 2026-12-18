@@ -4,9 +4,9 @@ import {
   type RolePreset,
   roleCard,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { createTranslator, roleCardWords } from '@heliogrid/i18n';
-import { RoleExplainer } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { createTranslator, roleCardWords } from '@raylinea/i18n';
+import { RoleExplainer } from '@raylinea/ui';
 import { useState } from 'react';
 import { readIn } from '../support/read';
 

@@ -13,7 +13,7 @@ import {
   roadSkyOf,
   roadSkyRuns,
   type SiteLineUp,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   NO_SKY,
   type RoadDraw,

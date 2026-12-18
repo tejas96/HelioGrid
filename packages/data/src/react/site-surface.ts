@@ -1,4 +1,4 @@
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import {
   type CalendarDay,
   type Coordinate,
@@ -14,7 +14,7 @@ import {
   type StudioDocument,
   type SunChart,
   siteTimeZoneOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   chartEyeOf,
   cutsSparingBuildings,
@@ -29,7 +29,7 @@ import {
   type SunBlockers,
   siteBlockersOf,
   sunChartOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { GroundSpan, HeightLayer } from './site-layer';
 import type { SunRoofs } from './use-site-sunlight';
 

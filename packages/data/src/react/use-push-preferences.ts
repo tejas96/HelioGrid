@@ -1,12 +1,12 @@
 'use client';
-import type { NotificationPreference } from '@heliogrid/contracts';
+import type { NotificationPreference } from '@raylinea/contracts';
 import {
   mapRead,
   type NotificationTypeGroup,
   type PushSwitch,
   pushSwitches,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

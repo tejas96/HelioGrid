@@ -5,7 +5,7 @@ import {
   type RoofScene,
   type RoofSwatch,
   roofDressesOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 
 /**

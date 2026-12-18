@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Ref } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 
@@ -54,7 +54,7 @@ interface SearchFieldWithFilterProps extends SearchFieldOwnProps {
   filterCount?: number;
   /**
    * Accessible name of the filter circle. Required with `onFilterClick`: the circle carries no
-   * words, so this is all a screen reader hears, and the caller passes it from `@heliogrid/i18n`.
+   * words, so this is all a screen reader hears, and the caller passes it from `@raylinea/i18n`.
    */
   filterLabel: TranslatedText;
   /**

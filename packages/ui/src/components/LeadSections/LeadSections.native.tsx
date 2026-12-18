@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { LEAD_DETAIL_SECTIONS } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { LEAD_DETAIL_SECTIONS } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';

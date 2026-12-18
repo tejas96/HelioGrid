@@ -1,5 +1,5 @@
-import { importWizardStepIndex } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { importWizardStepIndex } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Banner } from '../Banner/Banner.native';

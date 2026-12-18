@@ -1,8 +1,8 @@
-import { bannerWords, createTranslator, SHELL } from '@heliogrid/i18n';
-import type { BannerForm } from '@heliogrid/ui';
-import { Banner, BannerAction, ShellGlyph } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { bannerWords, createTranslator, SHELL } from '@raylinea/i18n';
+import type { BannerForm } from '@raylinea/ui';
+import { Banner, BannerAction, ShellGlyph } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { resolvedColour } from '../support/token';
 import { MIN_TOUCH_TARGET } from '../support/touch-target';

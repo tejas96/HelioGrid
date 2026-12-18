@@ -1,8 +1,8 @@
 'use client';
-import { useQuickAddScreen } from '@heliogrid/data/react';
-import type { DealSegment } from '@heliogrid/domain';
-import { formLeaveWords, proposalQuickAddWords, quickAddWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import { useQuickAddScreen } from '@raylinea/data/react';
+import type { DealSegment } from '@raylinea/domain';
+import { formLeaveWords, proposalQuickAddWords, quickAddWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   EditorSurface,
   LeaveConfirm,
@@ -11,7 +11,7 @@ import {
   quickAddLeaveOf,
   quickAddSurfaceOf,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { QuickAddDuplicateSheet } from './QuickAddDuplicateSheet';
 
 /**

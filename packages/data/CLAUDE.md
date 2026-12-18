@@ -1,10 +1,10 @@
-# @heliogrid/data — the frontend SDK, the ONLY data path for web and RN
+# @raylinea/data — the frontend SDK, the ONLY data path for web and RN
 
 ## What lives here / what must never live here
 
-- NEVER: UI, navigation or business logic (that is `@heliogrid/domain`); `baseUrl` is passed in.
+- NEVER: UI, navigation or business logic (that is `@raylinea/domain`); `baseUrl` is passed in.
   Entries: `.` (framework-free), `./react` (React Query adapter), `./react/studio` (the design
-  studio's canvas hook, which asks `@heliogrid/domain/studio-kernel`), `./server` (one
+  studio's canvas hook, which asks `@raylinea/domain/studio-kernel`), `./server` (one
   request-scoped Next context).
 
 ## Local conventions

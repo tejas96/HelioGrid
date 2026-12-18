@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ActivityKind, FormatPack, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ActivityKind, FormatPack, Read } from '@raylinea/domain';
 import type { ActivityEntry, ActivityStreamProps } from '../ActivityStream/ActivityStream.types';
 
 /**
@@ -47,7 +47,7 @@ export type LeadTimelineStreamWords = Pick<
   | 'words'
 >;
 
-/** Every word the timeline says, built in `@heliogrid/i18n` (`leadTimelineWords`). */
+/** Every word the timeline says, built in `@raylinea/i18n` (`leadTimelineWords`). */
 export interface LeadTimelineWords<Entry> {
   /** Each entry's line, second line and actor, its days, times and amounts in `formats`. */
   readonly entries: (entries: readonly Entry[], formats: LeadTimelineFormats) => ActivityEntry[];

@@ -1,4 +1,4 @@
-import type { ComponentKind, SearchNumber, SearchRow } from '@heliogrid/domain';
+import type { ComponentKind, SearchNumber, SearchRow } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { SearchResultsWords } from './SearchResults.types';
 

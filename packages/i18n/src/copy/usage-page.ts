@@ -1,5 +1,5 @@
-import type { TenantOwners, TranslatedText } from '@heliogrid/contracts';
-import { FIGURE_SLOT, type UiLanguage } from '@heliogrid/domain';
+import type { TenantOwners, TranslatedText } from '@raylinea/contracts';
+import { FIGURE_SLOT, type UiLanguage } from '@raylinea/domain';
 import { type MessageRef, packWords, type Translator } from '../runtime';
 import { BILLING_HOME, billingViewWords } from './billing-home';
 import { PRICING } from './pricing';

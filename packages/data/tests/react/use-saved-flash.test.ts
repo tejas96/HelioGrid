@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { SAVED_MARK_MS } from '@heliogrid/domain';
+import { SAVED_MARK_MS } from '@raylinea/domain';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StudioSaveState } from '../../src/react/studio-save-queue';

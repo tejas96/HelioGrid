@@ -1,4 +1,4 @@
-import { type createTranslator, ownerDashboardWords } from '@heliogrid/i18n';
+import { type createTranslator, ownerDashboardWords } from '@raylinea/i18n';
 
 /**
  * The owner dashboard's words a phone flow waits for (`SCR-M13-01`, `mobile/shell.yaml`): the

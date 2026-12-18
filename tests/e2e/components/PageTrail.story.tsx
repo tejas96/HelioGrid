@@ -1,5 +1,5 @@
-import { createTranslator, siteDetailsPageWords, studioCanvasWords } from '@heliogrid/i18n';
-import { PageTrail } from '@heliogrid/ui';
+import { createTranslator, siteDetailsPageWords, studioCanvasWords } from '@raylinea/i18n';
+import { PageTrail } from '@raylinea/ui';
 import { useState } from 'react';
 
 const en = await createTranslator('en');

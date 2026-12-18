@@ -1,9 +1,10 @@
+import { type I18n, type Messages, setupI18n } from '@lingui/core';
 import {
   LANGUAGES,
   type TranslatedText,
   UI_SOURCE_LOCALE,
   type UiLanguage,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type FormatPack,
   inLanguage,
@@ -11,8 +12,7 @@ import {
   type PackWordKind,
   packWordOf,
   withLatinDigits,
-} from '@heliogrid/domain';
-import { type I18n, type Messages, setupI18n } from '@lingui/core';
+} from '@raylinea/domain';
 import { loadCatalog, SOURCE_CATALOG } from './languages';
 
 /** A sentence as a copy module authors it: the id IS the English source text — THE CONVENTION. */

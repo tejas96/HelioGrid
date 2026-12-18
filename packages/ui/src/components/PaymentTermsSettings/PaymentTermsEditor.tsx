@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { basisPointsOfShare } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { basisPointsOfShare } from '@raylinea/domain';
 import { useRef } from 'react';
 import { type FocusAfter, useFocusAfter } from '../../primitives/FocusAfter';
 import { Text } from '../../primitives/Text/Text';

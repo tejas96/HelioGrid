@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   DraftRefusal,
   EditRefusal,
@@ -7,7 +7,7 @@ import type {
   RoofName,
   RoofSnap,
   SnapOwner,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { roofNameWord } from './studio-roof-kinds';
 

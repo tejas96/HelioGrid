@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { ProposalDocument } from '@heliogrid/contracts';
-import { proposalVersion } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { ProposalDocument } from '@raylinea/contracts';
+import { proposalVersion } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ENV } from '../../src/config/env';

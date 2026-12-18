@@ -1,4 +1,4 @@
-import { can, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import { can, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 
 /* By the matrix, never by spelling: who may make a design is F2's. */
 export const mayDesign = (role: RolePreset) => can([role], 'studio.create_edit_designs');

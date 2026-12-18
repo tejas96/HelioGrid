@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { amountFitsWire, minorUnitsOfDecimal } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { amountFitsWire, minorUnitsOfDecimal } from '@raylinea/domain';
 import { useEffect, useRef, useState } from 'react';
 import { type FocusAfter, landFocusOn } from '../../primitives/FocusAfter';
 import { useFormat } from '../MarketProvider';

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadTaskView } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadTaskView } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { FailedReadProps } from '../EmptyState/EmptyState.types';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';

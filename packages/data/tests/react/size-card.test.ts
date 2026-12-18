@@ -4,7 +4,7 @@ import {
   type RoofStepEvent,
   type RoofStepState,
   roofStepAfter,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { sizeCardIn } from '../../src/react/size-card';
 

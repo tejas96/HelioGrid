@@ -1,5 +1,5 @@
-import type { RegisterDevice } from '@heliogrid/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import type { RegisterDevice } from '@raylinea/contracts';
 import { PushDeviceAdminRepository } from './notification.devices.admin.repository';
 
 /**

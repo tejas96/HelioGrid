@@ -1,8 +1,8 @@
 'use client';
-import { useSearchScreen } from '@heliogrid/data/react';
-import { SEARCH_FIELD, searchWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { LargeTitle, SearchField, SearchResults, useFormat } from '@heliogrid/ui';
+import { useSearchScreen } from '@raylinea/data/react';
+import { SEARCH_FIELD, searchWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { LargeTitle, SearchField, SearchResults, useFormat } from '@raylinea/ui';
 import { useInstantMove } from '../../lib/instant-move';
 import './search.css';
 

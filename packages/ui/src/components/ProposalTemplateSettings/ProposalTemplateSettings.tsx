@@ -1,4 +1,4 @@
-import type { ProposalPage } from '@heliogrid/domain';
+import type { ProposalPage } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import { FieldCommitsProvider } from '../../primitives/FieldCommits';
 import { Pressable } from '../../primitives/Pressable/Pressable';

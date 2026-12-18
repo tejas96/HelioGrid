@@ -1,6 +1,6 @@
-import { customer, customerLink, type DbTransaction, linkToken } from '@heliogrid/db';
-import { uuidv7 } from '@heliogrid/db/uuid';
-import { DEFAULT_LINK_SCOPES } from '@heliogrid/domain';
+import { customer, customerLink, type DbTransaction, linkToken } from '@raylinea/db';
+import { uuidv7 } from '@raylinea/db/uuid';
+import { DEFAULT_LINK_SCOPES } from '@raylinea/domain';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { CreationKey } from '../../common/creation-key';
 import { recordAuditEntry } from '../audit/audit.public';

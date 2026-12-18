@@ -1,4 +1,4 @@
-import type { RoofStepState } from '@heliogrid/domain';
+import type { RoofStepState } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { footHolderOf, type StudioOpenFacts, studioOnTop } from '../../src/react/studio-on-top';
 

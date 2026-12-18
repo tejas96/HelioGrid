@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { CSSProperties } from 'react';
 import { Text } from '../../primitives/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

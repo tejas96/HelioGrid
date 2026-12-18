@@ -4,15 +4,16 @@
  * Finance is refused, another company reads 404, and only a confirmed price list starts one. Only
  * Temporal's own client is replaced, by a recorder under the real gateway.
  */
-import type { RoleSet } from '@heliogrid/contracts';
-import { catalogImportWorkflow } from '@heliogrid/contracts/workflows';
+
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import type { RoleSet } from '@raylinea/contracts';
+import { catalogImportWorkflow } from '@raylinea/contracts/workflows';
 import {
   catalogImportJob,
   orchestrationOutbox,
   type TenantPool,
   type TenantScopedDb,
-} from '@heliogrid/db';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+} from '@raylinea/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sha256Of } from '../../src/modules/file/internal/object-store.memory';

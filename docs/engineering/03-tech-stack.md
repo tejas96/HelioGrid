@@ -59,7 +59,7 @@ Sources: [Biome v2.5](https://biomejs.dev/blog/biome-v2-5/) · [sherif](https://
 | Framework | **NestJS** 11.x — `apps/api` (modular monolith) and `apps/worker` (standalone app) | **User directive** (BLUEPRINT final review). Modular-monolith module layout maps 1:1 to product domains; mature guards/pipes/interceptors carry authz, validation, rate limiting | Hono (research's original pick — overridden by directive) · Fastify-bare (no module system for a 13-module monolith) · Next.js-only API (RN cannot call server actions; webhooks/public links/workers need a real HTTP surface) |
 | Contract layer | **ts-rest** — `@ts-rest/core` + `@ts-rest/nest` + `@ts-rest/open-api` **3.52.1** | The one Nest-native contract-first option giving BOTH end-to-end typed clients (Next.js + bare RN, no codegen drift) AND an emitted OpenAPI document (customer links, webhooks, future public API). CommonJS-friendly — no ESM migration tax. **Version reality (checked 2026-08-25): `@ts-rest/open-api` 3.52.1 emits `"openapi": "3.0.2"`, not 3.1** — the 3.1 figure in earlier docs was never true of the artifact. 3.0.2 costs us nothing today (no route uses a 3.1-only construct); a consumer needing 3.1 is a generator change with its own decision, not a silent bump | **@orpc/nest** (official but beta: ESM-only, Fastify path-param bugs, no one-command client emit; re-check in 6 months) · tRPC v11 (cannot emit OpenAPI) · nestjs-zod+openapi-ts alone (generated clients drift from source) |
 | Validation | **Zod pinned 3.25.x** (v3 API only) + **nestjs-zod 3.x** for DTO pipes | ts-rest Zod-4 support is `3.53.0-rc.1` — still RC. We pin Zod 3 until 3.53 is stable; Biome `noRestrictedImports` bans `zod/v4` subpath imports so nobody drifts early | Zod 4 now (contract layer would sit on an RC) · class-validator (decorator duplication of the contract schemas) |
-| Client binding | **@heliogrid/data** wrapping `@ts-rest/core` + TanStack Query (ADR-0023) — `@ts-rest/react-query` is not installed | One typed client from the same contract on both surfaces, behind one package | Hand-rolled fetch wrappers (untyped drift); per-app clients (the ADR-0023 deletion) |
+| Client binding | **@raylinea/data** wrapping `@ts-rest/core` + TanStack Query (ADR-0023) — `@ts-rest/react-query` is not installed | One typed client from the same contract on both surfaces, behind one package | Hand-rolled fetch wrappers (untyped drift); per-app clients (the ADR-0023 deletion) |
 | Realtime | **SSE** (Nest-native) for notifications + design-staleness push | HTTP-native, auto-reconnect, no sticky sessions, passes a reverse proxy cleanly | WebSockets (only if collaborative editing lands — not v1) |
 
 Ruling: the contract package (`packages/contracts`) is edited BEFORE any endpoint or client —
@@ -101,7 +101,7 @@ production-like spike, and the cutover landed 2026-08-26: `bullmq` and `@nestjs/
 uninstalled, `apps/worker` runs a Temporal worker, and `no-bullmq` in `.dependency-cruiser.cjs`
 makes re-adding either a build failure. **Redis stays** — `docs/engineering/08` §7 needs it for
 rate limiting and SSE — but the WORKER no longer reads `REDIS_URL`; those are API concerns.
-No BullMQ residue remains: `@heliogrid/contracts/jobs` was deleted in the Track 9 sweep (2026-08-26).
+No BullMQ residue remains: `@raylinea/contracts/jobs` was deleted in the Track 9 sweep (2026-08-26).
 
 Sources: [Temporal self-hosted](https://docs.temporal.io/self-hosted-guide) · the measured spike at `infra/temporal/README.md`.
 

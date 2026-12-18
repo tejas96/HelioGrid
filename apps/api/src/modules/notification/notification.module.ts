@@ -1,5 +1,5 @@
-import { PUSH_DELIVERY } from '@heliogrid/contracts';
 import { Module, type Provider } from '@nestjs/common';
+import { PUSH_DELIVERY } from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 import { ENV } from '../../config/env';
 import { DevelopmentPushDelivery } from './internal/push-delivery.development';

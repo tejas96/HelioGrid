@@ -1,7 +1,7 @@
-import type { ActivityPage, ComposedMessageWire, LeadDetail } from '@heliogrid/contracts';
-import { notification } from '@heliogrid/db';
-import { FOUNDER_ROLE, formatDate, formatPhone, formatTime, IN_FORMATS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { ActivityPage, ComposedMessageWire, LeadDetail } from '@raylinea/contracts';
+import { notification } from '@raylinea/db';
+import { FOUNDER_ROLE, formatDate, formatPhone, formatTime, IN_FORMATS } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

@@ -1,6 +1,6 @@
-import type { MoneyDue as Due, MoneyDueRow } from '@heliogrid/contracts';
-import { createTranslator, moneyDueWords } from '@heliogrid/i18n';
-import { MoneyDue } from '@heliogrid/ui';
+import type { MoneyDue as Due, MoneyDueRow } from '@raylinea/contracts';
+import { createTranslator, moneyDueWords } from '@raylinea/i18n';
+import { MoneyDue } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 

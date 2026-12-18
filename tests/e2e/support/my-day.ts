@@ -1,6 +1,6 @@
 /** My Day's sample day (`MyDay.spec.tsx`, `MyDay.story.tsx`): a salesperson's tasks in Pune. */
-import type { MyDayItem } from '@heliogrid/contracts';
-import type { MyDayBand } from '@heliogrid/domain';
+import type { MyDayItem } from '@raylinea/contracts';
+import type { MyDayBand } from '@raylinea/domain';
 
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;

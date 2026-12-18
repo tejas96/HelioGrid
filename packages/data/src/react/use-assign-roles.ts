@@ -16,7 +16,7 @@ import {
   type TeamActAnswer,
   type TeamRow,
   type TransportFailure,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useCallback, useRef, useState } from 'react';
 import { answerOf, DataError } from '../errors/errors';
 import { useAction } from './action';

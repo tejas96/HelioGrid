@@ -1,4 +1,4 @@
-import type { Coordinate, EnergyDatabase } from '@heliogrid/domain';
+import type { Coordinate, EnergyDatabase } from '@raylinea/domain';
 
 /**
  * The port the market's energy source of record answers through (`F8-08`, `M06-10`): one point in,

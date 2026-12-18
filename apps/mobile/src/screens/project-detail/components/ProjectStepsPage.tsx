@@ -1,4 +1,4 @@
-import { useProjectScreen } from '@heliogrid/data/react';
+import { useProjectScreen } from '@raylinea/data/react';
 import {
   destinationLabel,
   installerJobWords,
@@ -7,8 +7,8 @@ import {
   projectSheetWords,
   projectTitleWords,
   projectToastWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   ProjectActSheet,
   ProjectDetailStates,
@@ -16,7 +16,7 @@ import {
   projectActFormOf,
   projectStepsActsOf,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { ProjectToast } from '../../shared/ProjectToast';

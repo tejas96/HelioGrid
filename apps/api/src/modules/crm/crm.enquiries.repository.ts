@@ -1,13 +1,13 @@
+import { Inject, Injectable } from '@nestjs/common';
 import type {
   DealSegment,
   EnquiryLogged,
   LeadDetail,
   MemberRef,
   OwnerRequestSent,
-} from '@heliogrid/contracts';
-import { customer, type DbTransaction, lead, type TenantPool } from '@heliogrid/db';
-import type { UiLanguage } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { customer, type DbTransaction, lead, type TenantPool } from '@raylinea/db';
+import type { UiLanguage } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

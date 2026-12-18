@@ -8,14 +8,14 @@ import {
   type StudioDocument,
   type TruePlaceMove,
   truePlaceStepsOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type BuildingScanFit,
   type DrawnBuilding,
   roofGroundsOf,
   type SiteGrids,
   sureShiftOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 /**

@@ -1,4 +1,4 @@
-import { HOME_LADDER } from '@heliogrid/domain';
+import { HOME_LADDER } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import {
   accessRemovedWords,

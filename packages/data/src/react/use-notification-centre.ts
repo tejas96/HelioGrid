@@ -1,5 +1,5 @@
 'use client';
-import type { Notification } from '@heliogrid/contracts';
+import type { Notification } from '@raylinea/contracts';
 import {
   type CentreView,
   centreView,
@@ -9,7 +9,7 @@ import {
   type NotificationTypeGroup,
   type Read,
   subjectAddressOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

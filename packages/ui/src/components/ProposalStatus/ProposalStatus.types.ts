@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ProposalStanding } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ProposalStanding } from '@raylinea/domain';
 import type { StatusChipDensity } from '../StatusChip/StatusChip.types';
 
 /**

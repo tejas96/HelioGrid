@@ -1,4 +1,4 @@
-import { useTeamScreen } from '@heliogrid/data/react';
+import { useTeamScreen } from '@raylinea/data/react';
 import {
   confirmReassignOf,
   deactivatedReason,
@@ -7,8 +7,8 @@ import {
   TEAM,
   teamActWords,
   teamListWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type FocusHandle,
   InviteEditor,
@@ -19,7 +19,7 @@ import {
   TeamActConfirm,
   useFormat,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { useSettingsDrillDown } from '../settings/hooks/use-settings-drill-down';
 import { ShellPage } from '../shell/components/ShellPage';

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PaymentTermsWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PaymentTermsWords } from '@raylinea/i18n';
 import {
   EditorSurface,
   PaymentTermsEditor,
@@ -8,7 +8,7 @@ import {
   PaymentTermsPickerFoot,
   TERMS_PREVIEW,
   type TermsEditorView,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 
 type TermsPickerView = NonNullable<TermsEditorView['picker']>;

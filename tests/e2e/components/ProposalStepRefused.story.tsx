@@ -1,11 +1,11 @@
-import type { ProposalStep as StepKey } from '@heliogrid/domain';
-import { createTranslator, proposalStepWords, provenanceWords } from '@heliogrid/i18n';
+import type { ProposalStep as StepKey } from '@raylinea/domain';
+import { createTranslator, proposalStepWords, provenanceWords } from '@raylinea/i18n';
 import {
   type FocusHandle,
   ProposalStep,
   type ProposalStepView,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { type BuilderCase, stepView } from '../support/proposal-builder-sample';
 import { refusalOf } from '../support/proposal-step-cases';

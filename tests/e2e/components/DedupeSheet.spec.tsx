@@ -1,5 +1,5 @@
-import { createTranslator, dedupeSheetWords, SHELL } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, dedupeSheetWords, SHELL } from '@raylinea/i18n';
 import { TYPED_PHONE } from '../support/crm-sheets';
 import { animationsSettled } from '../support/motion';
 import { expectTouchFloor } from '../support/touch-target';

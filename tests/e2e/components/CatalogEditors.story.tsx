@@ -1,4 +1,4 @@
-import type { UiLanguage } from '@heliogrid/domain';
+import type { UiLanguage } from '@raylinea/domain';
 import {
   CATALOG_EDITOR,
   catalogKind,
@@ -8,13 +8,13 @@ import {
   catalogSpecCells,
   createTranslator,
   releaseChangeWord,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   CatalogPriceEditor,
   CatalogRelease,
   type CatalogReleaseChanges,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

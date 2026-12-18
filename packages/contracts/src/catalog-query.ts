@@ -3,7 +3,7 @@ import {
   CATALOG_SOURCES,
   COMPONENT_KINDS,
   PANEL_TECHNOLOGIES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { paginationQuerySchema, queryFlagSchema } from './common';
 

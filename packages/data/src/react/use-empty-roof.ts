@@ -1,5 +1,5 @@
 'use client';
-import { type RoofName, roofNameOf } from '@heliogrid/domain';
+import { type RoofName, roofNameOf } from '@raylinea/domain';
 import { useMemo } from 'react';
 import { type PanelOffered, panelKindFrom, panelSized } from './panel-kind-of';
 import { roofAsksOf, roofsToLay } from './panels-asks';

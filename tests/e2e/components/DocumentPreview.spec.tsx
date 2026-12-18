@@ -1,7 +1,7 @@
-import { COMPANY_LOGO_LIMITS, compliantShades, hexToRgb } from '@heliogrid/domain';
-import { brandingWords, createTranslator } from '@heliogrid/i18n';
-import { DocumentPreview } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { COMPANY_LOGO_LIMITS, compliantShades, hexToRgb } from '@raylinea/domain';
+import { brandingWords, createTranslator } from '@raylinea/i18n';
+import { DocumentPreview } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { resolvedColour, resolvedFont } from '../support/token';
 

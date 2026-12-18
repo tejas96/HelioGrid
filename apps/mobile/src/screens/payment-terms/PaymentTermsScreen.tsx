@@ -1,19 +1,19 @@
-import { usePaymentTermsScreen } from '@heliogrid/data/react';
+import { usePaymentTermsScreen } from '@raylinea/data/react';
 import {
   documentDefaults,
   paymentTermsFailureWords,
   paymentTermsSavedLine,
   paymentTermsWords,
   stageWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   PaymentTermsList,
   termsCardsOf,
   termsContextOf,
   termsLetterheadOf,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

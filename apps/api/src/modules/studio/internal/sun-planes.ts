@@ -1,6 +1,6 @@
-import type { EnergyPlane, SunYieldWire } from '@heliogrid/contracts';
-import { type Coordinate, ENERGY_DATABASES } from '@heliogrid/domain';
-import { ENERGY_PLANE_FACINGS_DEG, ENERGY_PLANE_TILTS_DEG } from '@heliogrid/domain/server';
+import type { EnergyPlane, SunYieldWire } from '@raylinea/contracts';
+import { type Coordinate, ENERGY_DATABASES } from '@raylinea/domain';
+import { ENERGY_PLANE_FACINGS_DEG, ENERGY_PLANE_TILTS_DEG } from '@raylinea/domain/server';
 import type { KeptPlane } from '../../proposals/proposals.public';
 import { toHundredth } from './hundredth';
 

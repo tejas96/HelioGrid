@@ -7,7 +7,7 @@ import {
   PICTURE_METRES_PER_UNIT_MIN,
   PLAN_LINES_MAX,
   PLAN_UNITS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum, geoPointSchema, memberRefSchema, uuidSchema } from '../common';
 import { errorEnvelope } from '../error';

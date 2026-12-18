@@ -7,7 +7,7 @@ import {
   homeOf,
   type PendingSwitch,
   type RolePreset,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SessionApi } from '../session/types';
 import { useSession } from './use-session';
 import { type OpenGoogle, type SignIn, useSignIn } from './use-sign-in';

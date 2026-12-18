@@ -1,4 +1,4 @@
-import type { TaskQueue } from '@heliogrid/contracts/workflows';
+import type { TaskQueue } from '@raylinea/contracts/workflows';
 
 /**
  * What a business module hands the worker host so that `common/` never imports a module.

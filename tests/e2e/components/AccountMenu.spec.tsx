@@ -1,6 +1,6 @@
-import { accountMenuWords, createTranslator } from '@heliogrid/i18n';
-import { AccountMenu } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { accountMenuWords, createTranslator } from '@raylinea/i18n';
+import { AccountMenu } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = accountMenuWords(en.t, 'Amit Rane');

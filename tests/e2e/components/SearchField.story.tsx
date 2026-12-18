@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { createTranslator, filterBarWords } from '@heliogrid/i18n';
-import { Button, FilterChips, type FocusHandle, SearchField } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { createTranslator, filterBarWords } from '@raylinea/i18n';
+import { Button, FilterChips, type FocusHandle, SearchField } from '@raylinea/ui';
 import { useRef, useState } from 'react';
 
 /**

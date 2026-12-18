@@ -1,4 +1,4 @@
-import type { DedupeMatchWire, LeadImport, TranslatedText } from '@heliogrid/contracts';
+import type { DedupeMatchWire, LeadImport, TranslatedText } from '@raylinea/contracts';
 import type {
   ImportColumnViews,
   ImportContinueGate,
@@ -16,7 +16,7 @@ import type {
   LeadImportRunPlan,
   LeadStage,
   Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { DataTableWords } from '../DataTable/DataTable.types';
 import type { PickedFile } from '../Dropzone/Dropzone.types';
 import type {
@@ -35,7 +35,7 @@ import type { StepperWords } from '../Stepper/Stepper.types';
  * Import, then the report — on its own page, one column on the phone and two where the desktop has
  * the room. It draws the shared import family (`../Import`) for the file, the columns and the
  * waits, and its own preview, rows and report. What it draws is `useLeadImportScreen`'s; every
- * word is `@heliogrid/i18n`'s `leadImportWords`. It holds nothing but what is drawn.
+ * word is `@raylinea/i18n`'s `leadImportWords`. It holds nothing but what is drawn.
  */
 export interface LeadImportProps {
   words: LeadImportWords;

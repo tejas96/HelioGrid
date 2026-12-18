@@ -1,3 +1,5 @@
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Locator } from '@playwright/test';
 import {
   COMPANY_PROFILE,
   COMPANY_PROFILE_PART_TITLE,
@@ -5,9 +7,7 @@ import {
   COMPANY_SIGNUP,
   createTranslator,
   POSTAL_CODE_SPECIMEN,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Locator } from '@playwright/test';
+} from '@raylinea/i18n';
 import {
   bottomOf,
   expectNoSidewaysScroll,

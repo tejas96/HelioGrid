@@ -4,7 +4,7 @@ import type {
   LineUpSheetLine,
   LineUpStatus,
   SiteLineUp,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { StudioPicture } from './studio-document-state';
 
 /**

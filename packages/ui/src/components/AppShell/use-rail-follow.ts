@@ -1,4 +1,4 @@
-import { cssEasing, theme } from '@heliogrid/theme';
+import { cssEasing, theme } from '@raylinea/theme';
 import { type RefObject, useEffect } from 'react';
 import { useReducedMotion } from '../../primitives/use-reduced-motion';
 

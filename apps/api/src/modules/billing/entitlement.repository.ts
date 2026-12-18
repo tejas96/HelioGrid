@@ -1,6 +1,6 @@
-import { entitlement, type TenantPool } from '@heliogrid/db';
-import type { EntitlementLimitKind, EntitlementSource } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { entitlement, type TenantPool } from '@raylinea/db';
+import type { EntitlementLimitKind, EntitlementSource } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

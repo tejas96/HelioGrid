@@ -1,8 +1,8 @@
-import type { PricingPlan, PricingSet } from '@heliogrid/data/react';
-import type { Tier } from '@heliogrid/domain';
-import { PRICING, planName } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { FilterChips } from '@heliogrid/ui';
+import type { PricingPlan, PricingSet } from '@raylinea/data/react';
+import type { Tier } from '@raylinea/domain';
+import { PRICING, planName } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { FilterChips } from '@raylinea/ui';
 import { OpenRow } from './OpenRow';
 import { PlanGrid } from './PlanGrid';
 import { ChipField, SetChips } from './SetChips';

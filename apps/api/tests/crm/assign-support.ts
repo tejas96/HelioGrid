@@ -1,5 +1,5 @@
-import type { LeadDetail, MemberRef } from '@heliogrid/contracts';
-import { lead, leadAssignment } from '@heliogrid/db';
+import type { LeadDetail, MemberRef } from '@raylinea/contracts';
+import { lead, leadAssignment } from '@raylinea/db';
 import { asc, eq } from 'drizzle-orm';
 import type { Reply } from '../support/http';
 import { aCapture, aPhone, type Caller, type CrmWorld, captured } from './support';

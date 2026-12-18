@@ -4,14 +4,14 @@ import {
   QUICK_STEPS,
   type Read,
   STEP_PAGE,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   createTranslator,
   proposalBuilderWords,
   proposalStepListWords,
   proposalStepWords,
   provenanceWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   type FocusHandle,
   ProposalBuilder,
@@ -21,7 +21,7 @@ import {
   type ProposalStepView,
   ProvenanceWordsProvider,
   ScaledProposalPage,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef, useState } from 'react';
 import {
   type BuilderCase,

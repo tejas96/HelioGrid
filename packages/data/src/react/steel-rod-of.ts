@@ -8,7 +8,7 @@ import {
   rowLayOf,
   type StructureFoot,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { steelLengthIn } from './steel-length-typing';
 import type { SteelRodActs } from './steel-rod-view';
 

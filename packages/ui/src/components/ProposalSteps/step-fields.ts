@@ -1,10 +1,10 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   COVER_COUNTS,
   PROPOSAL_TYPES,
   type ProposalType,
   termsFitTheirPages,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { NumberFieldProps } from '../NumberField/NumberField.types';
 import type { RichTextProps } from '../RichText/RichText.types';

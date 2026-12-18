@@ -4,7 +4,7 @@ import {
   designPlanReadWorkflow,
   stormsLoadedWorkflow,
   stormsRefreshedWorkflow,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import type { TemporalWorkerRegistration } from '../../common/temporal/temporal.tokens';
 import * as bundledWorkflows from '../../worker.workflows';
 import { cadPlanActivities } from './studio.activities';

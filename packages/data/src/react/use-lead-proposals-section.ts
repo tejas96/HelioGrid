@@ -1,6 +1,6 @@
 'use client';
-import type { LeadDetail, LeadProposals } from '@heliogrid/contracts';
-import { isClosedState } from '@heliogrid/domain';
+import type { LeadDetail, LeadProposals } from '@raylinea/contracts';
+import { isClosedState } from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

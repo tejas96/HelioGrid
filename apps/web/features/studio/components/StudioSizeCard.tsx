@@ -1,10 +1,10 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SizeCardView, SteadyStudio } from '@heliogrid/data/react';
-import { LENGTH_MAX_M, LENGTH_MIN_M, type MeasurementSystem } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, IconButton, Input, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SizeCardView, SteadyStudio } from '@raylinea/data/react';
+import { LENGTH_MAX_M, LENGTH_MIN_M, type MeasurementSystem } from '@raylinea/domain';
+import { type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, IconButton, Input, ShellGlyph, Slider, useFormat } from '@raylinea/ui';
 import type { KeyboardEvent } from 'react';
 import { roofWordsShown } from './roof-words-shown';
 import { StudioEntryBoxes } from './StudioEntryBoxes';

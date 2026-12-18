@@ -1,12 +1,12 @@
-import { useHandover, useProjectScreen } from '@heliogrid/data/react';
+import { useHandover, useProjectScreen } from '@raylinea/data/react';
 import {
   destinationLabel,
   handoverWords,
   projectDetailWords,
   projectPackWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { HandoverPanel, ProjectDetailStates, useFormat } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { HandoverPanel, ProjectDetailStates, useFormat } from '@raylinea/ui';
 import { type StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { Linking, Share, View } from 'react-native';

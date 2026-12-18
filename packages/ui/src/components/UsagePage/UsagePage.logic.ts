@@ -1,5 +1,5 @@
-import type { BillingUsage, TranslatedText } from '@heliogrid/contracts';
-import { MS_PER_DAY, TIERS, type Tier } from '@heliogrid/domain';
+import type { BillingUsage, TranslatedText } from '@raylinea/contracts';
+import { MS_PER_DAY, TIERS, type Tier } from '@raylinea/domain';
 import type { BillingChip } from '../BillingHome/BillingHome.types';
 import { needsOf } from './UsagePage.needs';
 import { inNeeds, isSignal, onTrial, rowsOf, stepChip } from './UsagePage.rows';

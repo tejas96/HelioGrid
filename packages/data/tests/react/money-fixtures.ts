@@ -1,4 +1,4 @@
-import type { CollectionsSettings, MoneyDue } from '@heliogrid/contracts';
+import type { CollectionsSettings, MoneyDue } from '@raylinea/contracts';
 import { TODAY } from './projects-fixtures';
 
 /** Money due and the collections settings as the origin keeps them (`payments-origin.ts`). */

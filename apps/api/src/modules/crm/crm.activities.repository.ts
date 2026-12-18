@@ -1,6 +1,6 @@
-import type { Activity, ActivityActor, ActivityKind, ActivityPage } from '@heliogrid/contracts';
-import { activity, type DbTransaction, lead, type TenantPool, userAccount } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Activity, ActivityActor, ActivityKind, ActivityPage } from '@raylinea/contracts';
+import { activity, type DbTransaction, lead, type TenantPool, userAccount } from '@raylinea/db';
 import { and, count, desc, eq, exists, inArray, isNull, or, type SQL } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { customerNamesInScope } from './crm.customer-record.repository';

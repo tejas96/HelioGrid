@@ -1,5 +1,5 @@
-import type { CustomerLink, CustomerLinks } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { CustomerLink, CustomerLinks } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { useFocusAfter } from '../../primitives/FocusAfter';

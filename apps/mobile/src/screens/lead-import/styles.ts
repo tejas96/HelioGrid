@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 
 /** The wizard's slot under the large title: its parts space themselves; the page's foot is the shell's. */

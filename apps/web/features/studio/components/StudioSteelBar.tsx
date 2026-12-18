@@ -1,7 +1,7 @@
 'use client';
-import type { SteadyStudio, SteelBarView, SteelPlace } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
+import type { SteadyStudio, SteelBarView, SteelPlace } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@raylinea/ui';
 import { type ReactNode, useRef } from 'react';
 import { useFlashOn } from '../hooks/use-flash-on';
 import { footUndoOf, StudioFootUndo } from './StudioFootUndo';

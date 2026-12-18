@@ -1,4 +1,4 @@
-import type { InboxCard, InboxLead } from '@heliogrid/domain';
+import type { InboxCard, InboxLead } from '@raylinea/domain';
 import type { AssignPickerProps } from '../AssignPicker/AssignPicker.types';
 import { actLineOf, waitingLeadOf } from '../LeadDeckCard/LeadDeckCard.logic';
 import type { LeadDeckCardProps } from '../LeadDeckCard/LeadDeckCard.types';

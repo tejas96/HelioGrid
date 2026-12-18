@@ -13,7 +13,7 @@ import {
   type VisibilityDomain,
   type VisibilityRow,
   type VisibilityScope,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { REPO_ROOT } from './repo-root';
 
 /**

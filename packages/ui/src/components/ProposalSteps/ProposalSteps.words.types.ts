@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   BatteryChemistry,
   DealSegment,
@@ -8,7 +8,7 @@ import type {
   ProposalType,
   SupplyPhase,
   SystemType,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 import type { RichTextWords } from '../RichText/RichText.types';
 import type { BankField, TrackRecordCount } from './ProposalSteps.shared.types';

@@ -5,8 +5,8 @@ import type {
   PublicPricingRead,
   TenantOwners,
   TranslatedText,
-} from '@heliogrid/contracts';
-import type { BillingCycle, Read, Tier } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { BillingCycle, Read, Tier } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { BillingInput } from '../BillingHome/BillingHome.words';
 import type { PlanSet } from './PlanSelection.types';
@@ -22,7 +22,7 @@ export type PlanSelectionFacts =
     };
 
 /**
- * The plans' state and acts as both screens hold them — `@heliogrid/data`'s
+ * The plans' state and acts as both screens hold them — `@raylinea/data`'s
  * `usePlanSelectionScreen` gives exactly this — so the page is assembled once (Law 11).
  */
 export interface PlanSelectionState {

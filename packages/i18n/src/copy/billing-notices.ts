@@ -1,10 +1,10 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type BillingCapability,
   type BillingNotice,
   type BillingPhase,
   pauseNoticeOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 /**
  * The words of a billing notice (`M12-39`, `M12-41`, `M12-42`) as an EPC Owner reads it in the app
  * and on the push. The api renders them in the owner's language when the notice is told and stores

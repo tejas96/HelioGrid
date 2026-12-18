@@ -1,14 +1,14 @@
-import type { HomeToday as Today } from '@heliogrid/data/react';
-import type { SettingsRow } from '@heliogrid/domain';
-import { homeGlanceWords, readinessStepWords, readinessWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { HomeToday as Today } from '@raylinea/data/react';
+import type { SettingsRow } from '@raylinea/domain';
+import { homeGlanceWords, readinessStepWords, readinessWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   GlanceStrip,
   homeGlanceFacts,
   ProposalReadiness,
   readinessSteps,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 /**
  * Home's own facts under its head (redesign direction A): the first-proposal hero with the next

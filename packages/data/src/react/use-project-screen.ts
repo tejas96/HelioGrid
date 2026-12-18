@@ -1,5 +1,5 @@
 'use client';
-import { type ProjectDetail, uuidSchema } from '@heliogrid/contracts';
+import { type ProjectDetail, uuidSchema } from '@raylinea/contracts';
 import {
   CANCELLED_STAGE,
   isProjectStage,
@@ -7,7 +7,7 @@ import {
   type ProjectDetailView,
   projectDetailViewOf,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

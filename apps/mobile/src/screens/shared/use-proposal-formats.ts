@@ -1,7 +1,7 @@
-import { LANGUAGES } from '@heliogrid/domain';
-import { proposalMoments } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { useFormat } from '@heliogrid/ui';
+import { LANGUAGES } from '@raylinea/domain';
+import { proposalMoments } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { useFormat } from '@raylinea/ui';
 
 /**
  * How every proposal screen on the phone prints the company's facts: money as a headline amount —

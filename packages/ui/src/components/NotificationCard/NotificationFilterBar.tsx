@@ -1,4 +1,4 @@
-import { nextOpenGroup } from '@heliogrid/domain';
+import { nextOpenGroup } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import { Pressable } from '../../primitives/Pressable/Pressable';
 import { ActivityGlyph } from '../ActivityStream/ActivityGlyph';

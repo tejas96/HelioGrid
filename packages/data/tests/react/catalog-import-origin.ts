@@ -4,8 +4,8 @@ import type {
   CatalogImportRowWire,
   CatalogImportWire,
   SessionProjection,
-} from '@heliogrid/contracts';
-import { ROLE_PRESETS } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { ROLE_PRESETS } from '@raylinea/domain';
 import { cleanup, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll } from 'vitest';

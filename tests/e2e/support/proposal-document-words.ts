@@ -4,7 +4,7 @@ import {
   formatPhone,
   IN_FORMATS,
   type ProposalVersionSnapshot,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   disclosureLine,
   energySourceLabel,
@@ -12,7 +12,7 @@ import {
   proposalBlockWords,
   proposalPageWords,
   type Translator,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import { COMPANY, CUSTOMER, TAX_NAME, VERSION } from './proposal-document-sample';
 
 export const SEASON = 'Monsoon';

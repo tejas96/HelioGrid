@@ -1,3 +1,4 @@
+import { expect, test } from '@playwright/test';
 import {
   createTranslator,
   designPageWords,
@@ -9,8 +10,7 @@ import {
   QUICK_ADD,
   siteDetailsPageWords,
   siteDetailsWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { freshMobile } from '../support/phone';

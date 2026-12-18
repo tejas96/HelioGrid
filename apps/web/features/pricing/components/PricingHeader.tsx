@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { useLanguageChoice } from '@heliogrid/i18n/react';
-import { Button, DoorLanguage, Wordmark } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { useLanguageChoice } from '@raylinea/i18n/react';
+import { Button, DoorLanguage, Wordmark } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 interface PricingHeaderProps {

@@ -1,5 +1,5 @@
 'use client';
-import type { RoofScene } from '@heliogrid/domain';
+import type { RoofScene } from '@raylinea/domain';
 import {
   type Coordinate,
   coordinateOf,
@@ -24,8 +24,8 @@ import {
   roadViewAfter,
   type SiteLineUp,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { streetLevelAt } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { streetLevelAt } from '@raylinea/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { roadDrawOf } from './road-draw';
 import { roadPanelsOf } from './road-panels-of';

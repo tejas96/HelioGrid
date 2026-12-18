@@ -1,5 +1,5 @@
 /**
- * @heliogrid/i18n — ONE Lingui catalog (EN/HI/MR) for Next.js AND bare React Native.
+ * @raylinea/i18n — ONE Lingui catalog (EN/HI/MR) for Next.js AND bare React Native.
  *
  * This entry is REACT-FREE. Four entries, and the split is the point:
  *   `.`      identity-adjacent metadata, catalog loading, and `createTranslator` for
@@ -7,7 +7,7 @@
  *   `./react` the provider, the hooks, and the Lingui component API.
  *   `./rn`    Hermes Intl polyfills — global side effects that must never enter a web bundle.
  *
- * The language SET is not re-exported: it lives in `@heliogrid/contracts`
+ * The language SET is not re-exported: it lives in `@raylinea/contracts`
  * (`UI_LANGUAGES` / `UiLanguage`), and restating it here would be the second list this
  * package exists to prevent.
  */

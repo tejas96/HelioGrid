@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { OfferedRateBasis, PriceBookRateBasis, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { OfferedRateBasis, PriceBookRateBasis, Read } from '@raylinea/domain';
 import type { CatalogStrip, CatalogTableWords } from '../CatalogItems/CatalogItems.types';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 
@@ -32,7 +32,7 @@ export interface CatalogRate {
   readonly amount: string;
 }
 
-/** `@heliogrid/i18n`'s `catalogRatesWords`. */
+/** `@raylinea/i18n`'s `catalogRatesWords`. */
 export interface CatalogRatesWords {
   readonly bases: Readonly<Record<PriceBookRateBasis, TranslatedText>>;
   readonly searchRates: TranslatedText;
@@ -159,7 +159,7 @@ export interface CatalogRateEditProps {
   readonly remove: { readonly label: TranslatedText; readonly onRemove: () => void } | null;
 }
 
-/** `@heliogrid/i18n`'s `catalogVersionWords`. */
+/** `@raylinea/i18n`'s `catalogVersionWords`. */
 export interface CatalogVersionWords {
   readonly bases: Readonly<Record<PriceBookRateBasis, TranslatedText>>;
   readonly inForce: TranslatedText;
@@ -202,7 +202,7 @@ export interface CatalogAttributionRow {
   readonly preferredOwn: boolean;
 }
 
-/** `@heliogrid/i18n`'s `catalogAttributionWords`. */
+/** `@raylinea/i18n`'s `catalogAttributionWords`. */
 export interface CatalogAttributionWords {
   readonly caption: TranslatedText;
   readonly item: TranslatedText;

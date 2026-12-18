@@ -1,5 +1,6 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { formatMoney, IN_FORMATS } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import type { LeadDetail } from '@raylinea/contracts';
+import { formatMoney, IN_FORMATS } from '@raylinea/domain';
 import {
   createTranslator,
   destinationLabel,
@@ -7,8 +8,7 @@ import {
   leadsListWords,
   QUICK_ADD,
   SIDEBAR,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { API } from '../support/api-log';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany } from '../support/door';

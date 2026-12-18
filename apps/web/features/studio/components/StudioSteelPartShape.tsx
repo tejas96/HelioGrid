@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteadyStudio, SteelOwnSize, SteelShapeSheet } from '@heliogrid/data/react';
-import { LEG_SHAPES, type LegShape, type SteelSize } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Input, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteadyStudio, SteelOwnSize, SteelShapeSheet } from '@raylinea/data/react';
+import { LEG_SHAPES, type LegShape, type SteelSize } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, Input, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type Ref, useState } from 'react';
 import { SteelSectionArt } from './StudioSteelArt';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';

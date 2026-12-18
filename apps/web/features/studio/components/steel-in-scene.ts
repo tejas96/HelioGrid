@@ -1,8 +1,8 @@
 'use client';
-import type { SteelViewDrawn, StudioScreen } from '@heliogrid/data/react';
-import type { GroundPoint, MeasurementSystem, ModelPoint } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { useFormat } from '@heliogrid/ui';
+import type { SteelViewDrawn, StudioScreen } from '@raylinea/data/react';
+import type { GroundPoint, MeasurementSystem, ModelPoint } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { useFormat } from '@raylinea/ui';
 import { useMemo } from 'react';
 
 /**

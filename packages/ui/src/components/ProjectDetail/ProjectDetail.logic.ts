@@ -2,14 +2,14 @@ import type {
   ProjectDetail as ProjectDetailFacts,
   ProjectFile,
   TranslatedText,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   daysFrom,
   type JourneyRow,
   type NextStep,
   PROJECT_STAGE_CHAIN,
   type ProjectDetailView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { MarketFormat } from '../../utils/format';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';

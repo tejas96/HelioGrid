@@ -1,13 +1,13 @@
-import { usePlanSelectionScreen } from '@heliogrid/data/react';
-import { BILLING_HOME, PRICING, planSelectionWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import { usePlanSelectionScreen } from '@raylinea/data/react';
+import { BILLING_HOME, PRICING, planSelectionWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type FocusHandle,
   PlanReview,
   PlanSelection,
   planSelectionPageOf,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { ShellPage } from '../shell/components/ShellPage';

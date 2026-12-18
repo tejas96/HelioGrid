@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of Assign Roles (`SCR-M01-13`, `M01-20`) — authored once for both platforms (Law 11).
  * The grant line is one whole sentence per language with a `{name}` and a `{list}` slot, so a
@@ -12,8 +12,8 @@ import type {
   RolePreset,
   SaveRolesOff,
   TeamRowStatus,
-} from '@heliogrid/domain';
-import { firstNameOf, grantLine, ROLE_PRESETS } from '@heliogrid/domain';
+} from '@raylinea/domain';
+import { firstNameOf, grantLine, ROLE_PRESETS } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { OWN_ADMIN_REASON, transportFailureMessageId } from './api-error';
 import { fillSlots, joinParts, slotMark, type TextPart } from './list-join';

@@ -1,8 +1,8 @@
 'use client';
-import type { CustomerPage, TranslatedText } from '@heliogrid/contracts';
-import type { CustomerPageScreen } from '@heliogrid/data/react';
-import { customerProposalWords, customerSolarFileWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { CustomerPage, TranslatedText } from '@raylinea/contracts';
+import type { CustomerPageScreen } from '@raylinea/data/react';
+import { customerProposalWords, customerSolarFileWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   AfterHint,
   AfterRow,
@@ -14,7 +14,7 @@ import {
   Text,
   useFormat,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { documentGlyphOf } from '../constants';
 import { usePageMoves } from '../hooks/use-page-moves';
 import { AskOnlyFrame } from './AskOnlyFrame';

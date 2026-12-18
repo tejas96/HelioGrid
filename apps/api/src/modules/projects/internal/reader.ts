@@ -1,4 +1,4 @@
-import { type ProjectScope, projectScopeOf, type RolePreset } from '@heliogrid/domain';
+import { type ProjectScope, projectScopeOf, type RolePreset } from '@raylinea/domain';
 import type { Request } from 'express';
 import { rolesOf, sessionOf, tenantIdOf } from '../../../common/auth/session-context';
 

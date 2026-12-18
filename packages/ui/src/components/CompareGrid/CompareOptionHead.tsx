@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { renderMarks } from '../ChipGroup/ChipGroup';
 import type { CompareOption } from './CompareGrid.types';
 

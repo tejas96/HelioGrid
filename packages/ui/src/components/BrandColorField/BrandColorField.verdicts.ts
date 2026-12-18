@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { normaliseHexColour } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { normaliseHexColour } from '@raylinea/domain';
 import type { ReadableInk, TextOnFill, WordOnPaper } from '../../utils/color-contrast';
 import {
   asWordOnPaper,

@@ -1,6 +1,6 @@
-import { LANGUAGES } from '@heliogrid/domain';
-import { createTranslator, SETUP_LANGUAGE, SIGN_IN } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { LANGUAGES } from '@raylinea/domain';
+import { createTranslator, SETUP_LANGUAGE, SIGN_IN } from '@raylinea/i18n';
 import { bottomOf, expectNoSidewaysScroll, expectSharedEdge, settledBox } from '../support/layout';
 import { MIN_TOUCH_TARGET } from '../support/touch-target';
 import { LanguageStepAsHeld } from './SetupLanguage.story';

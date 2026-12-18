@@ -1,5 +1,6 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { customer, type DbTransaction, lead, type TenantPool, task } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import type { LeadDetail } from '@raylinea/contracts';
+import { customer, type DbTransaction, lead, type TenantPool, task } from '@raylinea/db';
 import {
   type CalendarDate,
   isClosed,
@@ -9,8 +10,7 @@ import {
   type LeadLifecycle,
   REOPENED_FOLLOW_UP_AFTER_MS,
   TASK_KINDS,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

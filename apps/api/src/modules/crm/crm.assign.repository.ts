@@ -1,7 +1,7 @@
-import type { Assignee, BulkAssignResult, LeadDetail, MemberRef } from '@heliogrid/contracts';
-import { type DbTransaction, lead, type TenantPool } from '@heliogrid/db';
-import { assign, type LeadActRefusal, type LeadActResult } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Assignee, BulkAssignResult, LeadDetail, MemberRef } from '@raylinea/contracts';
+import { type DbTransaction, lead, type TenantPool } from '@raylinea/db';
+import { assign, type LeadActRefusal, type LeadActResult } from '@raylinea/domain';
 import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

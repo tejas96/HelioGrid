@@ -1,5 +1,5 @@
-import type { ProjectDetail, ProjectFile } from '@heliogrid/contracts';
-import { customer, type DbTransaction, lead, project, tenant, userAccount } from '@heliogrid/db';
+import type { ProjectDetail, ProjectFile } from '@raylinea/contracts';
+import { customer, type DbTransaction, lead, project, tenant, userAccount } from '@raylinea/db';
 import {
   type CrewMessageRules,
   can,
@@ -10,8 +10,8 @@ import {
   mayPutVersionInForce,
   type ProjectStage,
   seesOnlyTheJob,
-} from '@heliogrid/domain';
-import { projectNumberOf, proposalNumberOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { projectNumberOf, proposalNumberOf } from '@raylinea/domain/server';
 import { and, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { memberNameOf } from '../crm/crm.public';

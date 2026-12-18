@@ -2,8 +2,8 @@ import type {
   MarkAllOutcome,
   NotificationReadFilter,
   NotificationTypeGroup,
-} from '@heliogrid/domain';
-import { NOTIFICATION_TYPE_GROUPS } from '@heliogrid/domain';
+} from '@raylinea/domain';
+import { NOTIFICATION_TYPE_GROUPS } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { centreHeadLine, NOTIFICATION_CENTRE, TYPE_GROUP_NAME } from './notifications';
 

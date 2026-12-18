@@ -1,8 +1,8 @@
-import { useSearchScreen } from '@heliogrid/data/react';
-import { SEARCH_FIELD, searchWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
-import { Button, SearchField, SearchResults, useFormat } from '@heliogrid/ui';
+import { useSearchScreen } from '@raylinea/data/react';
+import { SEARCH_FIELD, searchWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
+import { Button, SearchField, SearchResults, useFormat } from '@raylinea/ui';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSearchMoves } from './hooks/use-search-moves';

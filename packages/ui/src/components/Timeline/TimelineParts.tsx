@@ -5,7 +5,7 @@
    `done`, a filled dot for `current`, a bang for `blocked`, a cross for `failed` — and `upcoming`
    is an empty disc, which is its own shape. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { CSSProperties, ReactNode } from 'react';
 import { classNames } from '../../primitives/class-names';
 import type { FocusAfter } from '../../primitives/FocusAfter';

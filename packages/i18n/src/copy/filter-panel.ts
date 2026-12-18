@@ -1,4 +1,4 @@
-import type { FilterPanelWords } from '@heliogrid/domain';
+import type { FilterPanelWords } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 /**

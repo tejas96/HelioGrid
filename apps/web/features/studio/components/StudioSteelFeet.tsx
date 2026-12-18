@@ -1,8 +1,8 @@
 'use client';
-import type { FeetThingNamed, SteelRoofMoves, SteelThingsView } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, useFormat } from '@heliogrid/ui';
+import type { FeetThingNamed, SteelRoofMoves, SteelThingsView } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioPanelsNote } from './StudioPanelsNote';
 import { StudioPanelsNotice } from './StudioPanelsNotice';

@@ -1,5 +1,5 @@
-import type { BuildingAnswer, CoordinateBox } from '@heliogrid/contracts';
-import { type Coordinate, coordinateOf, groundOf } from '@heliogrid/domain';
+import type { BuildingAnswer, CoordinateBox } from '@raylinea/contracts';
+import { type Coordinate, coordinateOf, groundOf } from '@raylinea/domain';
 import type { PinoLogger } from 'nestjs-pino';
 import type { z } from 'zod';
 import type { FileCacheService } from '../../file/file.public';

@@ -1,6 +1,6 @@
 'use client';
-import { type RoadScreen, roadCameraOnDesign } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { type RoadScreen, roadCameraOnDesign } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { type RefObject, useMemo } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import type { RoadMarkShown } from '../components/StudioRoadMark';

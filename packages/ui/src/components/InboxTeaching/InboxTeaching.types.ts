@@ -1,9 +1,9 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadSource } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadSource } from '@raylinea/domain';
 import type { Ref } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter/FocusAfter.types';
 
-/** Every word the teaching inbox says, built in `@heliogrid/i18n` (`leadInboxWords`). */
+/** Every word the teaching inbox says, built in `@raylinea/i18n` (`leadInboxWords`). */
 export interface InboxTeachingWords {
   /** "New leads wait here". */
   title: TranslatedText;

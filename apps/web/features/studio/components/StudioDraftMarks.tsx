@@ -1,7 +1,7 @@
 'use client';
-import type { DraftView, GroundPoint, MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, useFormat } from '@heliogrid/ui';
+import type { DraftView, GroundPoint, MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, useFormat } from '@raylinea/ui';
 import { pointText } from './roof-marks-place';
 import { StudioLengthLabel } from './StudioLengthLabel';
 

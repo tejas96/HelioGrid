@@ -1,8 +1,8 @@
 'use client';
-import type { SteelCardLine, SteelTile, SteelTileFigures } from '@heliogrid/data/react';
-import type { CardFrame } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, useFormat } from '@heliogrid/ui';
+import type { SteelCardLine, SteelTile, SteelTileFigures } from '@raylinea/data/react';
+import type { CardFrame } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, useFormat } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { SteelSectionGlyph, SteelTileArt, sectionShown } from './StudioSteelArt';
 import { holdsWord } from './steel-holds-word';

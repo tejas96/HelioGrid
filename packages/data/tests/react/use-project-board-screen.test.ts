@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { TodoRow } from '@heliogrid/domain';
+import type { TodoRow } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useProjectBoardScreen } from '../../src/react/use-project-board-screen';

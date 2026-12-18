@@ -1,5 +1,5 @@
 'use client';
-import { SettingsList } from '@heliogrid/ui';
+import { SettingsList } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { useIsFocusScreen } from '../../lib/focus-screen';
 import { useSettingsList } from './hooks/use-settings-list';

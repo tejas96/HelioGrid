@@ -1,4 +1,4 @@
-import type { CustomerPage } from '@heliogrid/contracts';
+import type { CustomerPage } from '@raylinea/contracts';
 import type { QueryClient } from '@tanstack/react-query';
 import { createRepositoryRegistry, type Repositories } from '../composition';
 import { ApiError } from '../errors/errors';

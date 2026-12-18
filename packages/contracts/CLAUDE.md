@@ -1,13 +1,13 @@
-# @heliogrid/contracts — ts-rest + Zod 3, the API review surface
+# @raylinea/contracts — ts-rest + Zod 3, the API review surface
 
 ## What lives here / what must never live here
 
-- Role and language enums are DERIVED from `@heliogrid/domain`, never authored here. The session
+- Role and language enums are DERIVED from `@raylinea/domain`, never authored here. The session
   projection is `session.ts`; its port is `ports/session.ts`.
 - `session.ts` is the one place HelioGrid's identity tables meet the identity library's. A guard,
   repository or screen reads the session projection and never imports a provider type.
 - NEVER: an implementation, a NestJS import, a fetch client, or a role list (`ROLE_PRESETS` and
-  the capability matrix are `@heliogrid/domain`).
+  the capability matrix are `@raylinea/domain`).
 
 ## Where files go
 
@@ -42,7 +42,7 @@ openapi/openapi.json        emitted, committed, checked by `pnpm check:openapi` 
   has no session to derive it from.
 - Money crosses the wire as a decimal string scaled to the currency's minor unit, never a float;
   a money-bearing payload carries `currencyCode` at document level.
-- **A protocol constant a SCREEN needs lives in `@heliogrid/domain`** and a contract IMPORTS it —
+- **A protocol constant a SCREEN needs lives in `@raylinea/domain`** and a contract IMPORTS it —
   domain is the bottom layer. Two things that are NOT that: a MARKET fact (calling code,
   national-number grouping and length) belongs to `pack.formats`; and a WIRE fact no screen ever
   sees belongs HERE, because contracts is the wire truth and domain is business truth.

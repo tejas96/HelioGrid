@@ -1,5 +1,5 @@
-import { basisPoints, formatMinorUnits, IN_PACK, minorUnits } from '@heliogrid/domain';
-import { createTranslator } from '@heliogrid/i18n';
+import { basisPoints, formatMinorUnits, IN_PACK, minorUnits } from '@raylinea/domain';
+import { createTranslator } from '@raylinea/i18n';
 import { describe, expect, it } from 'vitest';
 import { invoiceDocumentHtml } from '../../src/modules/billing/internal/invoice-document.html';
 import type { InvoiceForDocument } from '../../src/modules/billing/invoice-document.admin.repository';

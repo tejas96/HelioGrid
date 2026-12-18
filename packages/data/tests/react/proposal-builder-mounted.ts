@@ -1,4 +1,4 @@
-import { IN_FORMATS, type ProposalStep } from '@heliogrid/domain';
+import { IN_FORMATS, type ProposalStep } from '@raylinea/domain';
 import { renderHook, waitFor } from '@testing-library/react';
 import { expect, vi } from 'vitest';
 import type { BuilderStepModel } from '../../src/react/proposal-builder-model';

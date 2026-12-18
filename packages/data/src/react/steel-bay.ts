@@ -1,5 +1,5 @@
-import type { ScreenPoint } from '@heliogrid/domain';
-import { barCodeOf, dot3, flat3, minus3, pointOf, type V3 } from '@heliogrid/domain/studio-kernel';
+import type { ScreenPoint } from '@raylinea/domain';
+import { barCodeOf, dot3, flat3, minus3, pointOf, type V3 } from '@raylinea/domain/studio-kernel';
 import type { SteelPartsDrawn } from './steel-drawn';
 import { legsOf, type MarkedLeg } from './steel-legs-of';
 import type { SteelScreenOf } from './studio-pointing';

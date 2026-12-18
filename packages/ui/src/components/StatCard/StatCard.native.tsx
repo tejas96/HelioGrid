@@ -10,7 +10,7 @@
    Same decomposition as the web half: the two delta facts are `StatCardDelta`, and how the figure
    is written is `StatCard.format`, shared by both halves so the two print the same number. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useRef } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';

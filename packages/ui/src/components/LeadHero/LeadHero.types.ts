@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadLifecycleState, LeadStage, ProvenanceTier } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadLifecycleState, LeadStage, ProvenanceTier } from '@raylinea/domain';
 import type { StageTrackWords } from '../StageTrack/StageTrack.types';
 
-/** Every word the hero says, built in `@heliogrid/i18n` (`leadHeroWords`) over this lead's facts. */
+/** Every word the hero says, built in `@raylinea/i18n` (`leadHeroWords`) over this lead's facts. */
 export interface LeadHeroWords {
   /** The named gaps of a capture that carried the number alone (`M02-03`). */
   readonly noName: TranslatedText;

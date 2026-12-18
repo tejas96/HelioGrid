@@ -10,7 +10,7 @@ import type {
   RoadSide,
   RoadView,
   SiteLineUp,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SunSkyDay, SunSkyNow } from './sun-sky-view';
 
 /** A roof's top edge as the road view draws it: its outline at its true place, and its height. */

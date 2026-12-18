@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   Read,
   RolePreset,
@@ -6,7 +6,7 @@ import type {
   TeamList,
   TeamRow,
   TeamStatusFilter,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode, Ref } from 'react';
 import type { FocusAfter, FocusHandle } from '../../primitives/FocusAfter';
 import type { AssignPickerPerson, AssignPickerWords } from '../AssignPicker/AssignPicker.types';
@@ -61,8 +61,8 @@ export interface MemberRowsLoadingProps {
   label: TranslatedText;
 }
 
-/** The list's words, every one the caller's (`@heliogrid/i18n`'s `TEAM`). */
-/** A row's words, as `@heliogrid/i18n`'s `teamRowWords` gives them — the caller's, never this package's. */
+/** The list's words, every one the caller's (`@raylinea/i18n`'s `TEAM`). */
+/** A row's words, as `@raylinea/i18n`'s `teamRowWords` gives them — the caller's, never this package's. */
 export interface MemberRowWords {
   readonly line: TranslatedText;
   readonly day: TranslatedText | null;
@@ -85,7 +85,7 @@ export interface MemberListWords {
   showAll: TranslatedText;
   /** The reader's badge — *You*. */
   you: TranslatedText;
-  /** One row's line and invite words (`@heliogrid/i18n`'s `teamRowWords`). */
+  /** One row's line and invite words (`@raylinea/i18n`'s `teamRowWords`). */
   row(row: TeamRow): MemberRowWords;
   /** A preset's name, in the reader's words. */
   role(preset: RolePreset): TranslatedText;
@@ -101,7 +101,7 @@ export interface MemberListWords {
 export interface MemberListProps {
   /**
    * The list's read: its wait, its failure with *Try again*, then the rows in view in the list's
-   * order — each through `memberFactsOf` — drawn as `@heliogrid/domain`'s `teamSurface` says.
+   * order — each through `memberFactsOf` — drawn as `@raylinea/domain`'s `teamSurface` says.
    */
   read: Read<TeamList>;
   words: MemberListWords;
@@ -203,7 +203,7 @@ export interface TeamConfirmReassignProps {
   };
 }
 
-/** A confirm's words: its question and act, then what the act does or the refusal (`@heliogrid/i18n`). */
+/** A confirm's words: its question and act, then what the act does or the refusal (`@raylinea/i18n`). */
 export interface TeamConfirmWords {
   /** *Deactivate Anjali Kulkarni?* */
   title: TranslatedText;

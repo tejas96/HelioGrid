@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { SurfaceRead } from '../UnavailableNote/UnavailableNote.types';
 import type { EditorSurfaceProps } from './EditorSurface.types';

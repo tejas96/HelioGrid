@@ -1,4 +1,4 @@
-import type { UiLanguage } from '@heliogrid/contracts';
+import type { UiLanguage } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import { useCallback } from 'react';
 import type { I18nRuntime } from '../runtime';

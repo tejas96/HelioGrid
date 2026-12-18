@@ -1,10 +1,10 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   STORAGE_GAUGE_SCHEDULE_ID,
   type StorageGaugeActivities,
   storageGaugeWorkflow,
   type UsageRecordActivities,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { UsageService } from './usage.service';
 

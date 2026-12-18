@@ -1,7 +1,7 @@
-import type { PlanPick } from '@heliogrid/contracts';
-import { type MarketPack, marketQuietHours, type UiLanguage } from '@heliogrid/domain';
-import { planChangeNoticeWords } from '@heliogrid/i18n';
 import { Inject, Injectable } from '@nestjs/common';
+import type { PlanPick } from '@raylinea/contracts';
+import { type MarketPack, marketQuietHours, type UiLanguage } from '@raylinea/domain';
+import { planChangeNoticeWords } from '@raylinea/i18n';
 import { ContractException } from '../../common/errors/contract-exception';
 import { MarketPackService } from '../market/market.public';
 import { type NoticeWords, renderedInEveryLanguage } from '../notification/notification.public';

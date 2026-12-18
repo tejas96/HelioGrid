@@ -2,9 +2,9 @@
 import {
   type CustomerMergeScreen as CustomerMergeView,
   useCustomerMergeScreen,
-} from '@heliogrid/data/react';
-import { customerMergeDoneWords, customerMergeWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/data/react';
+import { customerMergeDoneWords, customerMergeWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Button,
   Card,
@@ -13,7 +13,7 @@ import {
   ShellGlyph,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { notFound } from 'next/navigation';
 import { MergeFindPart } from './components/MergeFindPart';
 import { MergePairPart } from './components/MergePairPart';

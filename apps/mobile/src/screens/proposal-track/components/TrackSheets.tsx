@@ -1,13 +1,13 @@
-import type { ProposalDetail } from '@heliogrid/contracts';
-import { type ProposalTrackScreen, useProposalMarketNames } from '@heliogrid/data/react';
+import type { ProposalDetail } from '@raylinea/contracts';
+import { type ProposalTrackScreen, useProposalMarketNames } from '@raylinea/data/react';
 import {
   messageSheetWords,
   proposalActFailureWords,
   proposalScreenSaid,
   shareToastWords,
   taxNumberNoticeWords,
-} from '@heliogrid/i18n';
-import { type FocusAfter, MessageSheet } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { type FocusAfter, MessageSheet } from '@raylinea/ui';
 import { OneToast, type ToastLine } from '../../shared/OneToast';
 import { languageNameOf, useProposalFormats } from '../../shared/use-proposal-formats';
 

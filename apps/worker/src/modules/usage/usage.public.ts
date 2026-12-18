@@ -1,4 +1,4 @@
-import { storageGaugeWorkflow, usageRecordWorkflow } from '@heliogrid/contracts/workflows';
+import { storageGaugeWorkflow, usageRecordWorkflow } from '@raylinea/contracts/workflows';
 import type { TemporalWorkerRegistration } from '../../common/temporal/temporal.tokens';
 import * as bundledWorkflows from '../../worker.workflows';
 import * as usageWorkflows from './usage.workflows';

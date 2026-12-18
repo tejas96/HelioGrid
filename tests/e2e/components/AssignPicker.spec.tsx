@@ -1,5 +1,5 @@
-import { assignPendingWords, assignPickerWords, createTranslator } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { assignPendingWords, assignPickerWords, createTranslator } from '@raylinea/i18n';
 import { TEAM } from '../support/crm-sheets';
 import { animationsSettled } from '../support/motion';
 import { expectTouchFloor } from '../support/touch-target';

@@ -1,5 +1,5 @@
 'use client';
-import type { FormatPack, StudioDocument, WalkAsk, WalkOffers, WalkSite } from '@heliogrid/domain';
+import type { FormatPack, StudioDocument, WalkAsk, WalkOffers, WalkSite } from '@raylinea/domain';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 

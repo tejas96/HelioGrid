@@ -2,8 +2,8 @@
  * The line each project act leaves in its toast, with its *Undo* where a person's own move can be
  * taken back (ruling 16) — the project page, the steps and the handover say them.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import { FILE_SUBJECT_RULES } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { FILE_SUBJECT_RULES } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { fileLimitsOf } from './file-refusal';
 import type { PackWord } from './projects';

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { FIGURE_SLOT } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { FIGURE_SLOT } from '@raylinea/domain';
 
 /**
  * A line this package put together from words its translator already gave and facts beside them —

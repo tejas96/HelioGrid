@@ -1,4 +1,4 @@
-import { PLAN_CHANGE_BLOCKS, PLAN_CHANGE_KINDS } from '@heliogrid/domain';
+import { PLAN_CHANGE_BLOCKS, PLAN_CHANGE_KINDS } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { billingCycleSchema, tierSchema } from './billing';

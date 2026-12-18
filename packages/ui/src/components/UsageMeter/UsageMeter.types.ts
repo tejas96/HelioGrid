@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import type { ProvenanceStanding, ProvenanceTierSpec } from '../Provenance/Provenance.types';
 import type { SurfaceState } from '../UnavailableNote/UnavailableNote.types';
@@ -31,7 +31,7 @@ export type UsageState =
   | Extract<SurfaceState, 'loading' | 'error' | 'unavailable'>;
 
 /**
- * Every word the meter composes itself, in the reader's language — `@heliogrid/i18n`'s
+ * Every word the meter composes itself, in the reader's language — `@raylinea/i18n`'s
  * `usageMeterWords(t)`. The figures in them arrive formatted by the market's pack, and `bundle` is
  * the caller's `bundleName` where there is one.
  */

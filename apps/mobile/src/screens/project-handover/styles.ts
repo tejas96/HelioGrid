@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 
 /** The handover page's own layout on the phone; the handover itself is `packages/ui`'s. */

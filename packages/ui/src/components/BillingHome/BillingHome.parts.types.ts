@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CancellationReason } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CancellationReason } from '@raylinea/domain';
 import type { SurfaceRead } from '../UnavailableNote/UnavailableNote.types';
 import type { BillingInvoiceRow, BillingTableWords, BillingValue } from './BillingHome.types';
 

@@ -1,4 +1,4 @@
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import { pointText } from './roof-marks-place';
 
 /** A guide as drawn: a magnet's line across the map, faint when it does not pull, or an arm of

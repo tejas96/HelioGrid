@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type GenerateVerdict, LINK_TEXT_LIMIT, type ProposalStep } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type GenerateVerdict, LINK_TEXT_LIMIT, type ProposalStep } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import {
   proposalCheckBlockWords,

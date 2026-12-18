@@ -1,6 +1,6 @@
-import type { RoleSet } from '@heliogrid/contracts';
-import { type TenantPool, tenantCatalogItem } from '@heliogrid/db';
-import type { CatalogImportField } from '@heliogrid/domain';
+import type { RoleSet } from '@raylinea/contracts';
+import { type TenantPool, tenantCatalogItem } from '@raylinea/db';
+import type { CatalogImportField } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { PinoLogger } from 'nestjs-pino';
 import type { Act } from '../../src/common/auth/session-context';

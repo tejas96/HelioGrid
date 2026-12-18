@@ -6,7 +6,7 @@ import {
   type RoofStepState,
   type RoofsPanel,
   roofStepAfter,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { heldViewOf } from '../../src/react/studio-held-view';
 

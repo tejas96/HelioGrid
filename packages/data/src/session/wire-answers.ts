@@ -1,4 +1,4 @@
-import type { PlatformKind, ProviderSignIn, SessionProjection } from '@heliogrid/contracts';
+import type { PlatformKind, ProviderSignIn, SessionProjection } from '@raylinea/contracts';
 import {
   type GoogleOutcome,
   type GoogleToken,
@@ -6,7 +6,7 @@ import {
   type OtpVerifyOutcome,
   type SessionUser,
   uiLanguageOrSource,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { ApiError } from '../errors/errors';
 
 /**

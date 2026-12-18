@@ -1,3 +1,5 @@
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Page } from '@playwright/test';
 import {
   formatPhone,
   grantLine,
@@ -6,7 +8,7 @@ import {
   type RolePreset,
   roleChange,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   assignRolesWords,
   createTranslator,
@@ -14,9 +16,7 @@ import {
   removeRolesWords,
   SHELL,
   teamStatusWord,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Page } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';
 import { animationsSettled } from '../support/motion';
 import { resolvedColour, resolvedLength } from '../support/token';

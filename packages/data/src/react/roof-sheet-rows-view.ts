@@ -7,7 +7,7 @@ import type {
   RoofNumberShown,
   RoofNumberTyped,
   RoofShape,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * A roof's sheet beyond its height, and a side's sheet (`T-M05-002`, part e): the view model's

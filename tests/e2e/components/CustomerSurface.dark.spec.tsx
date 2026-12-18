@@ -1,6 +1,6 @@
-import { contrastRatio } from '@heliogrid/domain';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { contrastRatio } from '@raylinea/domain';
 import { TenantTintAsDrawn } from './ProposalAfterSheets.story';
 
 /**

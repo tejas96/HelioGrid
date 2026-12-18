@@ -1,6 +1,6 @@
-import { type Db, notification } from '@heliogrid/db';
-import type { NotificationType, SubjectKind } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, notification } from '@raylinea/db';
+import type { NotificationType, SubjectKind } from '@raylinea/domain';
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 
 /**
@@ -19,7 +19,7 @@ export interface DerivationPart {
 }
 
 /**
- * Each kind's heading in the reader's language — `@heliogrid/i18n`'s `derivationWords(t).kinds`.
+ * Each kind's heading in the reader's language — `@raylinea/i18n`'s `derivationWords(t).kinds`.
  * A part with no `label` of its own is headed by its kind's word.
  */
 export type DerivationKindWords = Readonly<Record<DerivationKind, TranslatedText>>;

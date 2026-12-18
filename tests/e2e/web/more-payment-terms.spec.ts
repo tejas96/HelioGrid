@@ -1,4 +1,5 @@
-import { allocationVerdict, basisPoints } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import { allocationVerdict, basisPoints } from '@raylinea/domain';
 import {
   allocationRefusal,
   createTranslator,
@@ -7,8 +8,7 @@ import {
   paymentTermsWords,
   SHELL,
   settingsWords,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany, OWNER_NAME } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

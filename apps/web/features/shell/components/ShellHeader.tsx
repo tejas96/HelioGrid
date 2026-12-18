@@ -1,7 +1,7 @@
 'use client';
-import { SHELL } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+import { SHELL } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   AppHeader,
   IconButton,
@@ -10,7 +10,7 @@ import {
   ShellGlyph,
   Text,
   Wordmark,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 interface ShellHeaderProps {

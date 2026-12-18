@@ -1,5 +1,5 @@
-import { UI_LANGUAGES } from '@heliogrid/contracts';
-import { AGENT_CALL_WINDOW } from '@heliogrid/domain';
+import { UI_LANGUAGES } from '@raylinea/contracts';
+import { AGENT_CALL_WINDOW } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { AGENT_CALL_CORRELATION, agentCallCorrelation } from '../src/copy/correlation';
 import { createTranslator } from '../src/runtime';

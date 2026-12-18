@@ -1,7 +1,7 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Appearance } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Appearance } from '@raylinea/domain';
 
-/** Every word the switch draws, already translated: `@heliogrid/i18n`'s `appearanceWords`. */
+/** Every word the switch draws, already translated: `@raylinea/i18n`'s `appearanceWords`. */
 export interface AppearanceWords {
   readonly title: TranslatedText;
   readonly label: TranslatedText;

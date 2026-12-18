@@ -1,5 +1,5 @@
-import type { TranslatedText, UiLanguage } from '@heliogrid/contracts';
-import { type AdministrativeArea, areaOf, type LeadSiteView, packLabel } from '@heliogrid/domain';
+import type { TranslatedText, UiLanguage } from '@raylinea/contracts';
+import { type AdministrativeArea, areaOf, type LeadSiteView, packLabel } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 

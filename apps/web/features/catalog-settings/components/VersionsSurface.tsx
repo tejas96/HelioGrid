@@ -1,7 +1,7 @@
 'use client';
-import type { PriceBookBrowse } from '@heliogrid/data/react';
-import { catalogVersionWords, PRICE_BOOK, versionRatesOf, versionSummaryOf } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import type { PriceBookBrowse } from '@raylinea/data/react';
+import { catalogVersionWords, PRICE_BOOK, versionRatesOf, versionSummaryOf } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   CatalogVersion,
   Chip,
@@ -9,7 +9,7 @@ import {
   IconButton,
   ShellGlyph,
   useCatalogFormats,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 /**
  * The price book's versions on the web (`SCR-M01-15` d-versions, d-version-open): the list by

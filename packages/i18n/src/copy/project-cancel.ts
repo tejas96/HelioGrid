@@ -1,4 +1,4 @@
-import type { CancelReason } from '@heliogrid/domain';
+import type { CancelReason } from '@raylinea/domain';
 import type { MessageRef } from '../runtime';
 
 /**

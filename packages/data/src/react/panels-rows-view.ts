@@ -1,4 +1,4 @@
-import type { RoofName } from '@heliogrid/domain';
+import type { RoofName } from '@raylinea/domain';
 
 /** Every row of the design in one list, by roof (`T-M05-004`, S30, G17), each with its sun. */
 

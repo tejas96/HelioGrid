@@ -1,4 +1,4 @@
-import type { RolePreset } from '@heliogrid/domain';
+import type { RolePreset } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { rightsOf } from '../../src/modules/proposals/proposals.assembler.service';
 import { preset } from '../crm/support';

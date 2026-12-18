@@ -1,12 +1,12 @@
-import { moreWorkLists, settingsRowsFor, shellViewFor } from '@heliogrid/domain';
+import { expect, test } from '@playwright/test';
+import { moreWorkLists, settingsRowsFor, shellViewFor } from '@raylinea/domain';
 import {
   createTranslator,
   destinationLabel,
   NOTIFICATION_CENTRE,
   SHELL,
   settingsWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

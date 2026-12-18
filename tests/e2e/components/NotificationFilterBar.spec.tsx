@@ -1,5 +1,5 @@
-import { createTranslator, NOTIFICATION_CENTRE, TYPE_GROUP_NAME } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, NOTIFICATION_CENTRE, TYPE_GROUP_NAME } from '@raylinea/i18n';
 import { settledBox } from '../support/layout';
 import { MIN_TOUCH_TARGET } from '../support/touch-target';
 import { FilterBarAsHeld } from './NotificationFilterBar.story';

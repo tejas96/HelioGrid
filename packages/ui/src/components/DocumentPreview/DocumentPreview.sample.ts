@@ -1,4 +1,4 @@
-import { minorUnits } from '@heliogrid/domain';
+import { minorUnits } from '@raylinea/domain';
 import type { DocumentFigures, DocumentSubsidy } from './DocumentPreview.types';
 
 /* The sample a settings screen previews its letterhead on. Its total and payable are STATED

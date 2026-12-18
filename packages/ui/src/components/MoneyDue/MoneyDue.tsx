@@ -1,5 +1,5 @@
-import type { MoneyDue as Due, MoneyDueRow } from '@heliogrid/contracts';
-import type { MoneyDueGroupView } from '@heliogrid/domain';
+import type { MoneyDue as Due, MoneyDueRow } from '@raylinea/contracts';
+import type { MoneyDueGroupView } from '@raylinea/domain';
 import { Text } from '../../primitives/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Avatar } from '../Avatar';

@@ -2,7 +2,7 @@
    meta, the description, who did it, and any node the caller hung under it. Same split as the web
    half; the metrics the web half keeps in Timeline.css arrive here as numbers from the sequence. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { Text } from '../../primitives/Text/Text.native';

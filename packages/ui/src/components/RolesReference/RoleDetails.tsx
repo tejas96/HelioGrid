@@ -1,4 +1,4 @@
-import type { ReadKind } from '@heliogrid/domain';
+import type { ReadKind } from '@raylinea/domain';
 import { type ReactNode, useState } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

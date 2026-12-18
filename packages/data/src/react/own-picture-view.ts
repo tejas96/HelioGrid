@@ -1,4 +1,4 @@
-import type { DesignPictureWire, PlanLines } from '@heliogrid/contracts';
+import type { DesignPictureWire, PlanLines } from '@raylinea/contracts';
 import {
   type GroundBox,
   type GroundPoint,
@@ -14,7 +14,7 @@ import {
   roofsOnPlan,
   type StudioDocument,
   turnStepped,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { StudioPicture } from './studio-document-state';
 
 /**

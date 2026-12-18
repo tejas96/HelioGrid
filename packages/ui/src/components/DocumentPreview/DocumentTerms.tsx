@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { RichTextView } from '../RichText/RichTextView';
 import { BandTitle } from './DocumentBands';
 import type { DocumentRichTextValue } from './DocumentPreview.types';

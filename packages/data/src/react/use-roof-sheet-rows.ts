@@ -11,7 +11,7 @@ import {
   type RoofStepEvent,
   roofNumberTyped,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   edgesOf,
   handFaceLowSet,
@@ -25,7 +25,7 @@ import {
   roofSideEnded,
   roofSideMarked,
   roofSideWallFollows,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import type {
   RoofSheetRowMoves,

@@ -1,5 +1,5 @@
-import { COMPANY_PROFILE_FIELD_CAP, PERSON_NAME_CAP } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { COMPANY_PROFILE_FIELD_CAP, PERSON_NAME_CAP } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Input } from '../Input/Input.native';

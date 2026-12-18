@@ -1,5 +1,5 @@
 'use client';
-import type { RoadView } from '@heliogrid/domain';
+import type { RoadView } from '@raylinea/domain';
 import { type RefObject, useEffect } from 'react';
 
 /** The box's big press, or the big view's Line up: the act a person takes next there. */

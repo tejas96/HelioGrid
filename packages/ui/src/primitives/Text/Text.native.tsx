@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { Children, isValidElement, type ReactNode } from 'react';
 import type { StyleProp, TextStyle } from 'react-native';
 import { Platform, Text as RNText, StyleSheet } from 'react-native';

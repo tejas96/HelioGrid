@@ -1,16 +1,16 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   callbackRequest,
   customerQuestion,
   type DbTransaction,
   type TenantPool,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   callBackDueAt,
   callRequestDueAt,
   consentedCallTime,
   type MessagingWindow,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { moveTaskDue, openTaskRaisedBy, raiseTask, recordActivity } from '../crm/crm.public';
 import {

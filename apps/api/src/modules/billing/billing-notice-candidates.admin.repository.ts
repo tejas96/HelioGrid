@@ -1,6 +1,6 @@
-import { type Db, dunningEvent, subscription, tenant } from '@heliogrid/db';
-import { MS_PER_DAY, TRIAL_NUDGE_LEAD_DAYS } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, dunningEvent, subscription, tenant } from '@raylinea/db';
+import { MS_PER_DAY, TRIAL_NUDGE_LEAD_DAYS } from '@raylinea/domain';
 import { and, asc, eq, gte, isNotNull, lte, notExists, type SQL, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

@@ -1,4 +1,4 @@
-import type { SkyPictureWire } from '@heliogrid/contracts';
+import type { SkyPictureWire } from '@raylinea/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { expect } from 'vitest';
 import { opened, scanned } from './lidar-origin';

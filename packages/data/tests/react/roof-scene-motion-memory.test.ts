@@ -1,5 +1,5 @@
-import { EMPTY_STUDIO_DOCUMENT, IN_FORMATS, type StudioDocument } from '@heliogrid/domain';
-import { roofSceneOf } from '@heliogrid/domain/studio-kernel';
+import { EMPTY_STUDIO_DOCUMENT, IN_FORMATS, type StudioDocument } from '@raylinea/domain';
+import { roofSceneOf } from '@raylinea/domain/studio-kernel';
 import { describe, expect, it } from 'vitest';
 import { motionOf, type RoofMemory } from '../../src/react/roof-scene-view';
 

@@ -1,6 +1,6 @@
-import type { Place, PlaceAnswer, PlaceSuggestions } from '@heliogrid/contracts';
-import { areaOfPlace, type Coordinate, type MarketPack, roundPin } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Place, PlaceAnswer, PlaceSuggestions } from '@raylinea/contracts';
+import { areaOfPlace, type Coordinate, type MarketPack, roundPin } from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import { SettingsService } from '../settings/settings.public';
 import { PLACE_SOURCE, type PlaceSource, type SourcePlace } from './internal/place-source';

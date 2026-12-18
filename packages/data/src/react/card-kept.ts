@@ -11,13 +11,13 @@ import {
   type RoofScene,
   rowIsOwn,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type HandDesign,
   handReadyOf,
   rowSurfaceOf,
   rowsWithKind,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { PanelSuns } from './use-panel-suns';
 
 /** The rows that stay while a card lays their roofs again (`T-M05-004`, S22, S29). */

@@ -1,5 +1,5 @@
 'use client';
-import type { BillingHome, BillingStanding, TenantOwners } from '@heliogrid/contracts';
+import type { BillingHome, BillingStanding, TenantOwners } from '@raylinea/contracts';
 import {
   type BillingNeed,
   billingNeedOf,
@@ -7,7 +7,7 @@ import {
   can,
   mapRead,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

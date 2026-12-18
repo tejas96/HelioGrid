@@ -1,6 +1,6 @@
 'use client';
-import type { OnItsWayWords } from '@heliogrid/i18n';
-import { Button, OnItsWay } from '@heliogrid/ui';
+import type { OnItsWayWords } from '@raylinea/i18n';
+import { Button, OnItsWay } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { HOME_ROUTE } from '../../auth';
 

@@ -1,6 +1,6 @@
 'use client';
-import type { CreateLead, LogEnquiry } from '@heliogrid/contracts';
-import type { DedupeChoice, QuickAddDone, QuickAddDuplicate } from '@heliogrid/domain';
+import type { CreateLead, LogEnquiry } from '@raylinea/contracts';
+import type { DedupeChoice, QuickAddDone, QuickAddDuplicate } from '@raylinea/domain';
 import { useState } from 'react';
 import { DataError } from '../errors/errors';
 import { useAction } from './action';

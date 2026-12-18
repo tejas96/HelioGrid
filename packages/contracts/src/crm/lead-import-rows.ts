@@ -1,4 +1,4 @@
-import { LEAD_IMPORT_PROBLEMS } from '@heliogrid/domain';
+import { LEAD_IMPORT_PROBLEMS } from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum, paginationQuerySchema, phoneE164Schema, uuidSchema } from '../common';
 import { dedupeMatchSchema } from './schemas';

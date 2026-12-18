@@ -1,6 +1,6 @@
-import type { CustomerLink, CustomerLinks, CustomerPage, LeadDetail } from '@heliogrid/contracts';
-import { customerLink, linkEvent, linkToken } from '@heliogrid/db';
 import { HttpStatus } from '@nestjs/common';
+import type { CustomerLink, CustomerLinks, CustomerPage, LeadDetail } from '@raylinea/contracts';
+import { customerLink, linkEvent, linkToken } from '@raylinea/db';
 import { asc, eq } from 'drizzle-orm';
 import {
   CustomerProjectsRegistry,

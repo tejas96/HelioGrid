@@ -1,4 +1,4 @@
-import type { PanelRow, PanelSize, RowModel } from '@heliogrid/domain';
+import type { PanelRow, PanelSize, RowModel } from '@raylinea/domain';
 
 /** One row of panels as the scene draws it (`T-M05-004`). */
 

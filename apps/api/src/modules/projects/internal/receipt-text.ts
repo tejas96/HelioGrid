@@ -5,9 +5,9 @@ import {
   packLabel,
   paymentModeLabel,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { projectNumberOf, receiptNumberOf } from '@heliogrid/domain/server';
-import { receiptMessage, type Translator } from '@heliogrid/i18n';
+} from '@raylinea/domain';
+import { projectNumberOf, receiptNumberOf } from '@raylinea/domain/server';
+import { receiptMessage, type Translator } from '@raylinea/i18n';
 
 /** What a receipt's text states (`M11-41`): the payment, its part and who recorded it. */
 export interface ReceiptTextFacts {

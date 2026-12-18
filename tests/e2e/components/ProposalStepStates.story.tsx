@@ -1,10 +1,10 @@
-import { createTranslator, proposalStepWords, provenanceWords } from '@heliogrid/i18n';
+import { createTranslator, proposalStepWords, provenanceWords } from '@raylinea/i18n';
 import {
   type FocusHandle,
   ProposalStep,
   type ProposalStepView,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { stepView } from '../support/proposal-builder-sample';
 

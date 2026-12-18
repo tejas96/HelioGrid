@@ -4,8 +4,8 @@ import {
   type ScriptRun,
   type ScriptStack,
   splitScriptRuns,
-} from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { Children, isValidElement, type ReactNode } from 'react';
 import type { TextVariant } from './Text.types';
 

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { InputProps } from './Input.types';
 
 /** The one line under a field, and what it is. */

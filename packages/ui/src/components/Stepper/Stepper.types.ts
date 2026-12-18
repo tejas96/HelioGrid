@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /** Not started / in progress / done / has errors — the four states M05-03 requires. */
 export type StepState = 'not-started' | 'in-progress' | 'done' | 'errors';

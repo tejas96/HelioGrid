@@ -1,5 +1,5 @@
 'use client';
-import type { TrancheCard, TrancheLineRead } from '@heliogrid/domain';
+import type { TrancheCard, TrancheLineRead } from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

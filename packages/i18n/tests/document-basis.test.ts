@@ -1,4 +1,4 @@
-import { BASIS_LINES } from '@heliogrid/domain';
+import { BASIS_LINES } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { BASIS_LINE_WORD } from '../src/copy/document-basis';
 import { createTranslator } from '../src/runtime';

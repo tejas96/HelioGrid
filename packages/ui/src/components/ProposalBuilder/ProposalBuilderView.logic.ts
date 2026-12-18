@@ -1,4 +1,4 @@
-import { proposalSheetsOf, sheetNumber } from '@heliogrid/domain';
+import { proposalSheetsOf, sheetNumber } from '@raylinea/domain';
 import { proposalCheckStateOf } from '../ProposalCheck/ProposalCheck.logic';
 import type { ProposalCheckSheetProps } from '../ProposalCheck/ProposalCheck.types';
 import { partPickerOptionsOf } from '../ProposalPartSheets/ProposalPartSheets.logic';

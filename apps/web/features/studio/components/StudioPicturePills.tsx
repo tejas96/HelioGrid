@@ -1,7 +1,7 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteadyStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, ShellGlyph, useFormat } from '@raylinea/ui';
 import { useFilePick } from './StudioFilePick';
 
 /**

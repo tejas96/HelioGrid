@@ -1,5 +1,5 @@
-import type { OwnerDashboard, TranslatedText } from '@heliogrid/contracts';
-import { firstNameOf, type LostReason, type NeedsYouKind } from '@heliogrid/domain';
+import type { OwnerDashboard, TranslatedText } from '@raylinea/contracts';
+import { firstNameOf, type LostReason, type NeedsYouKind } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { HueTileProps } from '../HueTile/HueTile.types';

@@ -1,7 +1,7 @@
 'use client';
-import type { ZoomEnds } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { ZoomEnds } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph } from '@raylinea/ui';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**

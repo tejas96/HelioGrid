@@ -1,6 +1,6 @@
-import { type DbTransaction, project, projectTranche, type TenantPool } from '@heliogrid/db';
-import { mayPutVersionInForce } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type DbTransaction, project, projectTranche, type TenantPool } from '@raylinea/db';
+import { mayPutVersionInForce } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { memberAct, recordAuditEntry } from '../audit/audit.public';

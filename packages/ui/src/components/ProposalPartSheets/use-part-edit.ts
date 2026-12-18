@@ -1,4 +1,4 @@
-import type { ComponentLine } from '@heliogrid/domain';
+import type { ComponentLine } from '@raylinea/domain';
 import type { PartEditWords } from './ProposalPartSheets.types';
 import { partDescriptionField, partFactFields } from './sheet-fields';
 import { useSheetDraft } from './use-sheet-draft';

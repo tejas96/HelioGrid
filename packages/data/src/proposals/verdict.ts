@@ -2,7 +2,7 @@ import type {
   GenerateBlockWire,
   GenerateVerdictWire,
   GenerateWarningWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type FormatPack,
   type GenerateBlock,
@@ -12,7 +12,7 @@ import {
   REQUIRED_FIELDS,
   SKIP_REASONS,
   type SkippedCheck,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The Generate checklist as the server worked it out (`M06-23`), read back into domain's shape so

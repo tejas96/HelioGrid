@@ -1,5 +1,6 @@
-import type { StartProposal } from '@heliogrid/contracts';
-import { type DbTransaction, proposal, type TenantPool } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import type { StartProposal } from '@raylinea/contracts';
+import { type DbTransaction, proposal, type TenantPool } from '@raylinea/db';
 import {
   type FormatPack,
   isClosed,
@@ -7,9 +8,8 @@ import {
   type ProposalDealFacts,
   type ProposalFieldSet,
   sameContent,
-} from '@heliogrid/domain';
-import { fieldSetEnvelopeOf } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { fieldSetEnvelopeOf } from '@raylinea/domain/server';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';

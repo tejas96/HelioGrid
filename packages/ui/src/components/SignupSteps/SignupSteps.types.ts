@@ -1,7 +1,7 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { StepperWords } from '../Stepper/Stepper.types';
 
-/** The flow's name and its three steps, in order; `@heliogrid/i18n`'s `signupStepsWords` writes them. */
+/** The flow's name and its three steps, in order; `@raylinea/i18n`'s `signupStepsWords` writes them. */
 export interface SignupStepsWords {
   label: TranslatedText;
   steps: readonly [TranslatedText, TranslatedText, TranslatedText];

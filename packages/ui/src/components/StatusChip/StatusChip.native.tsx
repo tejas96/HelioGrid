@@ -2,7 +2,7 @@
    StatusMark primitive so F7-12 (label plus mark, never colour alone) has exactly one implementation
    on this platform too. Density sets the chip's height; the primitive owns everything else. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet } from 'react-native';
 import { StatusMark } from '../StatusMark/StatusMark.native';

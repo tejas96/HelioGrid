@@ -1,4 +1,4 @@
-import { uuidv7 } from '@heliogrid/db/uuid';
+import { uuidv7 } from '@raylinea/db/uuid';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**

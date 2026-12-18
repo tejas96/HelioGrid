@@ -1,5 +1,5 @@
-import type { UiLanguage } from '@heliogrid/contracts';
 import type { Messages } from '@lingui/core';
+import type { UiLanguage } from '@raylinea/contracts';
 import { messages as en } from './locales/en/messages';
 import { messages as hi } from './locales/hi/messages';
 import { messages as mr } from './locales/mr/messages';

@@ -1,6 +1,6 @@
 'use client';
-import type { ProposalRow } from '@heliogrid/contracts';
-import { can, type ProposalStartMode, type Read } from '@heliogrid/domain';
+import type { ProposalRow } from '@raylinea/contracts';
+import { can, type ProposalStartMode, type Read } from '@raylinea/domain';
 import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ProposalActFailure } from './proposal-cache';
 import { type DesignActFailure, designActFailureOf, useCreateDesign } from './use-create-design';

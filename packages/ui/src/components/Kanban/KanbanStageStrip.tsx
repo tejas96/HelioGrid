@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { useId } from 'react';
 import { FilterChips } from '../FilterBar';
 import { stageCounts, stageOptionsOf } from './Kanban.logic';

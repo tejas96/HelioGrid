@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { REQUEST_ID_HEADER } from '@heliogrid/contracts';
+import { REQUEST_ID_HEADER } from '@raylinea/contracts';
 import type { NextFunction, Request, Response } from 'express';
 
 export { REQUEST_ID_HEADER };

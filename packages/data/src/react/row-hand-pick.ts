@@ -1,4 +1,4 @@
-import { type PanelRow, panelsOf, type RowHand, rowsInHand } from '@heliogrid/domain';
+import { type PanelRow, panelsOf, type RowHand, rowsInHand } from '@raylinea/domain';
 import { rowsUnderBox } from './panel-hit';
 import type { RowHandInput } from './row-hand-held';
 import type { RowMoves } from './row-hand-view';

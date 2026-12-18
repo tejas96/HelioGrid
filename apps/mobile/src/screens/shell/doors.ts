@@ -1,4 +1,4 @@
-import type { ShellDoor, StandingDestination } from '@heliogrid/domain';
+import type { ShellDoor, StandingDestination } from '@raylinea/domain';
 
 /**
  * The route that draws each door the shell opens — the ONE table the pill, the add action, the

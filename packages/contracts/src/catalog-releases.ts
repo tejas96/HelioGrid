@@ -1,4 +1,4 @@
-import { catalogSpecSchema } from '@heliogrid/domain';
+import { catalogSpecSchema } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

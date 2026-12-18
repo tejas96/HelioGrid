@@ -3,7 +3,7 @@ import type {
   ProposalEntryDesign,
   ProposalEntryProposal,
   ProposalRow,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import { type CSSProperties, Fragment } from 'react';
 import { Pressable } from '../../primitives/Pressable';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

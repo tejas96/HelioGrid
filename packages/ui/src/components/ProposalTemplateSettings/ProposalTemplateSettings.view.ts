@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   ABOUT_COMPANY_LIMIT,
   type BankDetails,
@@ -9,7 +9,7 @@ import {
   type TemplateEdit,
   type TimelinePhase,
   type TrancheLineRead,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type {
   BankStepWords,
   TermsStepWords,

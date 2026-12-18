@@ -1,5 +1,5 @@
-import { rolePresetSchema } from '@heliogrid/contracts';
 import { HttpStatus } from '@nestjs/common';
+import { rolePresetSchema } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Act } from '../../src/common/auth/session-context';
 import { declarationOf, pngOf, UPLOADER } from '../files/support';

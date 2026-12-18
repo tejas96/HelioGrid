@@ -5,9 +5,9 @@ import {
   inviteLandingFrame,
   inviteLandingReducer,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { createTranslator, inviteLandingWords } from '@heliogrid/i18n';
-import { InviteLanding } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { createTranslator, inviteLandingWords } from '@raylinea/i18n';
+import { InviteLanding } from '@raylinea/ui';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 const READERS = {

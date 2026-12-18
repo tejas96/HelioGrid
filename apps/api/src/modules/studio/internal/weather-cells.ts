@@ -1,4 +1,4 @@
-import type { CoastLevel, Coordinate } from '@heliogrid/domain';
+import type { CoastLevel, Coordinate } from '@raylinea/domain';
 
 /*
  * The cells the weather tables are read by (`T-M05-005`): the globe cut into squares of a whole

@@ -1,6 +1,6 @@
-import { designPicture, type TenantPool } from '@heliogrid/db';
-import type { DesignPictureRefusal, DesignPictureState } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { designPicture, type TenantPool } from '@raylinea/db';
+import type { DesignPictureRefusal, DesignPictureState } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { insertParts } from './studio.picture.repository';

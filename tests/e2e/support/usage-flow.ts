@@ -3,7 +3,7 @@ import {
   type createTranslator,
   usagePageWords,
   usageViewWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 
 /** The usage screen's words (`SCR-M12-04`): its cards, the meters a fresh trial shows and a ledger's. */
 export function usageWords(

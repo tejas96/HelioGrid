@@ -1,5 +1,5 @@
-import { type DbTransaction, lead } from '@heliogrid/db';
-import { assign } from '@heliogrid/domain';
+import { type DbTransaction, lead } from '@raylinea/db';
+import { assign } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { memberRefOf, openLeadCountOf } from './crm.assign-load.repository';

@@ -1,4 +1,4 @@
-import { COMPANY_LOGO_LIMITS } from '@heliogrid/domain';
+import { COMPANY_LOGO_LIMITS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { COMPANY_LOGO, companyLogoCapture } from '../src/copy/company-logo';
 import { COMPANY_PROFILE } from '../src/copy/company-profile';

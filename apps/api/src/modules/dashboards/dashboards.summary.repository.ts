@@ -1,6 +1,6 @@
-import { monthlySummary, type TenantPool, tenant } from '@heliogrid/db';
-import { type MinorUnits, type UiLanguage, type WinRate, winRateOf } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { monthlySummary, type TenantPool, tenant } from '@raylinea/db';
+import { type MinorUnits, type UiLanguage, type WinRate, winRateOf } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import {

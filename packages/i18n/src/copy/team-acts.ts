@@ -1,10 +1,10 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   firstNameOf,
   type TeamAct,
   type TeamActNote,
   type TeamConfirmState,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { apiErrorMessageId, INTERNAL_ERROR } from './api-error';
 import { SHELL } from './shell';

@@ -1,8 +1,8 @@
-import type { InboxActNote, InboxBulkReport } from '@heliogrid/data/react';
-import { bulkAssignToasts, inboxNoteToast, toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
-import { type FocusAfter, ToastHost } from '@heliogrid/ui';
+import type { InboxActNote, InboxBulkReport } from '@raylinea/data/react';
+import { bulkAssignToasts, inboxNoteToast, toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
+import { type FocusAfter, ToastHost } from '@raylinea/ui';
 import { useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { underPill } from '../../shell/styles';

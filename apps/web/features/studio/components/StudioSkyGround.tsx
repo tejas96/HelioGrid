@@ -9,8 +9,8 @@ import {
   viewTilesOfGround,
   viewZoomOfGround,
   widerWantedFor,
-} from '@heliogrid/data/react';
-import { type GroundBox, type GroundPoint, TILE_ZOOM_MAX } from '@heliogrid/domain';
+} from '@raylinea/data/react';
+import { type GroundBox, type GroundPoint, TILE_ZOOM_MAX } from '@raylinea/domain';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useGroundView, useSeenPast } from '../hooks/use-ground-view';
 import { groundPictureOf } from './ground-picture-build';

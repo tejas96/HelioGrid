@@ -1,8 +1,8 @@
 'use client';
-import type { FramesScreen, OwnFrameShown } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { FramesScreen, OwnFrameShown } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 import { framesSaidOf, StudioSteelFrameForm } from './StudioSteelFrameForm';
 import { StudioSteelFrameLimits } from './StudioSteelFrameLimits';

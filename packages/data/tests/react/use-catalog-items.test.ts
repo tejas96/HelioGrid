@@ -1,4 +1,4 @@
-import { NO_CATALOG_FILTER } from '@heliogrid/domain';
+import { NO_CATALOG_FILTER } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { catalogAskOf } from '../../src/react/use-catalog-items';
 

@@ -1,5 +1,5 @@
-import { createTranslator, inviteWords, setupInviteWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, inviteWords, setupInviteWords } from '@raylinea/i18n';
 import { expectSharedEdge, settledBox } from '../support/layout';
 import { resolvedLength } from '../support/token';
 import { SetupInviteTeamAsHeld } from './SetupInviteTeam.story';

@@ -1,8 +1,8 @@
-import type { BillingHomeScreen } from '@heliogrid/data/react';
-import { billingActFailureWords, billingRecordWords, toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
-import { type FocusAfter, ToastHost, useFormat, useToasts } from '@heliogrid/ui';
+import type { BillingHomeScreen } from '@raylinea/data/react';
+import { billingActFailureWords, billingRecordWords, toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
+import { type FocusAfter, ToastHost, useFormat, useToasts } from '@raylinea/ui';
 import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { underPill } from '../../shell/styles';

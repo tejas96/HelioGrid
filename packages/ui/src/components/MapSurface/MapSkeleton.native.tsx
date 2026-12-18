@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { Animated, StyleSheet } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { usePulse } from '../../primitives/use-pulse.native';

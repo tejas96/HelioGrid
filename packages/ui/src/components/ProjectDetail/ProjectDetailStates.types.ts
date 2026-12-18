@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 /** The project read while it is not ready — `useProjectScreen`'s `read`, by shape. */

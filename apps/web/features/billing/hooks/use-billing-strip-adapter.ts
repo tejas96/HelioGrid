@@ -1,5 +1,5 @@
 'use client';
-import type { BillingStripAdapter } from '@heliogrid/data/react';
+import type { BillingStripAdapter } from '@raylinea/data/react';
 import { useRouter } from 'next/navigation';
 import { BILLING_PATH, BILLING_PLANS_PATH } from '../constants';
 import { useBillingAdapter } from './use-billing-adapter';

@@ -1,4 +1,4 @@
-import { daysFrom } from '@heliogrid/domain';
+import { daysFrom } from '@raylinea/domain';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button';
 import { Card, CardHeader } from '../Card';

@@ -6,7 +6,7 @@ import type {
   LeadLifecycleState,
   LeadStage,
   LostReason,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** The lead's machine columns as read back (`crm.timeline.repository.ts`). */
 export interface LeadLifecycleRow {

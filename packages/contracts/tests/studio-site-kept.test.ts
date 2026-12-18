@@ -1,4 +1,4 @@
-import { EMPTY_STUDIO_DOCUMENT } from '@heliogrid/domain';
+import { EMPTY_STUDIO_DOCUMENT } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { studioDocumentSchema } from '../src/studio/document';
 

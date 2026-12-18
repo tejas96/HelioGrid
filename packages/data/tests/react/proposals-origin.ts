@@ -4,8 +4,8 @@ import {
   type ProposalDetail,
   type ProposalTemplateRead,
   type ProposalVersion,
-} from '@heliogrid/contracts';
-import { DEFAULT_SECTIONS_INCLUDED, type DealSegment, richTextParagraphs } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { DEFAULT_SECTIONS_INCLUDED, type DealSegment, richTextParagraphs } from '@raylinea/domain';
 import { cleanup } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach } from 'vitest';

@@ -9,7 +9,7 @@ import type {
   SightAt,
   StudioDocument,
   StudioView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { RefObject } from 'react';
 import type {
   RoofSheetRowMoves,

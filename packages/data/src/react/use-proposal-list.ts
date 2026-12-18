@@ -1,6 +1,6 @@
 'use client';
-import type { ProposalEntries, ProposalEntry, ProposalEntryFilter } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { ProposalEntries, ProposalEntry, ProposalEntryFilter } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

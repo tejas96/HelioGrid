@@ -1,4 +1,4 @@
-import type { ComposedMessage } from '@heliogrid/contracts';
+import type { ComposedMessage } from '@raylinea/contracts';
 import type { MessageSheetAct, MessageSheetProps, MessageSheetWords } from './MessageSheet.types';
 
 /**

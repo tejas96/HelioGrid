@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
 interface MapPlaceLayerProps {

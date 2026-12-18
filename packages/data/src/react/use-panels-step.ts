@@ -7,7 +7,7 @@ import {
   panelsStepAfter,
   rowAlone,
   rowsBeside,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import type { AddMoves } from './panels-add-view';
 import { cardMoves } from './panels-card-moves';

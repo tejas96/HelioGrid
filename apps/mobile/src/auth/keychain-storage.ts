@@ -1,8 +1,8 @@
-import type { TokenStorage } from '@heliogrid/data';
+import type { TokenStorage } from '@raylinea/data';
 import * as Keychain from 'react-native-keychain';
 
 /**
- * The platform half of @heliogrid/data's TokenStorage port — the ONE piece of the data path
+ * The platform half of @raylinea/data's TokenStorage port — the ONE piece of the data path
  * that cannot be shared, because RN has no cookie jar and web's session is an HttpOnly
  * cookie JavaScript may not read. Keychain, NEVER AsyncStorage, for anything
  * credential-shaped: keychain also tolerates colon-separated keys, which is why the custom

@@ -1,8 +1,8 @@
 'use client';
-import type { CustomerMergeScreen } from '@heliogrid/data/react';
-import type { MergeView } from '@heliogrid/domain';
-import { customerMergeFactsOf, customerMergePairWords, customerMergeWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { CustomerMergeScreen } from '@raylinea/data/react';
+import type { MergeView } from '@raylinea/domain';
+import { customerMergeFactsOf, customerMergePairWords, customerMergeWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Button,
   HeroPanel,
@@ -12,7 +12,7 @@ import {
   mergeCompareOf,
   ShellGlyph,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 /**
  * The pair on the web: the compare, and beside it the one hero that reads like the confirm — what

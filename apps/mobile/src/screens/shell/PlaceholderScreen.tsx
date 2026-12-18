@@ -1,6 +1,6 @@
-import { useShell } from '@heliogrid/data/react';
-import { onItsWayWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import { useShell } from '@raylinea/data/react';
+import { onItsWayWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import { type RouteProp, useRoute } from '@react-navigation/native';
 import type { ReactNode } from 'react';
 import { ComingPageBody } from './components/ComingPageBody';

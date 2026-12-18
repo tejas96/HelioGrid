@@ -1,4 +1,4 @@
-import type { LeadProposals } from '@heliogrid/contracts';
+import type { LeadProposals } from '@raylinea/contracts';
 import type { LeadProposal } from './LeadSections.types';
 
 /** Which of its five states the Proposals section draws (`T-M06-001`). */

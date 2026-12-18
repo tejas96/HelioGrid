@@ -1,7 +1,7 @@
-import type { PricingPlan, PricingSet } from '@heliogrid/data/react';
-import { type PlanWords, PRICING, planName } from '@heliogrid/i18n';
-import type { useTranslate } from '@heliogrid/i18n/react';
-import type { CompareAttribute, CompareOption } from '@heliogrid/ui';
+import type { PricingPlan, PricingSet } from '@raylinea/data/react';
+import { type PlanWords, PRICING, planName } from '@raylinea/i18n';
+import type { useTranslate } from '@raylinea/i18n/react';
+import type { CompareAttribute, CompareOption } from '@raylinea/ui';
 
 type Translate = ReturnType<typeof useTranslate>;
 

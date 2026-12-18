@@ -1,7 +1,7 @@
-import { createTranslator, paymentTermsWords } from '@heliogrid/i18n';
-import { AllocationMeter } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { createTranslator, paymentTermsWords } from '@raylinea/i18n';
+import { AllocationMeter } from '@raylinea/ui';
 import { rightOf } from '../support/layout';
 import { resolvedColour } from '../support/token';
 

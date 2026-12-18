@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /** `[lo, hi]` — the whole value, in one tuple. */
 export type RangeValue = [number, number];
 

@@ -1,5 +1,5 @@
-import type { CollectionsSettings as Settings } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { CollectionsSettings as Settings } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { useGround } from '../../primitives/Ground/Ground.native';
 import { Text } from '../../primitives/Text/Text.native';

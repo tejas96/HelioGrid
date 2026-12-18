@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/i18n",
+  "name": "@raylinea/i18n",
   "version": "0.0.1",
   "private": true,
   "description": "ONE Lingui catalog (EN/HI/MR) for Next.js AND bare RN — message source of truth is runtime <Trans id=\"<English text>\"/>, extracted to .po",
@@ -28,14 +28,14 @@
   "dependencies": {
     "@formatjs/intl-locale": "5.3.10",
     "@formatjs/intl-pluralrules": "6.3.13",
-    "@heliogrid/contracts": "workspace:*",
-    "@heliogrid/domain": "workspace:*",
     "@lingui/core": "5.9.5",
-    "@lingui/react": "5.9.5"
+    "@lingui/react": "5.9.5",
+    "@raylinea/contracts": "workspace:*",
+    "@raylinea/domain": "workspace:*"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
     "@lingui/cli": "5.9.5",
+    "@raylinea/config": "workspace:*",
     "@types/node": "22.20.1",
     "@types/react": "19.2.17",
     "react": "19.2.3",

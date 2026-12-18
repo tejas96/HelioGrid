@@ -1,5 +1,5 @@
 'use client';
-import { DEFAULT_PAGE_LIMIT, type ResolvedCatalogItemWire } from '@heliogrid/contracts';
+import { DEFAULT_PAGE_LIMIT, type ResolvedCatalogItemWire } from '@raylinea/contracts';
 import {
   allReads,
   type CatalogItemsListed as CatalogItemsListedOf,
@@ -7,7 +7,7 @@ import {
   catalogFiltersOn,
   NO_CATALOG_FILTER,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import { type CatalogActNote, type CatalogActs, useCatalogActs } from './use-catalog-acts';
 import {

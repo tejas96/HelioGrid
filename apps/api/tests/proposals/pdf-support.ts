@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { OBJECT_STORE } from '@heliogrid/contracts';
-import type { PrintedDocument } from '@heliogrid/contracts/workflows';
+import { OBJECT_STORE } from '@raylinea/contracts';
+import type { PrintedDocument } from '@raylinea/contracts/workflows';
 import { PDFDocument } from 'pdf-lib';
 import type { MemoryObjectStore } from '../../src/modules/file/internal/object-store.memory';
 import { ProposalsVersionsService } from '../../src/modules/proposals/proposals.public';

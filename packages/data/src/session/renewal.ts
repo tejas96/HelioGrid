@@ -1,4 +1,4 @@
-import { canRenew, type SessionEvent, type SessionSnapshot } from '@heliogrid/domain';
+import { canRenew, type SessionEvent, type SessionSnapshot } from '@raylinea/domain';
 import type { AuthRepository } from '../auth/repository';
 import type { SessionSignals } from '../transport/transport';
 import { userOf } from './wire-answers';

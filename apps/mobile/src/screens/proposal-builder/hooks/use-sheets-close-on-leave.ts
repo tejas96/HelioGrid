@@ -1,4 +1,4 @@
-import type { ProposalBuilderScreen } from '@heliogrid/data/react';
+import type { ProposalBuilderScreen } from '@raylinea/data/react';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 

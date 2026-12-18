@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 
 /** The payments page's own layout on the phone; the money itself is `packages/ui`'s. */

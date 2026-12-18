@@ -1,8 +1,8 @@
 'use client';
-import type { LiePicture, PanelCardView, PanelsMoves, SideTile } from '@heliogrid/data/react';
-import { FIGURE_SLOT } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { LiePicture, PanelCardView, PanelsMoves, SideTile } from '@raylinea/data/react';
+import { FIGURE_SLOT } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { useRef } from 'react';
 import { usePickedInView } from '../hooks/use-picked-in-view';
 import { StudioPanelsPlan } from './StudioPanelsPlan';

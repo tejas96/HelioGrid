@@ -1,3 +1,4 @@
+import { expect, test } from '@playwright/experimental-ct-react';
 import {
   createTranslator,
   proposalBatteryNoticeWords,
@@ -8,8 +9,7 @@ import {
   proposalStepNames,
   proposalStepWords,
   proposalSystemStepWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { FIRST_NAME, OWNER } from '../support/proposal-builder-sample';
 import { CUSTOMER, TAX_NAME } from '../support/proposal-document-sample';

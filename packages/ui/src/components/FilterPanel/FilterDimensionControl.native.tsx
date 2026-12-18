@@ -1,7 +1,7 @@
 /* The control one dimension's KIND maps to (native) — the dispatch and the value each control
    wants, kept apart from the section's name, summary and hint. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 /* Cross-component imports in a native half point at the NATIVE file: a folder barrel re-exports

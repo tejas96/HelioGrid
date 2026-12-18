@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 
 /** The Leads page's own layout on the phone; the filters and the list's read are `packages/ui`'s. */

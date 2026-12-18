@@ -1,6 +1,6 @@
 'use client';
-import type { LeadsListWords } from '@heliogrid/i18n';
-import { Button, ShellGlyph } from '@heliogrid/ui';
+import type { LeadsListWords } from '@raylinea/i18n';
+import { Button, ShellGlyph } from '@raylinea/ui';
 
 /** The page's two ways in: *Import* a file, and *Add lead* — the page's one main verb. */
 export function LeadsListActs({

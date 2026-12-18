@@ -1,7 +1,7 @@
 'use client';
-import type { SkyGroundLaid, StudioPicture } from '@heliogrid/data/react';
-import type { GroundBox, GroundPoint } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { SkyGroundLaid, StudioPicture } from '@raylinea/data/react';
+import type { GroundBox, GroundPoint } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { Grid } from '@react-three/drei';
 import { memo } from 'react';
 import { useGroundTinted } from './ground-tint';

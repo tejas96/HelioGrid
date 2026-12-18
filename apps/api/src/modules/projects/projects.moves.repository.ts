@@ -1,4 +1,4 @@
-import { type DbTransaction, project, projectBlocker, projectStageTransition } from '@heliogrid/db';
+import { type DbTransaction, project, projectBlocker, projectStageTransition } from '@raylinea/db';
 import {
   type CalendarDate,
   type CancelWhy,
@@ -7,8 +7,8 @@ import {
   localInstant,
   type ProjectMove,
   type UiLanguage,
-} from '@heliogrid/domain';
-import type { ProjectMoveWhy } from '@heliogrid/i18n';
+} from '@raylinea/domain';
+import type { ProjectMoveWhy } from '@raylinea/i18n';
 import { and, eq, isNull } from 'drizzle-orm';
 import { recordActivity } from '../crm/crm.public';
 import {

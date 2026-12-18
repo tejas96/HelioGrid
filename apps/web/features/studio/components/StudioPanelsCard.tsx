@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PanelCardView } from '@heliogrid/data/react';
-import type { KnownHold } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PanelCardView } from '@raylinea/data/react';
+import type { KnownHold } from '@raylinea/domain';
 import {
   Button,
   IconButton,
@@ -9,7 +9,7 @@ import {
   SegmentedControl,
   ShellGlyph,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type Ref, useEffect, useRef } from 'react';
 import type { CardFacts } from './panels-card-facts';
 import { StudioPanelArt } from './StudioPanelArt';

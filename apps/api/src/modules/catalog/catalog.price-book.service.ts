@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CreateHeaders,
   type Paginated,
@@ -10,7 +11,7 @@ import {
   type PriceBookVersionWire,
   priceBookContract,
   type RoleSet,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   basisPointsToPercent,
   isOfferedRateBasis,
@@ -20,9 +21,8 @@ import {
   PLATFORM_DEFAULT_MARGIN,
   type PriceBookRateBasis,
   STEEL_RATE_BASIS,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

@@ -11,7 +11,7 @@ import {
   ROOF_TYPES,
   SHADINGS,
   SUPPLY_PHASES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

@@ -1,13 +1,13 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BrandingPart, BrandingPreview, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BrandingPart, BrandingPreview, Read } from '@raylinea/domain';
 import type { BrandColorFieldWords } from '../BrandColorField/BrandColorField.types';
 import type { DocumentLetterhead } from '../DocumentPreview/DocumentPreview.types';
 import type { DropzoneWords, PickedFile } from '../Dropzone/Dropzone.types';
 import type { ImageWords } from '../Image/Image.types';
 
-export type { BrandingPart, BrandingPreview } from '@heliogrid/domain';
+export type { BrandingPart, BrandingPreview } from '@raylinea/domain';
 
-/** Every word the page draws; `@heliogrid/i18n`'s `brandingWords` and `brandColourFieldWords` write them. */
+/** Every word the page draws; `@raylinea/i18n`'s `brandingWords` and `brandColourFieldWords` write them. */
 export interface BrandingSettingsWords {
   readonly preview: TranslatedText;
   readonly proposal: TranslatedText;

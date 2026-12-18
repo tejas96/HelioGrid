@@ -1,7 +1,7 @@
 'use client';
-import { SEARCH_FIELD, SHELL, SIDEBAR } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { SearchField, ShellGlyph } from '@heliogrid/ui';
+import { SEARCH_FIELD, SHELL, SIDEBAR } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { SearchField, ShellGlyph } from '@raylinea/ui';
 import { useSyncExternalStore } from 'react';
 
 export interface ShellSearchProps {

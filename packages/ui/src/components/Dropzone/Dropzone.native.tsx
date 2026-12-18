@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useRef } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
  *
  * TWO PLATFORM MAPPINGS. There is no drag-and-drop on a phone, so the `over` state has no
  * counterpart and the surface has one interaction: a press. And React Native has no file input —
- * a picker needs a native module `@heliogrid/ui` must not depend on — so the press calls
+ * a picker needs a native module `@raylinea/ui` must not depend on — so the press calls
  * `onRequestFiles` and the app hands the result back through `onFiles`.
  */
 export function Dropzone({

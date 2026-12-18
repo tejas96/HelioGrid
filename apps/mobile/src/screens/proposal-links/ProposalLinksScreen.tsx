@@ -1,4 +1,4 @@
-import { useProposalLinksScreen } from '@heliogrid/data/react';
+import { useProposalLinksScreen } from '@raylinea/data/react';
 import {
   newLinkWords,
   proposalActFailureWords,
@@ -6,8 +6,8 @@ import {
   proposalLinksWords,
   proposalPageHeadWords,
   proposalScreenSaid,
-} from '@heliogrid/i18n';
-import { IconButton, NewLinkSheet, ProposalLinks, ShellGlyph } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { IconButton, NewLinkSheet, ProposalLinks, ShellGlyph } from '@raylinea/ui';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

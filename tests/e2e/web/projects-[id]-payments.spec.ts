@@ -1,11 +1,11 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
   createTranslator,
   moneyDueWords,
   paymentFailureWords,
   paymentsPageWords,
   projectMoneyWords,
-} from '@heliogrid/i18n';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { OWNER_NAME } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

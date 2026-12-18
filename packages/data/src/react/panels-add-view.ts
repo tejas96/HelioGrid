@@ -1,4 +1,4 @@
-import type { AddPanels, PanelRow, SightAt } from '@heliogrid/domain';
+import type { AddPanels, PanelRow, SightAt } from '@raylinea/domain';
 
 /** Panels added by hand, as the card shows them (`T-M05-004`, S32). */
 

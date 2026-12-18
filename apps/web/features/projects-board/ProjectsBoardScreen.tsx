@@ -1,8 +1,8 @@
 'use client';
-import { useProjectBoardScreen } from '@heliogrid/data/react';
-import { projectBoardTopWords, projectBoardWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { LargeTitle, ProjectBoard, projectBoardActsOf, useFormat } from '@heliogrid/ui';
+import { useProjectBoardScreen } from '@raylinea/data/react';
+import { projectBoardTopWords, projectBoardWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { LargeTitle, ProjectBoard, projectBoardActsOf, useFormat } from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { projectEarlyProofPath, projectPath } from '../shell';

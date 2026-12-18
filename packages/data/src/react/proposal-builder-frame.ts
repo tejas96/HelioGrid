@@ -1,4 +1,4 @@
-import type { ProposalDetail, ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ProposalDetail, ProposalFieldSetWire } from '@raylinea/contracts';
 import {
   type DealSegment,
   type FormatPack,
@@ -14,7 +14,7 @@ import {
   QUICK_STEPS,
   STEP_PAGE,
   type StepStanding,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { fieldSetOfDocument } from '../proposals/document-fields';
 import { proposalSnapshotOf, proposalValueSetOf } from '../proposals/document-snapshot';
 import type { ProposalDraft } from './use-proposal-draft';

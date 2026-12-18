@@ -1,6 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 
-/** Envelope detail shape — structurally matches @heliogrid/data's ApiErrorDetail. */
+/** Envelope detail shape — structurally matches @raylinea/data's ApiErrorDetail. */
 interface ServerErrorDetail {
   path: string;
   issue: string;

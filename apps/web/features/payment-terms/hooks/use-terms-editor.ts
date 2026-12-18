@@ -1,7 +1,7 @@
-import type { PaymentTermsScreen } from '@heliogrid/data/react';
-import { paymentTermsEditorSaid, paymentTermsWords, SHELL, stageWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { termsContextOf, termsEditorViewOf, termsLetterheadOf, useFormat } from '@heliogrid/ui';
+import type { PaymentTermsScreen } from '@raylinea/data/react';
+import { paymentTermsEditorSaid, paymentTermsWords, SHELL, stageWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { termsContextOf, termsEditorViewOf, termsLetterheadOf, useFormat } from '@raylinea/ui';
 
 /**
  * The open payment-terms editor as its sheet and its card draw it (`SCR-M01-20`): the one assembly

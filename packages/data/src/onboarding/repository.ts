@@ -1,4 +1,4 @@
-import type { OnboardingProgress, OnboardingStep, StepState } from '@heliogrid/contracts';
+import type { OnboardingProgress, OnboardingStep, StepState } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { normalizeClientError, toApiError } from '../errors/errors';
 

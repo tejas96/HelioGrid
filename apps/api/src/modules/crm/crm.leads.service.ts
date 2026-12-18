@@ -1,12 +1,12 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   LeadDetail,
   LeadInbox,
   LeadList,
   LeadListQuery,
   PaginationQuery,
-} from '@heliogrid/contracts';
-import { searchQueryOf } from '@heliogrid/domain';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { searchQueryOf } from '@raylinea/domain';
 import { minorUnitsOnField } from '../../common/errors/minor-units-on-field';
 import { SettingsService } from '../settings/settings.public';
 import { CrmLeadsRepository, type LeadListFilters } from './crm.leads.repository';

@@ -1,4 +1,4 @@
-import { followHostLifecycle } from '@heliogrid/data/react';
+import { followHostLifecycle } from '@raylinea/data/react';
 import { addEventListener as addNetInfoListener } from '@react-native-community/netinfo';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';

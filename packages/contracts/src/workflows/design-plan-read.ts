@@ -2,7 +2,7 @@ import {
   type DESIGN_PICTURE_REFUSALS,
   DESIGN_PICTURE_STATES,
   type PLAN_UNITS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import type { SignedUpload } from '../ports/object-store';
 import { defineWorkflow, type TaskQueue, type WorkflowResult } from './registry';

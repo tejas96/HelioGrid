@@ -1,4 +1,4 @@
-import type { Coordinate, MarketCode } from '@heliogrid/domain';
+import type { Coordinate, MarketCode } from '@raylinea/domain';
 import type { PlaceSource, SourcePlace, SourceSuggestion } from './place-source';
 
 const PLACES = 'https://places.googleapis.com/v1';

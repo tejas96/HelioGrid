@@ -1,13 +1,13 @@
 'use client';
-import { useProposalBuilderScreen } from '@heliogrid/data/react';
+import { useProposalBuilderScreen } from '@raylinea/data/react';
 import {
   builderSaidFormatOf,
   proposalBuilderLabels,
   proposalBuilderLeaveWords,
   proposalBuilderViewSaid,
   proposalStepWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type FocusHandle,
   LeaveConfirm,
@@ -15,7 +15,7 @@ import {
   ProposalStep,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { useLeaveGuard } from '../../lib/leave-guard';
 import { BuilderCatalogAdd } from './components/BuilderCatalogAdd';

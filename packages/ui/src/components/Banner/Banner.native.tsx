@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { Children, isValidElement, useEffect, useState } from 'react';
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';

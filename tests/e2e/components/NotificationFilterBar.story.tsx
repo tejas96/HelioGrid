@@ -1,5 +1,5 @@
-import { centreFilterWords, createTranslator } from '@heliogrid/i18n';
-import { NotificationFilterBar } from '@heliogrid/ui';
+import { centreFilterWords, createTranslator } from '@raylinea/i18n';
+import { NotificationFilterBar } from '@raylinea/ui';
 import { useState } from 'react';
 
 const en = await createTranslator('en');

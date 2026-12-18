@@ -1,7 +1,7 @@
-import { useEndFirstRun, useRoleCard } from '@heliogrid/data/react';
-import { roleCardWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { RoleExplainer } from '@heliogrid/ui';
+import { useEndFirstRun, useRoleCard } from '@raylinea/data/react';
+import { roleCardWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { RoleExplainer } from '@raylinea/ui';
 import { InsetDoor } from '../shared/InsetDoor';
 import { useGoInside } from '../shared/use-go-inside';
 

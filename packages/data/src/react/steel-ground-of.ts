@@ -1,4 +1,4 @@
-import type { GroundPoint, RoofFacts, StudioDocument, StudioSteel } from '@heliogrid/domain';
+import type { GroundPoint, RoofFacts, StudioDocument, StudioSteel } from '@raylinea/domain';
 import {
   barCodeOf,
   floorAt,
@@ -13,7 +13,7 @@ import {
   steelAsksOf,
   steelCornersOf,
   steelSiteOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { SteelCamera, SteelPlanSize, SteelPlanView, SteelPoint } from './steel-views-view';
 
 /**

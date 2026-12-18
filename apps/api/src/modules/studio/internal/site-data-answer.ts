@@ -1,4 +1,4 @@
-import type { BuildingAnswer, SiteDataWire } from '@heliogrid/contracts';
+import type { BuildingAnswer, SiteDataWire } from '@raylinea/contracts';
 import {
   type Coordinate,
   type GroundBox,
@@ -7,7 +7,7 @@ import {
   type Roof,
   roofMiddle,
   type SiteBuilding,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   CALL_RADIUS_MAX_M,
   gridCoarsened,
@@ -19,7 +19,7 @@ import {
   pinBuildingOf,
   type RoofGroup,
   siteShownBoxOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { KeptHeightMap } from './site-data-kept';
 import type { MappedBuilding } from './site-surrounds';
 

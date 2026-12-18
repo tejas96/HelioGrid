@@ -1,4 +1,4 @@
-import type { OutboxActivities } from '@heliogrid/contracts/workflows';
+import type { OutboxActivities } from '@raylinea/contracts/workflows';
 import { proxyActivities } from '@temporalio/workflow';
 
 /**

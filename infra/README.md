@@ -50,7 +50,7 @@ Switching to the test database is the database name in both lines, then `pnpm db
 the file exported (`set -a; . ./.env.local; set +a` — the command reads the shell, not the file)
 and a restart of the api alone; web, Metro and the phones keep talking to the api. A fresh test
 database holds no market pack, so before the first sign-in there run
-`pnpm --filter @heliogrid/api pack:publish` (it reads `.env.local` itself). `vitest.config.mts`
+`pnpm --filter @raylinea/api pack:publish` (it reads `.env.local` itself). `vitest.config.mts`
 collects `apps/api/tests` locally only while both lines name `heliogrid_test`, skips them with a
 warning otherwise, and throws when a collected run names `heliogrid_dev`. A volume created before
 `03-test-database.sql` existed receives the database once:

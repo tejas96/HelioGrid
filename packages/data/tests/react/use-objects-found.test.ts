@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import type { SiteDataWire, StudioDocumentWire } from '@heliogrid/contracts';
-import { gridToWire } from '@heliogrid/domain/studio-kernel';
+import type { SiteDataWire, StudioDocumentWire } from '@raylinea/contracts';
+import { gridToWire } from '@raylinea/domain/studio-kernel';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { box, opened } from './lidar-origin';

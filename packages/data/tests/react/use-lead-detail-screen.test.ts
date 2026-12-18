@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { LeadFile } from '@heliogrid/contracts';
+import type { LeadFile } from '@raylinea/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {

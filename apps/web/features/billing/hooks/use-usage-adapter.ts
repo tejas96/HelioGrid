@@ -1,5 +1,5 @@
 'use client';
-import type { UsageScreenAdapter } from '@heliogrid/data/react';
+import type { UsageScreenAdapter } from '@raylinea/data/react';
 import { useRouter } from 'next/navigation';
 import { BILLING_PLANS_PATH } from '../constants';
 

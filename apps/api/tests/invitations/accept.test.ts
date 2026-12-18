@@ -1,10 +1,10 @@
-import { auditLogEntry, invitation, tenantMembership, userAccount } from '@heliogrid/db';
+import { auditLogEntry, invitation, tenantMembership, userAccount } from '@raylinea/db';
 import {
   FOUNDER_ROLE,
   INVITATION_EXPIRY_DAYS,
   ROLE_PRESETS,
   type RolePreset,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
  * 20px radio. Checked = 2px accent ring + accent dot.

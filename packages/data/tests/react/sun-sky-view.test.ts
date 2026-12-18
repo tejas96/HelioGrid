@@ -1,4 +1,4 @@
-import { sceneLightOf, sunBarAt, sunBarDayOf, sunBarViewOf, towardSunOf } from '@heliogrid/domain';
+import { sceneLightOf, sunBarAt, sunBarDayOf, sunBarViewOf, towardSunOf } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { sceneLightViewOf, sunSkyDayOf, sunSkyNowOf } from '../../src/react/sun-sky-view';
 

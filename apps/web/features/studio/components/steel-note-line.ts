@@ -1,7 +1,7 @@
 'use client';
-import { type MeasurementSystem, type SteelCardNote, TALL_FRAME_M } from '@heliogrid/domain';
-import type { NoteFigures, StudioCanvasWords } from '@heliogrid/i18n';
-import { type MarketFormat, useFormat } from '@heliogrid/ui';
+import { type MeasurementSystem, type SteelCardNote, TALL_FRAME_M } from '@raylinea/domain';
+import type { NoteFigures, StudioCanvasWords } from '@raylinea/i18n';
+import { type MarketFormat, useFormat } from '@raylinea/ui';
 
 /**
  * A card note's figures in the reader's own format (`T-M05-005`), by the names its words read: a

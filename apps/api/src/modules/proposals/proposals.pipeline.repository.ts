@@ -5,7 +5,7 @@ import {
   project,
   proposal,
   proposalVersion,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   forecastStageOf,
   type LeadStage,
@@ -16,8 +16,8 @@ import {
   proposalStandingOf,
   type WonBasis,
   wonBasisOf,
-} from '@heliogrid/domain';
-import { versionSnapshotOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { versionSnapshotOf } from '@raylinea/domain/server';
 import {
   and,
   count,

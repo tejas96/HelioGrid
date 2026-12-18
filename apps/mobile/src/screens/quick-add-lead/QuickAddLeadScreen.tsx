@@ -1,7 +1,7 @@
-import { useQuickAddScreen, useShell } from '@heliogrid/data/react';
-import { formLeaveWords, quickAddDoneToast, quickAddWords, toastHostWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+import { useQuickAddScreen, useShell } from '@raylinea/data/react';
+import { formLeaveWords, quickAddDoneToast, quickAddWords, toastHostWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   EditorSurface,
   LeaveConfirm,
@@ -12,7 +12,7 @@ import {
   ToastHost,
   useFormat,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

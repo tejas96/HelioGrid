@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadRowNext, LeadSource, LeadStage } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadRowNext, LeadSource, LeadStage } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 
 /** A lead as the list shows it, its bill already formatted in the tenant's currency. */
@@ -32,7 +32,7 @@ export interface LeadNextMarkProps {
   label: TranslatedText;
 }
 
-/** Every word a listed lead says, built in `@heliogrid/i18n` (`leadsListWords`). */
+/** Every word a listed lead says, built in `@raylinea/i18n` (`leadsListWords`). */
 export interface LeadListRowWords {
   /** "No name yet" — the table's lead cell, where the number sits under the gap. */
   noName: TranslatedText;

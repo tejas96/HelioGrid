@@ -1,4 +1,4 @@
-import { ROLE_PRESETS, type RolePreset, type TeamRow } from '@heliogrid/domain';
+import { ROLE_PRESETS, type RolePreset, type TeamRow } from '@raylinea/domain';
 
 /* By place in F2's order, never by spelling: a role name is the permission model's to write. */
 const [OWNER, , SALES, SURVEY, DESIGN, PROJECT, , INSTALL] = ROLE_PRESETS;

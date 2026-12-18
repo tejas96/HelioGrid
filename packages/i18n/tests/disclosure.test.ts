@@ -1,4 +1,4 @@
-import { RULED_DISCLOSURES } from '@heliogrid/domain';
+import { RULED_DISCLOSURES } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { disclosureLead, disclosureLine } from '../src/copy/disclosure';
 import { createTranslator } from '../src/runtime';

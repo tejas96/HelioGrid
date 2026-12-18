@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { SurfaceRead } from '../UnavailableNote';
 
@@ -56,7 +56,7 @@ export interface TimelineFrameProps {
   density?: TimelineDensity;
   /**
    * The empty face — a read that is `empty`, or no items. Each state's words are drawn only when
-   * given — `@heliogrid/i18n`'s `TIMELINE` holds the usual ones.
+   * given — `@raylinea/i18n`'s `TIMELINE` holds the usual ones.
    */
   emptyTitle?: TranslatedText;
   emptyDescription?: TranslatedText;

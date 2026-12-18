@@ -1,5 +1,5 @@
 'use client';
-import { useCatalogRates } from '@heliogrid/data/react';
+import { useCatalogRates } from '@raylinea/data/react';
 import {
   catalogRatesWords,
   catalogVersionWords,
@@ -8,8 +8,8 @@ import {
   priceBookStripWords,
   versionRatesOf,
   versionRowWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   Button,
   CATALOG_VERSION_PANEL_WIDTH,
@@ -19,7 +19,7 @@ import {
   Text,
   useCatalogFormats,
   type useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { RateSheet } from './RateSheet';
 import { VersionsSurface } from './VersionsSurface';
 

@@ -1,7 +1,7 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import { steelBarsNear } from '@heliogrid/data/react/studio';
-import type { GroundPoint } from '@heliogrid/domain';
+import type { StudioScreen } from '@raylinea/data/react';
+import { steelBarsNear } from '@raylinea/data/react/studio';
+import type { GroundPoint } from '@raylinea/domain';
 import { type PointerEvent, type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { keyForScene } from './key-field';

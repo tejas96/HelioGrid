@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of First-Run Profile (`SCR-M01-09`, `M01-14`), for the frame domain's
  * `firstRunProfileFrame` decides — authored once for both platforms (Law 11). The heading and the
@@ -6,14 +6,14 @@ import type { TranslatedText } from '@heliogrid/contracts';
  * pronoun (ruling 15). A refused photo reads the company logo's own limit lines.
  */
 
-import type { ExplainerPagerWords } from '@heliogrid/domain';
+import type { ExplainerPagerWords } from '@raylinea/domain';
 import {
   FILE_SUBJECT_RULES,
   type FirstRunPhoto,
   type FirstRunProfileFrame,
   firstNameOf,
   megabytesShown,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { REFUSED_FOR } from './company-logo';
 import { explainerPagerWords } from './explainer';

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/experimental-ct-react';
 
 /**
- * The component suite: the real `@heliogrid/ui` web halves, mounted with the app's own stylesheets
+ * The component suite: the real `@raylinea/ui` web halves, mounted with the app's own stylesheets
  * (`playwright/index.tsx`), so a component measures as it renders in `apps/web`. `retries: 0` — a
  * flake is a bug to fix, never a pass on the second try. Its output and report folders are its
  * own: Playwright empties the output folder when a run starts, so a folder shared with the web

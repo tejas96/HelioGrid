@@ -1,5 +1,5 @@
-import { createTranslator, proposalReaderWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, proposalReaderWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { SNAPSHOT } from '../support/proposal-document-sample';

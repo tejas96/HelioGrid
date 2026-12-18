@@ -1,5 +1,5 @@
-import { createTranslator, inviteWords, SHELL, setupInviteWords, TEAM } from '@heliogrid/i18n';
 import { expect, type Page, test } from '@playwright/test';
+import { createTranslator, inviteWords, SHELL, setupInviteWords, TEAM } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import {
   inviteStep,

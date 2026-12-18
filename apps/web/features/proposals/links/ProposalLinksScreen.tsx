@@ -1,5 +1,5 @@
 'use client';
-import { useProposalLinksScreen } from '@heliogrid/data/react';
+import { useProposalLinksScreen } from '@raylinea/data/react';
 import {
   destinationLabel,
   newLinkWords,
@@ -8,7 +8,7 @@ import {
   proposalLinksWords,
   proposalPageHeadWords,
   proposalScreenSaid,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   Button,
   IconButton,
@@ -16,7 +16,7 @@ import {
   ProposalLinks,
   ShellGlyph,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { OneToast } from '../../../lib/one-toast';
 import { PROPOSAL_WIDE_FROM } from '../shared/constants';
 import { ProposalPageHead } from '../shared/ProposalPageHead';

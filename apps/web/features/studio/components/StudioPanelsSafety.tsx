@@ -6,10 +6,10 @@ import type {
   SafetyItemView,
   SafetyMoves,
   SafetyView,
-} from '@heliogrid/data/react';
-import { objectGapTyped } from '@heliogrid/data/react';
-import { type MeasurementSystem, SAFETY_KINDS, type SafetyKind } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+} from '@raylinea/data/react';
+import { objectGapTyped } from '@raylinea/data/react';
+import { type MeasurementSystem, SAFETY_KINDS, type SafetyKind } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import {
   Button,
   IconButton,
@@ -17,7 +17,7 @@ import {
   ShellGlyph,
   type ShellGlyphName,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type ReactNode, type Ref, useId } from 'react';
 import { StudioArtTile } from './StudioArtTile';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';

@@ -4,7 +4,7 @@ import type {
   InviteJoinResult,
   OtpVerifyOutcome,
   SessionUser,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { InvitationRepository } from '../invitation/repository';
 import type { FirstRunHold } from './first-run';
 import { codeOf, userOf } from './wire-answers';

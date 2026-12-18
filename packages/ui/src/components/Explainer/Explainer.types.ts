@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ExplainerPaging } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ExplainerPaging } from '@raylinea/domain';
 import type { ReactElement, ReactNode } from 'react';
 
 /**
@@ -110,6 +110,6 @@ export interface ExplainerBaseProps {
  * `Disclosure`, `MoneySummary` or their siblings is warned by name with its real home.
  *
  * Paging (`pages`, and the pager words a paged ask cannot be written without) is
- * `@heliogrid/domain`'s `ExplainerPaging`, so both halves page by the one model.
+ * `@raylinea/domain`'s `ExplainerPaging`, so both halves page by the one model.
  */
 export type ExplainerProps = ExplainerBaseProps & ExplainerPaging<ExplainerPage>;

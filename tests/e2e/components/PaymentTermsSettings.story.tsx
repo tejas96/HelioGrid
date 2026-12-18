@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   formatMoney,
   IN_FORMATS,
@@ -11,7 +11,7 @@ import {
   trancheRefusals,
   trancheVerdictOf,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   allocationRefusal,
   allocationSentence,
@@ -20,7 +20,7 @@ import {
   paymentTermsWords,
   provenanceWords,
   stageWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   PaymentTermsEditor,
   PaymentTermsFoot,
@@ -34,7 +34,7 @@ import {
   termsLinesOf,
   termsPreviewOf,
   termsStagesOf,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { ARCHIVED, IN_USE, LETTERHEAD, scheduleOf } from '../support/payment-terms-sample';
 
 const TRANSLATORS = {

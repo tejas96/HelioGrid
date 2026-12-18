@@ -3,7 +3,7 @@
    AN UNRESOLVED LINE IS NOT A ZERO. It says so in the amount's own footprint, and the summary
    withholds the payable on the strength of it. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { useFormat } from '../MarketProvider';
 import { signedLineAmount } from './MoneySummary.logic';
 import type { MoneyLine } from './MoneySummary.types';

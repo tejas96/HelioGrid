@@ -1,7 +1,7 @@
 'use client';
-import type { CustomerPageScreen } from '@heliogrid/data/react';
-import type { CustomerProposalWords } from '@heliogrid/i18n';
-import { Button, ShellGlyph } from '@heliogrid/ui';
+import type { CustomerPageScreen } from '@raylinea/data/react';
+import type { CustomerProposalWords } from '@raylinea/i18n';
+import { Button, ShellGlyph } from '@raylinea/ui';
 
 /** Which answers the page still takes (`F5-21`: scopes ∩ phase, one answer per version). */
 export interface Answering {

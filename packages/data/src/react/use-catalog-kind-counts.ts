@@ -1,4 +1,4 @@
-import { COMPONENT_KINDS, type ComponentKind } from '@heliogrid/domain';
+import { COMPONENT_KINDS, type ComponentKind } from '@raylinea/domain';
 import { useQueries } from '@tanstack/react-query';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';

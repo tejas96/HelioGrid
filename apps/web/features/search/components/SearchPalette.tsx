@@ -1,7 +1,7 @@
 'use client';
-import type { SearchScreen } from '@heliogrid/data/react';
-import { SEARCH_FIELD, type SearchWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { SearchScreen } from '@raylinea/data/react';
+import { SEARCH_FIELD, type SearchWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Badge,
   type FocusHandle,
@@ -9,7 +9,7 @@ import {
   SearchField,
   SearchResults,
   ShellGlyph,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type KeyboardEvent, useEffect, useRef } from 'react';
 import { paletteKeyCaps } from '../constants';
 import '../search.css';

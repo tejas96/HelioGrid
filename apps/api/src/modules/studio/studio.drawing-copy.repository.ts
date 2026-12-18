@@ -1,6 +1,6 @@
-import { studioDocumentSchema } from '@heliogrid/contracts';
-import { type DbTransaction, designDocument } from '@heliogrid/db';
-import { drawingCopied, type RoofFacts } from '@heliogrid/domain';
+import { studioDocumentSchema } from '@raylinea/contracts';
+import { type DbTransaction, designDocument } from '@raylinea/db';
+import { drawingCopied, type RoofFacts } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 

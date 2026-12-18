@@ -20,7 +20,7 @@ import {
   steelLineMoved,
   steelLineTakenOut,
   steelRelaid,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   dot3,
   flat3,
@@ -29,7 +29,7 @@ import {
   type SteelMade,
   type SteelSite,
   type V3,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { PanelsCommit } from './panels-commit';
 import { linesIn, runAt, tableAxisOf } from './steel-leg-of';
 import { legPlaceOf, placedPick } from './steel-leg-place';

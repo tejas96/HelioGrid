@@ -1,7 +1,7 @@
-import type { PaymentPhoto, PaymentsScreen } from '@heliogrid/data/react';
-import { filePickWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { useFormat } from '@heliogrid/ui';
+import type { PaymentPhoto, PaymentsScreen } from '@raylinea/data/react';
+import { filePickWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { useFormat } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect } from 'react';
 import { AppState, Linking, Share } from 'react-native';

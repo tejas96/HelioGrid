@@ -1,4 +1,4 @@
-import { PAYMENT_ENTRY_KINDS, SCHEDULE_SOURCES } from '@heliogrid/domain';
+import { PAYMENT_ENTRY_KINDS, SCHEDULE_SOURCES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,

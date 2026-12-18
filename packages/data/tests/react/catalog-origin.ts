@@ -5,8 +5,8 @@ import type {
   PriceBookActiveWire,
   PriceBookPublish,
   SessionProjection,
-} from '@heliogrid/contracts';
-import { IN_CERTIFICATION_SCHEMES, ROLE_PRESETS } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { IN_CERTIFICATION_SCHEMES, ROLE_PRESETS } from '@raylinea/domain';
 import { cleanup, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll } from 'vitest';

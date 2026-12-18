@@ -1,7 +1,7 @@
-import type { Notification, Paginated } from '@heliogrid/contracts';
-import { type DbTransaction, notification, type TenantPool, tenant } from '@heliogrid/db';
-import { centreGroupKey, type NotificationType } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Notification, Paginated } from '@raylinea/contracts';
+import { type DbTransaction, notification, type TenantPool, tenant } from '@raylinea/db';
+import { centreGroupKey, type NotificationType } from '@raylinea/domain';
 import { and, count, desc, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

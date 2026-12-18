@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { Children, isValidElement, type ReactNode } from 'react';
 import type { ChipGroupWords } from './ChipGroup.types';
 

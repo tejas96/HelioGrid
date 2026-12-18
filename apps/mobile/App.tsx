@@ -1,16 +1,16 @@
-import { UI_SOURCE_LOCALE, type UiLanguage } from '@heliogrid/contracts';
-import { createDataLayer } from '@heliogrid/data';
-import { DataProvider, useSession } from '@heliogrid/data/react';
-import { uiLanguageOfTag } from '@heliogrid/domain';
-import { installFormsErrorMap } from '@heliogrid/forms';
-import { disclosureWords, type I18nRuntime, provenanceWords } from '@heliogrid/i18n';
+import { UI_SOURCE_LOCALE, type UiLanguage } from '@raylinea/contracts';
+import { createDataLayer } from '@raylinea/data';
+import { DataProvider, useSession } from '@raylinea/data/react';
+import { uiLanguageOfTag } from '@raylinea/domain';
+import { installFormsErrorMap } from '@raylinea/forms';
+import { disclosureWords, type I18nRuntime, provenanceWords } from '@raylinea/i18n';
 import {
   DisclosureWordsProvider,
   KeyboardHost,
   MarketProvider,
   PortalHost,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type ReactNode, useCallback, useState } from 'react';
 import { LogBox } from 'react-native';
 import { getVersion } from 'react-native-device-info';
@@ -132,7 +132,7 @@ function InsetPortalHost({ children }: { children: ReactNode }) {
 
 /**
  * The mount follows the signed-in person's language (`F3-02`) and persists a choice made here
- * (`F3-04`). The FOLLOW itself is `@heliogrid/i18n/react`'s and shared with the web; this holds
+ * (`F3-04`). The FOLLOW itself is `@raylinea/i18n/react`'s and shared with the web; this holds
  * only the session read, because `packages/i18n` may not import `packages/data`. The phone has
  * no document, so it passes no `onDocumentLanguage` — that half is web's alone.
  */

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadDetailAction, LeadStateAct } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadDetailAction, LeadStateAct } from '@raylinea/domain';
 import type { ActionReasonSentence } from '../ActionReason/ActionReason.types';
 
 /**

@@ -1,5 +1,5 @@
-import type { CentreDay, CentreNotification, CentreRow } from '@heliogrid/domain';
-import { isAnnouncement } from '@heliogrid/domain';
+import type { CentreDay, CentreNotification, CentreRow } from '@raylinea/domain';
+import { isAnnouncement } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import {
   centreDayLabel,

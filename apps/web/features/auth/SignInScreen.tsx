@@ -1,5 +1,5 @@
 'use client';
-import { useDayPart, useSignInScreen } from '@heliogrid/data/react';
+import { useDayPart, useSignInScreen } from '@raylinea/data/react';
 import {
   doorGreeting,
   doorStoryWords,
@@ -9,8 +9,8 @@ import {
   numberStepWords,
   SIGN_IN,
   signInWords,
-} from '@heliogrid/i18n';
-import { useLanguageChoice, useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useLanguageChoice, useTranslate } from '@raylinea/i18n/react';
 import {
   DoorCodeStep,
   DoorLanguage,
@@ -19,14 +19,14 @@ import {
   DoorSwitch,
   SuccessDwell,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useGoogleReturn, useGoogleSheet } from './hooks/use-google-sheet';
 
 /**
  * The front door on the web (`SCR-M01-01` at 1536): the two-field composition over the flow the
- * phone runs — `useSignInScreen` decides, `@heliogrid/i18n` speaks, this composes. It also serves
+ * phone runs — `useSignInScreen` decides, `@raylinea/i18n` speaks, this composes. It also serves
  * Google's return route, so the flow Google's page interrupted resumes in the same door. The success
  * beat stays mounted because the route's gate holds the door until the dwell is over.
  */

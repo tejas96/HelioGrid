@@ -1,4 +1,4 @@
-import { IN_PACK } from '@heliogrid/domain';
+import { IN_PACK } from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import { MarketPackAdminRepository } from '../../src/modules/market/market.admin.repository';
 import { MarketPackReferenceRepository } from '../../src/modules/market/market.reference.repository';

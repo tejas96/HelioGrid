@@ -1,5 +1,5 @@
-import { notification } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
+import { notification } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DashboardsSummaryAdminRepository } from '../../src/modules/dashboards/dashboards.summary.admin.repository';

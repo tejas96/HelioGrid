@@ -1,5 +1,5 @@
-import type { KindLine, RoofBecame } from '@heliogrid/domain';
-import { UI_LANGUAGES } from '@heliogrid/domain';
+import type { KindLine, RoofBecame } from '@raylinea/domain';
+import { UI_LANGUAGES } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { kindLineWords, roofBecameStatus } from '../src/copy/studio-roof-kinds';
 import { createTranslator } from '../src/runtime';

@@ -1,6 +1,6 @@
-import { type InviteRefusal, ROLE_PRESETS, type UiLanguage } from '@heliogrid/domain';
-import { createTranslator, inviteWords, setupInviteWords } from '@heliogrid/i18n';
-import { type InviteFieldBinder, SetupInviteTeam } from '@heliogrid/ui';
+import { type InviteRefusal, ROLE_PRESETS, type UiLanguage } from '@raylinea/domain';
+import { createTranslator, inviteWords, setupInviteWords } from '@raylinea/i18n';
+import { type InviteFieldBinder, SetupInviteTeam } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

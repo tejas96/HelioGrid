@@ -1,4 +1,4 @@
-import type { ComponentLineWire, ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ComponentLineWire, ProposalFieldSetWire } from '@raylinea/contracts';
 import {
   type ComponentLine,
   type DiscountFields,
@@ -6,7 +6,7 @@ import {
   minorUnitsOfDecimal,
   type ProposalFieldSet,
   percentToBasisPoints,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * A proposal's eleven-step field set as the wire carries it — amounts as decimal text, rates as

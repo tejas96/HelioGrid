@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { mapRead, type Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { mapRead, type Read } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import { leadContactRowsOf } from '../LeadContactsCard/LeadContactsCard.logic';
 import type { LeadContactsCardProps } from '../LeadContactsCard/LeadContactsCard.types';

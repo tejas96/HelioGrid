@@ -2,7 +2,7 @@
    value's footprint in pulsing bars, so nothing reflows when the figure lands; the rest are
    `StateBody`. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { Animated, StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { usePulse } from '../../primitives/use-pulse.native';

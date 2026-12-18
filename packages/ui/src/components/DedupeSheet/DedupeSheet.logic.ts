@@ -1,4 +1,4 @@
-import type { DedupeChoice } from '@heliogrid/domain';
+import type { DedupeChoice } from '@raylinea/domain';
 import { colors, type ThemeColor } from '../../primitives/Color/colors';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';

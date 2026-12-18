@@ -5,7 +5,7 @@ import {
   leadsOrderKey,
   leadsSheetFiltersOn,
   PIPELINE_STAGES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { FilterValue } from '../FilterPanel/FilterPanel.types';
 import type { ListFigure, ListTopProps } from '../ListTop/ListTop.types';
 import type { LeadsListFilterBarProps } from './LeadsListFilterBar.types';

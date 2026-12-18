@@ -1,4 +1,4 @@
-import type { ProjectJob } from '@heliogrid/contracts';
+import type { ProjectJob } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { HueTileTone } from '../HueTile/HueTile.types';
 import type { InstallerJobSite, InstallerPhotoPlace, InstallerStep } from './InstallerJob.types';

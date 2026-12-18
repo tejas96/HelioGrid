@@ -1,5 +1,5 @@
-import type { ErrorDetail } from '@heliogrid/contracts';
 import { HttpException, type HttpStatus } from '@nestjs/common';
+import type { ErrorDetail } from '@raylinea/contracts';
 import type { z } from 'zod';
 
 /**

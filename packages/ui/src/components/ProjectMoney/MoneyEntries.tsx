@@ -1,4 +1,4 @@
-import type { ProjectPaymentEntry, ProjectPayments } from '@heliogrid/contracts';
+import type { ProjectPaymentEntry, ProjectPayments } from '@raylinea/contracts';
 import { Card, CardHeader } from '../Card';
 import { HueTile } from '../HueTile';
 import { useFormat } from '../MarketProvider';

@@ -1,6 +1,6 @@
 'use client';
-import type { EmptyPlace, PanelKind, PanelRow, PanelsFoot } from '@heliogrid/domain';
-import type { RoofAsk } from '@heliogrid/domain/studio-kernel';
+import type { EmptyPlace, PanelKind, PanelRow, PanelsFoot } from '@raylinea/domain';
+import type { RoofAsk } from '@raylinea/domain/studio-kernel';
 import { useContext, useEffect, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 import type { PanelGround } from './use-panel-design';

@@ -1,5 +1,6 @@
-import type { BillingHome } from '@heliogrid/contracts';
-import type { Tier } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import type { BillingHome } from '@raylinea/contracts';
+import type { Tier } from '@raylinea/domain';
 import {
   BILLING_HOME,
   compareGridWords,
@@ -8,8 +9,7 @@ import {
   PRICING,
   SHELL,
   tierName,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { paidHome } from '../support/billing-home';
 import { createCompany } from '../support/door';
 import { settledBox } from '../support/layout';

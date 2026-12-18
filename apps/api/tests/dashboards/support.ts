@@ -1,7 +1,7 @@
-import type { OwnerDashboard } from '@heliogrid/contracts';
-import { lead, monthlyTarget, projectPayment, projectStageTransition } from '@heliogrid/db';
-import { type LostReason, MS_PER_DAY, minorUnits } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { OwnerDashboard } from '@raylinea/contracts';
+import { lead, monthlyTarget, projectPayment, projectStageTransition } from '@raylinea/db';
+import { type LostReason, MS_PER_DAY, minorUnits } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Act } from '../../src/common/auth/session-context';
 import { DashboardsTargetRepository } from '../../src/modules/dashboards/dashboards.target.repository';

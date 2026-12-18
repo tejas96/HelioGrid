@@ -1,5 +1,5 @@
-import { compliantShades } from '@heliogrid/domain';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { compliantShades } from '@raylinea/domain';
 import { BRAND_COLOUR_WORDS } from '../support/brand-colour-words';
 import { expectTouchFloor } from '../support/touch-target';
 import { HeldBrandColorField } from './BrandColorField.story';

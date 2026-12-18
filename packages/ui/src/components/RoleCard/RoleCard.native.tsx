@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { type ReactNode, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';

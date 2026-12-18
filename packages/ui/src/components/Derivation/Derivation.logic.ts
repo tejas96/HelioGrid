@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { DerivationKindWords, DerivationPart } from './Derivation.types';
 
 /** A part's React key: its kind and its sentence, or its place where the text is not a string. */

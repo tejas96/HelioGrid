@@ -1,10 +1,5 @@
 'use client';
-import {
-  basisPointsToPercent,
-  type SubsidyPack,
-  subsidyPackOf,
-  taxPackOf,
-} from '@heliogrid/domain';
+import { basisPointsToPercent, type SubsidyPack, subsidyPackOf, taxPackOf } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { queryKeys } from '../cache/keys';

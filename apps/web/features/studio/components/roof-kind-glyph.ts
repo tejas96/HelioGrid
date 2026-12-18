@@ -1,5 +1,5 @@
-import type { RoofKind } from '@heliogrid/domain';
-import type { ShellGlyphName } from '@heliogrid/ui';
+import type { RoofKind } from '@raylinea/domain';
+import type { ShellGlyphName } from '@raylinea/ui';
 
 /** The small picture of what a roof is, on its row and its sheet. */
 export const ROOF_KIND_GLYPH: Record<RoofKind, ShellGlyphName> = {

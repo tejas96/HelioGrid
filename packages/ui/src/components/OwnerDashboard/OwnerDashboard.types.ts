@@ -1,4 +1,4 @@
-import type { OwnerDashboard, TranslatedText } from '@heliogrid/contracts';
+import type { OwnerDashboard, TranslatedText } from '@raylinea/contracts';
 import type {
   ForecastStage,
   LeadStage,
@@ -6,7 +6,7 @@ import type {
   NeedsYouKind,
   Read,
   WinRate,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 

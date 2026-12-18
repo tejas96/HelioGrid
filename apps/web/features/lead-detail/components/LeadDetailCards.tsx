@@ -1,9 +1,9 @@
 'use client';
-import type { LeadDetail } from '@heliogrid/contracts';
-import type { LeadDetailScreen } from '@heliogrid/data/react';
-import type { LeadDetailView } from '@heliogrid/domain';
-import { leadDetailCardsWords, leadTimelineWords, leadWorkCardsWords } from '@heliogrid/i18n';
-import { useI18n, useTranslate } from '@heliogrid/i18n/react';
+import type { LeadDetail } from '@raylinea/contracts';
+import type { LeadDetailScreen } from '@raylinea/data/react';
+import type { LeadDetailView } from '@raylinea/domain';
+import { leadDetailCardsWords, leadTimelineWords, leadWorkCardsWords } from '@raylinea/i18n';
+import { useI18n, useTranslate } from '@raylinea/i18n/react';
 import {
   type LeadDesignsPanel,
   LeadDetailCards,
@@ -11,7 +11,7 @@ import {
   LeadTimeline,
   LeadWorkCards,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { LeadDetailMoves } from '../hooks/use-lead-detail-moves';
 
 /** What every card of the page draws from: the hook, the lead as read and domain's view of it. */

@@ -1,6 +1,6 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { customer, type DbTransaction, lead, tenant } from '@heliogrid/db';
-import { type CalendarDate, type LeadLifecycle, localDate } from '@heliogrid/domain';
+import type { LeadDetail } from '@raylinea/contracts';
+import { customer, type DbTransaction, lead, tenant } from '@raylinea/db';
+import { type CalendarDate, type LeadLifecycle, localDate } from '@raylinea/domain';
 import { and, asc, eq, inArray, type SQL } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { loadLeadDetail } from './crm.lead-detail.repository';

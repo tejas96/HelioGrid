@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { OBJECT_KIND_FACTS } from '@heliogrid/domain';
+import { OBJECT_KIND_FACTS } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { down, withATank } from './objects-tank';

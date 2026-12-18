@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 
 /** What the desktop door's sky panel says about the product, beside every front-door step. */

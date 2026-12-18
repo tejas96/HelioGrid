@@ -1,6 +1,6 @@
 'use client';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { SettingsList, useDesktopShell } from '@heliogrid/ui';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
+import { SettingsList, useDesktopShell } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { settingsRowPath } from './constants';

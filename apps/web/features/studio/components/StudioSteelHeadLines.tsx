@@ -1,6 +1,6 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { SteadyStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { StudioSaveLine } from './StudioSaveMark';
 import { StudioSteelAwayLine } from './StudioSteelAway';
 import { StudioSteelLookLine } from './StudioSteelLook';

@@ -1,5 +1,5 @@
-import type { Capability } from '@heliogrid/domain';
 import { type HttpStatus, SetMetadata } from '@nestjs/common';
+import type { Capability } from '@raylinea/domain';
 import type { AppRouter } from '@ts-rest/core';
 import type { Request } from 'express';
 

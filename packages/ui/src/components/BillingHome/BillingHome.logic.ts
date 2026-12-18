@@ -3,8 +3,8 @@ import type {
   BillingHome,
   BillingStanding,
   TranslatedText,
-} from '@heliogrid/contracts';
-import { BYTES_PER_GB } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { BYTES_PER_GB } from '@raylinea/domain';
 import { pageStripOf } from '../BillingStrip/BillingStrip.logic';
 import type { SurfaceRead } from '../UnavailableNote/UnavailableNote.types';
 import { needsOf } from './BillingHome.needs';

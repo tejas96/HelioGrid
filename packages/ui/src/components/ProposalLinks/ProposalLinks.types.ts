@@ -1,11 +1,11 @@
-import type { CustomerLink, CustomerLinks, TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { CustomerLink, CustomerLinks, TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 /** A link's act: copy its address, give it a new address, or turn it off. */
 export type ProposalLinkAct = 'copy' | 'remint' | 'revoke';
 
-/** The links screen's words — `@heliogrid/i18n`'s `proposalLinksWords`, by shape. */
+/** The links screen's words — `@raylinea/i18n`'s `proposalLinksWords`, by shape. */
 export interface ProposalLinksWords {
   /** "Active" or "Off": a mark and a word, never a tint alone. */
   readonly status: (link: CustomerLink) => TranslatedText;

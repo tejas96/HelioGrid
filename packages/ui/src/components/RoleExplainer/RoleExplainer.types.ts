@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { RoleCardWords } from '../RoleCard/RoleCard.types';
 
-/** Every word the screen draws, already translated: `@heliogrid/i18n`'s `roleCardWords`. */
+/** Every word the screen draws, already translated: `@raylinea/i18n`'s `roleCardWords`. */
 export interface RoleExplainerWords extends RoleCardWords {
   /** *Your role at …*, the screen's heading. */
   readonly title: TranslatedText;

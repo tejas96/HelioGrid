@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CallOutcome, DisqualifyReason, LeadStage, LostReason } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CallOutcome, DisqualifyReason, LeadStage, LostReason } from '@raylinea/domain';
 
 /*
- * Each form's words, built in `@heliogrid/i18n` (`leadActSheetWords`). Every form has its title,
+ * Each form's words, built in `@raylinea/i18n` (`leadActSheetWords`). Every form has its title,
  * a line saying what the act does, and the words of its send.
  */
 

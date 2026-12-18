@@ -1,4 +1,4 @@
-import type { InboxActState, UiLanguage } from '@heliogrid/domain';
+import type { InboxActState, UiLanguage } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { bulkAssignToasts, inboxActWords } from '../src/copy/lead-inbox-acts';
 import { createTranslator } from '../src/runtime';

@@ -1,8 +1,8 @@
 'use client';
-import type { ObjectPicked, ObjectsScreen } from '@heliogrid/data/react';
-import { type MeasurementSystem, OBJECT_SHAPES } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, SegmentedControl, Switch, useFormat } from '@heliogrid/ui';
+import type { ObjectPicked, ObjectsScreen } from '@raylinea/data/react';
+import { type MeasurementSystem, OBJECT_SHAPES } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, SegmentedControl, Switch, useFormat } from '@raylinea/ui';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
 
 /**

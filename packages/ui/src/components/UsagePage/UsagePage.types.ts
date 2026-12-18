@@ -4,8 +4,8 @@ import type {
   TenantOwners,
   TranslatedText,
   UsageEventMeter,
-} from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { BillingChip, BillingValue } from '../BillingHome/BillingHome.types';
 import type { BillingViewWords } from '../BillingHome/BillingHome.words';
@@ -115,7 +115,7 @@ export interface UsageLedgerView {
   readonly more: boolean;
 }
 
-/** The words the logic says, in the reader's language — `@heliogrid/i18n`'s `usagePageWords`. */
+/** The words the logic says, in the reader's language — `@raylinea/i18n`'s `usagePageWords`. */
 export interface UsageViewWords {
   readonly view: BillingViewWords;
   readonly needsYou: TranslatedText;

@@ -4,14 +4,14 @@
  * qualify card, contacts and sections are `lead-detail-parts.ts`; the sheets
  * `lead-detail-sheets.ts`; the timeline's entries `lead-timeline.ts`.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type DialBlock,
   LEAD_STAGES,
   type LeadLifecycleState,
   type LeadStage,
   type LeadStateAct,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { DEAL_SEGMENT_WORD, LEAD_STAGE_WORD } from './crm-vocabulary';

@@ -1,4 +1,4 @@
-import { PRICE_BOOK_RATE_BASES_OFFERED, type PriceBookRateBasis } from '@heliogrid/domain';
+import { PRICE_BOOK_RATE_BASES_OFFERED, type PriceBookRateBasis } from '@raylinea/domain';
 import { useState } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { useOwnWidth } from '../../primitives/use-own-width';

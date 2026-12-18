@@ -1,5 +1,5 @@
-import type { PanelRowShown } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { PanelRowShown } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import { BoxGeometry, CanvasTexture, Matrix4, PlaneGeometry, SRGBColorSpace, Vector3 } from 'three';
 
 /**

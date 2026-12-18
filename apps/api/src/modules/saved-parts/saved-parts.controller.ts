@@ -1,6 +1,6 @@
-import { savedPartsContract } from '@heliogrid/contracts';
-import { can, holdsOutright, type RolePreset } from '@heliogrid/domain';
 import { Controller, ForbiddenException, Inject, Req } from '@nestjs/common';
+import { savedPartsContract } from '@raylinea/contracts';
+import { can, holdsOutright, type RolePreset } from '@raylinea/domain';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import type { Request } from 'express';
 import { RouteAccessMap } from '../../common/auth/access';

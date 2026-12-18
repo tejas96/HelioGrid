@@ -1,4 +1,4 @@
-import type { ProjectBoardSort, ProjectBoardView, Read, TodoRow } from '@heliogrid/domain';
+import type { ProjectBoardSort, ProjectBoardView, Read, TodoRow } from '@raylinea/domain';
 import type { ProjectBoardProps } from './ProjectBoard.types';
 
 /** The board's screen — `useProjectBoardScreen`, by shape. */

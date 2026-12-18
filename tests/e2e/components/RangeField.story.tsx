@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { RangeField, type RangeValue } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { RangeField, type RangeValue } from '@raylinea/ui';
 import { useState } from 'react';
 
 /**

@@ -1,5 +1,5 @@
 'use client';
-import type { FormatPack, GenerateVerdict, ProposalStep } from '@heliogrid/domain';
+import type { FormatPack, GenerateVerdict, ProposalStep } from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import { generateVerdictOf } from '../proposals/verdict';
 import type { MadeFileRead } from './use-made-file';

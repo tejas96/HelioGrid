@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CardFrame, LegFrame, RoofMaterial } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CardFrame, LegFrame, RoofMaterial } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { studioSteelAskWords } from './studio-steel-ask';
 import { studioSteelCardWords } from './studio-steel-card';

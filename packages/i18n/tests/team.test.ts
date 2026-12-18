@@ -4,7 +4,7 @@ import {
   type TeamAct,
   type TeamRow,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { TEAM, type TeamClock, teamRowWords } from '../src/copy/team';
 import { teamActWords } from '../src/copy/team-acts';

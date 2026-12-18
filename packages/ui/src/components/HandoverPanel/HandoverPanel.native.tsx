@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { type RefObject, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFocusAfter } from '../../primitives/FocusAfter';

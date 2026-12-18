@@ -7,14 +7,14 @@ import {
   type DbTransaction,
   lead,
   linkEvent,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   LINK_CEILINGS,
   type LinkServing,
   linkPhaseOf,
   linkServing,
   namedPersonOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq, gte, inArray, sql } from 'drizzle-orm';
 import { activeMemberOf } from '../crm/crm.public';
 import { activeOwnersOf } from '../notification/notification.public';

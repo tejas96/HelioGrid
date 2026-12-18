@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { FieldMark, FieldMarks } from './ProposalSteps.shared.types';
 import type { StepControl } from './step-controls';
 

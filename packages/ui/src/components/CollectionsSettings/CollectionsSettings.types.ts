@@ -1,5 +1,5 @@
-import type { CollectionsSettings, PayTo, TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { CollectionsSettings, PayTo, TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 /**

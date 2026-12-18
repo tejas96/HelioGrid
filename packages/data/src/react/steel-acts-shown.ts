@@ -6,7 +6,7 @@ import {
   type SteelPick,
   type StructureFoot,
   steelInSunC,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   barKindOf,
   length3,
@@ -15,7 +15,7 @@ import {
   ROOF_RAIL_BARS,
   type SteelMade,
   spotCodeOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { type HeatC, joinDropFor, partTargetOf } from './steel-acts-of';
 import { nearestOn } from './steel-joint-of';
 import { steelRowAt } from './steel-number-of';

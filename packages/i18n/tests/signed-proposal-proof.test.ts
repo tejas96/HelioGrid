@@ -1,4 +1,4 @@
-import type { SignedProposalProof } from '@heliogrid/contracts';
+import type { SignedProposalProof } from '@raylinea/contracts';
 import { describe, expect, it } from 'vitest';
 import { shownAsSent } from '../src/copy/assembled';
 import { projectPageWords } from '../src/copy/project-page';

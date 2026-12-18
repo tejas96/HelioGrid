@@ -3,7 +3,7 @@ import {
   type ProposalTrackScreen as TrackView,
   useProposalMarketNames,
   useProposalTrackScreen,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   destinationLabel,
   messageSheetWords,
@@ -13,14 +13,14 @@ import {
   proposalTrackWords,
   shareToastWords,
   taxNumberNoticeWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   MessageSheet,
   ProposalTrack,
   ScaledProposalPage,
   TRACK_COVER_WIDTH,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 import { OneToast } from '../../../lib/one-toast';
 import { PROPOSAL_WIDE_FROM } from '../shared/constants';

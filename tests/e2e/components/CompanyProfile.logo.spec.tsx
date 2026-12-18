@@ -1,4 +1,6 @@
-import { COMPANY_LOGO_LIMITS, companyLogoRefusal } from '@heliogrid/domain';
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Locator } from '@playwright/test';
+import { COMPANY_LOGO_LIMITS, companyLogoRefusal } from '@raylinea/domain';
 import {
   COMPANY_LOGO,
   COMPANY_PROFILE,
@@ -7,9 +9,7 @@ import {
   COMPANY_SIGNUP,
   companyLogoWords,
   createTranslator,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Locator } from '@playwright/test';
+} from '@raylinea/i18n';
 import { REFUSED_IMAGE } from '../support/company-logo';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';
 import { resolvedColour } from '../support/token';

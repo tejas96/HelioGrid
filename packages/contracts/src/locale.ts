@@ -1,4 +1,4 @@
-import { LANGUAGES, type LanguageFacts, UI_LANGUAGES, UI_SOURCE_LOCALE } from '@heliogrid/domain';
+import { LANGUAGES, type LanguageFacts, UI_LANGUAGES, UI_SOURCE_LOCALE } from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum } from './common';
 

@@ -1,12 +1,12 @@
 'use client';
-import { type ProjectShown, useProjectScreen } from '@heliogrid/data/react';
+import { type ProjectShown, useProjectScreen } from '@raylinea/data/react';
 import {
   destinationLabel,
   projectDetailWords,
   projectPackWords,
   projectTitleWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   LargeTitle,
   PROJECT_WIDE_FROM,
@@ -17,7 +17,7 @@ import {
   projectHeadActsOf,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { ProjectDetailBody } from './components/ProjectDetailBody';
 import { ProjectProposalRows } from './components/ProjectProposalRows';

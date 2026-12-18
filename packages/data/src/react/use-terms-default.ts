@@ -1,6 +1,6 @@
 'use client';
-import type { ProposalFieldSetWire, UiLanguage } from '@heliogrid/contracts';
-import { sameContent, UI_SOURCE_LOCALE } from '@heliogrid/domain';
+import type { ProposalFieldSetWire, UiLanguage } from '@raylinea/contracts';
+import { sameContent, UI_SOURCE_LOCALE } from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

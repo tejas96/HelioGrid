@@ -1,7 +1,7 @@
-import type { CatalogReleasesBrowse } from '@heliogrid/data/react';
-import { CATALOG_EDITOR, catalogReleaseChangesOf, catalogReleaseWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { CatalogRelease, EditorSurface, useCatalogFormats } from '@heliogrid/ui';
+import type { CatalogReleasesBrowse } from '@raylinea/data/react';
+import { CATALOG_EDITOR, catalogReleaseChangesOf, catalogReleaseWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { CatalogRelease, EditorSurface, useCatalogFormats } from '@raylinea/ui';
 
 /** The releases, newest first, opened as the newest's before-and-after with the earlier ones under it. */
 export function ReleasesSheet({ releases }: { releases: CatalogReleasesBrowse }) {

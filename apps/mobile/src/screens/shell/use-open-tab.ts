@@ -1,4 +1,4 @@
-import type { ShellDoor, StandingDestination } from '@heliogrid/domain';
+import type { ShellDoor, StandingDestination } from '@raylinea/domain';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { useCallback } from 'react';
 import { doorRoute, type TabRoute, tabRoute } from './doors';

@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PaymentTermsWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PaymentTermsWords } from '@raylinea/i18n';
 import {
   EditorSurface,
   PaymentTermsPicker,
   PaymentTermsPickerFoot,
   type TermsEditorView,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 /**
  * *When is it due?* on the phone (`SCR-M01-20` m20-d): a sheet chained above the editor, opened

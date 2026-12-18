@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { IN_FORMATS } from '@heliogrid/domain';
+import { IN_FORMATS } from '@raylinea/domain';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {

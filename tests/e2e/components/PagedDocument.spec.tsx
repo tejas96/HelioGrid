@@ -1,8 +1,8 @@
-import { COMPANY_LOGO_LIMITS } from '@heliogrid/domain';
-import { brandingWords, createTranslator, pagedDocumentWords, SIGN_IN } from '@heliogrid/i18n';
-import { Surface } from '@heliogrid/ui';
-import { PagedDocument } from '@heliogrid/ui/print';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { COMPANY_LOGO_LIMITS } from '@raylinea/domain';
+import { brandingWords, createTranslator, pagedDocumentWords, SIGN_IN } from '@raylinea/i18n';
+import { Surface } from '@raylinea/ui';
+import { PagedDocument } from '@raylinea/ui/print';
 import { resolvedBoxShadow, resolvedColour, SECONDARY_EDGE } from '../support/token';
 
 const en = await createTranslator('en');

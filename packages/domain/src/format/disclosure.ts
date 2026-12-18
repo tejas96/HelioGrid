@@ -2,7 +2,7 @@ import type { ProvenanceTier } from './qualified';
 
 /**
  * What a document must say about itself (`F8.4`): the line that names its basis and the tiers its
- * figures may carry. The words are `@heliogrid/i18n`'s; this decides which apply, once, for the
+ * figures may carry. The words are `@raylinea/i18n`'s; this decides which apply, once, for the
  * document, the customer link and every export. A projection's assumptions are `projection.ts`'s.
  */
 
@@ -17,7 +17,7 @@ export type BasisLine = (typeof BASIS_LINES)[number];
 
 /**
  * Every line whose words are ruled rather than a caller's, in document order: the basis first,
- * because it qualifies everything after it. The words are `@heliogrid/i18n`'s.
+ * because it qualifies everything after it. The words are `@raylinea/i18n`'s.
  */
 export const RULED_DISCLOSURES = [...BASIS_LINES, 'structure', 'staleness'] as const;
 export type RuledDisclosure = (typeof RULED_DISCLOSURES)[number];

@@ -1,5 +1,5 @@
 'use client';
-import { COMPANY_LOGO_LIMITS, type CoverPicture, companyLogoRefusal } from '@heliogrid/domain';
+import { COMPANY_LOGO_LIMITS, type CoverPicture, companyLogoRefusal } from '@raylinea/domain';
 import { useState } from 'react';
 import { useAction } from './action';
 import { useRepositories } from './context';

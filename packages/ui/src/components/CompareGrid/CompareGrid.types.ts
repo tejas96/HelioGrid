@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { NumberOptions } from '../../utils/format';
@@ -61,7 +61,7 @@ export interface CompareAttribute<Opt extends CompareOption = CompareOption> {
   gapLabel?: TranslatedText;
 }
 
-/** `@heliogrid/i18n`'s `compareGridWords`: the words the grid draws and speaks of its own. */
+/** `@raylinea/i18n`'s `compareGridWords`: the words the grid draws and speaks of its own. */
 export interface CompareGridWords {
   /** A row's best value is marked with this word, never colour alone. */
   readonly best: TranslatedText;

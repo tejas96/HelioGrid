@@ -1,8 +1,8 @@
 'use client';
-import type { ObjectsScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem, ObjectKind } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { ObjectsScreen } from '@raylinea/data/react';
+import type { MeasurementSystem, ObjectKind } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, landFocusOn, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type ReactNode, useRef } from 'react';
 
 /**

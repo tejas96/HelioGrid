@@ -2,10 +2,10 @@
 import {
   type LeadsListScreen as LeadsListScreenView,
   useLeadsListScreen,
-} from '@heliogrid/data/react';
-import { leadsListTopWords, leadsListWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { LargeTitle, LeadsList, LeadsListFilterBar, useFormat, useOwnWidth } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import { leadsListTopWords, leadsListWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { LargeTitle, LeadsList, LeadsListFilterBar, useFormat, useOwnWidth } from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { LEAD_IMPORT_PATH, LEAD_INBOX_PATH, leadPath } from '../lead-inbox';
 import { DOOR_PATH } from '../shell';

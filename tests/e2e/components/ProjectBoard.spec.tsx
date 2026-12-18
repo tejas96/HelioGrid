@@ -1,6 +1,6 @@
-import { IN_FORMATS } from '@heliogrid/domain';
-import { createTranslator, projectBoardWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { IN_FORMATS } from '@raylinea/domain';
+import { createTranslator, projectBoardWords } from '@raylinea/i18n';
 import { ProjectBoardOfOneDue } from './ProjectBoard.story';
 
 const en = await createTranslator('en');

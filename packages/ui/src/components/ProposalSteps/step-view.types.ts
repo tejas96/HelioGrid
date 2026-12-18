@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   BankDetails,
   ComponentCategory,
@@ -6,7 +6,7 @@ import type {
   ProposalFieldSet,
   ProposalVersionSnapshot,
   ProvenanceTier,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type {
   ProposalBankBlockProps,

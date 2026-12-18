@@ -1,7 +1,7 @@
-import { useSession } from '@heliogrid/data/react';
-import { bootLabel, connectionWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { BootSplash, NoConnection } from '@heliogrid/ui';
+import { useSession } from '@raylinea/data/react';
+import { bootLabel, connectionWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { BootSplash, NoConnection } from '@raylinea/ui';
 
 /**
  * While the session resolves: the wordmark and the breathing sun (`BootSplash`). A boot check with

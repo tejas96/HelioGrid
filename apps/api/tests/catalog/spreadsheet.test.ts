@@ -5,7 +5,7 @@
  * api's memory, so it is proven at its edge.
  */
 import { deflateRawSync } from 'node:zlib';
-import { HEADER_ROW_SCAN } from '@heliogrid/domain';
+import { HEADER_ROW_SCAN } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import {
   readSpreadsheet,

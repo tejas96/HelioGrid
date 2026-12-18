@@ -1,4 +1,4 @@
-import { DoorCodeStep, type DoorCodeStepProps } from '@heliogrid/ui';
+import { DoorCodeStep, type DoorCodeStepProps } from '@raylinea/ui';
 import { InsetDoor } from './InsetDoor';
 import { useHardwareBack } from './use-hardware-back';
 

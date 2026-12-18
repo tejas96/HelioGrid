@@ -1,6 +1,6 @@
 'use client';
-import type { HandoverPreview, ProjectDetail } from '@heliogrid/contracts';
-import type { ChecklistRowMaker, ProjectStage, Read } from '@heliogrid/domain';
+import type { HandoverPreview, ProjectDetail } from '@raylinea/contracts';
+import type { ChecklistRowMaker, ProjectStage, Read } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { queryKeys } from '../cache/keys';

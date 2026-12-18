@@ -1,5 +1,5 @@
-import type { InboxCard, InboxLead } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { InboxCard, InboxLead } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { ShellGlyph } from '../AppShell/ShellGlyph.native';

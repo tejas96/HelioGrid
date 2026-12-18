@@ -1,6 +1,6 @@
-import { createTranslator, paymentTermsWords, stageWords } from '@heliogrid/i18n';
-import { Timeline } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, paymentTermsWords, stageWords } from '@raylinea/i18n';
+import { Timeline } from '@raylinea/ui';
 import { resolvedColour } from '../support/token';
 import { type PickStage, StagePicker } from './Timeline.story';
 

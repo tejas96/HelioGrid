@@ -4,7 +4,7 @@
  * inbox (`InboxTeachingWords`, `M02-25`). What an act says while out and when it comes back is
  * `lead-inbox-acts.ts`'s.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { type AssignPickerSubject, assignPickerWords } from './assign-picker';

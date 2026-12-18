@@ -1,8 +1,8 @@
 'use client';
-import { useBillingStrip } from '@heliogrid/data/react';
-import { billingActFailureWords, billingDenialWords, shellBillingWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { BillingDenial, shellBillingOf, useFormat } from '@heliogrid/ui';
+import { useBillingStrip } from '@raylinea/data/react';
+import { billingActFailureWords, billingDenialWords, shellBillingWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { BillingDenial, shellBillingOf, useFormat } from '@raylinea/ui';
 import { useBillingStripAdapter } from '../hooks/use-billing-strip-adapter';
 
 /**

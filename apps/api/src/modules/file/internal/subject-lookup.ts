@@ -1,4 +1,4 @@
-import type { FileSubjectKind } from '@heliogrid/domain';
+import type { FileSubjectKind } from '@raylinea/domain';
 
 /**
  * Whether a subject a file is declared against exists in the caller's company. One answer per

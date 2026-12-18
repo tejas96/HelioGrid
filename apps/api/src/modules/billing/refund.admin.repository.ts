@@ -1,4 +1,5 @@
-import { creditNoteDocumentWorkflow } from '@heliogrid/contracts/workflows';
+import { Inject, Injectable } from '@nestjs/common';
+import { creditNoteDocumentWorkflow } from '@raylinea/contracts/workflows';
 import {
   creditNote,
   creditNoteSequence,
@@ -10,7 +11,7 @@ import {
   subscriptionStateHistory,
   tenant,
   uuidv7,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type BillingCycle,
   type BillingState,
@@ -19,9 +20,8 @@ import {
   type MinorUnits,
   minorUnits,
   type Tier,
-} from '@heliogrid/domain';
-import { creditNoteNumber, fiscalYearOf } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { creditNoteNumber, fiscalYearOf } from '@raylinea/domain/server';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 import { recordOutboxEvent } from '../../common/temporal/outbox.repository';

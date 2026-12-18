@@ -1,4 +1,4 @@
-import type { ComponentLineWire, ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ComponentLineWire, ProposalFieldSetWire } from '@raylinea/contracts';
 import type {
   BatteryChemistry,
   ComponentCategory,
@@ -11,7 +11,7 @@ import type {
   ProposalType,
   SupplyPhase,
   SystemType,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { DataError } from '../errors/errors';
 import type { ProposalActFailure } from './proposal-cache';
 

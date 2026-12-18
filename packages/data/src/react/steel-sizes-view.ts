@@ -1,6 +1,6 @@
-import type { LegEnd, SteelBarKind, SteelPick, SteelRowNumber, SteelSize } from '@heliogrid/domain';
+import type { LegEnd, SteelBarKind, SteelPick, SteelRowNumber, SteelSize } from '@raylinea/domain';
 
-export type { SteelPartName } from '@heliogrid/domain';
+export type { SteelPartName } from '@raylinea/domain';
 
 /**
  * The sizes on the steel (`T-M05-005`), as the step hands them to the page: each size a person may

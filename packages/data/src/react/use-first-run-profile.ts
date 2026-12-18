@@ -6,7 +6,7 @@ import {
   firstRunProfileFrame,
   firstRunProfileReducer,
   firstRunProfileStart,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import { useDataLayer } from './context';
 import type { ChosenPicture } from './use-company-logo';

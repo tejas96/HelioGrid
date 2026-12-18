@@ -5,7 +5,7 @@ import {
   richTextParagraphs,
   type StandardTranche,
   standardTrancheTemplates,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 
 /**

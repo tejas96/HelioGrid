@@ -1,4 +1,4 @@
-import { type UtmRaster, utmZoneOfEpsg } from '@heliogrid/domain/studio-kernel';
+import { type UtmRaster, utmZoneOfEpsg } from '@raylinea/domain/studio-kernel';
 import { fromArrayBuffer } from 'geotiff';
 
 /**

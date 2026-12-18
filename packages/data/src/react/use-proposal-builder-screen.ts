@@ -1,5 +1,5 @@
 'use client';
-import type { ProposalDetail, ProposalFieldSetWire, UiLanguage } from '@heliogrid/contracts';
+import type { ProposalDetail, ProposalFieldSetWire, UiLanguage } from '@raylinea/contracts';
 import {
   type FormatPack,
   formatDate,
@@ -9,7 +9,7 @@ import {
   type ProposalStep,
   QUICK_STEPS,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useState } from 'react';
 import { type ProposalPageFactsRead, proposalPageFactsOf } from '../proposals/document-snapshot';
 import type { StepContext } from './proposal-builder-context';

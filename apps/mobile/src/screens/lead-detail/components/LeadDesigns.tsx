@@ -1,6 +1,6 @@
-import type { LeadDesignsSection } from '@heliogrid/data/react';
-import { leadDesignActFailure, leadDesignsWords } from '@heliogrid/i18n';
-import { type LeadDesignsPanel, leadDesignsPanelOf } from '@heliogrid/ui';
+import type { LeadDesignsSection } from '@raylinea/data/react';
+import { leadDesignActFailure, leadDesignsWords } from '@raylinea/i18n';
+import { type LeadDesignsPanel, leadDesignsPanelOf } from '@raylinea/ui';
 import { useProposalFormats } from '../../shared/use-proposal-formats';
 
 /**

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /** The anchor's live geometry, in whichever coordinate space the mark is drawn in. */
 export interface CoachMarkRect {

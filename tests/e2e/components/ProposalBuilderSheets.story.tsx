@@ -1,4 +1,4 @@
-import { type ComponentLine, PROPOSAL_LIMITS } from '@heliogrid/domain';
+import { type ComponentLine, PROPOSAL_LIMITS } from '@raylinea/domain';
 import {
   createTranslator,
   proposalPartAddWords,
@@ -10,7 +10,7 @@ import {
   proposalStartWords,
   provenanceWords,
   type Translator,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   type PartOption,
   ProposalCheckSheet,
@@ -24,7 +24,7 @@ import {
   ProvenanceWordsProvider,
   ScaledProposalPage,
   type StartMode,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 import { type CheckSheet, checkState, checkWords } from '../support/proposal-builder-check';
 import { type BuilderCase, FIRST_NAME } from '../support/proposal-builder-sample';

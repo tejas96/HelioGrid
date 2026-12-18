@@ -3,7 +3,7 @@
    the row's foot, the position and body make the first line and the caller's act opens the second,
    ahead of ⌃ in the reading order, with ⌃ ⌄ 🗑 at its end. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';

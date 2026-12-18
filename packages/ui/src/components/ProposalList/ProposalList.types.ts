@@ -4,12 +4,12 @@ import type {
   ProposalEntryDesign,
   ProposalRow,
   TranslatedText,
-} from '@heliogrid/contracts';
-import type { ProposalEntryFilter, Read } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { ProposalEntryFilter, Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { DataTableWords } from '../DataTable/DataTable.types';
 
-/** The proposals list's words — `@heliogrid/i18n`'s `proposalListWords`, by shape. */
+/** The proposals list's words — `@raylinea/i18n`'s `proposalListWords`, by shape. */
 export interface ProposalListWords {
   /** The filter chips' group name, and each chip's word. */
   readonly filterLabel: TranslatedText;

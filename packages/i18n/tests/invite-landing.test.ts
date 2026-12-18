@@ -6,7 +6,7 @@ import {
   inviteLandingFrame,
   inviteLandingReducer,
   ROLE_PRESETS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { type InviteLandingWords, inviteLandingWords } from '../src/copy/invite-landing';
 import { createTranslator } from '../src/runtime';

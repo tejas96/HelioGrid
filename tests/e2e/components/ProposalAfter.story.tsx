@@ -3,7 +3,7 @@ import {
   formatNumber,
   IN_FORMATS,
   type ProposalEntryFilter,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   createTranslator,
   newLinkWords,
@@ -14,7 +14,7 @@ import {
   proposalVersionsWords,
   provenanceWords,
   putInForceWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   NewLinkSheet,
   PickLeadSheet,
@@ -24,7 +24,7 @@ import {
   ProposalVersions,
   ProvenanceWordsProvider,
   PutInForceSheet,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef, useState } from 'react';
 import { ENTRIES } from '../support/proposal-after-lists';
 import {

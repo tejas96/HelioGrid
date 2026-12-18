@@ -1,5 +1,5 @@
-import type { ProposalVersion, ProposalVersionSummary } from '@heliogrid/contracts';
-import type { VersionFact } from '@heliogrid/domain';
+import type { ProposalVersion, ProposalVersionSummary } from '@raylinea/contracts';
+import type { VersionFact } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { maintenanceValue, systemTypeWord } from './proposal-builder-system';

@@ -1,5 +1,5 @@
 'use client';
-import type { BankDetails } from '@heliogrid/contracts';
+import type { BankDetails } from '@raylinea/contracts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,4 +1,4 @@
-import { LEDGER_METERS, SUBJECT_KINDS } from '@heliogrid/domain';
+import { LEDGER_METERS, SUBJECT_KINDS } from '@raylinea/domain';
 import { z } from 'zod';
 import { defineWorkflow, type WorkflowResult } from './registry';
 

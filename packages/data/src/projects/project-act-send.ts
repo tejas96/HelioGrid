@@ -1,11 +1,11 @@
-import type { ProjectDetail } from '@heliogrid/contracts';
+import type { ProjectDetail } from '@raylinea/contracts';
 import type {
   BlockerParty,
   BlockerReason,
   CancelReason,
   ProjectChainStage,
   ProjectStage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PickRefusal } from '../react/picked-file';
 import type { ProjectsRepository } from './projects-repository';
 

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { BrandingRead, BrandingSave, SessionProjection } from '@heliogrid/contracts';
-import { compliantShades, IN_SUBSIDY, IN_TAX, ROLE_PRESETS } from '@heliogrid/domain';
+import type { BrandingRead, BrandingSave, SessionProjection } from '@raylinea/contracts';
+import { compliantShades, IN_SUBSIDY, IN_TAX, ROLE_PRESETS } from '@raylinea/domain';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, expect } from 'vitest';

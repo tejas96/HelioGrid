@@ -26,7 +26,7 @@ import {
   type WalkUp,
   type WalkwayBuild,
   walkCarriersOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   edgeStripWidthOf,
   parapetNow,
@@ -35,7 +35,7 @@ import {
   type SteelRoofSite,
   steelSiteOf,
   waysOnto,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { legsOf } from './steel-legs-of';
 
 /**

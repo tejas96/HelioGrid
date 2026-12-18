@@ -1,7 +1,7 @@
 'use client';
-import type { WalkEdgeChoice, WalkOneView } from '@heliogrid/data/react';
-import { WALK_UPS } from '@heliogrid/domain';
-import { Button, Checkbox, SegmentedControl, useFormat } from '@heliogrid/ui';
+import type { WalkEdgeChoice, WalkOneView } from '@raylinea/data/react';
+import { WALK_UPS } from '@raylinea/domain';
+import { Button, Checkbox, SegmentedControl, useFormat } from '@raylinea/ui';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { FaultLine, KindChoice, MadeChoice, WalkNumber } from './StudioSteelWalkChoices';
 import type { WalksFacts } from './walks-facts';

@@ -6,11 +6,11 @@ import {
   type WebViewLeaveAsk,
   type WebViewLend,
   webViewAskSchema,
-} from '@heliogrid/contracts';
-import { useLendToken } from '@heliogrid/data/react';
-import { siteDetailsPageWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { LeadDetailStates, tapHaptic } from '@heliogrid/ui';
+} from '@raylinea/contracts';
+import { useLendToken } from '@raylinea/data/react';
+import { siteDetailsPageWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { LeadDetailStates, tapHaptic } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';

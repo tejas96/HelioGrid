@@ -1,4 +1,4 @@
-import { numberOnTeam, sendsNothing } from '@heliogrid/domain';
+import { numberOnTeam, sendsNothing } from '@raylinea/domain';
 import { useEffect, useRef } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import { Text } from '../../primitives/Text/Text';

@@ -1,8 +1,8 @@
 'use client';
-import type { OwnFrameShown } from '@heliogrid/data/react';
-import type { LimitLine, MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { type MarketFormat, useFormat } from '@heliogrid/ui';
+import type { OwnFrameShown } from '@raylinea/data/react';
+import type { LimitLine, MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { type MarketFormat, useFormat } from '@raylinea/ui';
 import { kmhShown, speed } from './weather-units';
 
 /**

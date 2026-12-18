@@ -1,4 +1,4 @@
-import { TENANT_READABLE_KEYS, type TenantReadableKey } from '@heliogrid/domain';
+import { TENANT_READABLE_KEYS, type TenantReadableKey } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { baseError, errorEnvelope } from './error';

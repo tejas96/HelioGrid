@@ -1,5 +1,5 @@
-import { actorClassWords, createTranslator, TRANSCRIPT, transcriptWords } from '@heliogrid/i18n';
-import { Transcript, type TranscriptProps } from '@heliogrid/ui';
+import { actorClassWords, createTranslator, TRANSCRIPT, transcriptWords } from '@raylinea/i18n';
+import { Transcript, type TranscriptProps } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = transcriptWords(en.t, actorClassWords(en.t));

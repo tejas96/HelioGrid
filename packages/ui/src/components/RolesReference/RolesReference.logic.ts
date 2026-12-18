@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ReadKind } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ReadKind } from '@raylinea/domain';
 import type { RolesReferencePreset, RolesReferenceSide } from './RolesReference.types';
 
 /** The side panel's width the board gives at 1536 (`d-open`); `RolesReference.css` keeps the tiles clear of it. */

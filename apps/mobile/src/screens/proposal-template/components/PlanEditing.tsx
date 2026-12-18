@@ -1,7 +1,7 @@
-import type { PaymentTermsScreen } from '@heliogrid/data/react';
-import { paymentTermsWords, stageWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { termsContextOf, termsLetterheadOf, useFormat } from '@heliogrid/ui';
+import type { PaymentTermsScreen } from '@raylinea/data/react';
+import { paymentTermsWords, stageWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { termsContextOf, termsLetterheadOf, useFormat } from '@raylinea/ui';
 import { TermsEditing } from '../../payment-terms/components/TermsEditing';
 
 /**

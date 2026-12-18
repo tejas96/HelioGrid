@@ -1,7 +1,7 @@
-import type { PricingComparison } from '@heliogrid/data/react';
-import { PRICING, planName, planWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { FactRow, FactRows, Provenance, useFormat } from '@heliogrid/ui';
+import type { PricingComparison } from '@raylinea/data/react';
+import { PRICING, planName, planWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { FactRow, FactRows, Provenance, useFormat } from '@raylinea/ui';
 
 interface ComparedWithProps {
   comparisons: readonly PricingComparison[];

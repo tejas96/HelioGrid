@@ -1,4 +1,11 @@
 import {
+  ForbiddenException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
   type CreateHeaders,
   type CreateLead,
   type CustomerMatch,
@@ -8,22 +15,9 @@ import {
   leadCaptureContract,
   type OwnerRequest,
   type OwnerRequestSent,
-} from '@heliogrid/contracts';
-import {
-  callBackWindowOf,
-  can,
-  type FormatPack,
-  formatPhone,
-  phoneE164Of,
-} from '@heliogrid/domain';
-import { leadEnquiryNotice } from '@heliogrid/i18n';
-import {
-  ForbiddenException,
-  HttpStatus,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+} from '@raylinea/contracts';
+import { callBackWindowOf, can, type FormatPack, formatPhone, phoneE164Of } from '@raylinea/domain';
+import { leadEnquiryNotice } from '@raylinea/i18n';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { refusalWithFacts } from '../../common/errors/contract-exception';

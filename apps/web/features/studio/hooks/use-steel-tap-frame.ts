@@ -1,7 +1,7 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
-import { ringAreaM2 } from '@heliogrid/domain/studio-kernel';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
+import { ringAreaM2 } from '@raylinea/domain/studio-kernel';
 import { useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
 

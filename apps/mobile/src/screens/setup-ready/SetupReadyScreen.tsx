@@ -1,8 +1,8 @@
-import { useSetupReady } from '@heliogrid/data/react';
-import { DOOR_SEGMENT } from '@heliogrid/domain';
-import { setupReadyWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { SetupReady } from '@heliogrid/ui';
+import { useSetupReady } from '@raylinea/data/react';
+import { DOOR_SEGMENT } from '@raylinea/domain';
+import { setupReadyWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { SetupReady } from '@raylinea/ui';
 import { Linking } from 'react-native';
 import { linkingOptions } from '../../navigation/linking';
 import { InsetDoor } from '../shared/InsetDoor';

@@ -1,5 +1,5 @@
-import type { DbTransaction } from '@heliogrid/db';
 import { Injectable } from '@nestjs/common';
+import type { DbTransaction } from '@raylinea/db';
 
 /** What sharing asks of the customer-link module: the customer's own link on a lead. */
 export interface ProposalLinks {

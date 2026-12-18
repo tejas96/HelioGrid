@@ -1,11 +1,11 @@
-import { REQUEST_BODY_MAX_BYTES } from '@heliogrid/contracts';
+import { REQUEST_BODY_MAX_BYTES } from '@raylinea/contracts';
 import {
   objectToCentimetre,
   panelsToCentimetre,
   roofToCentimetre,
   type StudioDocument,
   steelToCentimetre,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The design document as the save sends it: the studio holds its lists read-only, the wire takes

@@ -1,6 +1,6 @@
 'use client';
-import type { Task } from '@heliogrid/contracts';
-import type { LeadActFailure } from '@heliogrid/domain';
+import type { Task } from '@raylinea/contracts';
+import type { LeadActFailure } from '@raylinea/domain';
 import { useState } from 'react';
 import { useAction } from './action';
 import { useRepositories } from './context';

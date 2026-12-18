@@ -1,7 +1,7 @@
 'use client';
-import type { SteelScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { SteelScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, ShellGlyph } from '@raylinea/ui';
 import type { Ref } from 'react';
 
 /**

@@ -1,5 +1,5 @@
 'use client';
-import type { BillingStanding } from '@heliogrid/contracts';
+import type { BillingStanding } from '@raylinea/contracts';
 import {
   billingStripAudienceOf,
   billingStripFactOf,
@@ -10,7 +10,7 @@ import {
   sidebarWorkLists,
   type WorkDestination,
   workListLanded,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useRepositories } from './context';
 import { billingHomeRead, billingStandingRead } from './use-billing-strip';

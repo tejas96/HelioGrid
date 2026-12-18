@@ -15,7 +15,7 @@ import {
   type StudioSteel,
   steelHandsTakenBackOn,
   steelPickedOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   FEWER,
   linePickOf,

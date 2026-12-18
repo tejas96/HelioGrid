@@ -1,4 +1,4 @@
-# @heliogrid/invariants — the executable proof layer
+# @raylinea/invariants — the executable proof layer
 
 ## What lives here / what must never live here
 
@@ -12,7 +12,7 @@
 ## Commands
 
 ```
-pnpm --filter @heliogrid/invariants test
+pnpm --filter @raylinea/invariants test
 pnpm turbo test
 ```
 
@@ -25,5 +25,5 @@ pnpm turbo test
 ## Traps
 
 - **A violation planted in a workspace package proves nothing until that package is REBUILT:**
-  this package imports `@heliogrid/domain` from its `dist/`, so `--filter … test` after editing
+  this package imports `@raylinea/domain` from its `dist/`, so `--filter … test` after editing
   `src/` reports the old result — a false green. Run it through `pnpm turbo test`.

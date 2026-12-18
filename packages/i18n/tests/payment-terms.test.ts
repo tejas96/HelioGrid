@@ -3,7 +3,7 @@
  * line and the save's refusal off the one verdict, the saved line, and every stage's words. Every
  * Hindi and Marathi line is a draft for the native review.
  */
-import { allocationVerdict, basisPoints, PROJECT_STAGE_CHAIN } from '@heliogrid/domain';
+import { allocationVerdict, basisPoints, PROJECT_STAGE_CHAIN } from '@raylinea/domain';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { allocationRefusal, allocationSentence } from '../src/copy/allocation';
 import { paymentTermsSavedLine, paymentTermsWords } from '../src/copy/payment-terms';

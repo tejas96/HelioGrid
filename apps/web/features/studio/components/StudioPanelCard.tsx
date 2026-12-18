@@ -1,7 +1,7 @@
 'use client';
-import type { PanelCard, PanelPicker } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { PanelCard, PanelPicker } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { StudioPanelArt } from './StudioPanelArt';
 
 /** The height the longest panel of the shelf is drawn at, in CSS pixels. */

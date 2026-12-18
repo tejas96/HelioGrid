@@ -30,7 +30,7 @@ import {
   typedCorners,
   typedResult,
   typedRoof,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import type { SheetPart } from './roof-sheet-rows-view';
 import type { RoofStepView, SizeCardView } from './roof-step-view';

@@ -1,7 +1,7 @@
 'use client';
-import type { PlanShown, SunlessStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph } from '@heliogrid/ui';
+import type { PlanShown, SunlessStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph } from '@raylinea/ui';
 import { useRef } from 'react';
 import type { useRoofPress } from '../hooks/use-roof-press';
 import { pointText } from './roof-marks-place';

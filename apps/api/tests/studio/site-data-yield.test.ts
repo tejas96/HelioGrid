@@ -1,7 +1,7 @@
-import { ENERGY_SOURCE_OF_RECORD } from '@heliogrid/contracts';
-import { FOUNDER_ROLE, IN_PACK } from '@heliogrid/domain';
-import { builtInMonthlyYield, builtInYieldTableOf } from '@heliogrid/domain/server';
 import { HttpStatus } from '@nestjs/common';
+import { ENERGY_SOURCE_OF_RECORD } from '@raylinea/contracts';
+import { FOUNDER_ROLE, IN_PACK } from '@raylinea/domain';
+import { builtInMonthlyYield, builtInYieldTableOf } from '@raylinea/domain/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { MemoryEnergySource } from '../../src/modules/proposals/internal/energy-source.memory';
 import { forgetEnergyAnswersAt } from '../proposals/energy-support';

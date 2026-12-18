@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * AccountTile — the account a step acts for, named in a filled tile: a short overline over one
  * bold line ("Signing in with Google" over the email, `SCR-M01-01`'s link step). The line wraps

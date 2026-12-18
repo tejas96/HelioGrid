@@ -1,11 +1,11 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   membershipRole,
   notificationPreference,
   type TenantPool,
   tenantMembership,
-} from '@heliogrid/db';
-import type { NotificationTypeGroup, RolePreset } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import type { NotificationTypeGroup, RolePreset } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

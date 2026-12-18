@@ -1,5 +1,5 @@
 /* Cross-component imports in a native half point at the NATIVE file — see NextAction.native.tsx. */
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { useGround } from '../../primitives/Ground/Ground.native';

@@ -4,8 +4,8 @@ import type {
   PayTo,
   ProjectPart,
   TranslatedText,
-} from '@heliogrid/contracts';
-import type { ReferenceStanding } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { ReferenceStanding } from '@raylinea/domain';
 import type { DatePickerWords } from '../DatePicker/DatePicker.types';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 

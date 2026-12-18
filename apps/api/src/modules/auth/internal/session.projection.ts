@@ -1,5 +1,5 @@
-import type { SessionClaims, SessionProjection } from '@heliogrid/contracts';
-import type { RolePreset, SessionLife } from '@heliogrid/domain';
+import type { SessionClaims, SessionProjection } from '@raylinea/contracts';
+import type { RolePreset, SessionLife } from '@raylinea/domain';
 import type { AccountRow } from './account.admin.repository';
 import type { MembershipRow, SessionRow } from './auth.admin.repository';
 

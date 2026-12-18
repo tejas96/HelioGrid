@@ -5,8 +5,8 @@
  * them by state. The tax label, the bank-routing label and the format line are the market pack's:
  * this module names no market's tax or bank identifier.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CompanyProfilePart, CompanyProfileStanding, TenantSegment } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CompanyProfilePart, CompanyProfileStanding, TenantSegment } from '@raylinea/domain';
 import type { MessageRef } from '../runtime';
 
 /**

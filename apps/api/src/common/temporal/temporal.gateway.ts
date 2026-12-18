@@ -1,5 +1,5 @@
-import type { WorkflowDefinition } from '@heliogrid/contracts/workflows';
 import { Inject, Injectable } from '@nestjs/common';
+import type { WorkflowDefinition } from '@raylinea/contracts/workflows';
 import {
   type IntervalSpec,
   ScheduleAlreadyRunning,

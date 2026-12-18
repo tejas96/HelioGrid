@@ -1,4 +1,4 @@
-import type { MyDay, MyDayItem } from '@heliogrid/contracts';
+import type { MyDay, MyDayItem } from '@raylinea/contracts';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Avatar } from '../Avatar';
 import { Button } from '../Button';

@@ -35,7 +35,7 @@ The drift the section warned against is exactly what happened, which is why this
   is custom properties, so the repo mirrors it with no translation layer, no runtime cost and no
   build plugin. This half of §3 was followed and is unchanged.
 - **Web layout: Tailwind, for layout utilities only** — `flex`, `grid`, `min-h-dvh` and the like.
-  Every visual value still comes from `@heliogrid/theme` through `var()`. §3's objection was to a
+  Every visual value still comes from `@raylinea/theme` through `var()`. §3's objection was to a
   utility system carrying VALUES, and that objection stands: a Tailwind colour, spacing or type
   class in this repo is the same defect as a raw hex.
 - **Native components: `StyleSheet`.** The dependency unistyles would add is not repaid while the

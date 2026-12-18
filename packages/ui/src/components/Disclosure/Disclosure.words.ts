@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { createContext, useContext } from 'react';
 import { ruledKind } from './Disclosure.lines';
 import type { DisclosureKind, DisclosureWords } from './Disclosure.types';
@@ -6,18 +6,18 @@ import type { DisclosureKind, DisclosureWords } from './Disclosure.types';
 /**
  * THE CONTEXT IS AUTHORED ONCE, here, and both platform halves read it — the way
  * `ProvenanceWordsProvider` carries the label's words. It has NO default: the ruled lines are
- * `@heliogrid/i18n`'s verbatim text, and an English fallback here would be a second copy of them.
+ * `@raylinea/i18n`'s verbatim text, and an English fallback here would be a second copy of them.
  */
 const DisclosureWordsContext = createContext<DisclosureWords | null>(null);
 
-/** Mount once, beside `MarketProvider`, with words built from `@heliogrid/i18n`. */
+/** Mount once, beside `MarketProvider`, with words built from `@raylinea/i18n`. */
 export const DisclosureWordsProvider = DisclosureWordsContext.Provider;
 
 function useDisclosureWords(): DisclosureWords {
   const words = useContext(DisclosureWordsContext);
   if (words === null) {
     throw new Error(
-      'A disclosure rendered outside DisclosureWordsProvider — mount it with the words from @heliogrid/i18n (disclosureLead, disclosureLine).',
+      'A disclosure rendered outside DisclosureWordsProvider — mount it with the words from @raylinea/i18n (disclosureLead, disclosureLine).',
     );
   }
   return words;
@@ -42,7 +42,7 @@ export function useDisclosureText(
   }
   if (text !== undefined) {
     console.warn(
-      `Disclosure: \`text\` is ignored for kind="${kind}". The line is verbatim and owned by @heliogrid/i18n. Put your particulars in \`detail\`, or use kind="custom" for a market pack's own required line.`,
+      `Disclosure: \`text\` is ignored for kind="${kind}". The line is verbatim and owned by @raylinea/i18n. Put your particulars in \`detail\`, or use kind="custom" for a market pack's own required line.`,
     );
   }
   return { lead: words.lead(ruled), line: words.line(ruled) };

@@ -3,7 +3,7 @@
  * (`packages/ui`'s `StageMeterWords`), the filters, the table's columns, each listed lead
  * (`LeadListRowWords`) and what comes next on it, and its first run, no match and failure.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type FormatPack,
   formatClockAt,
@@ -15,7 +15,7 @@ import {
   TASK_KINDS,
   type TaskKind,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { LEAD_STAGE_WORD, TASK_KIND_WORD } from './crm-vocabulary';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
  * Where a waiting lead stands against the 24-hour escalation (`M02-50`): well inside it, in its
@@ -6,7 +6,7 @@ import type { TranslatedText } from '@heliogrid/contracts';
  */
 export type LeadAgeStanding = 'fresh' | 'nearing' | 'past';
 
-/** The age's words, built in `@heliogrid/i18n` (`leadAgeWords`). */
+/** The age's words, built in `@raylinea/i18n` (`leadAgeWords`). */
 export interface LeadAgeWords {
   /** How long it has waited, short — "40 min", "5 h", "2 d". */
   age: (elapsedMs: number) => TranslatedText;

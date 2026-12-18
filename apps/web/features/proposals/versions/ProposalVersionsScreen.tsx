@@ -1,5 +1,5 @@
 'use client';
-import { useProposalVersionsScreen } from '@heliogrid/data/react';
+import { useProposalVersionsScreen } from '@raylinea/data/react';
 import {
   destinationLabel,
   proposalActFailureWords,
@@ -7,8 +7,8 @@ import {
   proposalScreenSaid,
   proposalVersionsWords,
   putInForceWords,
-} from '@heliogrid/i18n';
-import { ProposalVersions, PutInForceSheet, useOwnWidth } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { ProposalVersions, PutInForceSheet, useOwnWidth } from '@raylinea/ui';
 import { OneToast } from '../../../lib/one-toast';
 import { PROPOSAL_WIDE_FROM } from '../shared/constants';
 import { ProposalPageHead } from '../shared/ProposalPageHead';

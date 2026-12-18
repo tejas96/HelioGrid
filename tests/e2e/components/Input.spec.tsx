@@ -1,6 +1,6 @@
-import { COMPANY_SIGNUP, companyFieldRefusal, createTranslator } from '@heliogrid/i18n';
-import { Input } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { COMPANY_SIGNUP, companyFieldRefusal, createTranslator } from '@raylinea/i18n';
+import { Input } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import {
   FOCUS_RING,

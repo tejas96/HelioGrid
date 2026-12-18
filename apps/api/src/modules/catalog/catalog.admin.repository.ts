@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   catalogItem,
   catalogItemCertification,
@@ -5,9 +6,8 @@ import {
   type Db,
   type DbTransaction,
   uuidv7,
-} from '@heliogrid/db';
-import type { PlatformCatalogItem } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import type { PlatformCatalogItem } from '@raylinea/domain';
 import { inArray, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

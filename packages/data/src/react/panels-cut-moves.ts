@@ -4,7 +4,7 @@ import {
   panelsTakenOut,
   rowsRaised,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import type { PanelsMoves } from './panels-screen-view';
 import type { CutAsks, CutNow } from './use-panel-cut';

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Appearance } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Appearance } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 /** The words of Profile & preferences' appearance switch: Device, Light or Dark. */

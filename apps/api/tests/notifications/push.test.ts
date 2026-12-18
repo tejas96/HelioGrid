@@ -1,7 +1,7 @@
-import { PUSH_DELIVERY, type SessionProjection } from '@heliogrid/contracts';
-import { notification, pushDevice } from '@heliogrid/db';
-import { clockTime, IN_CALLING_RULES, marketQuietHours } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { PUSH_DELIVERY, type SessionProjection } from '@raylinea/contracts';
+import { notification, pushDevice } from '@raylinea/db';
+import { clockTime, IN_CALLING_RULES, marketQuietHours } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DevelopmentPushDelivery } from '../../src/modules/notification/internal/push-delivery.development';

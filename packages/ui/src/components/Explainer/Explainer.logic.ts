@@ -1,4 +1,4 @@
-import type { ExplainerPagerWords, ExplainerView } from '@heliogrid/domain';
+import type { ExplainerPagerWords, ExplainerView } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import { Children, isValidElement } from 'react';
 import type { ExplainerBox, ExplainerPlacement, ExplainerTriggerProps } from './Explainer.types';

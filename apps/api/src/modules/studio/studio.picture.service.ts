@@ -1,4 +1,11 @@
 import {
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+  type OnModuleInit,
+} from '@nestjs/common';
+import {
   type AddCadPlan,
   type AddDesignPicture,
   type CreateHeaders,
@@ -8,27 +15,20 @@ import {
   designPictureFactsSchema,
   type FileContentType,
   studioContract,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type {
   CadPlanRead,
   DesignPlanReadResult,
   DesignPlanSource,
   DesignPlanStepInput,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import {
   CAD_PLAN_CONTENT_TYPES,
   can,
   type DesignPictureFileRole,
   leadScopeOf,
   METRES_PER_PLAN_UNIT,
-} from '@heliogrid/domain';
-import {
-  HttpStatus,
-  Inject,
-  Injectable,
-  NotFoundException,
-  type OnModuleInit,
-} from '@nestjs/common';
+} from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

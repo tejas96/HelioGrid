@@ -1,5 +1,5 @@
-import { createTranslator, SHELL, settingsRowName } from '@heliogrid/i18n';
-import { BarScrollContext, createBarScroll, MobileTopBar } from '@heliogrid/ui';
+import { createTranslator, SHELL, settingsRowName } from '@raylinea/i18n';
+import { BarScrollContext, createBarScroll, MobileTopBar } from '@raylinea/ui';
 import { useMemo } from 'react';
 
 const en = await createTranslator('en');

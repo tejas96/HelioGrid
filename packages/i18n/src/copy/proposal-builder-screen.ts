@@ -1,4 +1,4 @@
-import { ESTIMATE_TOLERANCE_PERCENT, LANGUAGES, PROPOSAL_LIMITS } from '@heliogrid/domain';
+import { ESTIMATE_TOLERANCE_PERCENT, LANGUAGES, PROPOSAL_LIMITS } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import {

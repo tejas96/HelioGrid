@@ -1,5 +1,5 @@
-import type { ProjectBoardView, StageGroup } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { ProjectBoardView, StageGroup } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { CardRows } from '../CardRows/CardRows.native';

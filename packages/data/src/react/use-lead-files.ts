@@ -1,6 +1,6 @@
 'use client';
-import type { LeadFile } from '@heliogrid/contracts';
-import { can, FILE_SUBJECT_RULES, judgeFileDeclaration, type Read } from '@heliogrid/domain';
+import type { LeadFile } from '@raylinea/contracts';
+import { can, FILE_SUBJECT_RULES, judgeFileDeclaration, type Read } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -6,7 +6,7 @@ import type {
   RoofSwatch,
   SceneFace,
   ScenePrism,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type BufferGeometry, Vector3 } from 'three';
 import { type CapSegment, capsInto } from './roof-caps';
 import {

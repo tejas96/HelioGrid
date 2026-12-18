@@ -1,5 +1,5 @@
-import { createTranslator, richTextWords } from '@heliogrid/i18n';
-import type { RichTextWords } from '@heliogrid/ui';
+import { createTranslator, richTextWords } from '@raylinea/i18n';
+import type { RichTextWords } from '@raylinea/ui';
 
 /**
  * `RichText`'s words as its spec and story both read them. ENGLISH is the editor's own words from

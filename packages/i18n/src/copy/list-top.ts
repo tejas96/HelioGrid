@@ -3,7 +3,7 @@
  * figures and their spoken phrases, the order's sheet and its choices, and the filter body's
  * dimensions — for the Leads list (`SCR-M02-03`) and the Projects board (`SCR-M08-01`).
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   formatDayMonth,
   formatWeekday,
@@ -11,7 +11,7 @@ import {
   type LeadSource,
   type LeadStage,
   type ProjectBoardSort,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { LEAD_STAGE_WORD } from './crm-vocabulary';

@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { FileChip } from '../FileChip/FileChip.native';
 import { OperationProgress } from '../OperationProgress/OperationProgress.native';

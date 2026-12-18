@@ -1,6 +1,6 @@
 'use client';
-import type { PanelRowShown, StudioScreen } from '@heliogrid/data/react';
-import type { RoofScene } from '@heliogrid/domain';
+import type { PanelRowShown, StudioScreen } from '@raylinea/data/react';
+import type { RoofScene } from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { SceneFit } from '../components/camera-poses';
 import { weatherRoundTops } from '../components/weather-scene';

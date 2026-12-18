@@ -8,7 +8,7 @@ import {
   whatYouSellRefused,
   whatYouSellStep,
   whatYouSellUnanswered,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useReducer } from 'react';
 import { queryKeys } from '../cache/keys';

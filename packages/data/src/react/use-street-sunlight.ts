@@ -1,7 +1,7 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
-import { type Coordinate, linedUp, roofsBox, sunlightOnStreet } from '@heliogrid/domain';
-import { roofCellsOf, type SiteGrids, streetBoxOf } from '@heliogrid/domain/studio-kernel';
+import type { SiteDataWire } from '@raylinea/contracts';
+import { type Coordinate, linedUp, roofsBox, sunlightOnStreet } from '@raylinea/domain';
+import { roofCellsOf, type SiteGrids, streetBoxOf } from '@raylinea/domain/studio-kernel';
 import { useEffect, useState } from 'react';
 import type { SiteReaders } from './site-readers';
 import type { StreetSunlight } from './street-sunlight-view';

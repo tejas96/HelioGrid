@@ -1,8 +1,8 @@
 'use client';
-import { useFirstRunProfile } from '@heliogrid/data/react';
-import { firstRunProfileWords } from '@heliogrid/i18n';
-import { useLanguageChoice, useTranslate } from '@heliogrid/i18n/react';
-import { DoorLanguage, FirstRunProfile } from '@heliogrid/ui';
+import { useFirstRunProfile } from '@raylinea/data/react';
+import { firstRunProfileWords } from '@raylinea/i18n';
+import { useLanguageChoice, useTranslate } from '@raylinea/i18n/react';
+import { DoorLanguage, FirstRunProfile } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { openImagePicker, useImageFile } from '../../lib/use-image-file';

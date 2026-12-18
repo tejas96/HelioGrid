@@ -1,4 +1,4 @@
-import { UI_LANGUAGES, UI_SOURCE_LOCALE, type UiLanguage } from '@heliogrid/contracts';
+import { UI_LANGUAGES, UI_SOURCE_LOCALE, type UiLanguage } from '@raylinea/contracts';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '../src/languages';
 

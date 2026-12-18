@@ -1,6 +1,6 @@
-import type { LeadImport, LeadImportRowWire } from '@heliogrid/contracts';
-import { checksumSha256Of, LEAD_IMPORT_COLUMNS } from '@heliogrid/domain';
 import type { Page, Route } from '@playwright/test';
+import type { LeadImport, LeadImportRowWire } from '@raylinea/contracts';
+import { checksumSha256Of, LEAD_IMPORT_COLUMNS } from '@raylinea/domain';
 
 /**
  * The lead import's server, answered in the page (`SCR-M02-05`): CI's web lane runs no object store

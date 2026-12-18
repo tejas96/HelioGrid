@@ -4,7 +4,7 @@ import type {
   CompanyProfileView,
   ReadKind,
   UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { packWords, type Translator } from '../runtime';
 import type { CompanyLogoCaptureFacts } from './company-logo';
 import { type CompanyProfileWords, companyProfileWords } from './company-profile-words';

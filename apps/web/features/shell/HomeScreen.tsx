@@ -5,8 +5,8 @@ import {
   useMyDay,
   useOwnerDashboard,
   useShell,
-} from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT, type SettingsRow } from '@heliogrid/domain';
+} from '@raylinea/data/react';
+import { SETTINGS_SEGMENT, type SettingsRow } from '@raylinea/domain';
 import {
   homeBlocksWords,
   homeGlanceWords,
@@ -17,9 +17,9 @@ import {
   readinessWords,
   todayLine,
   verbLabel,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   Button,
   HomeHead,
@@ -29,7 +29,7 @@ import {
   ShellGlyph,
   Text,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { FirstRunMark } from './components/FirstRunMark';

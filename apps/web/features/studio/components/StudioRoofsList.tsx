@@ -1,8 +1,8 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem, RoofRow } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { MeasurementSystem, RoofRow } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@raylinea/ui';
 import { type RefObject, useEffect, useId, useRef } from 'react';
 import { roofTintStyle } from '../constants';
 import { usePressAway } from '../hooks/use-press-away';

@@ -1,7 +1,7 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { ShellGlyph } from '@heliogrid/ui';
+import type { SteadyStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { ShellGlyph } from '@raylinea/ui';
 import { type PointerEvent, useLayoutEffect, useRef } from 'react';
 
 /** What the line's tags keep off: the tools, the head's parts, the rows. */

@@ -3,9 +3,9 @@ import {
   type SiteDetailsShown,
   type SiteDetailsScreen as SiteDetailsView,
   useSiteDetailsScreen,
-} from '@heliogrid/data/react';
-import { type siteDetailsPageWords, siteDetailsWords, studioCanvasWords } from '@heliogrid/i18n';
-import { useI18n, useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/data/react';
+import { type siteDetailsPageWords, siteDetailsWords, studioCanvasWords } from '@raylinea/i18n';
+import { useI18n, useTranslate } from '@raylinea/i18n/react';
 import {
   LeadDetailStates,
   LeaveConfirm,
@@ -13,7 +13,7 @@ import {
   type SiteDetailsActs,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type ReactNode, useEffect } from 'react';
 import { useGuardedMove, useLeaveGuard } from '../../lib/leave-guard';
 import { sitePinTilesOf } from './components/SitePinTiles';

@@ -1,5 +1,5 @@
-import type { ProvenanceTier as ProvenanceTierName } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { ProvenanceTier as ProvenanceTierName } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { TenantScopeContext } from '../CustomerSurface/tenant-scope';

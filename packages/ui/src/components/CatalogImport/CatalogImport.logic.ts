@@ -1,4 +1,4 @@
-import type { CatalogImportRowWire, CatalogImportWire, TranslatedText } from '@heliogrid/contracts';
+import type { CatalogImportRowWire, CatalogImportWire, TranslatedText } from '@raylinea/contracts';
 import {
   CATALOG_IMPORT_ATTENTION_REASONS,
   CATALOG_IMPORT_ROW_FAILURES,
@@ -12,7 +12,7 @@ import {
   type ImportFixChoice,
   importFixAct,
   importFixRequest,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ImportFormats } from '../Import/Import.types';
 import type { StatusTone } from '../StatusMark/StatusMark.types';
 import type {

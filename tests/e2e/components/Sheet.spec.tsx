@@ -1,6 +1,6 @@
-import { createTranslator, NOTIFICATION_CENTRE, SHELL } from '@heliogrid/i18n';
-import { Card, Sheet } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, NOTIFICATION_CENTRE, SHELL } from '@raylinea/i18n';
+import { Card, Sheet } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { animationsSettled } from '../support/motion';
 import { MIN_TOUCH_TARGET } from '../support/touch-target';

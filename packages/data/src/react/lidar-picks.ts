@@ -10,13 +10,13 @@ import {
   type StudioDocument,
   siteFarLineOf,
   truePlaceByOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type BuildingScanFit,
   type DrawnBuilding,
   roofIsFlat,
   SCAN_REACH_M,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { LidarSheet } from './lidar-view';
 
 /**

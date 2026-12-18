@@ -1,5 +1,5 @@
-import type { ResolvedCatalogItemWire } from '@heliogrid/contracts';
-import { catalogLayerOf } from '@heliogrid/domain';
+import type { ResolvedCatalogItemWire } from '@raylinea/contracts';
+import { catalogLayerOf } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { CATALOG_EDITOR } from './catalog-editor';
 import {

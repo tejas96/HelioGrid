@@ -5,7 +5,7 @@
  * Cancel. The box's own name and placeholder are the shell's (`SHELL.search`,
  * `SHELL.searchPlaceholder`).
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   ComponentKind,
   LeadActFailure,
@@ -14,7 +14,7 @@ import type {
   ProposalStanding,
   SearchGroup,
   SearchRow,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { catalogKind } from './catalog-settings';
 import { LEAD_STAGE_WORD } from './crm-vocabulary';

@@ -1,5 +1,5 @@
-import { file, notification, proposalVersion, tenantMembership } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
+import { file, notification, proposalVersion, tenantMembership } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { ApplicationFailure } from '@temporalio/client';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

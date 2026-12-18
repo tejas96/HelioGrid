@@ -1,5 +1,5 @@
 'use client';
-import type { CrmMessageTemplateKey, LeadDetail, LeadField } from '@heliogrid/contracts';
+import type { CrmMessageTemplateKey, LeadDetail, LeadField } from '@raylinea/contracts';
 import {
   type CallOutcome,
   type DisqualifyReason,
@@ -8,7 +8,7 @@ import {
   type LeadQuickStanding,
   type LostReason,
   tenantInstantOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useState } from 'react';
 import { useAction } from './action';
 import { useRepositories } from './context';

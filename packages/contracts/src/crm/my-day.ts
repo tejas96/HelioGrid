@@ -1,4 +1,4 @@
-import { MY_DAY_BANDS, MY_DAY_ITEMS_MAX } from '@heliogrid/domain';
+import { MY_DAY_BANDS, MY_DAY_ITEMS_MAX } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { currencyCodeSchema } from '../common';

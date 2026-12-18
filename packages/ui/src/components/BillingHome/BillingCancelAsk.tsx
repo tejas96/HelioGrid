@@ -1,4 +1,4 @@
-import { CANCELLATION_REASONS } from '@heliogrid/domain';
+import { CANCELLATION_REASONS } from '@raylinea/domain';
 import { Button } from '../Button';
 import { EditorSurface } from '../EditorSurface';
 import { Radio } from '../Radio';

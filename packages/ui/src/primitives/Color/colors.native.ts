@@ -1,10 +1,10 @@
-import { COLOR_TOKENS, type ColorToken, theme } from '@heliogrid/theme';
+import { COLOR_TOKENS, type ColorToken, theme } from '@raylinea/theme';
 import { type ColorValue, DynamicColorIOS, Platform, PlatformColor } from 'react-native';
 
 /**
  * Every colour as one the system resolves per scheme, so a style written once at import follows
  * light and dark with no re-render: iOS picks a side of a dynamic colour by the window's trait,
- * Android reads `hg_<token>` from `values` or `values-night` (`@heliogrid/theme/android-res`).
+ * Android reads `hg_<token>` from `values` or `values-night` (`@raylinea/theme/android-res`).
  * Arithmetic that needs a hex reads `theme.palettes` through `usePalette`, never this.
  */
 /** A colour value as this platform's styles take it. */

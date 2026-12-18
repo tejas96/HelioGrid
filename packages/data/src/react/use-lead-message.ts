@@ -1,6 +1,6 @@
 'use client';
-import type { CrmMessageTemplateKey } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { CrmMessageTemplateKey } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import { useEffect, useState } from 'react';
 import { useAction } from './action';
 import { useRepositories } from './context';

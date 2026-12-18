@@ -1,8 +1,8 @@
-import { useCollectionsSettings } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { collectionsSettingsWords, settingsSavedLine } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { CollectionsSettings, closeKeyboard, FormActionBar, useFormat } from '@heliogrid/ui';
+import { useCollectionsSettings } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
+import { collectionsSettingsWords, settingsSavedLine } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { CollectionsSettings, closeKeyboard, FormActionBar, useFormat } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

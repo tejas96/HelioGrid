@@ -1,6 +1,6 @@
-import type { BillingHome, BillingUsage, EntitlementBlocked } from '@heliogrid/contracts';
-import { billingStripWords, createTranslator, PROFILE_PREFERENCES } from '@heliogrid/i18n';
 import { expect, type Page, test } from '@playwright/test';
+import type { BillingHome, BillingUsage, EntitlementBlocked } from '@raylinea/contracts';
+import { billingStripWords, createTranslator, PROFILE_PREFERENCES } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { at, GROWTH, paidHome } from '../support/billing-home';
 import { createCompany } from '../support/door';

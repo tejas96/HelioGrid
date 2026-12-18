@@ -1,4 +1,5 @@
-import { designPlanReadWorkflow } from '@heliogrid/contracts/workflows';
+import { Inject, Injectable } from '@nestjs/common';
+import { designPlanReadWorkflow } from '@raylinea/contracts/workflows';
 import {
   type DbTransaction,
   design,
@@ -8,7 +9,7 @@ import {
   type TenantPool,
   userAccount,
   uuidv7,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type DesignActRefusal,
   type DesignPictureFileRole,
@@ -17,8 +18,7 @@ import {
   type DesignPictureState,
   isClosed,
   type LeadScope,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

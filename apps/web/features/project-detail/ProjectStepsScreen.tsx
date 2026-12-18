@@ -1,5 +1,5 @@
 'use client';
-import { useProjectScreen } from '@heliogrid/data/react';
+import { useProjectScreen } from '@raylinea/data/react';
 import {
   destinationLabel,
   installerJobWords,
@@ -8,8 +8,8 @@ import {
   projectSheetWords,
   projectTitleWords,
   projectToastWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   LargeTitle,
   PROJECT_WIDE_FROM,
@@ -20,7 +20,7 @@ import {
   projectStepsActsOf,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { ProjectToast } from '../../lib/project-toast';
 import { ProjectTrail } from './components/ProjectTrail';
 import { useProjectMoves } from './hooks/use-project-moves';

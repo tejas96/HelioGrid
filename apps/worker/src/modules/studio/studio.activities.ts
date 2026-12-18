@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
-import type { CadPlanRead, CadPlanReadActivities } from '@heliogrid/contracts/workflows';
+import type { DwgEntity } from '@mlightcad/libredwg-web';
+import type { CadPlanRead, CadPlanReadActivities } from '@raylinea/contracts/workflows';
 import {
   type CadDrawing,
   type CadEntity,
@@ -10,8 +11,7 @@ import {
   planLinesOf,
   planUnitGuess,
   planUnitOfInsunits,
-} from '@heliogrid/domain';
-import type { DwgEntity } from '@mlightcad/libredwg-web';
+} from '@raylinea/domain';
 
 /**
  * The CAD reader (`T-M05-002d`): a DWG read by LibreDWG built for WebAssembly, or a DXF saved in

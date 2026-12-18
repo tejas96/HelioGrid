@@ -6,7 +6,7 @@ import {
   optionalPathsOf,
   PANEL_TECHNOLOGIES,
   SPEC_FIELDS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { NO_WORDS } from './assembled';
 import {

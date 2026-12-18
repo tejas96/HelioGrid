@@ -1,4 +1,4 @@
-import type { PayRequest, PayTo, ProjectPayments } from '@heliogrid/contracts';
+import type { PayRequest, PayTo, ProjectPayments } from '@raylinea/contracts';
 import {
   availablePaymentModes,
   type CalendarDate,
@@ -7,15 +7,15 @@ import {
   minorUnits,
   UI_LANGUAGES,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   chatRequestUri,
   minorUnitsToDecimal,
   projectNumberOf,
   receiptNumberOf,
   upiRequestUri,
-} from '@heliogrid/domain/server';
-import { payRequestMessage, type Translator } from '@heliogrid/i18n';
+} from '@raylinea/domain/server';
+import { payRequestMessage, type Translator } from '@raylinea/i18n';
 import type { PaymentsFacts } from '../projects.payments-read.repository';
 import { glanceOf, type MoneyFormat, partOf, type StoodPart, stoodPartsOf } from './money';
 

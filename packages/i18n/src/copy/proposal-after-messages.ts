@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { customerShortNameOf, type DealSegment } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { customerShortNameOf, type DealSegment } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];

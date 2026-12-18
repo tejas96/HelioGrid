@@ -1,5 +1,5 @@
-import type { MyDay, MyDayItem, TranslatedText } from '@heliogrid/contracts';
-import type { CallOutcome, MyDayBand, Read } from '@heliogrid/domain';
+import type { MyDay, MyDayItem, TranslatedText } from '@raylinea/contracts';
+import type { CallOutcome, MyDayBand, Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 /**

@@ -1,5 +1,5 @@
-import { userAccount } from '@heliogrid/db';
 import { HttpStatus } from '@nestjs/common';
+import { userAccount } from '@raylinea/db';
 import { inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

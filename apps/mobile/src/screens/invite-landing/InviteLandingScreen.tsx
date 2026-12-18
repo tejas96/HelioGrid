@@ -1,7 +1,7 @@
-import { useFirstRunOwed, useInviteLanding } from '@heliogrid/data/react';
-import { inviteLandingWords } from '@heliogrid/i18n';
-import { useLanguageChoice, useTranslate } from '@heliogrid/i18n/react';
-import { DoorLanguage, InviteLanding } from '@heliogrid/ui';
+import { useFirstRunOwed, useInviteLanding } from '@raylinea/data/react';
+import { inviteLandingWords } from '@raylinea/i18n';
+import { useLanguageChoice, useTranslate } from '@raylinea/i18n/react';
+import { DoorLanguage, InviteLanding } from '@raylinea/ui';
 import {
   CommonActions,
   StackActions,

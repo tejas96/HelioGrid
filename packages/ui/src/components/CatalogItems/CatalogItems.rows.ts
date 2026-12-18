@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ComponentKind } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ComponentKind } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { DataTableLeading } from '../DataTable/DataTableColumn.types';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';

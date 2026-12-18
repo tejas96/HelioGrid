@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import {
   type CalendarDay,
   type Coordinate,
@@ -13,7 +13,7 @@ import {
   siteFarLineOf,
   sunChartRoofOf,
   sunShadeShownOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 
 const NO_ROOFS: StudioDocument['roofs'] = [];

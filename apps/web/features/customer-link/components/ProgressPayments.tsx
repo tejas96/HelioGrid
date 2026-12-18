@@ -1,8 +1,8 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
-import type { CustomerPageScreen } from '@heliogrid/data/react';
-import type { CustomerProgressWords } from '@heliogrid/i18n';
-import { AfterSummary, Button, ShellGlyph, StatusChip, useFormat } from '@heliogrid/ui';
+import type { CustomerPage } from '@raylinea/contracts';
+import type { CustomerPageScreen } from '@raylinea/data/react';
+import type { CustomerProgressWords } from '@raylinea/i18n';
+import { AfterSummary, Button, ShellGlyph, StatusChip, useFormat } from '@raylinea/ui';
 import { usePageMoves } from '../hooks/use-page-moves';
 import { PageCard } from './CustomerFrame';
 

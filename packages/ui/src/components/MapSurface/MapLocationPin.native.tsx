@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 import { PanResponder, StyleSheet, View } from 'react-native';

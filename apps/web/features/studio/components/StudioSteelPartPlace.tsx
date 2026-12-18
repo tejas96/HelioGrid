@@ -1,8 +1,8 @@
 'use client';
-import type { SteadyStudio, SteelBayAsk } from '@heliogrid/data/react';
-import type { LegOutSaid, MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteadyStudio, SteelBayAsk } from '@raylinea/data/react';
+import type { LegOutSaid, MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 import { useLegHeld } from '../hooks/steel-leg-held';
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { REQUEST_BODY_MAX_BYTES, type StudioDocumentWire } from '@heliogrid/contracts';
-import { IN_FORMATS, objectOfKind } from '@heliogrid/domain';
+import { REQUEST_BODY_MAX_BYTES, type StudioDocumentWire } from '@raylinea/contracts';
+import { IN_FORMATS, objectOfKind } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useStudioScreen } from '../../src/react/use-studio-screen';

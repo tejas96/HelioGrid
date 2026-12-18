@@ -3,7 +3,7 @@ import {
   AUDIT_EVENT_TYPES,
   MERGE_FIELDS,
   SUBJECT_KINDS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {
@@ -21,7 +21,7 @@ import { unauthenticatedEnvelope } from './error';
 const c = initContract();
 
 /**
- * The act an entry records (`F2-22`). Built from `AUDIT_EVENT_TYPES` in `@heliogrid/domain`,
+ * The act an entry records (`F2-22`). Built from `AUDIT_EVENT_TYPES` in `@raylinea/domain`,
  * never restated: the migration mirrors the same tuple as a pgEnum (invariant `enum-parity`), so a
  * value on one side alone is a row the API can never return or a value the database rejects. This
  * closed form is the WRITE side and the mirror; the log's read carries the growing form below.

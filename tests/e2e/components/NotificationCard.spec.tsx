@@ -1,6 +1,6 @@
-import { createTranslator, NOTIFICATION_CENTRE, notificationCardName } from '@heliogrid/i18n';
-import { NotificationAnnouncement, NotificationCard, NotificationLanding } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, NOTIFICATION_CENTRE, notificationCardName } from '@raylinea/i18n';
+import { NotificationAnnouncement, NotificationCard, NotificationLanding } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import {
   resolvedBoxShadow,

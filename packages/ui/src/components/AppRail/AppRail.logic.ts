@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { CoachMarkAnchor } from '../CoachMark/CoachMark.types';
 import type { RailItem } from './AppRail.types';

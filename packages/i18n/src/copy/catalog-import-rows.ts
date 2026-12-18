@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CatalogImportAttentionReason, CatalogImportRowFailure } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CatalogImportAttentionReason, CatalogImportRowFailure } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { catalogImportWordsBase } from './catalog-import';
 import { dropzoneWords } from './dropzone';

@@ -1,5 +1,5 @@
 'use client';
-import type { ComponentLineWire, ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ComponentLineWire, ProposalFieldSetWire } from '@raylinea/contracts';
 import {
   type ComponentCategory,
   type ComponentLine,
@@ -7,7 +7,7 @@ import {
   mapRead,
   PROPOSAL_LIMITS,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

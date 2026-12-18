@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { createTranslator, numberFieldWords, provenanceWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import { createTranslator, numberFieldWords, provenanceWords } from '@raylinea/i18n';
 import {
   FieldCommitsProvider,
   NumberField,
   type ProvenanceEmphasis,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useEffect, useState } from 'react';
 
 const en = await createTranslator('en');

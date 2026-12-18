@@ -1,6 +1,6 @@
-import { TEAM } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { type ToastQueue, useRiseMoment } from '@heliogrid/ui';
+import { TEAM } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { type ToastQueue, useRiseMoment } from '@raylinea/ui';
 import { useMemo } from 'react';
 
 /** A new invite now on the team plays the `sent` moment in the page's toast. */

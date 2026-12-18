@@ -1,4 +1,4 @@
-# @heliogrid/web — Next.js App Router, pure frontend/BFF (NO domain logic)
+# @raylinea/web — Next.js App Router, pure frontend/BFF (NO domain logic)
 
 ## Where files go
 
@@ -20,10 +20,10 @@ A feature is named for the CAPABILITY it owns.
 
 ## Rules
 
-- Language comes from `@heliogrid/i18n/react`; `app/providers.tsx` builds the runtime once per
+- Language comes from `@raylinea/i18n/react`; `app/providers.tsx` builds the runtime once per
   mount (`packages/i18n/CLAUDE.md`).
 - A server component or action reaches data through `createServerDataContext`
-  (`@heliogrid/data/server`), called INSIDE the render.
+  (`@raylinea/data/server`), called INSIDE the render.
 - A list's pages come from its data hook (built on `packages/data`'s `usePaginatedList` or
   `usePagedList`); an app never imports React Query.
 - Tailwind is for layout only (`flex`, `grid`, `min-h-dvh`), never a value.
@@ -34,6 +34,6 @@ A feature is named for the CAPABILITY it owns.
 - `turbo build`, `pnpm check:all` or `rm -rf */dist` while `next dev` runs makes every chunk 404: unstyled HTML and `undefined (reading 'call')`, which looks like a code bug → stop `next dev` first.
 - `"sideEffects": ["**/*.css"]` in `package.json` is load-bearing: without it webpack keeps every module a barrel names, and it holds only while every side-effect import here is CSS → keep it, and recheck it when a non-CSS side-effect import lands.
 - `lib/env.ts` must write each `process.env.NEXT_PUBLIC_*` out literally: Next substitutes text, so `process.env[key]` or a spread reads `undefined` in the browser and falls back to the schema default with nothing failing → literal reads only.
-- The stylesheet import order in `app/layout.tsx` is load-bearing → `@heliogrid/theme/tokens.css`, then `base.css`, then `@heliogrid/ui/styles.css`, then `globals.css`; keep it.
+- The stylesheet import order in `app/layout.tsx` is load-bearing → `@raylinea/theme/tokens.css`, then `base.css`, then `@raylinea/ui/styles.css`, then `globals.css`; keep it.
 - `next dev` (Turbopack) ≠ `next build` (webpack): a page that works in dev can fail the build or look different there → judge speed and the build on `web-built`.
-- `next dev` reads only `@heliogrid/ui` from source (its `exports` point at `src/`); `@heliogrid/theme`, though in `next.config.ts`'s `transpilePackages`, and every other workspace package — `data`, `domain`, `i18n`, `contracts` — are read from their `dist/`, so a hook change does nothing on the running page and QA reads the old behaviour as a failed fix → `pnpm --filter <package> build` after the change, then reload.
+- `next dev` reads only `@raylinea/ui` from source (its `exports` point at `src/`); `@raylinea/theme`, though in `next.config.ts`'s `transpilePackages`, and every other workspace package — `data`, `domain`, `i18n`, `contracts` — are read from their `dist/`, so a hook change does nothing on the running page and QA reads the old behaviour as a failed fix → `pnpm --filter <package> build` after the change, then reload.

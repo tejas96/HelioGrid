@@ -1,6 +1,6 @@
 'use client';
-import { type StudioScreen, steelLengthTypingOf } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { type StudioScreen, steelLengthTypingOf } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import type { Ref } from 'react';
 import { StudioSteelNumber } from './StudioSteelNumber';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';

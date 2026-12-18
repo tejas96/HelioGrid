@@ -1,7 +1,7 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph } from '@raylinea/ui';
 
 /**
  * The pencil (`T-M05-002`, part e): a tap draws a roof — what is open closes first. While a roof is

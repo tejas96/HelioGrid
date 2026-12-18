@@ -1,10 +1,10 @@
-import { IN_FORMATS, pinText } from '@heliogrid/domain';
+import { IN_FORMATS, pinText } from '@raylinea/domain';
 import {
   type createTranslator,
   designPageWords,
   siteDetailsPageWords,
   siteDetailsWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 
 /*
  * The studio's entry screens in words for their phone flows (`SCR-M05-01`, `SCR-M05-02`,

@@ -1,4 +1,4 @@
-import type { StorePlatform } from '@heliogrid/domain';
+import type { StorePlatform } from '@raylinea/domain';
 import type { UpgradeSignals } from '../transport/transport';
 
 /** What the phone shows once the api has turned this build away (`F4-36`). */

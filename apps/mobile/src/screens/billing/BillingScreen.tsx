@@ -3,9 +3,9 @@ import {
   useBillingHistory,
   useBillingHomeScreen,
   useBillingReminders,
-} from '@heliogrid/data/react';
-import { billingPageWords, billingSheetsWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/data/react';
+import { billingPageWords, billingSheetsWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   BillingHome,
   type BillingHomeFocus,
@@ -14,7 +14,7 @@ import {
   billingSheetsViewOf,
   type FocusHandle,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { useSettingsDrillDown } from '../settings/hooks/use-settings-drill-down';

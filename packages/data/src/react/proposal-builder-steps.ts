@@ -1,4 +1,4 @@
-import type { ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ProposalFieldSetWire } from '@raylinea/contracts';
 import {
   areaOf,
   type ComponentCategory,
@@ -6,7 +6,7 @@ import {
   MONTHS_PER_YEAR,
   type ProposalStep,
   sameContent,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   amountWire,
   editDeal,

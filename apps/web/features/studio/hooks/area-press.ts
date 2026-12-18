@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import { type PointerEvent, type RefObject, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
 import { type Finger, replayDown } from './finger-replay';

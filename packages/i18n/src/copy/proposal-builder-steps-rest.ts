@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { PROPOSAL_LIMITS, type ProposalPhase } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { PROPOSAL_LIMITS, type ProposalPhase } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { richTextWords } from './rich-text';
 

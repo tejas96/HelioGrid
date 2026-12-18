@@ -1,10 +1,10 @@
-import { catalogImportRow, type TenantPool, type TenantScopedDb } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import { catalogImportRow, type TenantPool, type TenantScopedDb } from '@raylinea/db';
 import type {
   CatalogImportOutcomeCounts,
   CatalogImportState,
   ImportProductName,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
 import { inBatches } from '../../common/db/in-batches';
 import { TENANT_DB } from '../../common/db/tenant.token';

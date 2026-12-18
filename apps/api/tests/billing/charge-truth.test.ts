@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { subscription, subscriptionPayment, subscriptionStateHistory } from '@heliogrid/db';
+import { subscription, subscriptionPayment, subscriptionStateHistory } from '@raylinea/db';
 import {
   type BillingState,
   type ChargeSucceeded,
   MS_PER_DAY,
   minorUnits,
   PAST_DUE_GRACE_DAYS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { asc, eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ChargeRefused, type ChargeService } from '../../src/modules/billing/charge.service';

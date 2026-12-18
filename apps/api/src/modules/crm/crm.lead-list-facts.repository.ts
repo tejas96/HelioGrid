@@ -1,6 +1,6 @@
-import type { LeadListRow, LeadPipeline } from '@heliogrid/contracts';
-import { type DbTransaction, lead, task } from '@heliogrid/db';
-import { LEAD_STAGES, type TaskKind } from '@heliogrid/domain';
+import type { LeadListRow, LeadPipeline } from '@raylinea/contracts';
+import { type DbTransaction, lead, task } from '@raylinea/db';
+import { LEAD_STAGES, type TaskKind } from '@raylinea/domain';
 import { count, inArray, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { type LeadMoney, type LeadSummaryRow, leadSummaryOf } from './internal/lead-wire';
 

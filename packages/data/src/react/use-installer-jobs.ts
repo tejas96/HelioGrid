@@ -1,6 +1,6 @@
 'use client';
-import type { ProjectJob } from '@heliogrid/contracts';
-import { composedHome, type Read, showsInstallerJob } from '@heliogrid/domain';
+import type { ProjectJob } from '@raylinea/contracts';
+import { composedHome, type Read, showsInstallerJob } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { queryKeys } from '../cache/keys';

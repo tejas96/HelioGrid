@@ -1,5 +1,5 @@
-import type { CatalogImportRowWire } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { CatalogImportRowWire } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';

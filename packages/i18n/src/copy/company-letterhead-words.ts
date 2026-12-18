@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CompanyLetterhead } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CompanyLetterhead } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { COMPANY_PROFILE } from './company-profile';
 

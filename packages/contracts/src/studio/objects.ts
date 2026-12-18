@@ -11,7 +11,7 @@ import {
   OBJECTS_READ_MAX,
   OBJECTS_SETTLED_MAX,
   VALUE_SETTERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
 import { groundPointSchema, setMetres, storedName } from './roof';

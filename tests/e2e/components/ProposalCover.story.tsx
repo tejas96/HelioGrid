@@ -1,5 +1,5 @@
-import { createTranslator, proposalCoverWords, provenanceWords } from '@heliogrid/i18n';
-import { ProvenanceWordsProvider, ScaledProposalPage } from '@heliogrid/ui';
+import { createTranslator, proposalCoverWords, provenanceWords } from '@raylinea/i18n';
+import { ProvenanceWordsProvider, ScaledProposalPage } from '@raylinea/ui';
 import { DATE_TEXT, SNAPSHOT, TAX_NAME } from '../support/proposal-document-sample';
 import { format } from '../support/proposal-document-words';
 

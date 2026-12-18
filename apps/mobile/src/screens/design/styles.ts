@@ -1,5 +1,5 @@
-import { theme } from '@heliogrid/theme';
-import { colors } from '@heliogrid/ui';
+import { theme } from '@raylinea/theme';
+import { colors } from '@raylinea/ui';
 import { StyleSheet } from 'react-native';
 
 /** The design page's own layout on the phone; every part is `packages/ui`'s. */

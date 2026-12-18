@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { type FocusAfter, ToastHost } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { type FocusAfter, ToastHost } from '@raylinea/ui';
 import { useMemo } from 'react';
 
 /** The one line an act leaves, as a screen's act state says it. */

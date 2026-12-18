@@ -1,5 +1,5 @@
 'use client';
-import { opensSettingsRow } from '@heliogrid/domain';
+import { opensSettingsRow } from '@raylinea/domain';
 import { useState } from 'react';
 import { type CatalogFacts, useCatalogFacts } from './use-catalog-items';
 import { useSession } from './use-session';

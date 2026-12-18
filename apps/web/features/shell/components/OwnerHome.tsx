@@ -1,9 +1,9 @@
 'use client';
-import { useOwnerDashboard, useShell } from '@heliogrid/data/react';
-import { MY_DAY_PRESET } from '@heliogrid/domain';
-import { ownerDashboardCsv, ownerDashboardWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { type NeedOpen, OwnerDashboard, percentOfBasisPoints, useFormat } from '@heliogrid/ui';
+import { useOwnerDashboard, useShell } from '@raylinea/data/react';
+import { MY_DAY_PRESET } from '@raylinea/domain';
+import { ownerDashboardCsv, ownerDashboardWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { type NeedOpen, OwnerDashboard, percentOfBasisPoints, useFormat } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { saveTextFile } from '../../../lib/save-text-file';

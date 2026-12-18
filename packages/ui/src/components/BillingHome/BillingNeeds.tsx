@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { ShellGlyph } from '../AppShell';
 import { BillingValueText } from '../BillingStrip/BillingValue';
 import { Block } from '../Block';

@@ -1,7 +1,7 @@
-import { COMPANY_PROFILE, createTranslator, PRICE_BOOK } from '@heliogrid/i18n';
-import { FormActionBar } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator, Page } from '@playwright/test';
+import { COMPANY_PROFILE, createTranslator, PRICE_BOOK } from '@raylinea/i18n';
+import { FormActionBar } from '@raylinea/ui';
 import { bottomOf, expectNoSidewaysScroll, rightOf, settledBox } from '../support/layout';
 import { resolvedColour, resolvedLength, resolvedShadow } from '../support/token';
 import { expectTouchFloor } from '../support/touch-target';

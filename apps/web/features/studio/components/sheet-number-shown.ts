@@ -1,5 +1,5 @@
-import type { MeasurementSystem, RoofNumberShown } from '@heliogrid/domain';
-import type { MarketFormat } from '@heliogrid/ui';
+import type { MeasurementSystem, RoofNumberShown } from '@raylinea/domain';
+import type { MarketFormat } from '@raylinea/ui';
 
 /** A share of the roof's width, shown in per cent. */
 const PERCENT = 100;

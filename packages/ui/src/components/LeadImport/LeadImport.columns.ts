@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { LEAD_IMPORT_FIELDS, type LeadImportField } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { LEAD_IMPORT_FIELDS, type LeadImportField } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { DataTableColumn } from '../DataTable/DataTable.types';
 import type { LeadImportProps, LeadImportRow } from './LeadImport.types';

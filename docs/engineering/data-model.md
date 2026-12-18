@@ -1025,7 +1025,7 @@ parts and timeline are not tables: they live inside the proposal's one field set
 and are frozen whole inside `proposal_version.snapshot` — so `PROPOSAL_COMPONENT_LINE` and
 `PROPOSAL_TRANCHE` have no table, and a project's schedule is copied from the accepted version's
 snapshot. Both jsonb values are versioned envelopes (`FieldSetEnvelope`, `VersionSnapshotEnvelope`),
-read only through `fieldSetOf` / `versionSnapshotOf` in `@heliogrid/domain`: a key a later build
+read only through `fieldSetOf` / `versionSnapshotOf` in `@raylinea/domain`: a key a later build
 added reads with its default, and a schema version newer than the build is refused. The proposal's
 type and path are fields of that set, not columns; a draft is edited on `revision`. A version's four
 pins are one `pins` value (`InputPins`). `proposal_version` and `proposal_share` are append-only

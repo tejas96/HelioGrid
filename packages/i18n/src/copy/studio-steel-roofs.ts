@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   CardFrame,
   ReadyAsk,
@@ -8,7 +8,7 @@ import type {
   RoofFrame,
   RoofMaterial,
   RoofName,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { roofNameWord } from './studio-roof-kinds';
 import { roofMaterialWord } from './studio-roof-list';

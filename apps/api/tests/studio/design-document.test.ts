@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { type DesignDocumentWire, studioDocumentSchema } from '@heliogrid/contracts';
-import { designDocument } from '@heliogrid/db';
-import { EMPTY_STUDIO_DOCUMENT, FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { type DesignDocumentWire, studioDocumentSchema } from '@raylinea/contracts';
+import { designDocument } from '@raylinea/db';
+import { EMPTY_STUDIO_DOCUMENT, FOUNDER_ROLE } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uncoveredLatitude } from '../../src/modules/studio/internal/sky-picture-source.memory';

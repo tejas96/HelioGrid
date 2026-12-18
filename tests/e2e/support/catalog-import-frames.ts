@@ -1,5 +1,5 @@
-import type { ImportWizardFrame } from '@heliogrid/domain';
-import type { catalogImportWords } from '@heliogrid/i18n';
+import type { ImportWizardFrame } from '@raylinea/domain';
+import type { catalogImportWords } from '@raylinea/i18n';
 import type { ImportBoardFrame } from '../components/CatalogImport.story';
 
 type ImportWords = ReturnType<typeof catalogImportWords>;

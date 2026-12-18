@@ -3,7 +3,7 @@ import {
   COMPONENT_KINDS,
   type ComponentKind,
   catalogFiltersOn,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useState } from 'react';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button';

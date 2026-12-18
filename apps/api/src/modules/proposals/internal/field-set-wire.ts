@@ -1,4 +1,4 @@
-import type { ProposalFieldSetWire, ProposalFieldsEdit } from '@heliogrid/contracts';
+import type { ProposalFieldSetWire, ProposalFieldsEdit } from '@raylinea/contracts';
 import {
   type BasisPoints,
   basisPointsToPercent,
@@ -6,8 +6,8 @@ import {
   minorUnitsOfDecimal,
   type ProposalFieldSet,
   percentToBasisPoints,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 import { richTextWire, trancheLineFromWire, trancheLineWire } from '../../settings/settings.public';
 
 /*

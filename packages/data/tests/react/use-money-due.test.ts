@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { MAX_PAGE_LIMIT } from '@heliogrid/contracts';
+import { MAX_PAGE_LIMIT } from '@raylinea/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MONEY_DUE_SHOWN, useMoneyDue } from '../../src/react/use-money-due';

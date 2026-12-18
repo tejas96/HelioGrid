@@ -1,4 +1,4 @@
-import { BrandColorField } from '@heliogrid/ui';
+import { BrandColorField } from '@raylinea/ui';
 import { useState } from 'react';
 import { BRAND_COLOUR_WORDS } from '../support/brand-colour-words';
 

@@ -1,5 +1,5 @@
-import type { PublicPricingRead } from '@heliogrid/contracts';
-import type { Tier } from '@heliogrid/domain';
+import type { PublicPricingRead } from '@raylinea/contracts';
+import type { Tier } from '@raylinea/domain';
 import type { CompareAttribute, CompareOption } from '../CompareGrid';
 import { powerOf } from './PlanSelection.plans';
 import type { PlanSelectionInput, PlanSelectionState } from './PlanSelection.state';

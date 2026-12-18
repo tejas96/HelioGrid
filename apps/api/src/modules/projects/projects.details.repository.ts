@@ -1,11 +1,11 @@
-import { type DbTransaction, project, projectCrewMember } from '@heliogrid/db';
+import { type DbTransaction, project, projectCrewMember } from '@raylinea/db';
 import {
   clockTime,
   isClosedStage,
   isPromisableInstallDate,
   PROJECT_MANAGER_PRESETS,
   type ProjectActRefusal,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { recordActivity } from '../crm/crm.public';
 import {

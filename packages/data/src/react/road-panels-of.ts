@@ -5,7 +5,7 @@ import {
   type RoofScene,
   roofShiftOn,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelRowShown } from './panel-row-shown';
 import { rowsStanding } from './panels-shown';
 import { rowOutline } from './row-hand-drawn';

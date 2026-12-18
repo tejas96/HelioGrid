@@ -1,6 +1,6 @@
-import { SHELL } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, EmptyState } from '@heliogrid/ui';
+import { SHELL } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, EmptyState } from '@raylinea/ui';
 import { tabRoute } from '../doors';
 import { useOpenTab } from '../use-open-tab';
 

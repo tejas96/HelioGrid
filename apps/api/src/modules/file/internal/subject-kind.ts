@@ -4,7 +4,7 @@ import {
   type FileSubjectKind,
   type FileSubjectRule,
   type SubjectKind,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Act } from '../../../common/auth/session-context';
 
 /** A stored row's kind was a file kind when it was declared; anything else is a broken table. */

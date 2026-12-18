@@ -1,4 +1,4 @@
-import { readCustomerPage } from '@heliogrid/data/server';
+import { readCustomerPage } from '@raylinea/data/server';
 import { notFound } from 'next/navigation';
 import { API_URL } from '../../lib/env';
 import { CustomerPageScreen } from './CustomerPageScreen';

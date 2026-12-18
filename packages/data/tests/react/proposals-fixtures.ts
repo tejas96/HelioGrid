@@ -8,7 +8,7 @@ import {
   type ProposalRow,
   proposalDetailSchema,
   proposalEntryDesignSchema,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 
 /**
  * A proposal and a customer's page as the api answers them, in the contract's own shapes: each is

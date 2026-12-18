@@ -1,4 +1,4 @@
-import { PRICE_BOOK_RATE_BASES } from '@heliogrid/domain';
+import { PRICE_BOOK_RATE_BASES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   index,

@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SearchGroupView } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SearchGroupView } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Pressable } from '../../primitives/Pressable/Pressable.native';

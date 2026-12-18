@@ -3,8 +3,8 @@
  * sheet, the dock, the qualify card, a contact row, a task, the assign picker or a search result:
  * the lead's standing refused it, the number may not be called, or no answer came.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import { LEAD_ACT_REFUSALS, type LeadActFailure, type LeadActRefusal } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { LEAD_ACT_REFUSALS, type LeadActFailure, type LeadActRefusal } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { attemptFailureMessageId } from './api-error';
 import { shownAsSent } from './assembled';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type RolePreset,
   type SettingsGroup,
@@ -6,7 +6,7 @@ import {
   type SettingsRow,
   type SettingsStanding,
   settingsRowsFor,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 /**

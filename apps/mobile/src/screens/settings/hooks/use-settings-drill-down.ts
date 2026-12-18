@@ -1,6 +1,6 @@
-import type { SettingsRow } from '@heliogrid/domain';
-import { backToSettings, settingsRowName } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { SettingsRow } from '@raylinea/domain';
+import { backToSettings, settingsRowName } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import { tabRoute } from '../../shell/doors';
 

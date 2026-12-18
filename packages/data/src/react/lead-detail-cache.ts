@@ -1,10 +1,6 @@
 'use client';
-import { type LeadDetail, type LeadField, taskErrorCodeSchema } from '@heliogrid/contracts';
-import {
-  type LeadActFailure,
-  QUALIFY_CHOICES,
-  type QualifyChoiceQuestion,
-} from '@heliogrid/domain';
+import { type LeadDetail, type LeadField, taskErrorCodeSchema } from '@raylinea/contracts';
+import { type LeadActFailure, QUALIFY_CHOICES, type QualifyChoiceQuestion } from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

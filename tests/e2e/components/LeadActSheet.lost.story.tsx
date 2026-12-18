@@ -1,6 +1,6 @@
-import type { LostReason } from '@heliogrid/domain';
-import { createTranslator, leadDetailSheetWords, provenanceWords } from '@heliogrid/i18n';
-import { LeadActSheet, ProvenanceWordsProvider } from '@heliogrid/ui';
+import type { LostReason } from '@raylinea/domain';
+import { createTranslator, leadDetailSheetWords, provenanceWords } from '@raylinea/i18n';
+import { LeadActSheet, ProvenanceWordsProvider } from '@raylinea/ui';
 import { useState } from 'react';
 import { LOST_FIRST_DAY, LOST_POSTPONE } from '../support/lead-lost';
 

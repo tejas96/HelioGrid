@@ -1,5 +1,5 @@
-import { createTranslator, newLinkWords, proposalLinksWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, newLinkWords, proposalLinksWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { LINKS } from '../support/proposal-after-sample';

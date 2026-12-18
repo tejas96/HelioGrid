@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { OBJECT_STORE, type ObjectStore } from '@heliogrid/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import { OBJECT_STORE, type ObjectStore } from '@raylinea/contracts';
 
 /**
  * Where the store keeps what a third party answered for a PLACE, shared by every company that

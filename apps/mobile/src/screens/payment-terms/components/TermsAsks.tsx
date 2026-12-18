@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PaymentTermsWords } from '@heliogrid/i18n';
-import { Button, LeaveConfirm, Modal, SheetActions } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PaymentTermsWords } from '@raylinea/i18n';
+import { Button, LeaveConfirm, Modal, SheetActions } from '@raylinea/ui';
 
 /**
  * *Archive {name}?* (`SCR-M01-20` m20-n9): opened from the editor, so it stands above the sheet.

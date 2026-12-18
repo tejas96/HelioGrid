@@ -1,12 +1,12 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ExplainerPagerWords } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ExplainerPagerWords } from '@raylinea/domain';
 import {
   ROLE_PRESETS,
   type RoleHolding,
   type RolePreset,
   roleReference,
   type UncountedHolder,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { explainerPagerWords } from './explainer';
 import { REFERENCE_ROW, REFERENCE_SCOPE } from './role-matrix';

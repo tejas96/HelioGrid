@@ -1,4 +1,4 @@
-import type { GroundPoint, RoofName } from '@heliogrid/domain';
+import type { GroundPoint, RoofName } from '@raylinea/domain';
 import type { PanelOffered } from './panel-kind-of';
 
 /** The card that changes rows that stand, as the screen draws it (`T-M05-004`, S22, S29). */

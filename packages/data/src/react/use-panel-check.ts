@@ -5,7 +5,7 @@ import type {
   PanelRow,
   RoofFacts,
   StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 

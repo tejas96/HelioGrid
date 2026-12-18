@@ -6,7 +6,7 @@
 
    A named gap suppresses the whole chip: a delta of an absent value is arithmetic on nothing. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { TONE, type Tone } from '../../primitives/Tone/tone.native';

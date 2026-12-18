@@ -1,5 +1,5 @@
 'use client';
-import type { SavedPhoto } from '@heliogrid/domain';
+import type { SavedPhoto } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';

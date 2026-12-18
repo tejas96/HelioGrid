@@ -4,7 +4,7 @@
    NO PRICE. A failed reconciliation is a defect (SCR-M06-14) and an unresolved line is not a zero,
    so on either the payable is not printed at all and `noPriceSentence` names the gap instead. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { TextStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';

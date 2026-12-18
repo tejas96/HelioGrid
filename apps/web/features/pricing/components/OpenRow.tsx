@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { ListRow, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { ListRow, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 
 interface OpenRowProps {
   icon?: ShellGlyphName;

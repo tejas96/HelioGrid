@@ -1,7 +1,7 @@
-import type { UpdateRequired as Refusal } from '@heliogrid/data';
-import { SHELL, updateOnStoreLabel } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, EmptyState, ShellGlyph } from '@heliogrid/ui';
+import type { UpdateRequired as Refusal } from '@raylinea/data';
+import { SHELL, updateOnStoreLabel } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, EmptyState, ShellGlyph } from '@raylinea/ui';
 import { Linking, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from '../styles';

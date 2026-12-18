@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Read, TeamRow } from '@heliogrid/domain';
-import { DATA_TABLE, dataTableWords, TEAM, type TeamListWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Read, TeamRow } from '@raylinea/domain';
+import { DATA_TABLE, dataTableWords, TEAM, type TeamListWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Badge,
   DataTable,
@@ -12,7 +12,7 @@ import {
   StatusChip,
   TEAM_STATUS_TONE,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 interface TeamTableProps {

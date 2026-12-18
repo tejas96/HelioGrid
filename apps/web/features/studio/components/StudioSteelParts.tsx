@@ -1,14 +1,14 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   SteelPartLine,
   SteelPartsView,
   SteelPrice,
   SteelWalkPartLine,
-} from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { stockLength } from './steel-bar-length';
 

@@ -1,4 +1,4 @@
-import type { ObjectKind } from '@heliogrid/domain';
+import type { ObjectKind } from '@raylinea/domain';
 
 /**
  * The legs a change in the Objects step put on a thing, as its foot says them: how many, or that the

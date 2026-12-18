@@ -3,7 +3,7 @@
  * line by what is known of the last save, every section's name and line, the counted words and each
  * field's refusal. Every Hindi and Marathi line is a draft for the native review.
  */
-import { PROPOSAL_SECTIONS } from '@heliogrid/domain';
+import { PROPOSAL_SECTIONS } from '@raylinea/domain';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   proposalTemplatePageWords,

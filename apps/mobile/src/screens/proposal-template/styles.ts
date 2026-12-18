@@ -1,4 +1,4 @@
-import { colors } from '@heliogrid/ui';
+import { colors } from '@raylinea/ui';
 import { StyleSheet } from 'react-native';
 
 /* Proposal defaults is a focus screen (`T-M01-030`): it fills the window on the page's ground. */

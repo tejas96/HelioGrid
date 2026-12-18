@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { StepStanding } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { StepStanding } from '@raylinea/domain';
 import type { ReactNode, Ref } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';

@@ -1,6 +1,6 @@
 'use client';
-import type { CatalogImportSummaryWire } from '@heliogrid/contracts';
-import { importListStep } from '@heliogrid/domain';
+import type { CatalogImportSummaryWire } from '@raylinea/contracts';
+import { importListStep } from '@raylinea/domain';
 import { useState } from 'react';
 import type { ImportActFailure } from './import-job-facts';
 import { type CatalogImport, useCatalogImport } from './use-catalog-import';

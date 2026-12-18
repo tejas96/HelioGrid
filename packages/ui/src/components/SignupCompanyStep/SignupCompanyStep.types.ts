@@ -1,4 +1,4 @@
-import type { CreateTenant, TranslatedText } from '@heliogrid/contracts';
+import type { CreateTenant, TranslatedText } from '@raylinea/contracts';
 import type { ReactElement, ReactNode } from 'react';
 import type { DoorStory } from '../DoorFrame/DoorFrame.types';
 import type { SignupStepsWords } from '../SignupSteps/SignupSteps.types';
@@ -21,13 +21,13 @@ export interface SignupAccountProps {
  * not carry a word a person is checking.
  */
 export interface SignupFactsProps {
-  /** One row per company detail, in the fields' order; `@heliogrid/i18n`'s `companyFacts` writes them. */
+  /** One row per company detail, in the fields' order; `@raylinea/i18n`'s `companyFacts` writes them. */
   facts: readonly { label: TranslatedText; value: string }[];
 }
 
 /**
  * One company field as its binding hands it over: what it holds, how it changes, and every word
- * it shows — `@heliogrid/i18n`'s `companyFieldWords` writes the four.
+ * it shows — `@raylinea/i18n`'s `companyFieldWords` writes the four.
  */
 export interface SignupFieldState {
   value: string;
@@ -67,7 +67,7 @@ export interface SignupFieldsProps {
 }
 
 /**
- * Every word step 3 draws; `@heliogrid/i18n`'s `companyStepWords` writes them. `null` where the
+ * Every word step 3 draws; `@raylinea/i18n`'s `companyStepWords` writes them. `null` where the
  * frame has no such part.
  */
 export interface SignupCompanyStepWords {

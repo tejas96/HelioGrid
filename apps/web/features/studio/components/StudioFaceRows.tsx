@@ -1,6 +1,6 @@
 'use client';
-import type { HandFaceRows, RoofSheetRows } from '@heliogrid/domain';
-import { Button, Pressable } from '@heliogrid/ui';
+import type { HandFaceRows, RoofSheetRows } from '@raylinea/domain';
+import { Button, Pressable } from '@raylinea/ui';
 import { NumberRow, type SheetFacts, SheetRow } from './StudioSheetRow';
 
 /**

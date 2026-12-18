@@ -9,7 +9,7 @@ import type {
   WalkStart,
   WalkWhere,
   WalkWhy,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * What the walkways' list shows (`T-M05-005`, `K01`): each path offered, the free paths and a big

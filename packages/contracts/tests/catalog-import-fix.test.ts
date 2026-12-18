@@ -1,4 +1,4 @@
-import { CATALOG_IMPORT_ROW_NUMBER_MAX } from '@heliogrid/domain';
+import { CATALOG_IMPORT_ROW_NUMBER_MAX } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { catalogImportContract } from '../src/catalog-import';
 import { catalogImportRowFixSchema } from '../src/catalog-import-rows';

@@ -1,8 +1,8 @@
 'use client';
-import { useSetupLanguage } from '@heliogrid/data/react';
-import { setupLanguageWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { SetupLanguage } from '@heliogrid/ui';
+import { useSetupLanguage } from '@raylinea/data/react';
+import { setupLanguageWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { SetupLanguage } from '@raylinea/ui';
 
 /**
  * The first setup step on the web (`SCR-M01-03`, `F3-03`), drawn by the inside group's gate for an

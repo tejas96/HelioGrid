@@ -1,7 +1,7 @@
-import { IN_CERTIFICATION_SCHEMES, SPEC_FIELDS, type UiLanguage } from '@heliogrid/domain';
-import { catalogAddItemWords, catalogItemFailureWords, createTranslator } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import { IN_CERTIFICATION_SCHEMES, SPEC_FIELDS, type UiLanguage } from '@raylinea/domain';
+import { catalogAddItemWords, catalogItemFailureWords, createTranslator } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import {
   bottomOf,

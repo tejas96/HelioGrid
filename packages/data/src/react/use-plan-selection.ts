@@ -1,6 +1,6 @@
 'use client';
-import type { PlanChangePreview, PublicPricingRead } from '@heliogrid/contracts';
-import { type BillingCycle, can, type Read, type Tier } from '@heliogrid/domain';
+import type { PlanChangePreview, PublicPricingRead } from '@raylinea/contracts';
+import { type BillingCycle, can, type Read, type Tier } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

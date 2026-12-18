@@ -11,7 +11,7 @@ import {
   saveRolesOff,
   type TeamRow,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   assignRolesRefusalWords,
   assignRolesWords,
@@ -19,8 +19,8 @@ import {
   grantLineWords,
   removeRolesWords,
   teamStatusWord,
-} from '@heliogrid/i18n';
-import { AssignRoles } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { AssignRoles } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

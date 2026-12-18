@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { PendingActionSpec } from '../PendingAction';
 import { isLiveCell, rowKeyOf } from './DataTable.logic';
 import type { DataTableProps, DataTableProvenanceSpec } from './DataTable.types';

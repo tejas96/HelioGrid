@@ -4,7 +4,7 @@ import {
   OBJECT_OUTLINE_CORNERS_TOTAL_MAX,
   OBJECTS_MAX,
   OBJECTS_SETTLED_MAX,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { REQUEST_BODY_MAX_BYTES, saveDocumentSchema } from '../src';
 import { FULL_SIDE, fullRoof, ID, ring, withRoofs } from './studio-document-support';

@@ -8,7 +8,7 @@ import {
   type SteelJoint,
   type SteelPick,
   type SteelRowNumber,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** How a row's braces stand: none, by the rule (the first bay and every third), or in every bay. */
 export type SteelBracesWay = SteelBracesWord | 'rule';

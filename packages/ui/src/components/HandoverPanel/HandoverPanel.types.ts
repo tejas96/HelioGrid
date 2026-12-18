@@ -1,8 +1,8 @@
-import type { HandoverPreview, TranslatedText } from '@heliogrid/contracts';
-import type { HandoverOpening, Read } from '@heliogrid/domain';
+import type { HandoverPreview, TranslatedText } from '@raylinea/contracts';
+import type { HandoverOpening, Read } from '@raylinea/domain';
 import type { PhoneFieldWords } from '../PhoneField/PhoneField.types';
 
-/** The handover's words — `@heliogrid/i18n`'s `handoverWords`, by shape. */
+/** The handover's words — `@raylinea/i18n`'s `handoverWords`, by shape. */
 export interface HandoverWords {
   readonly title: TranslatedText;
   readonly ready: TranslatedText;

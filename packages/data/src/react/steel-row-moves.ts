@@ -30,7 +30,7 @@ import {
   steelPurlinsSet,
   steelShieldSet,
   steelSpacedAgain,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelsCommit } from './panels-commit';
 import { joinDropFor, type PartTarget, partTargetOf } from './steel-acts-of';
 import { footChosen, footUnder } from './steel-joints-of';

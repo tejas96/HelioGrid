@@ -1,7 +1,7 @@
-import { ROLE_PRESETS, roleChange, type TeamRow } from '@heliogrid/domain';
-import { createTranslator, removeRolesWords, teamActWords } from '@heliogrid/i18n';
-import { TeamConfirm } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { ROLE_PRESETS, roleChange, type TeamRow } from '@raylinea/domain';
+import { createTranslator, removeRolesWords, teamActWords } from '@raylinea/i18n';
+import { TeamConfirm } from '@raylinea/ui';
 import { TeamConfirmStory } from './TeamConfirm.story';
 
 /* The Team confirm (`SCR-M01-12`): m-deactivate, and m-refused — a write another device made unsafe,

@@ -1,17 +1,17 @@
+import { expect } from '@playwright/experimental-ct-react';
+import type { Locator, Page } from '@playwright/test';
 import {
   COMPANY_LOGO_LIMITS,
   companyLogoRefusal,
   IN_PACK,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   brandingLogoRefusal,
   brandingStandingLine,
   brandingWords,
   createTranslator,
-} from '@heliogrid/i18n';
-import { expect } from '@playwright/experimental-ct-react';
-import type { Locator, Page } from '@playwright/test';
+} from '@raylinea/i18n';
 import { REFUSED_IMAGE } from './company-logo';
 import { expectNoSidewaysScroll, settledBox } from './layout';
 import { pngOf } from './png';

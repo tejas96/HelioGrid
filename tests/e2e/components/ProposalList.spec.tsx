@@ -1,6 +1,6 @@
-import { formatMoneyPlainly, IN_FORMATS } from '@heliogrid/domain';
-import { createTranslator, pickLeadWords, proposalListWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { formatMoneyPlainly, IN_FORMATS } from '@raylinea/domain';
+import { createTranslator, pickLeadWords, proposalListWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { DESIGN_ROW, LIST_ROWS } from '../support/proposal-after-lists';

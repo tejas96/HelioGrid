@@ -4,14 +4,14 @@ import {
   formatDate,
   formatMinorUnits,
   minorUnits,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   projectMoneyOf,
   projectNumberOf,
   receiptNumberOf,
   trancheStandingOf,
-} from '@heliogrid/domain/server';
-import { RECEIPT_DOCUMENT, type Translator } from '@heliogrid/i18n';
+} from '@raylinea/domain/server';
+import { RECEIPT_DOCUMENT, type Translator } from '@raylinea/i18n';
 import type { ReceiptFacts } from '../projects.payment-receipt.repository';
 
 /** Who the receipt is from: the company as its profile and its registration say. */

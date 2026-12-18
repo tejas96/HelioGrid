@@ -4,7 +4,7 @@ import {
   MAINTENANCE_KINDS,
   PROPOSAL_LIMITS,
   SUPPLY_PHASES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SystemStepView } from './ProposalSteps.types';
 import type { ProposalStepWords } from './ProposalSteps.words.types';
 import {

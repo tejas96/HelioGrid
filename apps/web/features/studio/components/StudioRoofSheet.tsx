@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SheetRowKey, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
-import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SheetRowKey, SteadyStudio, StudioScreen } from '@raylinea/data/react';
+import type { RoofSheetRows, RoofSheetView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import {
   Button,
   type FocusAfter,
@@ -10,7 +10,7 @@ import {
   landFocusOn,
   ShellGlyph,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type KeyboardEvent, type Ref, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { StudioFaceRows } from './StudioFaceRows';
 import { SheetMapFar, StudioSheetFit } from './StudioSheetFit';

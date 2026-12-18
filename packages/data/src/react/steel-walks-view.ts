@@ -17,7 +17,7 @@ import type {
   WalkMadeName,
   WalkSplitRefusal,
   WalkWhere,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelLengthView } from './steel-sizes-view';
 import type { WalksLine } from './steel-walks-line';
 import type { WalkBuilt, WalkSaidAs, WalksOffersView } from './steel-walks-list-view';

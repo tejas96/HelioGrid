@@ -7,7 +7,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
-  transpilePackages: ['@heliogrid/ui', '@heliogrid/theme'],
+  transpilePackages: ['@raylinea/ui', '@raylinea/theme'],
 };
 
 export default nextConfig;

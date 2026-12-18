@@ -2,8 +2,8 @@
  * My Day's words (`MyDayWords`, `SCR-M07-01`, `M07-01`…`M07-06`): the next-up hero, the three
  * bands, each task's why, and the call's quick ask.
  */
-import type { MyDayItem } from '@heliogrid/contracts';
-import { type MyDayBand, UNDO_TOAST_MS } from '@heliogrid/domain';
+import type { MyDayItem } from '@raylinea/contracts';
+import { type MyDayBand, UNDO_TOAST_MS } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { CALL_OUTCOME_WORD, TASK_PROVENANCE_WORD } from './crm-vocabulary';
 import { leadTaskTitle } from './lead-detail-parts';

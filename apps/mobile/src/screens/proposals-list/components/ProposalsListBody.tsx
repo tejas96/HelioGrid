@@ -1,5 +1,5 @@
-import type { ProposalRow } from '@heliogrid/contracts';
-import type { ProposalListScreen } from '@heliogrid/data/react';
+import type { ProposalRow } from '@raylinea/contracts';
+import type { ProposalListScreen } from '@raylinea/data/react';
 import {
   pickLeadLine,
   pickLeadWords,
@@ -7,7 +7,7 @@ import {
   proposalListPageWords,
   proposalListWords,
   proposalStartSheetSaid,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   Button,
   type FocusHandle,
@@ -17,7 +17,7 @@ import {
   ProposalStartSheet,
   proposalStartSheetPropsOf,
   ShellGlyph,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { QuickAddForProposal } from '../../quick-add-lead';

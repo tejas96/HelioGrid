@@ -1,4 +1,4 @@
-import { useUpdateRequired } from '@heliogrid/data/react';
+import { useUpdateRequired } from '@raylinea/data/react';
 import type { NavigationState } from '@react-navigation/native';
 import { usePushRegistration } from '../push/usePushRegistration';
 import { BillingDenialHost, PillHost, PillSlotProvider, UpdateRequired } from '../screens/shell';

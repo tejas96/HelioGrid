@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PanelCardView, PanelsMoves } from '@heliogrid/data/react';
-import { FIGURE_SLOT, type MeasurementSystem, type PanelLineSaid } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PanelCardView, PanelsMoves } from '@raylinea/data/react';
+import { FIGURE_SLOT, type MeasurementSystem, type PanelLineSaid } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 
 export interface SaidFacts {
   readonly card: PanelCardView;

@@ -1,5 +1,5 @@
 'use client';
-import type { PlanShown } from '@heliogrid/data/react';
+import type { PlanShown } from '@raylinea/data/react';
 import { Line } from '@react-three/drei';
 import { memo, useMemo } from 'react';
 

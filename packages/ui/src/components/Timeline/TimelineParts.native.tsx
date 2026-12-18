@@ -8,8 +8,8 @@
    · the shimmer keyframe has no RN equivalent, so the loading bars are the same footprint in
      --canvas-sunken. Nothing reflows when the figure lands, which is what the shimmer was for. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ThemeColor } from '../../primitives/Color/colors';

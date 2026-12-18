@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadRowNext, LeadsListLead, LeadsListView, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadRowNext, LeadsListLead, LeadsListView, Read } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter/FocusAfter.types';
 import type { ListableLead } from '../LeadListRow/LeadListRow.logic';
@@ -11,7 +11,7 @@ export type LeadsListedLead = LeadsListLead & ListableLead;
 /** The leads one read holds, each with what comes next. */
 export type LeadsListRows = LeadsListView<LeadsListedLead>['rows'];
 
-/** Every word the list's read says, built in `@heliogrid/i18n` (`leadsListWords`). */
+/** Every word the list's read says, built in `@raylinea/i18n` (`leadsListWords`). */
 export interface LeadsListReadWords {
   loading: TranslatedText;
   failedTitle: TranslatedText;

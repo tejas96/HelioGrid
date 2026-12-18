@@ -1,4 +1,4 @@
-import { colors, DoorBottomInset, DoorTopInset } from '@heliogrid/ui';
+import { colors, DoorBottomInset, DoorTopInset } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

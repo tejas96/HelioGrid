@@ -1,7 +1,7 @@
 import { join } from 'node:path';
-import type { FirstRunProfileEvent } from '@heliogrid/domain';
-import { createTranslator, FIRST_RUN_PROFILE, NAME_AND_PHOTO_EDITOR, SHELL } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import type { FirstRunProfileEvent } from '@raylinea/domain';
+import { createTranslator, FIRST_RUN_PROFILE, NAME_AND_PHOTO_EDITOR, SHELL } from '@raylinea/i18n';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';
 import { animationsSettled } from '../support/motion';
 import { pngOf } from '../support/png';

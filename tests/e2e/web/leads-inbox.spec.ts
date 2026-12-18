@@ -1,5 +1,5 @@
-import { createTranslator, leadInboxWords, leadSourceWord } from '@heliogrid/i18n';
 import { expect, type Page, test } from '@playwright/test';
+import { createTranslator, leadInboxWords, leadSourceWord } from '@raylinea/i18n';
 import { API } from '../support/api-log';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany, OWNER_NAME } from '../support/door';

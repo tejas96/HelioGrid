@@ -1,4 +1,4 @@
-import { type createTranslator, leadImportWords } from '@heliogrid/i18n';
+import { type createTranslator, leadImportWords } from '@raylinea/i18n';
 
 /**
  * The Lead Import Wizard's words a phone flow reads (`SCR-M02-05`): its title, the first step's

@@ -1,5 +1,5 @@
-import { createTranslator, kanbanWords } from '@heliogrid/i18n';
-import { Kanban, type KanbanProps } from '@heliogrid/ui';
+import { createTranslator, kanbanWords } from '@raylinea/i18n';
+import { Kanban, type KanbanProps } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = kanbanWords(en.t);

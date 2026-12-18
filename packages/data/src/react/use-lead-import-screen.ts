@@ -1,5 +1,5 @@
 'use client';
-import type { LeadImport } from '@heliogrid/contracts';
+import type { LeadImport } from '@raylinea/contracts';
 import {
   can,
   IMPORT_DUPLICATE_CHOICES,
@@ -27,7 +27,7 @@ import {
   leadImportRunPlanOf,
   placedHeadersOf,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

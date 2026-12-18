@@ -1,4 +1,4 @@
-import type { SteelTap, SteelTapRefusal } from '@heliogrid/domain';
+import type { SteelTap, SteelTapRefusal } from '@raylinea/domain';
 
 /**
  * Taps on the 3D while a kind runs (`R09`, `R12`, `R13`, `R15`, `E32`): what is marked, how many of it

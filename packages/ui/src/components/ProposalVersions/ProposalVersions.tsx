@@ -1,4 +1,4 @@
-import type { ProposalVersionSummary } from '@heliogrid/contracts';
+import type { ProposalVersionSummary } from '@raylinea/contracts';
 import type { CSSProperties } from 'react';
 import { Text } from '../../primitives/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

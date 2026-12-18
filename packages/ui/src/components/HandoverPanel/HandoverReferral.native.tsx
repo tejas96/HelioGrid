@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { type RefObject, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFocusAfter } from '../../primitives/FocusAfter';

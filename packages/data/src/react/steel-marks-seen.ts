@@ -1,4 +1,4 @@
-import type { ScreenPoint } from '@heliogrid/domain';
+import type { ScreenPoint } from '@raylinea/domain';
 import type { SteelSizeMark, WorldPoint } from './steel-sizes-view';
 
 /**

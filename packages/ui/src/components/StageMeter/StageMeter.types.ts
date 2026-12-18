@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadStage } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadStage } from '@raylinea/domain';
 
 /** One stage of the open funnel and how many leads stand in it. */
 export interface StageMeterStage {
@@ -7,7 +7,7 @@ export interface StageMeterStage {
   readonly count: number;
 }
 
-/** The meter's words, built in `@heliogrid/i18n` (`leadsListWords`). */
+/** The meter's words, built in `@raylinea/i18n` (`leadsListWords`). */
 export interface StageMeterWords {
   /** The meter's name, and the card's overline — "Pipeline · 46 open". */
   heading: TranslatedText;

@@ -1,5 +1,5 @@
-import type { BillingHome, BillingStanding, PublicPricingRead } from '@heliogrid/contracts';
-import { billingNeedOf, type Read } from '@heliogrid/domain';
+import type { BillingHome, BillingStanding, PublicPricingRead } from '@raylinea/contracts';
+import { billingNeedOf, type Read } from '@raylinea/domain';
 import type { BillingInput } from '../BillingHome/BillingHome.words';
 import { pageStripOf } from '../BillingStrip/BillingStrip.logic';
 import { compareOf } from './PlanSelection.compare';

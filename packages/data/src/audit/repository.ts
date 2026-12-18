@@ -1,4 +1,4 @@
-import type { AuditLogEntry, Paginated, PaginationQuery } from '@heliogrid/contracts';
+import type { AuditLogEntry, Paginated, PaginationQuery } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { normalizeClientError, toApiError } from '../errors/errors';
 

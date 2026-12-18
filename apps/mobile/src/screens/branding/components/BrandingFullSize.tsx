@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BrandingWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BrandingWords } from '@raylinea/i18n';
 import {
   type BrandingDocumentFacts,
   BrandingLinkPage,
@@ -7,7 +7,7 @@ import {
   brandingCoverProps,
   DocumentPreview,
   EditorSurface,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useWindowDimensions, View } from 'react-native';
 import { switcherWidth } from '../../shell/styles';
 import { styles } from '../styles';

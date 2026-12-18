@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { ROAD_VIEW_START, type RoadView, type StudioView } from '@heliogrid/domain';
+import { ROAD_VIEW_START, type RoadView, type StudioView } from '@raylinea/domain';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { roadCameraOnDesign, useRoadSight } from '../../src/react/road-frame';

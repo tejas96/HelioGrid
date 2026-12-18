@@ -1,13 +1,13 @@
-import { useProjectBoardScreen } from '@heliogrid/data/react';
-import { projectBoardTopWords, projectBoardWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import { useProjectBoardScreen } from '@raylinea/data/react';
+import { projectBoardTopWords, projectBoardWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type FocusHandle,
   LargeTitle,
   ProjectBoard,
   projectBoardActsOf,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { ShellNotFoundState } from '../shell/components/ShellNotFoundState';

@@ -1,10 +1,10 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type SiteDetailsScreen as SiteDetailsView,
   useSiteDetailsScreen,
-} from '@heliogrid/data/react';
-import { siteDetailsPageWords, siteDetailsWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/data/react';
+import { siteDetailsPageWords, siteDetailsWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   LeadDetailStates,
   LeaveConfirm,
@@ -13,7 +13,7 @@ import {
   SiteDetails,
   type SiteDetailsActs,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { StackActions, type StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 import { View } from 'react-native';

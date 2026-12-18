@@ -2,7 +2,7 @@
  * Money due's words (`MoneyDueWords`, `SCR-M11-01`, `M11-54`): the hero, its tiles, the groups —
  * late, due today, part paid — and each row's mark and *Remind*.
  */
-import type { MoneyDueGroup } from '@heliogrid/domain';
+import type { MoneyDueGroup } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { PAYMENTS } from './payments-screen';
 import { PROJECT_DAYS } from './projects';

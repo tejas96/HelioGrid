@@ -1,4 +1,4 @@
-import { QUALIFY_QUESTIONS } from '@heliogrid/domain';
+import { QUALIFY_QUESTIONS } from '@raylinea/domain';
 import { useState } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

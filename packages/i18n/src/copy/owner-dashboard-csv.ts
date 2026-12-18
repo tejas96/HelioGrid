@@ -2,8 +2,8 @@
  * The owner dashboard as a CSV, with every label beside its figure (`M13-53`): the dashboard's own
  * words (`owner-dashboard.ts`) plus the few only the export says.
  */
-import type { OwnerDashboard } from '@heliogrid/contracts';
-import { csvText, LEAD_STAGES, type WinRate } from '@heliogrid/domain';
+import type { OwnerDashboard } from '@raylinea/contracts';
+import { csvText, LEAD_STAGES, type WinRate } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { LEAD_STAGE_WORD, LOST_REASON_WORD } from './crm-vocabulary';
 import { NEEDS_YOU_TITLE, OWNER_DASHBOARD, waitingLineOf } from './owner-dashboard';

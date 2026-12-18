@@ -1,5 +1,6 @@
-import type { BillingHome, BillingStanding, PlanChangePreview } from '@heliogrid/contracts';
-import type { Tier } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import type { BillingHome, BillingStanding, PlanChangePreview } from '@raylinea/contracts';
+import type { Tier } from '@raylinea/domain';
 import {
   BILLING_HOME,
   BILLING_STATE_WORD,
@@ -8,8 +9,7 @@ import {
   PLAN_SELECTION,
   PRICING,
   tierName,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { at, paidHome } from '../support/billing-home';
 import { createCompany } from '../support/door';

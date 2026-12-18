@@ -1,4 +1,4 @@
-import type { ComposedMessageWire, ComposeMessage } from '@heliogrid/contracts';
+import type { ComposedMessageWire, ComposeMessage } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { bodyAt } from '../errors/errors';

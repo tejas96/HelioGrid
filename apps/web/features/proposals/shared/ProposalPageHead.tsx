@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { LargeTitle, type PageCrumb, PageTrail } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { LargeTitle, type PageCrumb, PageTrail } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 /**

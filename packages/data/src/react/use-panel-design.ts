@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import type {
   Coordinate,
   FormatPack,
@@ -7,9 +7,9 @@ import type {
   RoofFacts,
   SiteLineUp,
   StudioDocument,
-} from '@heliogrid/domain';
-import { roofKindOf, roofsOn } from '@heliogrid/domain';
-import type { PanelDesign, SiteGrids } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { roofKindOf, roofsOn } from '@raylinea/domain';
+import type { PanelDesign, SiteGrids } from '@raylinea/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import { useSameData } from './same-data';
 import type { PanelAsk } from './site-readers';

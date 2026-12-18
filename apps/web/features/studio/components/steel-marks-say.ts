@@ -1,7 +1,7 @@
-import type { SteelSizeSaid } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { MarketFormat } from '@heliogrid/ui';
+import type { SteelSizeSaid } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import type { MarketFormat } from '@raylinea/ui';
 
 /**
  * How a size on the steel reads (`T-M05-005`): in the reader's units and words, joined over the

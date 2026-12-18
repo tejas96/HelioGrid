@@ -1,13 +1,13 @@
-import { type CustomerPage, LINK_ACT_NOT_TAKEN } from '@heliogrid/contracts';
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { type CustomerPage, LINK_ACT_NOT_TAKEN } from '@raylinea/contracts';
 import {
   callBackWindowOf,
   type DeviceClass,
   formatPhone,
   type LinkSection,
   type ProposalAnswer,
-} from '@heliogrid/domain';
-import { type CustomerLinkNoticeFacts, customerLinkNotice } from '@heliogrid/i18n';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
+import { type CustomerLinkNoticeFacts, customerLinkNotice } from '@raylinea/i18n';
 import { ContractException } from '../../common/errors/contract-exception';
 import {
   NotificationPushService,

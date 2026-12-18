@@ -1,5 +1,5 @@
-import { createTranslator, SETUP_LANGUAGE } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SETUP_LANGUAGE } from '@raylinea/i18n';
 import { settledBox } from '../support/layout';
 import { HeldSlider } from './Slider.story';
 

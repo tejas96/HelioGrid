@@ -1,4 +1,4 @@
-import { zoneOffsetMinutes } from '@heliogrid/domain';
+import { zoneOffsetMinutes } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { siteTimeZoneAt } from '../../src/modules/studio/internal/site-time-zone';
 

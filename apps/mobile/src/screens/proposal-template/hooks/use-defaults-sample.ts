@@ -3,10 +3,10 @@ import {
   type ProposalTemplateScreen,
   useProposalMarketNames,
   useProposalReaderDocument,
-} from '@heliogrid/data/react';
-import { proposalDocumentReadWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { type DefaultsSample, useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import { proposalDocumentReadWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { type DefaultsSample, useFormat } from '@raylinea/ui';
 
 /**
  * The sample document as the phone's page parts draw it, in the reader's language:

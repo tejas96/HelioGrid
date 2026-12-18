@@ -1,5 +1,5 @@
 /**
- * `@heliogrid/contracts/workflows` — the Temporal message surface.
+ * `@raylinea/contracts/workflows` — the Temporal message surface.
  *
  * A SEPARATE entry point from `.`: this is a process-to-process contract between the API and
  * the worker, not part of the HTTP API, and it must never reach the OpenAPI artifact or a

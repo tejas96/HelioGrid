@@ -1,4 +1,4 @@
-import type { ProposalListMoves } from '@heliogrid/data/react';
+import type { ProposalListMoves } from '@raylinea/data/react';
 import { useNavigation } from '@react-navigation/native';
 import { useProposalMoves } from '../../shared/use-proposal-moves';
 

@@ -1,7 +1,7 @@
 'use client';
-import type { SteelScreen, StudioScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, Pressable, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { SteelScreen, StudioScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, Pressable, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 import { type ReactNode, type Ref, type RefObject, useEffect, useRef } from 'react';
 import { focusFor, useKeyLast } from '../hooks/use-key-last';
 import { useRadioPanel } from '../hooks/use-radio-panel';

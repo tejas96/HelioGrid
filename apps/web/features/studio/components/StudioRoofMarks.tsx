@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen, SunlessStudio } from '@heliogrid/data/react';
-import type { MeasurementSystem, StudioView } from '@heliogrid/domain';
-import type { RoofWordsShown, StudioCanvasWords } from '@heliogrid/i18n';
-import { type FocusAfter, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { StudioScreen, SunlessStudio } from '@raylinea/data/react';
+import type { MeasurementSystem, StudioView } from '@raylinea/domain';
+import type { RoofWordsShown, StudioCanvasWords } from '@raylinea/i18n';
+import { type FocusAfter, useFormat } from '@raylinea/ui';
 import {
   memo,
   type Ref,

@@ -1,6 +1,6 @@
 'use client';
-import type { FileDownload } from '@heliogrid/contracts';
-import type { ReadFailure } from '@heliogrid/domain';
+import type { FileDownload } from '@raylinea/contracts';
+import type { ReadFailure } from '@raylinea/domain';
 import { type QueryKey, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { recordReadOf } from './read';

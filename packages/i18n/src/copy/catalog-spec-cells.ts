@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CatalogSpec, ComponentKind } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CatalogSpec, ComponentKind } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { addItemFieldWords, addItemPhaseWords } from './catalog-add-item-fields';
 import { catalogChemistryOption, catalogTechnology } from './catalog-settings';

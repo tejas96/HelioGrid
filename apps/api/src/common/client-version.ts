@@ -3,8 +3,8 @@ import {
   CLIENT_UPGRADE_REQUIRED_STATUS,
   CLIENT_VERSION_HEADER,
   type ClientUpgradeRequired,
-} from '@heliogrid/contracts';
-import { type ClientVersion, isBelowMinimum, parseClientVersion } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { type ClientVersion, isBelowMinimum, parseClientVersion } from '@raylinea/domain';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import type { PinoLogger } from 'nestjs-pino';
 import type { ApiEnv } from '../config/env';

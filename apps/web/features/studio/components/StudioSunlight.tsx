@@ -1,5 +1,5 @@
 'use client';
-import type { GroundOutline } from '@heliogrid/data/react/studio';
+import type { GroundOutline } from '@raylinea/data/react/studio';
 import { useEffect, useMemo } from 'react';
 import { Shape, ShapeGeometry, type Texture, Vector2 } from 'three';
 import type { StreetTexture } from '../hooks/use-street-texture';

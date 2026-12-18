@@ -1,3 +1,5 @@
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Page } from '@playwright/test';
 import {
   type AssignRolesRefusal,
   formatPhone,
@@ -5,10 +7,8 @@ import {
   ROLE_PRESETS,
   type RolePreset,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { assignRolesRefusalWords, assignRolesWords, createTranslator } from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Page } from '@playwright/test';
+} from '@raylinea/domain';
+import { assignRolesRefusalWords, assignRolesWords, createTranslator } from '@raylinea/i18n';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';
 import { resolvedColour, resolvedLength } from '../support/token';
 import { AssignRolesAsHeld } from './AssignRoles.story';

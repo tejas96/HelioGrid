@@ -1,4 +1,4 @@
-import { LEAD_DETAIL_SECTIONS, type LeadDetailSection } from '@heliogrid/domain';
+import { LEAD_DETAIL_SECTIONS, type LeadDetailSection } from '@raylinea/domain';
 import { useId } from 'react';
 import { Pressable } from '../../primitives/Pressable';
 import { Card } from '../Card';

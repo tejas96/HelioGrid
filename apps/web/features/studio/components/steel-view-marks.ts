@@ -1,5 +1,5 @@
-import type { SteelPoint } from '@heliogrid/data/react';
-import type { MarkPlaced, ScreenBox, ScreenPoint } from '@heliogrid/domain';
+import type { SteelPoint } from '@raylinea/data/react';
+import type { MarkPlaced, ScreenBox, ScreenPoint } from '@raylinea/domain';
 import type { Camera, Matrix4, Vector3 } from 'three';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { sceneAt } from './scene-point';

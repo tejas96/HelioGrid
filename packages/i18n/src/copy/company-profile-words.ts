@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words the company profile's setup life draws (`SCR-M01-05`), picked by state from
  * `COMPANY_PROFILE`. The component picks no word by state; it draws what this returns. The tax
@@ -15,7 +15,7 @@ import {
   standingMark,
   TENANT_SEGMENTS,
   type TenantSegment,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { type CompanyLetterheadWords, companyLetterheadWords } from './company-letterhead-words';
 import {

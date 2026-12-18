@@ -1,5 +1,5 @@
-import type { PickedFile } from '@heliogrid/data/react';
-import { bytesOfBase64 } from '@heliogrid/domain';
+import type { PickedFile } from '@raylinea/data/react';
+import { bytesOfBase64 } from '@raylinea/domain';
 import {
   errorCodes,
   isErrorWithCode,

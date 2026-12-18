@@ -1,6 +1,6 @@
 import { join } from 'node:path';
-import { createTranslator, PROFILE_PREFERENCES, SIGN_IN, TYPE_GROUP_NAME } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, PROFILE_PREFERENCES, SIGN_IN, TYPE_GROUP_NAME } from '@raylinea/i18n';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';
 import { resolvedColour } from '../support/token';
 import { expectTouchFloor } from '../support/touch-target';

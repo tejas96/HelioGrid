@@ -1,4 +1,4 @@
-# Component gaps — `@heliogrid/ui`
+# Component gaps — `@raylinea/ui`
 
 **A register, not tasks.** No requirement rows sit behind these, so they carry no `T-` id and are
 exempt from `docs/tasks/README.md`'s task anatomy. Each was found by drawing a real screen against

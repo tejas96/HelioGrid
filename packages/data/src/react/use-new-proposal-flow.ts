@@ -1,6 +1,6 @@
 'use client';
-import type { LeadSummary, ProposalRow } from '@heliogrid/contracts';
-import type { DealSegment, Read } from '@heliogrid/domain';
+import type { LeadSummary, ProposalRow } from '@raylinea/contracts';
+import type { DealSegment, Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,9 +1,9 @@
 'use client';
-import { useAssignRolesDraftHeld, useRolesReference } from '@heliogrid/data/react';
-import { OPENED_FROM_ASSIGN_ROLES, SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { rolesReferenceWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { RolesReference } from '@heliogrid/ui';
+import { useAssignRolesDraftHeld, useRolesReference } from '@raylinea/data/react';
+import { OPENED_FROM_ASSIGN_ROLES, SETTINGS_SEGMENT } from '@raylinea/domain';
+import { rolesReferenceWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { RolesReference } from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { settingsRowPath } from '../settings';
 

@@ -1,7 +1,7 @@
-import { COMPANY_SIGNUP, createTranslator } from '@heliogrid/i18n';
-import { Button, type DoorColumn, DoorFrame, Text } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import { COMPANY_SIGNUP, createTranslator } from '@raylinea/i18n';
+import { Button, type DoorColumn, DoorFrame, Text } from '@raylinea/ui';
 import { doorSheetOpening, settledBox } from '../support/layout';
 import { resolvedLength } from '../support/token';
 

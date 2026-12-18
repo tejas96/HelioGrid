@@ -1,8 +1,8 @@
 'use client';
-import type { SteelScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteelScreen } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 import { StudioSteelSheetFeet } from './StudioSteelSheetFeet';
 import type { SheetStudio } from './StudioSteelSheetFrame';

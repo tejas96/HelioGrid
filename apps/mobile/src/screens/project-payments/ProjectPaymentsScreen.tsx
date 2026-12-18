@@ -1,4 +1,4 @@
-import { useProjectPayments } from '@heliogrid/data/react';
+import { useProjectPayments } from '@raylinea/data/react';
 import {
   destinationLabel,
   moneySheetWords,
@@ -7,8 +7,8 @@ import {
   projectDetailWords,
   projectMoneyWords,
   projectPackWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   MoneyQrFull,
   MoneySheet,
@@ -16,7 +16,7 @@ import {
   moneySheetsOf,
   ProjectMoney,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/contracts",
+  "name": "@raylinea/contracts",
   "version": "0.0.1",
   "private": true,
   "description": "ts-rest + Zod 3 contracts — the API review surface. Edited BEFORE any endpoint or client.",
@@ -22,13 +22,13 @@
   },
   "dependencies": {
     "@anatine/zod-openapi": "^1.14.2",
-    "@heliogrid/domain": "workspace:*",
+    "@raylinea/domain": "workspace:*",
     "@ts-rest/core": "3.52.1",
     "@ts-rest/open-api": "3.52.1",
     "zod": "3.25.76"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
+    "@raylinea/config": "workspace:*",
     "@types/node": "22.20.1",
     "typescript": "5.8.3",
     "vitest": "5.0.0"

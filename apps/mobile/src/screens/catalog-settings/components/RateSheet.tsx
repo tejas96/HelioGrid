@@ -1,7 +1,7 @@
-import type { PriceBookDraft } from '@heliogrid/data/react';
-import { catalogVersionWords, PRICE_BOOK, rateSheetActs, rateSheetWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { CatalogRateEdit, EditorSurface } from '@heliogrid/ui';
+import type { PriceBookDraft } from '@raylinea/data/react';
+import { catalogVersionWords, PRICE_BOOK, rateSheetActs, rateSheetWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { CatalogRateEdit, EditorSurface } from '@raylinea/ui';
 import { SheetFoot } from './SheetFoot';
 
 /**

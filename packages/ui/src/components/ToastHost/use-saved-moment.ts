@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { useEffect, useRef } from 'react';
 import type { ToastQueue } from './ToastHost.types';
 

@@ -1,5 +1,5 @@
 'use client';
-import type { Read } from '@heliogrid/domain';
+import type { Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../cache/keys';
 import type { ProjectsRepository } from '../projects/projects-repository';

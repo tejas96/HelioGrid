@@ -1,4 +1,4 @@
-import { useCatalogRates } from '@heliogrid/data/react';
+import { useCatalogRates } from '@raylinea/data/react';
 import {
   catalogRatesWords,
   catalogVersionWords,
@@ -7,15 +7,15 @@ import {
   priceBookStripWords,
   versionRatesOf,
   versionRowWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   CatalogRates,
   CatalogVersion,
   EditorSurface,
   useCatalogFormats,
   type useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { RateSheet } from './RateSheet';
 import { SheetFoot } from './SheetFoot';
 import { VersionsSheet } from './VersionsSheet';

@@ -6,7 +6,7 @@ import {
   IN_PACK,
   type PackEnvelope,
   UNCHECKED,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { freshnessLabel } from '../src/copy/freshness';
 import { createTranslator } from '../src/runtime';

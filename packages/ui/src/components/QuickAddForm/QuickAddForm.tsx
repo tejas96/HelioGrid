@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { COMPANY_PROFILE_FIELD_CAP, PERSON_NAME_CAP } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { COMPANY_PROFILE_FIELD_CAP, PERSON_NAME_CAP } from '@raylinea/domain';
 import { useRef } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import { Text } from '../../primitives/Text/Text';

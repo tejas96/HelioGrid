@@ -1,6 +1,6 @@
-import { accountMenuWords, createTranslator, menuWords } from '@heliogrid/i18n';
-import { AccountMenu, Menu } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { accountMenuWords, createTranslator, menuWords } from '@raylinea/i18n';
+import { AccountMenu, Menu } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 
 const en = await createTranslator('en');

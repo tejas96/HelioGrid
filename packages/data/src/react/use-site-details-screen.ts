@@ -1,5 +1,5 @@
 'use client';
-import type { DesignDetail } from '@heliogrid/contracts';
+import type { DesignDetail } from '@raylinea/contracts';
 import {
   type Coordinate,
   type DesignMount,
@@ -17,7 +17,7 @@ import {
   sitePinMoved,
   siteSaveOf,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

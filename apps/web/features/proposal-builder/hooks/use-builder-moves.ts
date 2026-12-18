@@ -1,6 +1,6 @@
 'use client';
-import type { BuilderIntents } from '@heliogrid/data/react';
-import { PROPOSAL_STEPS, type ProposalStep, SETTINGS_SEGMENT } from '@heliogrid/domain';
+import type { BuilderIntents } from '@raylinea/data/react';
+import { PROPOSAL_STEPS, type ProposalStep, SETTINGS_SEGMENT } from '@raylinea/domain';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useGuardedMove } from '../../../lib/leave-guard';
 import { openExternal } from '../../../lib/open-external';

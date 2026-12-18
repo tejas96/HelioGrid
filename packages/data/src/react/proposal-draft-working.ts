@@ -1,4 +1,4 @@
-import type { ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ProposalFieldSetWire } from '@raylinea/contracts';
 import type { DraftFieldState, DraftSnapshot, ProposalDealEdit } from './proposal-draft-queue';
 
 /**

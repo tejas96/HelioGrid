@@ -1,7 +1,7 @@
-import type { CallOutcome, LeadDetail } from '@heliogrid/contracts';
-import { type DbTransaction, lead, type TenantPool } from '@heliogrid/db';
-import { activityRecorded, callAnswered, type MessagingWindow } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { CallOutcome, LeadDetail } from '@raylinea/contracts';
+import { type DbTransaction, lead, type TenantPool } from '@raylinea/db';
+import { activityRecorded, callAnswered, type MessagingWindow } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey, Keyed } from '../../common/creation-key';

@@ -1,5 +1,5 @@
-import type { ProposalDetail } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { ProposalDetail } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { useGround } from '../../primitives/Ground/Ground.native';

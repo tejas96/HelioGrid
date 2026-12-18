@@ -1,4 +1,4 @@
-import type { CatalogImportRowWire, CatalogImportWire, TranslatedText } from '@heliogrid/contracts';
+import type { CatalogImportRowWire, CatalogImportWire, TranslatedText } from '@raylinea/contracts';
 import {
   CATALOG_IMPORT_FIELDS,
   type CatalogImportField,
@@ -7,7 +7,7 @@ import {
   importColumnViews,
   importReadyCount,
   mappingForHeader,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ImportFormats } from '../Import/Import.types';
 import { type ImportCardView, listRowOf } from './CatalogImport.logic';
 import type {

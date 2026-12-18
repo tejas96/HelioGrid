@@ -1,11 +1,11 @@
-import { useProjectScreen } from '@heliogrid/data/react';
+import { useProjectScreen } from '@raylinea/data/react';
 import {
   destinationLabel,
   projectDetailWords,
   projectPackWords,
   projectTitleWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   ProjectDetailStates,
   ProjectFacts,
@@ -13,7 +13,7 @@ import {
   type ProjectPageRoute,
   projectHeadActsOf,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { ShellPage } from '../../shell/components/ShellPage';

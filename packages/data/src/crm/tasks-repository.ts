@@ -1,4 +1,4 @@
-import type { CreateTask, MoveTask, Task, TaskAct } from '@heliogrid/contracts';
+import type { CreateTask, MoveTask, Task, TaskAct } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { bodyAt } from '../errors/errors';

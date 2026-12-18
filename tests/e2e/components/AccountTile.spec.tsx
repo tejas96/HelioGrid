@@ -1,6 +1,6 @@
-import { createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { AccountTile } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { AccountTile } from '@raylinea/ui';
 import { resolvedColour, TILE_FILL } from '../support/token';
 
 /** The link step's tile (`SCR-M01-01`): "Signing in with Google" over the account, at the phone's 375. */

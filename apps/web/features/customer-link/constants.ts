@@ -1,4 +1,4 @@
-import type { AfterRow } from '@heliogrid/ui';
+import type { AfterRow } from '@raylinea/ui';
 import type { ComponentProps } from 'react';
 
 type Glyph = ComponentProps<typeof AfterRow>['glyph'];

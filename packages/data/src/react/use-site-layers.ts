@@ -1,7 +1,7 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
-import { heightKeyOf } from '@heliogrid/domain';
-import { siteGridsOf } from '@heliogrid/domain/studio-kernel';
+import type { SiteDataWire } from '@raylinea/contracts';
+import { heightKeyOf } from '@raylinea/domain';
+import { siteGridsOf } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import { heightLayersOf } from './site-surface';
 

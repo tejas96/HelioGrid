@@ -1,6 +1,6 @@
-import { ROLE_PRESETS } from '@heliogrid/domain';
-import { catalogImportNotes, createTranslator, leadImportWords } from '@heliogrid/i18n';
 import { expect, type Page, test } from '@playwright/test';
+import { ROLE_PRESETS } from '@raylinea/domain';
+import { catalogImportNotes, createTranslator, leadImportWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

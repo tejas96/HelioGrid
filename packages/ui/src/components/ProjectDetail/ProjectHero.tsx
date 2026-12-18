@@ -1,4 +1,4 @@
-import type { NextStep } from '@heliogrid/domain';
+import type { NextStep } from '@raylinea/domain';
 import { type Ref, type RefObject, useImperativeHandle, useRef } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

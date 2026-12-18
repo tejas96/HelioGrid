@@ -1,4 +1,4 @@
-import { FORECAST_STAGES } from '@heliogrid/domain';
+import { FORECAST_STAGES } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

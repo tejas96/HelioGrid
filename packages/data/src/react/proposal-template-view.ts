@@ -1,4 +1,4 @@
-import type { RichTextValueWire } from '@heliogrid/contracts';
+import type { RichTextValueWire } from '@raylinea/contracts';
 import {
   type CoverPictureKey,
   DEFAULT_COVER_PICTURE,
@@ -11,7 +11,7 @@ import {
   type TemplateDraft,
   TIMELINE_PHASE_LIMIT,
   type TimelinePhase,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * Proposal defaults' pure answers from what `useProposalTemplate` holds (`SCR-M01-19`,

@@ -4,8 +4,8 @@ import type {
   BillingUsage,
   BillingUsageSignals,
   TranslatedText,
-} from '@heliogrid/contracts';
-import type { BillingStripAudience } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { BillingStripAudience } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type {
   BillingStripGo,

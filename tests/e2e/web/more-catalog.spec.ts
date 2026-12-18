@@ -1,4 +1,5 @@
-import { IN_CERTIFICATION_SCHEMES } from '@heliogrid/domain';
+import { expect, test } from '@playwright/test';
+import { IN_CERTIFICATION_SCHEMES } from '@raylinea/domain';
 import {
   CATALOG_EDITOR,
   CATALOG_SETTINGS,
@@ -8,8 +9,7 @@ import {
   catalogItemAddedToast,
   createTranslator,
   settingsWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

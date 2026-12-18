@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The Google door's own words (`SCR-M01-01`): the Google control on the phone step, and the link
  * step a first Google sign-in lands on. Keyed by what `packages/domain` decides (`phoneGoogle`,
@@ -14,7 +14,7 @@ import {
   OTP_MAX_FAILED_VERIFIES,
   type PhoneDigitsMismatch,
   type PhoneGoogle,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { type ExplainerWords, explainerPagerWords } from './explainer';
 import { phoneFieldWords } from './phone-field';

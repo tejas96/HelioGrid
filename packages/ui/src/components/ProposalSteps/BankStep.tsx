@@ -1,4 +1,4 @@
-import { BANK_FACTS, type BankDetails } from '@heliogrid/domain';
+import { BANK_FACTS, type BankDetails } from '@raylinea/domain';
 import { Input } from '../Input/Input';
 import { ProposalBankBlock } from '../ProposalBlocks/ProposalBlocks';
 import { Switch } from '../Switch/Switch';

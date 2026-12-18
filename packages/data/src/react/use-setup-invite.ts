@@ -1,5 +1,5 @@
 'use client';
-import type { FormatPack, OnboardingStep, StepState } from '@heliogrid/domain';
+import type { FormatPack, OnboardingStep, StepState } from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

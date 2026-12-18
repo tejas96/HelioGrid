@@ -14,8 +14,8 @@ import {
   type StepInHand,
   type StudioDocument,
   steelAskStartsOf,
-} from '@heliogrid/domain';
-import { raiseOf, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { raiseOf, type SteelAnswer } from '@raylinea/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';

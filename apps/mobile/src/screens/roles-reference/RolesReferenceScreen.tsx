@@ -1,8 +1,8 @@
-import { useRolesReference } from '@heliogrid/data/react';
-import { OPENED_FROM_ASSIGN_ROLES, SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { rolesReferenceWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { RolesReference } from '@heliogrid/ui';
+import { useRolesReference } from '@raylinea/data/react';
+import { OPENED_FROM_ASSIGN_ROLES, SETTINGS_SEGMENT } from '@raylinea/domain';
+import { rolesReferenceWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { RolesReference } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useSettingsDrillDown } from '../settings/hooks/use-settings-drill-down';
 import { ShellPage } from '../shell/components/ShellPage';

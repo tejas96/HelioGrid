@@ -1,7 +1,7 @@
 'use client';
-import { groundCreditOf, type SkyGroundLaid, type StudioScreen } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { groundCreditOf, type SkyGroundLaid, type StudioScreen } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { memo, type RefObject, useMemo, useState } from 'react';
 import type { StudioDrive } from './StudioCameraRig';
 import type { GroundTold } from './StudioSceneGround';

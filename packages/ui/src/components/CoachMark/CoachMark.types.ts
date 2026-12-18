@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { FIRST_RUN_COACH_MARKS } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { FIRST_RUN_COACH_MARKS } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 /** Never more than three marks on one screen (M01-16). The cap is enforced, not advisory. */

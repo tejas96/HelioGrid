@@ -2,7 +2,7 @@ import {
   type InboxActState,
   type InboxLead,
   UNASSIGNED_ESCALATES_AFTER_MS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import { leadAgeStandingOf } from '../LeadAge/LeadAge.logic';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';

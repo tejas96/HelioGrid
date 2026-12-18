@@ -1,4 +1,4 @@
-# @heliogrid/mobile — bare React Native (iOS + Android), NO Expo anywhere
+# @raylinea/mobile — bare React Native (iOS + Android), NO Expo anywhere
 
 Never EAS or a web-only dependency.
 
@@ -29,7 +29,7 @@ src/react-query-host.tsx  the ONE host-lifecycle adapter (AppState → focus, Ne
 - **Push can never crash the app.** Every call in `src/push/` answers "no" rather than throwing;
   `FirebaseApp.configure()` runs in `AppDelegate.swift`, never from JavaScript.
 - `App.tsx` builds the runtime (one per mount: `packages/i18n/CLAUDE.md`). A screen takes
-  language from `@heliogrid/i18n/react` and never calls `i18n.activate`.
+  language from `@raylinea/i18n/react` and never calls `i18n.activate`.
 - Auth tokens go through `src/auth/keychain-storage.ts` and nowhere else.
 - Focus and reconnect are wired once in `src/react-query-host.tsx`; there is no offline
   persistence and no mutation queue.
@@ -37,7 +37,7 @@ src/react-query-host.tsx  the ONE host-lifecycle adapter (AppState → focus, Ne
   `src/navigation/routes/app.ts` (signed in), `auth.ts` (signed out) or `open.ts` (a link either
   phase opens, past the boot); its param type (inferred), deep link and gate follow. Screens get
   `route` only and navigate with `useNavigation()`. Routing lives here; navigation chrome is
-  `@heliogrid/ui`'s, given items as props.
+  `@raylinea/ui`'s, given items as props.
 - A paginated list is a `FlatList` fed by its data hook (built on `packages/data`'s
   `usePaginatedList` or `usePagedList`), never inside a `ScrollView`.
 
@@ -53,7 +53,7 @@ Android: CI's `android` lane proves it builds; check behaviour by hand on the em
 - The root navigator must never be empty: every group is `if`-gated, and per-guard timers can disagree for a frame → keep the ungrouped `Boot` route, and drive the guards from ONE phase value in `src/navigation/phase.tsx`.
 - A navigation group keyed by ROLE declares a shared screen twice, because roles are stackable, and a duplicate route name throws → key groups by CAPABILITY.
 - react-native-firebase needs `use_modular_headers!` in the Podfile → keep it.
-- A library imported by BOTH this app and a workspace package loads twice under Metro (the package's CommonJS build beside the app's ES build), so React contexts and singletons split — `useQueryClient()` throws inside `QueryClientProvider`, and nothing fails a check → import the library only through the workspace package that owns it (`followHostLifecycle` in `@heliogrid/data/react`); never add it to this app's dependencies, unless it is a native module autolinking needs here and this app never imports (`react-native-svg`, `react-native-keyboard-controller`), which pnpm resolves to the one copy.
+- A library imported by BOTH this app and a workspace package loads twice under Metro (the package's CommonJS build beside the app's ES build), so React contexts and singletons split — `useQueryClient()` throws inside `QueryClientProvider`, and nothing fails a check → import the library only through the workspace package that owns it (`followHostLifecycle` in `@raylinea/data/react`); never add it to this app's dependencies, unless it is a native module autolinking needs here and this app never imports (`react-native-svg`, `react-native-keyboard-controller`), which pnpm resolves to the one copy.
 - Android keeps a theme colour React Native resolved once (its colour cache is cleared in one native library's copy only), so after an in-app Light / Dark switch a redrawn view kept its old text colour → the activity restarts on a night-mode change (no `uiMode` in the manifest's `configChanges`), and the navigator keeps its state outside the component (`src/navigation/index.tsx`).
 - iOS React Native resolves a view's background against the window's appearance but its border against the ambient trait collection — the phone's — so with the app set to Dark on a Light phone every hairline and card edge drew light, a bright white line → the window keeps the ambient collection on its own (`AppWindow` in `AppDelegate.swift`); check a border with the app's choice and the phone's set apart.
 - The first `pod install` after a native dependency with codegen (Reanimated, worklets, the keyboard controller) generates its spec headers after it has mapped the pods' headers, so the build stops on `'rnworklets/rnworklets.h' file not found` → run `pod install` a second time, then build.

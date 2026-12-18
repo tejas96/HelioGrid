@@ -1,4 +1,4 @@
-import { ROLE_PRESETS, type RolePreset, roleHolders, type TeamRow } from '@heliogrid/domain';
+import { ROLE_PRESETS, type RolePreset, roleHolders, type TeamRow } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { rolesReferenceWords } from '../src/copy/roles-reference';
 import { createTranslator } from '../src/runtime';

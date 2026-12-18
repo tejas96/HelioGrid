@@ -1,10 +1,10 @@
+import { expect, type Page } from '@playwright/test';
 import {
   type DesignDetail,
   type EditLead,
   IDEMPOTENCY_KEY_HEADER,
   type SaveSite,
-} from '@heliogrid/contracts';
-import { expect, type Page } from '@playwright/test';
+} from '@raylinea/contracts';
 import { API } from './api-log';
 import { leadSiteBody, SITE_POINT } from './studio-flow';
 

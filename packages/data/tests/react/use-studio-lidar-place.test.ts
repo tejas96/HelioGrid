@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { roofsOn, type StudioDocument } from '@heliogrid/domain';
+import { roofsOn, type StudioDocument } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { readSiteInPlace } from '../../src/react/site-readers';

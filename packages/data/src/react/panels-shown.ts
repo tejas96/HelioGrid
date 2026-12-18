@@ -11,8 +11,8 @@ import {
   type RoofWay,
   rowLayOf,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { gapBox, rowModelOf, rowSurfaceOf, shapeOf, shared } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { gapBox, rowModelOf, rowSurfaceOf, shapeOf, shared } from '@raylinea/domain/studio-kernel';
 import type { PanelLook, PanelRowShown } from './panel-row-shown';
 import type { LitGround, PanelsDrawn, ScenePlate } from './panels-drawn';
 import type { PanelsOnOffer } from './panels-on-offer';

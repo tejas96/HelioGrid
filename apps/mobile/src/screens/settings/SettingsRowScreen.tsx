@@ -1,5 +1,5 @@
-import { useSettingsScreen } from '@heliogrid/data/react';
-import type { SettingsRow } from '@heliogrid/domain';
+import { useSettingsScreen } from '@raylinea/data/react';
+import type { SettingsRow } from '@raylinea/domain';
 import type { StaticScreenProps } from '@react-navigation/native';
 import type { ComponentType } from 'react';
 import { BillingScreen } from '../billing';

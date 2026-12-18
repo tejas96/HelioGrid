@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { View } from 'react-native';
 import { RichTextView } from '../RichText/RichTextView.native';
 import type { DocumentRichTextValue } from './DocumentPreview.types';

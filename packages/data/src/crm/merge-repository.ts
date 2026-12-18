@@ -1,4 +1,4 @@
-import type { MergeCustomers, Merged, MergePreview } from '@heliogrid/contracts';
+import type { MergeCustomers, Merged, MergePreview } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt } from '../errors/errors';
 

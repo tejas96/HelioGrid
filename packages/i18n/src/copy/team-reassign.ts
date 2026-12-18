@@ -2,8 +2,8 @@
  * A deactivation's open leads (`SCR-M01-12`, `M02-30`): the words `TeamConfirm`'s reassign part says — how
  * many the person holds and who takes them — and the reason the moved leads' trail records.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Read, TeamConfirmState } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Read, TeamConfirmState } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assignPickerWords } from './assign-picker';
 import { SHELL } from './shell';

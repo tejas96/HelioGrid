@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { CoverPicture } from '@heliogrid/domain';
+import type { CoverPicture } from '@raylinea/domain';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useCoverPhoto } from '../../src/react/use-cover-photo';

@@ -1,7 +1,7 @@
-import { UI_LANGUAGES } from '@heliogrid/contracts';
-import { LANGUAGES } from '@heliogrid/domain';
-import { COMPANY_SIGNUP, CONNECTION, createTranslator, SHELL, SIGN_IN } from '@heliogrid/i18n';
 import { expect, type Page, test } from '@playwright/test';
+import { UI_LANGUAGES } from '@raylinea/contracts';
+import { LANGUAGES } from '@raylinea/domain';
+import { COMPANY_SIGNUP, CONNECTION, createTranslator, SHELL, SIGN_IN } from '@raylinea/i18n';
 import { codeSentTo } from '../support/api-log';
 import { expectNoSeriousViolations } from '../support/axe';
 import {

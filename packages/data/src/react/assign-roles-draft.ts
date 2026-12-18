@@ -1,5 +1,5 @@
 'use client';
-import { opensAssignRoles, type RolePreset, type TeamRow } from '@heliogrid/domain';
+import { opensAssignRoles, type RolePreset, type TeamRow } from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { queryKeys } from '../cache/keys';

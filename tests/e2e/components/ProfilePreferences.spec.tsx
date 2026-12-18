@@ -1,12 +1,7 @@
 import { join } from 'node:path';
-import { IN_FORMATS, LANGUAGES } from '@heliogrid/domain';
-import {
-  createTranslator,
-  PROFILE_PREFERENCES,
-  presetName,
-  settingsRowName,
-} from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { IN_FORMATS, LANGUAGES } from '@raylinea/domain';
+import { createTranslator, PROFILE_PREFERENCES, presetName, settingsRowName } from '@raylinea/i18n';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';
 import { pngOf } from '../support/png';
 import { resolvedColour, resolvedLength } from '../support/token';

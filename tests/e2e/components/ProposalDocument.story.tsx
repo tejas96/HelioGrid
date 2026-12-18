@@ -1,5 +1,5 @@
-import type { ComponentCategory } from '@heliogrid/domain';
-import { createTranslator, provenanceWords } from '@heliogrid/i18n';
+import type { ComponentCategory } from '@raylinea/domain';
+import { createTranslator, provenanceWords } from '@raylinea/i18n';
 import {
   ProposalBankBlock,
   type ProposalBlockMode,
@@ -14,7 +14,7 @@ import {
   ProposalTimelineBlock,
   ProposalTrackRecordBlock,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 import {
   moneyOf,

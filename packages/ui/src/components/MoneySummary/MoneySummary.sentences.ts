@@ -6,8 +6,8 @@
    them. An unresolved line is the other reason, and it is not a zero. Either way the sentence names
    the gap rather than leaving a reader to spot it. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
-import { minorUnits } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { minorUnits } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { MoneySummaryWords, ResolvedMoney } from './MoneySummary.types';
 

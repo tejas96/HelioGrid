@@ -1,7 +1,7 @@
 import { join } from 'node:path';
-import { SETTINGS_GROUPS, SETTINGS_ROWS, settingsRowsFor } from '@heliogrid/domain';
-import { createTranslator, settingsWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { SETTINGS_GROUPS, SETTINGS_ROWS, settingsRowsFor } from '@raylinea/domain';
+import { createTranslator, settingsWords } from '@raylinea/i18n';
 import {
   expectNoSidewaysScroll,
   expectNothingClipped,

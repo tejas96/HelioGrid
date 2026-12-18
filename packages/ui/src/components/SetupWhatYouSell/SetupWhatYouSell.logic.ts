@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { TenantSegment, WhatYouSellQuestion } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { TenantSegment, WhatYouSellQuestion } from '@raylinea/domain';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import type { SetupWhatYouSellWords } from './SetupWhatYouSell.types';

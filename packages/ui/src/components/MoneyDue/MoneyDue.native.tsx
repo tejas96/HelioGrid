@@ -1,6 +1,6 @@
-import type { MoneyDue as Due, MoneyDueRow } from '@heliogrid/contracts';
-import type { MoneyDueGroupView } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { MoneyDue as Due, MoneyDueRow } from '@raylinea/contracts';
+import type { MoneyDueGroupView } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { Text } from '../../primitives/Text/Text.native';

@@ -1,4 +1,4 @@
-import { type CertificationScheme, COMPONENT_KINDS, UI_LANGUAGES } from '@heliogrid/domain';
+import { type CertificationScheme, COMPONENT_KINDS, UI_LANGUAGES } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { catalogAddItemWords } from '../src/copy/catalog-add-item';
 import { catalogItemFailureWords } from '../src/copy/catalog-add-item-fields';

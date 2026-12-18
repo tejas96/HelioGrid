@@ -1,4 +1,4 @@
-import type { SearchLeadRow, SearchNumber, SearchRow } from '@heliogrid/domain';
+import type { SearchLeadRow, SearchNumber, SearchRow } from '@raylinea/domain';
 import { useRef } from 'react';
 import { type FocusAfter, type FocusHandle, useFocusAfter } from '../../primitives/FocusAfter';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

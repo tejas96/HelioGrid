@@ -11,7 +11,7 @@ import {
   type SteelJoint,
   type SteelPick,
   type StructureFoot,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   BOLT_IN_LEG,
   boltFor,
@@ -27,7 +27,7 @@ import {
   spotKindOf,
   spotPlateKey,
   type V3,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { CLAMP_NEAR_M } from './steel-joint-of';
 import { steelRowAt } from './steel-number-of';
 import { steelPartAt } from './steel-pick';

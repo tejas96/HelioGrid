@@ -1,5 +1,5 @@
-import { calendarWords, createTranslator, DATE_SET, dateSetWords } from '@heliogrid/i18n';
-import { DateSet, type DateSetEntry } from '@heliogrid/ui';
+import { calendarWords, createTranslator, DATE_SET, dateSetWords } from '@raylinea/i18n';
+import { DateSet, type DateSetEntry } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 /* The set's sentences are functions it calls while it renders, so they are bound here, in the

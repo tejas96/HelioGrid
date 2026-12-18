@@ -12,7 +12,7 @@ import {
   roofsWithSheet,
   type StudioView,
   viewsOffered,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo, useReducer, useRef, useState } from 'react';
 import { lidarScanWaits } from './lidar-view';
 import { planOutlinesOf } from './own-picture-view';

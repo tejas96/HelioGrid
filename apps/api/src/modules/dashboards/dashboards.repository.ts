@@ -1,12 +1,12 @@
-import type { TenantPool } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import type { TenantPool } from '@raylinea/db';
 import {
   type LeadStage,
   type LostReason,
   type MinorUnits,
   moneyScopeOf,
   type OpenProposalValue,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { leadScopeWhere } from '../crm/crm.public';
 import { collectedIn, projectScopeWhere } from '../projects/projects.public';

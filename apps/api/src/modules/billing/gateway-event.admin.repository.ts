@@ -1,5 +1,5 @@
-import { billingGatewayEvent, type Db } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import { billingGatewayEvent, type Db } from '@raylinea/db';
 import { and, eq } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

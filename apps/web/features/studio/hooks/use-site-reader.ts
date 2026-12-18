@@ -3,7 +3,7 @@ import {
   type PanelAsk,
   type SiteReaders,
   STEEL_FAILED,
-} from '@heliogrid/data/react/studio';
+} from '@raylinea/data/react/studio';
 import { imageOf } from '../components/ground-picture-build';
 import { deviceHintsNow } from './use-device-hints';
 

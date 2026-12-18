@@ -1,4 +1,4 @@
-import type { ImportColumnView } from '@heliogrid/domain';
+import type { ImportColumnView } from '@raylinea/domain';
 import { Text } from '../../primitives/Text/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Select } from '../Select';

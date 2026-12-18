@@ -1,11 +1,11 @@
-# @heliogrid/e2e — frozen suite, live QA seed
+# @raylinea/e2e — frozen suite, live QA seed
 
 The web specs, component tests and phone flows here are frozen (`CLAUDE.md` §3). What still runs
 is the QA seed, `web/qa-seed.setup.ts`, which makes the QA companies in `support/qa-accounts.ts`
 that live QA signs in as:
 
 ```
-pnpm --filter @heliogrid/e2e test:web --project qa-seed  # off CI, with the worker and Temporal up
+pnpm --filter @raylinea/e2e test:web --project qa-seed  # off CI, with the worker and Temporal up
 ```
 
 ## Running the app for QA
@@ -20,10 +20,10 @@ The session runs the app on `heliogrid_test` this way.
 2. With 3002 and 8084 free — an `api` in watch mode reloads `.env.local` — point `.env.local` at the
    test database once, never over an existing copy:
    `[ -e .qa/env.local.dev ] || { cp .env.local .qa/env.local.dev && sed -i '' '/^DATABASE_/s/heliogrid_dev/heliogrid_test/' .env.local; }`,
-   then `<prefix> pnpm db:migrate > .qa/migrate.log 2>&1 && pnpm --filter @heliogrid/api pack:publish > .qa/pack.log 2>&1`
+   then `<prefix> pnpm db:migrate > .qa/migrate.log 2>&1 && pnpm --filter @raylinea/api pack:publish > .qa/pack.log 2>&1`
    (`<prefix>`: the test-database prefix, `CLAUDE.md` §5).
 3. Start `worker`, then seed while 8084 is free (the seed starts its own api):
-   `pnpm turbo build --filter=@heliogrid/api > .qa/build-api.log 2>&1 && <prefix> pnpm --filter @heliogrid/e2e test:web --project qa-seed > .qa/seed.log 2>&1`.
+   `pnpm turbo build --filter=@raylinea/api > .qa/build-api.log 2>&1 && <prefix> pnpm --filter @raylinea/e2e test:web --project qa-seed > .qa/seed.log 2>&1`.
 4. Start `api`, then what the change needs: `web`, `mobile-metro`, an iPhone simulator holding
    `com.heliogrid.app`, and `android-emulator` only when Android is in scope. Rebuild the phone app
    when the device lacks it, the change touches `apps/mobile/ios`, `apps/mobile/android` or a native

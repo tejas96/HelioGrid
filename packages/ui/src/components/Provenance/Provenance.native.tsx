@@ -2,7 +2,7 @@
    and the 5px dot is the second, non-colour channel (N6). F8-07 forbids a tooltip and a hover, so
    there is nothing here that a touch device could not render; the whole line is always visible. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';

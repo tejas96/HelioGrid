@@ -3,8 +3,8 @@ import type {
   BillingHistory,
   BillingReminders,
   TranslatedText,
-} from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import { billingAsksOf } from './BillingHome.asks';
 import { invoiceRowOf } from './BillingHome.logic';
 import type { BillingPage, BillingScreenState } from './BillingHome.page';
@@ -18,7 +18,7 @@ import type {
 } from './BillingHome.parts.types';
 import { historyItemsOf, reminderItemsOf } from './BillingHome.records';
 
-/** A record list's read as `@heliogrid/data`'s list hooks hold it: its rows and whether more remain. */
+/** A record list's read as `@raylinea/data`'s list hooks hold it: its rows and whether more remain. */
 interface BillingListState<T> {
   readonly read: Read<readonly T[]>;
   readonly total: number;
@@ -41,7 +41,7 @@ export interface BillingListsState {
   readonly history: BillingListState<BillingHistory['items'][number]>;
 }
 
-/** The lists' and asks' words — `@heliogrid/i18n`'s `billingSheetsWords` gives them. */
+/** The lists' and asks' words — `@raylinea/i18n`'s `billingSheetsWords` gives them. */
 export interface BillingSheetsWords {
   readonly invoiceList: BillingInvoiceListWords;
   readonly reminders: BillingTimelineWords;

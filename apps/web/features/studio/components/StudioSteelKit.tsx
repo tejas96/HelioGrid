@@ -5,15 +5,15 @@ import {
   type SteelMoves,
   type SteelRoofMoves,
   yesButtonOf,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   CABLE_ANCHORS,
   type MeasurementSystem,
   type ReadyAsk,
   TAKES_WEIGHTS,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Chip, IconButton, ShellGlyph, Switch } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, Chip, IconButton, ShellGlyph, Switch } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { type FootUndo, StudioFootUndo } from './StudioFootUndo';
 import { AskRow } from './StudioSteelAskRow';

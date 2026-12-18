@@ -17,7 +17,7 @@ import {
   type SightAt,
   type StudioDocument,
   wayUpSet,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import { type PanelOffered, panelKindFrom } from './panel-kind-of';
 import { choiceOf } from './panels-asks';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NoConnectionProps, NoConnectionStatus } from './NoConnection.types';
 

@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import type {
   CreditNoteDocumentPage,
   CreditNoteDocumentStepInput,
@@ -5,9 +6,8 @@ import type {
   InvoiceDocumentPage,
   InvoiceDocumentStepInput,
   InvoiceDocumentStepResult,
-} from '@heliogrid/contracts/workflows';
-import { createTranslator } from '@heliogrid/i18n';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
+import { createTranslator } from '@raylinea/i18n';
 import { FileDocumentService, pdfBytesOf } from '../file/file.public';
 import { MarketPackService } from '../market/market.public';
 import { invoiceDocumentHtml } from './internal/invoice-document.html';

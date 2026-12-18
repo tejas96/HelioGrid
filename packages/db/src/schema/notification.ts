@@ -1,4 +1,4 @@
-import { NOTIFICATION_TYPE_GROUPS, NOTIFICATION_TYPES, PUSH_PLATFORMS } from '@heliogrid/domain';
+import { NOTIFICATION_TYPE_GROUPS, NOTIFICATION_TYPES, PUSH_PLATFORMS } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

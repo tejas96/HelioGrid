@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   catalogItem,
   catalogRelease,
@@ -5,15 +6,14 @@ import {
   type TenantPool,
   type TenantScopedDb,
   tenantCatalogItem,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import type {
   CatalogReleaseSnapshot,
   ComponentKind,
   ReleaseChangeKind,
   ResolvedCatalogItem,
-} from '@heliogrid/domain';
-import { readReleaseSnapshot } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { readReleaseSnapshot } from '@raylinea/domain/server';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

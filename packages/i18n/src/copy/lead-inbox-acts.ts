@@ -5,8 +5,8 @@
  * (unconfirmed, never "failed"), or the catalog's words for the server's refusal — never the
  * server's own English. A bulk assign reports in one line.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { InboxActReturn, InboxActState } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { InboxActReturn, InboxActState } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { apiErrorMessageId, INTERNAL_ERROR } from './api-error';
 import { assignPendingWords } from './assign-picker';
@@ -107,7 +107,7 @@ export function bulkAssignToasts(t: T, report: BulkAssignReportFacts | null) {
   return [{ id: 'bulk', tone: 'warning' as const, title, description }];
 }
 
-/** The last confirmed single act, as its toast tells it — `InboxActNote` in `@heliogrid/data`. */
+/** The last confirmed single act, as its toast tells it — `InboxActNote` in `@raylinea/data`. */
 export type InboxNoteFacts =
   | { readonly kind: 'given'; readonly lead: { readonly id: string }; readonly name: string }
   | {

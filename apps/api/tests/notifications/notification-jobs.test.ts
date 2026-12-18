@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { PushDelivery, PushMessage, PushOutcome } from '@heliogrid/contracts';
-import { createDb, notification, pushDevice } from '@heliogrid/db';
+import type { PushDelivery, PushMessage, PushOutcome } from '@raylinea/contracts';
+import { createDb, notification, pushDevice } from '@raylinea/db';
 import {
   clockTime,
   FOUNDER_ROLE,
@@ -9,7 +9,7 @@ import {
   MS_PER_DAY,
   marketQuietHours,
   NOTIFICATION_CENTRE_HORIZON_DAYS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PushDeviceAdminRepository } from '../../src/modules/notification/notification.devices.admin.repository';

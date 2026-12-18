@@ -1,10 +1,10 @@
-import { type DbTransaction, task, tenant } from '@heliogrid/db';
+import { type DbTransaction, task, tenant } from '@raylinea/db';
 import {
   callBackDueAt,
   type MessagingWindow,
   type TaskKind,
   type TaskProvenance,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';

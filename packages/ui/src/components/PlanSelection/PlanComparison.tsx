@@ -1,4 +1,4 @@
-import type { Tier } from '@heliogrid/domain';
+import type { Tier } from '@raylinea/domain';
 import { ShellGlyph } from '../AppShell';
 import { Block } from '../Block';
 import { CompareGrid, type CompareOption } from '../CompareGrid';

@@ -11,7 +11,7 @@ import type {
   SessionProjection,
   Tenant,
   TenantOwners,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { normalizeClientError, toApiError } from '../errors/errors';

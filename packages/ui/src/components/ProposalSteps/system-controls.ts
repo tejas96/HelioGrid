@@ -3,7 +3,7 @@ import {
   DEAL_SEGMENTS,
   PROPOSAL_LIMITS,
   SYSTEM_TYPES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SystemStepView } from './ProposalSteps.types';
 import type { ProposalStepWords } from './ProposalSteps.words.types';
 import { memberOf, present, type StepControl } from './step-controls';

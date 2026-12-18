@@ -1,4 +1,4 @@
-import { type ThemePalette, theme } from '@heliogrid/theme';
+import { type ThemePalette, theme } from '@raylinea/theme';
 import { useColorScheme } from 'react-native';
 
 /** The palette of the scheme on screen, as hex — for a gradient stop or a mix, never a style. */

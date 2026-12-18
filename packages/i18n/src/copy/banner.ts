@@ -2,7 +2,7 @@
  * `Banner`'s own words (`packages/ui`'s `Banner` and `BannerStack`): the cross's spoken name, and
  * the line under a stack that capped some banners away — in three languages (`F3-07`).
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 import { CATALOG_SETTINGS } from './catalog-settings';
 

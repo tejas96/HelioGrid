@@ -1,8 +1,8 @@
-import type { LeadImportRowsQuery, LeadImportRowWire, Paginated } from '@heliogrid/contracts';
-import type { LeadImportStepInput, LeadImportStepResult } from '@heliogrid/contracts/workflows';
-import { hasImportPreview, mappedRows } from '@heliogrid/domain';
-import { judgeLeadImportRows } from '@heliogrid/domain/server';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import type { LeadImportRowsQuery, LeadImportRowWire, Paginated } from '@raylinea/contracts';
+import type { LeadImportStepInput, LeadImportStepResult } from '@raylinea/contracts/workflows';
+import { hasImportPreview, mappedRows } from '@raylinea/domain';
+import { judgeLeadImportRows } from '@raylinea/domain/server';
 import { stepCannotSucceed } from '../../common/temporal/temporal.activity-host';
 import { FileService, readSheetRows } from '../file/file.public';
 import { SettingsService } from '../settings/settings.public';

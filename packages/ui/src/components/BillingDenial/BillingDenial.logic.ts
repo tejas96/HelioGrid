@@ -1,4 +1,4 @@
-import type { EntitlementBlocked } from '@heliogrid/contracts';
+import type { EntitlementBlocked } from '@raylinea/contracts';
 import {
   type ActSpec,
   actSpec,

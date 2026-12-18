@@ -1,4 +1,4 @@
-import type { ProjectDetail } from '@heliogrid/contracts';
+import type { ProjectDetail } from '@raylinea/contracts';
 import {
   type BlockerParty,
   type BlockerReason,
@@ -7,7 +7,7 @@ import {
   isProjectStage,
   type ProjectChainStage,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { InstallDayFacts, ProjectActForm, ProjectPersonChoice } from './ProjectActSheet.types';
 
 /** The sheet the project's screen has open — `useProjectScreen`'s, by shape. */

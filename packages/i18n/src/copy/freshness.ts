@@ -1,10 +1,10 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type FreshnessWarning,
   type PackKey,
   PINNED_INPUTS,
   type PinnedInput,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 
 /**

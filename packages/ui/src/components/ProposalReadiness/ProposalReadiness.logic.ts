@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SetupStep, SetupStepState } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SetupStep, SetupStepState } from '@raylinea/domain';
 import { SETTINGS_ROW_GLYPH } from '../SettingsList/SettingsList.logic';
 import type { ReadinessStep } from './ProposalReadiness.types';
 

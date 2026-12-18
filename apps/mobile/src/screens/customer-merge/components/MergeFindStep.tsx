@@ -1,6 +1,6 @@
-import type { CustomerMergeFind } from '@heliogrid/data/react';
-import { customerMergeWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { CustomerMergeFind } from '@raylinea/data/react';
+import { customerMergeWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Card,
   ListRow,
@@ -10,7 +10,7 @@ import {
   ShellGlyph,
   Text,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { View } from 'react-native';
 import { styles } from '../styles';
 

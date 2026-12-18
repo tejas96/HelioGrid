@@ -106,14 +106,14 @@ module.exports = {
       from: { path: '^packages/data/' },
       /*
        * BOTH the workspace SPECIFIER and the on-disk path. A package data does not depend
-       * on cannot resolve, so it sits in the graph as the bare `@heliogrid/ui` string and a
+       * on cannot resolve, so it sits in the graph as the bare `@raylinea/ui` string and a
        * `^packages/ui/` pattern never sees it — which is precisely the case this rule
        * guards (someone reaching for a layer that is not a declared dependency yet).
        * Verified by probe: matching the path alone left this rule inert.
        */
       to: {
         path: [
-          '^@heliogrid/(db|ui|theme|i18n|adapters)',
+          '^@raylinea/(db|ui|theme|i18n|adapters)',
           '^(packages/(db|ui|theme|i18n|adapters)|apps)/',
         ].join('|'),
       },
@@ -142,7 +142,7 @@ module.exports = {
       name: 'apps-never-touch-the-wire',
       severity: 'error',
       comment:
-        'Screens reach the network through @heliogrid/data and nothing else. One screen calling the ts-rest client or an auth client directly "just this once" is how a layered data architecture erodes — so it is a build failure, not a review note. initClient is called exactly ONCE in this repository, in packages/data/src/client/client.ts.',
+        'Screens reach the network through @raylinea/data and nothing else. One screen calling the ts-rest client or an auth client directly "just this once" is how a layered data architecture erodes — so it is a build failure, not a review note. initClient is called exactly ONCE in this repository, in packages/data/src/client/client.ts.',
       from: { path: '^apps/(web|mobile)/' },
       /*
        * BOTH forms on purpose. These packages are no longer in either app's manifest, so an
@@ -159,7 +159,7 @@ module.exports = {
       name: 'forms-through-heliogrid-forms',
       severity: 'error',
       comment:
-        'Screens build form state through @heliogrid/forms and nothing else (foundation-dx spec §2.2). A screen importing react-hook-form directly re-opens per-screen form wiring — the drift the package exists to end. Both match forms for the same reason as apps-never-touch-the-wire.',
+        'Screens build form state through @raylinea/forms and nothing else (foundation-dx spec §2.2). A screen importing react-hook-form directly re-opens per-screen form wiring — the drift the package exists to end. Both match forms for the same reason as apps-never-touch-the-wire.',
       from: { path: '^apps/(web|mobile)/' },
       to: {
         path: '(^|/)node_modules/(react-hook-form|@hookform)/|^(react-hook-form($|/)|@hookform/)',
@@ -179,12 +179,12 @@ module.exports = {
       //
       // The single-form pattern WAS
       // inert for the likely violation: an import of a workspace package theme does not
-      // declare cannot resolve, so it sits in the graph as the bare `@heliogrid/…` specifier
+      // declare cannot resolve, so it sits in the graph as the bare `@raylinea/…` specifier
       // the packages/ pattern never sees (the same class data-lean documents). Both forms,
-      // like every proven rule in this file. @heliogrid/config stays a dev-only tsconfig
+      // like every proven rule in this file. @raylinea/config stays a dev-only tsconfig
       // preset — resolved by `extends`, never imported, so it needs no exemption here.
       to: {
-        path: ['^@heliogrid/(?!theme($|/))', '^(packages/(?!theme/)[^/]+|apps)/'].join('|'),
+        path: ['^@raylinea/(?!theme($|/))', '^(packages/(?!theme/)[^/]+|apps)/'].join('|'),
       },
     },
     {
@@ -201,22 +201,22 @@ module.exports = {
       from: { path: '^apps/web/' },
       /*
        * BOTH the bare workspace specifier and the on-disk path. apps/web does not declare
-       * @heliogrid/db, so an import of it CANNOT resolve and sits in the graph as the
-       * literal string `@heliogrid/db` — a `^packages/db/` pattern never sees it, and a rule
+       * @raylinea/db, so an import of it CANNOT resolve and sits in the graph as the
+       * literal string `@raylinea/db` — a `^packages/db/` pattern never sees it, and a rule
        * written with only that pattern is inert.
        * The uuid subpath exemption is retired (no app ever imported it; node:crypto is
        * Node-only and cannot resolve in a browser/Metro bundle). UUID generation from the
        * frontend is not a use-case; IDs are generated server-side or in repositories.
        */
-      to: { path: '^@heliogrid/db|^packages/db/' },
+      to: { path: '^@raylinea/db|^packages/db/' },
     },
     {
       name: 'server-no-i18n-frontend-entries',
       severity: 'error',
       comment:
-        "apps/api and apps/worker take @heliogrid/i18n's React-free root alone — a notification's words rendered when it is written (F6-08). ./react is the frontend's provider and hooks, ./rn installs Hermes globals; neither belongs in a server. Both forms, as web-no-db: the specifier and the on-disk path.",
+        "apps/api and apps/worker take @raylinea/i18n's React-free root alone — a notification's words rendered when it is written (F6-08). ./react is the frontend's provider and hooks, ./rn installs Hermes globals; neither belongs in a server. Both forms, as web-no-db: the specifier and the on-disk path.",
       from: { path: '^apps/(api|worker)/' },
-      to: { path: '^@heliogrid/i18n/(react|rn)|^packages/i18n/(src|dist)/(react|rn)/' },
+      to: { path: '^@raylinea/i18n/(react|rn)|^packages/i18n/(src|dist)/(react|rn)/' },
     },
     {
       name: 'web-app-imports-feature-barrel-only',
@@ -297,27 +297,27 @@ module.exports = {
       from: { path: '^apps/mobile/' },
       // Same two-form match as `web-no-db` above — a single-form rule is inert for the same
       // reason. The uuid subpath exemption is retired alongside web-no-db.
-      to: { path: '^@heliogrid/db|^packages/db/' },
+      to: { path: '^@raylinea/db|^packages/db/' },
     },
     {
       name: 'devices-never-compute-money',
       severity: 'error',
       comment:
-        'F4-04: every money figure is computed on the server. The computations live on @heliogrid/domain/server, and no package a phone or a browser bundles may import it — the two apps and every shared package they carry, WHOLE: data/server is what a Next server component in apps/web imports, so a server half of a shared package is still a device path. apps/api and apps/worker are the only callers. Listing every device package rather than following imports matters: packages resolve through dist/, which is never followed, so a transitive rule would not see a shared package reaching the entry.',
+        'F4-04: every money figure is computed on the server. The computations live on @raylinea/domain/server, and no package a phone or a browser bundles may import it — the two apps and every shared package they carry, WHOLE: data/server is what a Next server component in apps/web imports, so a server half of a shared package is still a device path. apps/api and apps/worker are the only callers. Listing every device package rather than following imports matters: packages resolve through dist/, which is never followed, so a transitive rule would not see a shared package reaching the entry.',
       from: { path: '^(apps/(web|mobile)|packages/(ui|forms|i18n|theme|contracts|data|env))/' },
       // Same two-form match as `web-no-db`: the bare specifier before a build, the dist path after.
-      to: { path: '^@heliogrid/domain/server|^packages/domain/(src|dist)/server\\.' },
+      to: { path: '^@raylinea/domain/server|^packages/domain/(src|dist)/server\\.' },
     },
     {
       name: 'roof-kernel-has-its-own-entry',
       severity: 'error',
       comment:
-        'T-M05-002e: the design studio’s roof geometry (the wavefront, the faces, the shape library it hides) and part g’s site maths (the height map, the fit, the skyline, the sunlight) are on @heliogrid/domain/studio-kernel alone. T-M05-004’s panel fill, its shade and its checker are there too, and T-M05-005’s steel maker, its cut plan, the weight on its feet, its checker, the wind zones along a roof’s edges (`roof-zones`) and the walkways it offers with the reach they bring (`steel-walks-offers`, `steel-walks-reach`). The index is what every device bundles, the phone included, and the phone opens the studio as a page of the web app: nothing the index exports may reach the kernel, and the phone app never imports its entry. The hook that asks the kernel is on @heliogrid/data/react/studio, so @heliogrid/data and @heliogrid/data/react, which the phone bundles, never reach it either.',
+        'T-M05-002e: the design studio’s roof geometry (the wavefront, the faces, the shape library it hides) and part g’s site maths (the height map, the fit, the skyline, the sunlight) are on @raylinea/domain/studio-kernel alone. T-M05-004’s panel fill, its shade and its checker are there too, and T-M05-005’s steel maker, its cut plan, the weight on its feet, its checker, the wind zones along a roof’s edges (`roof-zones`) and the walkways it offers with the reach they bring (`steel-walks-offers`, `steel-walks-reach`). The index is what every device bundles, the phone included, and the phone opens the studio as a page of the web app: nothing the index exports may reach the kernel, and the phone app never imports its entry. The hook that asks the kernel is on @raylinea/data/react/studio, so @raylinea/data and @raylinea/data/react, which the phone bundles, never reach it either.',
       from: {
         path: '^packages/domain/src/index\\.ts$|^packages/data/src/(index|react/index)\\.ts$|^apps/mobile/',
       },
       to: {
-        path: 'polygon-clipping|^@heliogrid/domain/studio-kernel|^packages/domain/(src|dist)/studio-kernel\\.|^packages/domain/src/studio/(wavefront-|roof-(faces|forms|profile|polygons|cuts|face-outline)\\.|site-(grid|plane|roof-fit|roof-reads|ground|outline|eaves|shift|utm|skyline|sunlight|groups|read)\\.|panel-(room|fill|lay|sides|tight|way|sun|offers|work|faults|pick|stays|stand|model|winter-gap|empty-site)(-|\\.)|steel-(maker|cuts|feet|faults|list|holes|corners|kernel|walks-(offers|reach))(-|\\.)|roof-zones\\.)',
+        path: 'polygon-clipping|^@raylinea/domain/studio-kernel|^packages/domain/(src|dist)/studio-kernel\\.|^packages/domain/src/studio/(wavefront-|roof-(faces|forms|profile|polygons|cuts|face-outline)\\.|site-(grid|plane|roof-fit|roof-reads|ground|outline|eaves|shift|utm|skyline|sunlight|groups|read)\\.|panel-(room|fill|lay|sides|tight|way|sun|offers|work|faults|pick|stays|stand|model|winter-gap|empty-site)(-|\\.)|steel-(maker|cuts|feet|faults|list|holes|corners|kernel|walks-(offers|reach))(-|\\.)|roof-zones\\.)',
         reachable: true,
       },
     },
@@ -325,7 +325,7 @@ module.exports = {
       name: 'no-raw-http-clients',
       severity: 'error',
       comment:
-        'apps/web and apps/mobile reach the API through @heliogrid/data ONLY — the sole ' +
+        'apps/web and apps/mobile reach the API through @raylinea/data ONLY — the sole ' +
         'initClient call is packages/data/src/client/client.ts (ADR-0023). A third-party ' +
         'HTTP client bypasses the contract, so contract drift stops being a compile error ' +
         'and becomes a runtime surprise. Complements — does NOT replace — the Biome fetch ban ' +
@@ -356,7 +356,7 @@ module.exports = {
       name: 'package-index-only',
       severity: 'error',
       comment:
-        'apps reach a package ONLY through a path its package.json `exports` declares — never a deep source path (docs/engineering/02 §2). Generalises the former ui-index-only. theme is omitted deliberately: every one of its entry points is a declared subpath export. @heliogrid/ui declares a `./styles.css` subpath export (resolved to `src/styles.css`) and a `./print` one (`src/print.ts`, the web print parts), so both are permitted alongside index. @heliogrid/i18n declares `.`, `./react` and `./rn` — `./rn` is separate because importing it installs global Intl polyfills that must never enter a web bundle. `packages/contracts/src/locale.ts` needs no subpath: it is re-exported from index, which is how `lingui.config.js` reads the language set. The `@heliogrid/*/src/` arm is LOAD-BEARING, not belt-and-braces: every package restricts its `exports`, so a deep source import does NOT resolve to a file — `resolved` stays the BARE SPECIFIER and a `^packages/` regex can never match it. With only the path arms this rule was INERT in exactly the case it exists to catch (found by injection, Track 9) — the same failure mode as the old `bullmq-fenced`.',
+        'apps reach a package ONLY through a path its package.json `exports` declares — never a deep source path (docs/engineering/02 §2). Generalises the former ui-index-only. theme is omitted deliberately: every one of its entry points is a declared subpath export. @raylinea/ui declares a `./styles.css` subpath export (resolved to `src/styles.css`) and a `./print` one (`src/print.ts`, the web print parts), so both are permitted alongside index. @raylinea/i18n declares `.`, `./react` and `./rn` — `./rn` is separate because importing it installs global Intl polyfills that must never enter a web bundle. `packages/contracts/src/locale.ts` needs no subpath: it is re-exported from index, which is how `lingui.config.js` reads the language set. The `@raylinea/*/src/` arm is LOAD-BEARING, not belt-and-braces: every package restricts its `exports`, so a deep source import does NOT resolve to a file — `resolved` stays the BARE SPECIFIER and a `^packages/` regex can never match it. With only the path arms this rule was INERT in exactly the case it exists to catch (found by injection, Track 9) — the same failure mode as the old `bullmq-fenced`.',
       from: { path: '^apps/' },
       to: {
         path: [
@@ -365,7 +365,7 @@ module.exports = {
           '^packages/contracts/src/(?!index|workflows/index)',
           '^packages/data/src/(?!index|react/index|react/studio\\.ts$|server/index)',
           '^packages/i18n/src/(?!index|react/index|rn/index)',
-          '^@heliogrid/[^/]+/src/',
+          '^@raylinea/[^/]+/src/',
         ].join('|'),
       },
     },
@@ -383,7 +383,7 @@ module.exports = {
         path: '^apps/(api|worker)/src/',
         pathNot: '(\\.repository\\.ts$|^apps/[^/]+/src/common/db/|^apps/[^/]+/src/scripts/)',
       },
-      // `@heliogrid/db/uuid` is exempt: uuidv7 is a pure randomBytes helper with no
+      // `@raylinea/db/uuid` is exempt: uuidv7 is a pure randomBytes helper with no
       // connection, so importing it is not database access.
       to: { path: '^packages/db/', pathNot: '(^|/)uuid\\.' },
     },
@@ -454,7 +454,7 @@ module.exports = {
         path: [
           '(^|/)node_modules/(@nestjs|drizzle-orm|axios|node-fetch|undici|got|ky|pino)/',
           '^(packages/(db|env|data|ui|theme)|apps/[^/]+/src/(config|common))/',
-          '^@heliogrid/(db|env|data|ui|theme)',
+          '^@raylinea/(db|env|data|ui|theme)',
           '\\.activities\\.ts$',
         ].join('|'),
       },
@@ -496,7 +496,7 @@ module.exports = {
         "dependencyTypes 'npm', and an uninstalled import resolves to nothing, so the one case " +
         'that matters — someone re-adding it — would have cruised clean. This matches BOTH the ' +
         'resolved path and the bare specifier, with no dependencyTypes filter, for exactly ' +
-        'that reason. The compatibility `@heliogrid/contracts/jobs` export is GONE (Track 9).',
+        'that reason. The compatibility `@raylinea/contracts/jobs` export is GONE (Track 9).',
       from: { path: '^apps/' },
       to: {
         path: '(^|/)node_modules/(bullmq|@nestjs/bullmq)/|^(bullmq|@nestjs/bullmq)($|/)',
@@ -543,17 +543,17 @@ module.exports = {
       name: 'web-no-env-server',
       severity: 'error',
       comment:
-        "apps/web reads its environment only through lib/env.ts; @heliogrid/env/server is Node's reader and would put the server's variables in a browser bundle. Both forms, as web-no-db: the specifier and the on-disk path.",
+        "apps/web reads its environment only through lib/env.ts; @raylinea/env/server is Node's reader and would put the server's variables in a browser bundle. Both forms, as web-no-db: the specifier and the on-disk path.",
       from: { path: '^apps/web/' },
-      to: { path: '^@heliogrid/env/server|^packages/env/(src|dist)/server' },
+      to: { path: '^@raylinea/env/server|^packages/env/(src|dist)/server' },
     },
     {
       name: 'mobile-i18n-rn-one-importer',
       severity: 'error',
       comment:
-        'Only apps/mobile/src/i18n.ts imports @heliogrid/i18n/rn: it installs the Hermes Intl polyfills once, before any screen formats a word.',
+        'Only apps/mobile/src/i18n.ts imports @raylinea/i18n/rn: it installs the Hermes Intl polyfills once, before any screen formats a word.',
       from: { path: '^apps/mobile/', pathNot: '^apps/mobile/src/i18n\\.ts$' },
-      to: { path: '^@heliogrid/i18n/rn|^packages/i18n/(src|dist)/rn/' },
+      to: { path: '^@raylinea/i18n/rn|^packages/i18n/(src|dist)/rn/' },
     },
     {
       name: 'mobile-no-expo',

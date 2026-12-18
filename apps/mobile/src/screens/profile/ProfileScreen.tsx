@@ -1,20 +1,20 @@
-import { useProfileScreen } from '@heliogrid/data/react';
-import { PROFILE_PHOTO_MAX_SIDE_PX } from '@heliogrid/domain';
+import { useProfileScreen } from '@raylinea/data/react';
+import { PROFILE_PHOTO_MAX_SIDE_PX } from '@raylinea/domain';
 import {
   appearanceWords,
   nameAndPhotoEditorWords,
   profilePreferencesWords,
   roleCardWords,
   SHELL,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   AppearanceSwitch,
   NameAndPhotoEditor,
   ProfilePreferences,
   RoleCardSurface,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useAppearance } from '../../appearance';
 import { pickImage } from '../../files/pick-image';
 import { useSettingsDrillDown } from '../settings/hooks/use-settings-drill-down';

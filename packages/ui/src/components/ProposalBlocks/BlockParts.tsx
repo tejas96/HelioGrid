@@ -1,4 +1,4 @@
-import type { ProvenanceTier as Tier, TranslatedText } from '@heliogrid/contracts';
+import type { ProvenanceTier as Tier, TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import { ProvenanceTier } from '../Provenance';
 import { RollingNumber } from '../RollingNumber';

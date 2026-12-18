@@ -1,5 +1,5 @@
-import type { PublicPricingRead, TenantOwners, TranslatedText } from '@heliogrid/contracts';
-import type { BillingCycle, PackLabel, ScaledPower, Tier, TierLimit } from '@heliogrid/domain';
+import type { PublicPricingRead, TenantOwners, TranslatedText } from '@raylinea/contracts';
+import type { BillingCycle, PackLabel, ScaledPower, Tier, TierLimit } from '@raylinea/domain';
 import type { BillingPageStripWords, BillingViewWords } from '../BillingHome/BillingHome.words';
 import type { CompareGridWords } from '../CompareGrid';
 import type { DerivationKindWords } from '../Derivation/Derivation.types';
@@ -9,7 +9,7 @@ import type { PlanCardFigure, PlanCardLine } from '../PlanCard/PlanCard.types';
 export type BookPlan = PublicPricingRead['plans'][number];
 export type PlanPower = ScaledPower | 'unlimited' | 'custom';
 
-/** A plan's book values in the reader's words — `@heliogrid/i18n`'s `planWords` (`SCR-M12-01`'s too). */
+/** A plan's book values in the reader's words — `@raylinea/i18n`'s `planWords` (`SCR-M12-01`'s too). */
 export interface PlanBookWords {
   // biome-ignore lint/plugin/copy-prop-type: a book value — a figure in the market's grouping
   limit(limit: TierLimit): string;
@@ -25,7 +25,7 @@ export interface PlanBookWords {
 }
 
 /**
- * Every word the plans screen says — `@heliogrid/i18n`'s `planSelectionWords` gives them. A
+ * Every word the plans screen says — `@raylinea/i18n`'s `planSelectionWords` gives them. A
  * sentence holding a figure carries it as `FIGURE_SLOT`, so the reader's language places it and the
  * screen draws it in mono (`F7-09`).
  */

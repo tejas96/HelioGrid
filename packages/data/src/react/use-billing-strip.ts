@@ -5,7 +5,7 @@ import type {
   BillingUsage,
   BillingUsageSignals,
   TenantOwners,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type BillingStripAudience,
   type BillingStripGo,
@@ -13,7 +13,7 @@ import {
   CAP_HELD_STEPS,
   can,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import { queryKeys } from '../cache/keys';

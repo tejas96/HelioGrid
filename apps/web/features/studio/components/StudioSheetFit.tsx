@@ -1,8 +1,8 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { RoofSheetView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { FocusAfter } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { RoofSheetView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import type { FocusAfter } from '@raylinea/ui';
 import { StudioCheckLine } from './StudioCheckLine';
 import { StudioMapHeightFar } from './StudioMapHeightFar';
 

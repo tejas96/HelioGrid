@@ -1,5 +1,5 @@
-import type { BillingUsage } from '@heliogrid/contracts';
-import { storagePausesAboveGb, type TierLimit } from '@heliogrid/domain';
+import type { BillingUsage } from '@raylinea/contracts';
+import { storagePausesAboveGb, type TierLimit } from '@raylinea/domain';
 import type { BillingValue } from '../BillingHome/BillingHome.types';
 import { figured, plain } from '../BillingHome/BillingHome.values';
 import { gbOf, inNeeds, measured, onTrial, percentOf, stepChip } from './UsagePage.rows';

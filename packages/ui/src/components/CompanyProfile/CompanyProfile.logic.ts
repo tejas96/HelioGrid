@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   COMPANY_LOGO_LIMITS,
   COMPANY_PROFILE_PARTS,
@@ -7,7 +7,7 @@ import {
   isTypicalSystemSize,
   type StandingMark,
   TYPICAL_SYSTEM_KWP,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { Density } from '../../primitives/Surface/Surface.types';
 import type { AccordionItem, AccordionItemState } from '../Accordion/Accordion.types';

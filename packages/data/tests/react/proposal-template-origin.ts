@@ -4,12 +4,12 @@ import type {
   ProposalTemplateRead,
   TimelineTemplate,
   TimelineTemplateRead,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   DEFAULT_SECTIONS_INCLUDED,
   richTextParagraphs,
   type TemplateDefaults,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, expect } from 'vitest';

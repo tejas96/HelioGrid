@@ -1,4 +1,4 @@
-import { type ThemePalette, theme } from '@heliogrid/theme';
+import { type ThemePalette, theme } from '@raylinea/theme';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
 import { Circle, G, Rect } from 'react-native-svg';

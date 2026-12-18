@@ -1,5 +1,5 @@
-import type { ResolvedSession, RoleSet, SessionProjection } from '@heliogrid/contracts';
 import { UnauthorizedException } from '@nestjs/common';
+import type { ResolvedSession, RoleSet, SessionProjection } from '@raylinea/contracts';
 import type { Request } from 'express';
 
 /**

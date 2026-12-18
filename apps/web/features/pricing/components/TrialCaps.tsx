@@ -1,8 +1,8 @@
-import type { DesignPower } from '@heliogrid/data/react';
-import type { TierLimit } from '@heliogrid/domain';
-import { PRICING, planWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { FactRow, FactRows, Provenance, useFormat } from '@heliogrid/ui';
+import type { DesignPower } from '@raylinea/data/react';
+import type { TierLimit } from '@raylinea/domain';
+import { PRICING, planWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { FactRow, FactRows, Provenance, useFormat } from '@raylinea/ui';
 import { OpenRow } from './OpenRow';
 
 interface TrialCapsProps {

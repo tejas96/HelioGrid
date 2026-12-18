@@ -1,4 +1,4 @@
-import type { GenerateVerdictWire } from '@heliogrid/contracts';
+import type { GenerateVerdictWire } from '@raylinea/contracts';
 import { ApiError } from '../errors/errors';
 
 /**

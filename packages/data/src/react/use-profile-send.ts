@@ -3,7 +3,7 @@ import {
   FILE_SUBJECT_RULES,
   type FirstRunProfileEvent,
   type FirstRunProfileState,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import { useDataLayer } from './context';
 import type { ChosenPicture } from './use-company-logo';

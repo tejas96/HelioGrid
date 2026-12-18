@@ -1,8 +1,8 @@
 'use client';
-import type { SteelRoofMoves } from '@heliogrid/data/react';
-import { STEEL_MAKER_FRAMES, STEEL_NAME_MAX, type SteelMakerFrame } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Input, SegmentedControl, ShellGlyph } from '@heliogrid/ui';
+import type { SteelRoofMoves } from '@raylinea/data/react';
+import { STEEL_MAKER_FRAMES, STEEL_NAME_MAX, type SteelMakerFrame } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Input, SegmentedControl, ShellGlyph } from '@raylinea/ui';
 import { type Ref, useState } from 'react';
 import {
   Field,

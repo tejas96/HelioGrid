@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 /* The native half of a primitive is imported by file: the folder barrel re-exports `./Text`,

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ExplainerPagerWords, ExplainerPages } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ExplainerPagerWords, ExplainerPages } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 /** The pager of the ask (`F7-46`): the only words the component shows that a screen does not write. */

@@ -1,7 +1,7 @@
-import type { DesignRead } from '@heliogrid/data/react';
-import { designPageWords, siteDetailsPageWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, LeadDetailStates, StateRegion, Text, useFormat } from '@heliogrid/ui';
+import type { DesignRead } from '@raylinea/data/react';
+import { designPageWords, siteDetailsPageWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, LeadDetailStates, StateRegion, Text, useFormat } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

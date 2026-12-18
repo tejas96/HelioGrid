@@ -1,7 +1,7 @@
-import { type CreateInvitation, inviteFormSchema } from '@heliogrid/contracts';
-import { IN_FORMATS, type InviteRefusal, type UiLanguage } from '@heliogrid/domain';
-import { createTranslator, inviteFieldWords, inviteWords } from '@heliogrid/i18n';
-import { Button, type InviteFieldBinder, InviteForm } from '@heliogrid/ui';
+import { type CreateInvitation, inviteFormSchema } from '@raylinea/contracts';
+import { IN_FORMATS, type InviteRefusal, type UiLanguage } from '@raylinea/domain';
+import { createTranslator, inviteFieldWords, inviteWords } from '@raylinea/i18n';
+import { Button, type InviteFieldBinder, InviteForm } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {
@@ -15,7 +15,7 @@ type Errors = Partial<Record<keyof CreateInvitation, { message?: string }>>;
 /**
  * The invite form as a screen holds it: the values live here, in the browser, and a press checks
  * them with the screens' own schema (`inviteFormSchema`), each field answering in
- * `inviteFieldWords`. The apps bind through `@heliogrid/forms`, which this package may not import
+ * `inviteFieldWords`. The apps bind through `@raylinea/forms`, which this package may not import
  * (`turbo.json` boundaries); the schema and the words are the ones they run. The words hold the
  * ask's pager, a function, so they cannot come through `mount`.
  */

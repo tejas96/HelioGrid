@@ -1,4 +1,4 @@
-import { subjectAddressOf } from '@heliogrid/domain';
+import { subjectAddressOf } from '@raylinea/domain';
 import { Linking } from 'react-native';
 import { onPushOpened, type PushSubject, pushThatOpenedTheApp } from '../push/messaging';
 

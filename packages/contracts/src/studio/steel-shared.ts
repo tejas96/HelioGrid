@@ -33,7 +33,7 @@ import {
   type SteelSize,
   type SteelTiedBars,
   VALUE_SETTERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { setMetres, storedName, valueSource } from './roof';
 

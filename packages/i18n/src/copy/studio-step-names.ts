@@ -1,4 +1,4 @@
-import type { StudioStep } from '@heliogrid/domain';
+import type { StudioStep } from '@raylinea/domain';
 
 /** Each studio step's name, as the step rail and the bar say it. */
 export const STEP_NAME = {

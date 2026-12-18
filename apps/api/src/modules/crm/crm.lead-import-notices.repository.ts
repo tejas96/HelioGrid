@@ -1,5 +1,5 @@
-import { activity, customer, type DbTransaction, lead, leadImportRow } from '@heliogrid/db';
-import { leadScopeOf, type UiLanguage } from '@heliogrid/domain';
+import { activity, customer, type DbTransaction, lead, leadImportRow } from '@raylinea/db';
+import { leadScopeOf, type UiLanguage } from '@raylinea/domain';
 import { and, eq, inArray, isNotNull, min, sql } from 'drizzle-orm';
 import {
   type MayRead,

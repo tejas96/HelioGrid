@@ -1,4 +1,4 @@
-import type { FileContentType, StorageProvider } from '@heliogrid/domain';
+import type { FileContentType, StorageProvider } from '@raylinea/domain';
 
 /**
  * The port every stored byte leaves and returns through (`T-FPLAT-035`). A request never carries a

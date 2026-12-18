@@ -1,4 +1,4 @@
-import { SETTINGS_GROUPS, SETTINGS_ROWS } from '@heliogrid/domain';
+import { SETTINGS_GROUPS, SETTINGS_ROWS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { settingsRowName, settingsWords } from '../src/copy/settings';
 import { createTranslator } from '../src/runtime';

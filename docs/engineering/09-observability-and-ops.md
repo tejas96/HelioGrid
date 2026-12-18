@@ -124,12 +124,12 @@ backups, restore drills, disk and memory playbooks, and the recovery targets.
 
 - **Graceful shutdown**: api/web 30 s; worker 120 s (stop taking jobs, finish in-flight);
   **voice 300 s** (drain live calls).
-- **Migrations** run as a release step (`pnpm --filter @heliogrid/db migrate`) before the new
+- **Migrations** run as a release step (`pnpm --filter @raylinea/db migrate`) before the new
   code serves. Discipline: every migration must be compatible with the previous release's
   code (expand/contract) because old code can still be running. Never edit an
   applied migration (CLAUDE.md law).
 - **Market packs and the platform catalog publish in the same release step, right after the
-  migration** (`pnpm --filter @heliogrid/api pack:publish`), so the new code's pack and its
+  migration** (`pnpm --filter @raylinea/api pack:publish`), so the new code's pack and its
   platform items are stored before any new code serves. A pack shape change follows the same expand/contract discipline: the reader
   (`parseStoredPack`, `T-FCORE-017`) drops and logs a property it does not declare, so an ADDED
   field is safe both ways, while a field the running code needs and the row lacks is refused —

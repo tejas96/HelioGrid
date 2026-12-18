@@ -1,8 +1,8 @@
 'use client';
-import type { SteelSlopeView, SteelSplitView } from '@heliogrid/data/react';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, Slider, useFormat } from '@heliogrid/ui';
+import type { SteelSlopeView, SteelSplitView } from '@raylinea/data/react';
+import { type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, Slider, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
 import { type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';

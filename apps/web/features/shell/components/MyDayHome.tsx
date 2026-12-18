@@ -1,8 +1,8 @@
 'use client';
-import { useMyDay } from '@heliogrid/data/react';
-import { myDayToastWords, myDayWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { MyDay } from '@heliogrid/ui';
+import { useMyDay } from '@raylinea/data/react';
+import { myDayToastWords, myDayWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { MyDay } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { OneToast } from '../../../lib/one-toast';

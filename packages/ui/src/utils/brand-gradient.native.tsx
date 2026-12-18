@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { Defs, LinearGradient, Stop } from 'react-native-svg';
 
 /**

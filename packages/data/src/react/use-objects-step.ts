@@ -19,7 +19,7 @@ import {
   type RoofScene,
   type SiteObject,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { copiesMoves, mirrorGuidesOf, NO_CUTS, useObjectsReads } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';

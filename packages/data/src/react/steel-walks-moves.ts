@@ -11,7 +11,7 @@ import {
   walksAdded,
   walksChanged,
   walksJoined,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   changedBy,
   edgeChanged,

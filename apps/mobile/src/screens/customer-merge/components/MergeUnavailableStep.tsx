@@ -1,7 +1,7 @@
-import type { MergeUnavailable } from '@heliogrid/domain';
-import { customerMergeUnavailableWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, Card, ListRow, ScopeNote, ShellGlyph, StatusChip } from '@heliogrid/ui';
+import type { MergeUnavailable } from '@raylinea/domain';
+import { customerMergeUnavailableWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, Card, ListRow, ScopeNote, ShellGlyph, StatusChip } from '@raylinea/ui';
 import { View } from 'react-native';
 import { styles } from '../styles';
 

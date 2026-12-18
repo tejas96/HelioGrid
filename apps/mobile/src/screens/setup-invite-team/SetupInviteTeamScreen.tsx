@@ -1,8 +1,8 @@
-import { useSetupInvite } from '@heliogrid/data/react';
-import { DOOR_SEGMENT, SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { setupInviteWords, toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { closeKeyboard, SetupInviteTeam, ToastHost, useFormat, useToasts } from '@heliogrid/ui';
+import { useSetupInvite } from '@raylinea/data/react';
+import { DOOR_SEGMENT, SETTINGS_SEGMENT } from '@raylinea/domain';
+import { setupInviteWords, toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { closeKeyboard, SetupInviteTeam, ToastHost, useFormat, useToasts } from '@raylinea/ui';
 import { useState } from 'react';
 import { Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

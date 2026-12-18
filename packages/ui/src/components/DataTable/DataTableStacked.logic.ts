@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { isLiveCell, readField } from './DataTable.logic';
 import type { DataTableProps } from './DataTable.types';
 import type { DataTableColumn } from './DataTableColumn.types';

@@ -1,6 +1,6 @@
 'use client';
-import type { ComposedMessage, ProposalDocument } from '@heliogrid/contracts';
-import { type Read, versionAwaitingShare, versionsOnLink } from '@heliogrid/domain';
+import type { ComposedMessage, ProposalDocument } from '@raylinea/contracts';
+import { type Read, versionAwaitingShare, versionsOnLink } from '@raylinea/domain';
 import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { chatOrCopy } from './chat-or-copy';
 import type { ProposalActFailure } from './proposal-cache';

@@ -1,5 +1,5 @@
-import type { ComposedMessage, TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { ComposedMessage, TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { MessageSheetWords } from '../MessageSheet/MessageSheet.types';
 
 /** A row's two lines, as the words chose them. */

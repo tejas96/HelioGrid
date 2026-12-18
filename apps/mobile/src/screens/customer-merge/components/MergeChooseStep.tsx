@@ -1,8 +1,8 @@
-import type { CustomerMergeScreen } from '@heliogrid/data/react';
-import type { MergeView } from '@heliogrid/domain';
-import { customerMergeFactsOf, customerMergePairWords, customerMergeWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, MergeCompare, mergeCompareOf, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
+import type { CustomerMergeScreen } from '@raylinea/data/react';
+import type { MergeView } from '@raylinea/domain';
+import { customerMergeFactsOf, customerMergePairWords, customerMergeWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, MergeCompare, mergeCompareOf, ShellGlyph, Text, useFormat } from '@raylinea/ui';
 import { View } from 'react-native';
 import { styles } from '../styles';
 

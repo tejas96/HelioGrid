@@ -1,6 +1,6 @@
 /* PagedDocument — the print surface. Type on paper is not type on screen, so every reading size
    here is a --doc-* token, never the screen scale. `hg-sheet` / `hg-sheet-stack` are
-   @heliogrid/theme/print.css's own hooks (one sheet, one page) and keep those exact names.
+   @raylinea/theme/print.css's own hooks (one sheet, one page) and keep those exact names.
    Sheet geometry — width, height, margins, head and foot heights, the flow gap — is computed data
    and arrives inline from page-geometry.ts, so the layout and the cut's arithmetic cannot drift.
 

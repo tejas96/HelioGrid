@@ -1,11 +1,11 @@
-import type { ProvenanceTier as ProvenanceTierName, TranslatedText } from '@heliogrid/contracts';
+import type { ProvenanceTier as ProvenanceTierName, TranslatedText } from '@raylinea/contracts';
 import type {
   CallOutcome,
   DisqualifyReason,
   LeadPostponeDays,
   LeadStage,
   LostReason,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { DatePickerWords, ISODate } from '../DatePicker/DatePicker.types';
 import type { PhoneFieldWords } from '../PhoneField/PhoneField.types';
 import type { SelectOption } from '../Select/Select.types';

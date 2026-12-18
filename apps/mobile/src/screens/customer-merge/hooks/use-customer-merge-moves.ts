@@ -1,4 +1,4 @@
-import type { CustomerMergeScreen } from '@heliogrid/data/react';
+import type { CustomerMergeScreen } from '@raylinea/data/react';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import { Linking } from 'react-native';
 import { linkingOptions } from '../../../navigation/linking';

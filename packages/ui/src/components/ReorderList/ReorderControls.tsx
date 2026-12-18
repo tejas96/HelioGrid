@@ -15,7 +15,7 @@
    raw <button> for a ref, a roving `tabIndex` or a key handler the primitive does not take. The
    44×44 floor is kept in ReorderList.css instead. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Ref } from 'react';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import type { ReorderGlyph } from './ReorderList.defaults';

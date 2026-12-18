@@ -1,4 +1,4 @@
-import type { ProposalDetail } from '@heliogrid/contracts';
+import type { ProposalDetail } from '@raylinea/contracts';
 import { afterEach } from 'vitest';
 
 /**

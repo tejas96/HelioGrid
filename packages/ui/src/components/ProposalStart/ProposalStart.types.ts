@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ProposalStartMode } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ProposalStartMode } from '@raylinea/domain';
 import type { OverlayCloseWords } from '../Sheet/OverlayClose.types';
 
 /**

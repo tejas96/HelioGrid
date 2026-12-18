@@ -6,7 +6,7 @@ import {
   useLeadDesignsSection,
   useLeadDetailScreen,
   useLeadProposalsSection,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   destinationLabel,
   leadAssignPickerWords,
@@ -18,8 +18,8 @@ import {
   markWonWords,
   proposalMoments,
   proposalPageHeadWords,
-} from '@heliogrid/i18n';
-import { useI18n, useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n, useTranslate } from '@raylinea/i18n/react';
 import {
   type FocusAfter,
   LargeTitle,
@@ -32,7 +32,7 @@ import {
   PageTrail,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { useLeadDesignsPanel } from './components/LeadDesigns';
 import {

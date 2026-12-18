@@ -1,5 +1,5 @@
-import type { BillingStripAdapter } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
+import type { BillingStripAdapter } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
 import { Linking } from 'react-native';
 import { navigationRef } from '../../navigation/ref';
 

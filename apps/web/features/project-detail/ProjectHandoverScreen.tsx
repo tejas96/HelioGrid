@@ -1,7 +1,7 @@
 'use client';
-import { useHandover, useProjectScreen } from '@heliogrid/data/react';
-import { handoverWords, projectDetailWords, projectPackWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import { useHandover, useProjectScreen } from '@raylinea/data/react';
+import { handoverWords, projectDetailWords, projectPackWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   HandoverPanel,
   IconButton,
@@ -9,7 +9,7 @@ import {
   ProjectDetailStates,
   ShellGlyph,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { useProjectMoves } from './hooks/use-project-moves';
 

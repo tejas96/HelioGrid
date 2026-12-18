@@ -12,7 +12,7 @@ import {
   type InviteRead,
   inviteLandingFrame,
   inviteLandingReducer,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   useCallback,
   useEffect,

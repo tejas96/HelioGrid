@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   ImportContinueGate,
   ImportDuplicateChoice,
   LeadImportField,
   LeadImportRowScope,
   LeadImportRunGate,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import type { ImportStepperWords } from './catalog-import-rows';

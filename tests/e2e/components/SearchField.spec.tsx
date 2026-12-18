@@ -1,4 +1,5 @@
-import { IN_FORMATS } from '@heliogrid/domain';
+import { expect, test } from '@playwright/experimental-ct-react';
+import { IN_FORMATS } from '@raylinea/domain';
 import {
   createTranslator,
   filterBarWords,
@@ -7,9 +8,8 @@ import {
   SHELL,
   TYPE_GROUP_NAME,
   teamListWords,
-} from '@heliogrid/i18n';
-import { FacetChips, FilterChips, SearchField } from '@heliogrid/ui';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
+import { FacetChips, FilterChips, SearchField } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { resolvedBoxShadow, resolvedColour, resolvedLength, STRONG_EDGE } from '../support/token';
 import { expectTouchFloor } from '../support/touch-target';

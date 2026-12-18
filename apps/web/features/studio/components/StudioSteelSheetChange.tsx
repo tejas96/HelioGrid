@@ -1,7 +1,7 @@
 'use client';
-import type { SteelRowsScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Switch } from '@heliogrid/ui';
+import type { SteelRowsScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, Switch } from '@raylinea/ui';
 import type { ChangeActs } from './StudioSteelCard';
 
 /**

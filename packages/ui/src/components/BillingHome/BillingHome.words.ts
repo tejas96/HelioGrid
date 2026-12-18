@@ -1,10 +1,10 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BillingCycle, BillingNeed, BillingState, Tier } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BillingCycle, BillingNeed, BillingState, Tier } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { BillingStripWords } from '../BillingStrip/BillingStrip.types';
 
 /**
- * The words the view is built from — `@heliogrid/i18n`'s `billingViewWords` and
+ * The words the view is built from — `@raylinea/i18n`'s `billingViewWords` and
  * `billingRecordWords` give them. A sentence holding a figure carries it as `FIGURE_SLOT`.
  */
 export interface BillingViewWords {

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { RoadNote, RoadSide } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { RoadNote, RoadSide } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { LINE_UP_ACT } from './studio-line-up';
 import { NORTH_WORD } from './studio-picture';

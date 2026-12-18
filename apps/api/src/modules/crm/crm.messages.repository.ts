@@ -1,4 +1,5 @@
-import type { CrmMessageTemplateKey } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { CrmMessageTemplateKey } from '@raylinea/contracts';
 import {
   customer,
   type DbTransaction,
@@ -7,7 +8,7 @@ import {
   type TenantPool,
   tenant,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type CalendarDate,
   clockTimeHhmm,
@@ -15,8 +16,7 @@ import {
   localDate,
   localMinutes,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq, isNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Act } from '../../common/auth/session-context';

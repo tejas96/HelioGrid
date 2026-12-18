@@ -1,5 +1,5 @@
-import type { BrandingWords } from '@heliogrid/i18n';
-import { Button, EmptyState, type FocusAfter, FormActionBar } from '@heliogrid/ui';
+import type { BrandingWords } from '@raylinea/i18n';
+import { Button, EmptyState, type FocusAfter, FormActionBar } from '@raylinea/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**

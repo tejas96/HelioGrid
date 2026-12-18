@@ -3,9 +3,9 @@ import {
   type UiLanguage,
   type WhatYouSellQuestion,
   whatYouSellUnanswered,
-} from '@heliogrid/domain';
-import { createTranslator, provenanceWords, setupWhatYouSellWords } from '@heliogrid/i18n';
-import { ProvenanceWordsProvider, SetupWhatYouSell } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { createTranslator, provenanceWords, setupWhatYouSellWords } from '@raylinea/i18n';
+import { ProvenanceWordsProvider, SetupWhatYouSell } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

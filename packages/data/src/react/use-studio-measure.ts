@@ -18,8 +18,8 @@ import {
   type StudioView,
   snapReachM,
   snapTargetsOf,
-} from '@heliogrid/domain';
-import { type SiteGrids, scanPointAt } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { type SiteGrids, scanPointAt } from '@raylinea/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import type { LidarScan } from './lidar-view';
 import type { MeasureDrawn, MeasureMoves, MeasureScreen } from './measure-view';

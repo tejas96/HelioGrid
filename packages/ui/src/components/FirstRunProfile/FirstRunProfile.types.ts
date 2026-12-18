@@ -1,9 +1,9 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ExplainerPagerWords, FirstRunProfileFrame } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ExplainerPagerWords, FirstRunProfileFrame } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { PickedFile } from '../Dropzone/Dropzone.types';
 
-/** Every word the screen draws, already translated: `@heliogrid/i18n`'s `firstRunProfileWords`. */
+/** Every word the screen draws, already translated: `@raylinea/i18n`'s `firstRunProfileWords`. */
 export interface FirstRunProfileWords {
   readonly heading: TranslatedText;
   readonly about: {

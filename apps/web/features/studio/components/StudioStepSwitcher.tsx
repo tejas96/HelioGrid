@@ -1,7 +1,7 @@
 'use client';
-import type { StepInHand, StepPlace } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Menu, type MenuItem, ShellGlyph } from '@heliogrid/ui';
+import type { StepInHand, StepPlace } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Menu, type MenuItem, ShellGlyph } from '@raylinea/ui';
 import { standingsOf } from './StudioStepLine';
 
 /** What waits in another step for a person's look, beside its name. */

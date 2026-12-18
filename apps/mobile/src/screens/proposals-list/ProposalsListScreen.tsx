@@ -1,4 +1,4 @@
-import { useProposalListScreen } from '@heliogrid/data/react';
+import { useProposalListScreen } from '@raylinea/data/react';
 import { useReadAgainOnFocus } from '../shared/use-read-again-on-focus';
 import { ShellNotFoundState } from '../shell/components/ShellNotFoundState';
 import { ShellPage } from '../shell/components/ShellPage';

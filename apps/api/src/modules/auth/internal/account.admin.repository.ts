@@ -1,5 +1,5 @@
-import { userAccount } from '@heliogrid/db';
-import type { MeasurementSystem, NumberEntry, StudioHelper, UiLanguage } from '@heliogrid/domain';
+import { userAccount } from '@raylinea/db';
+import type { MeasurementSystem, NumberEntry, StudioHelper, UiLanguage } from '@raylinea/domain';
 
 /** An account as the session reads it: who the person is, and the picks that follow them. */
 export interface AccountRow {

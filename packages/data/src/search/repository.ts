@@ -1,4 +1,4 @@
-import type { SearchResults } from '@heliogrid/contracts';
+import type { SearchResults } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt } from '../errors/errors';
 

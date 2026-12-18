@@ -1,4 +1,4 @@
-import { PROPOSAL_VALIDITY_DAYS } from '@heliogrid/domain';
+import { PROPOSAL_VALIDITY_DAYS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { customerProposalWords } from '../src/copy/customer-page-proposal';
 import { createTranslator } from '../src/runtime';

@@ -1,4 +1,4 @@
-import type { ProjectFile } from '@heliogrid/contracts';
+import type { ProjectFile } from '@raylinea/contracts';
 import { Pressable } from '../../primitives/Pressable';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button';

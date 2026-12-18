@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { useShellScreen } from '@heliogrid/data/react';
-import { SHELL } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { type FocusHandle, LargeTitle, MobileTopBar, ShellAction, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { useShellScreen } from '@raylinea/data/react';
+import { SHELL } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { type FocusHandle, LargeTitle, MobileTopBar, ShellAction, ShellGlyph } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import type { ReactNode, Ref } from 'react';
 import { useState } from 'react';

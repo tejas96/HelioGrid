@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The logo's words on the company profile (`SCR-M01-05`, `logo-invalid-limits-stated`): the capture
  * area, the limits stated before any upload, and what a refused image is told — authored once for
@@ -11,7 +11,7 @@ import {
   type CompanyLogoMiss,
   type CompanyLogoRefusal,
   megabytesShown,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 
 export const COMPANY_LOGO = {

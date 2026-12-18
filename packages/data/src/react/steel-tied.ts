@@ -1,5 +1,5 @@
-import type { SiteWeatherWire } from '@heliogrid/contracts';
-import { kmhOf, type SteelTiedWhy } from '@heliogrid/domain';
+import type { SiteWeatherWire } from '@raylinea/contracts';
+import { kmhOf, type SteelTiedWhy } from '@raylinea/domain';
 import type { SteelStorm, SteelStormMissing, SteelStormSaid } from './steel-roofs-view';
 
 /**

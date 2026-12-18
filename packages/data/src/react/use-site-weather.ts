@@ -1,6 +1,6 @@
 'use client';
-import type { SiteWeatherWire } from '@heliogrid/contracts';
-import { type Coordinate, codeWindKmhOf, type Read } from '@heliogrid/domain';
+import type { SiteWeatherWire } from '@raylinea/contracts';
+import { type Coordinate, codeWindKmhOf, type Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';

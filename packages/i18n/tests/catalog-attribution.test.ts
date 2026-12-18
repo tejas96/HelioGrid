@@ -1,4 +1,4 @@
-import type { ResolvedCatalogItemWire } from '@heliogrid/contracts';
+import type { ResolvedCatalogItemWire } from '@raylinea/contracts';
 import { describe, expect, it } from 'vitest';
 import { catalogAttributionRowOf, catalogAttributionWords } from '../src/copy/catalog-attribution';
 import { catalogPriceFrom } from '../src/copy/catalog-settings';

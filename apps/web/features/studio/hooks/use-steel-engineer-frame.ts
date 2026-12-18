@@ -1,5 +1,5 @@
 'use client';
-import type { EngineerLooked, StudioScreen } from '@heliogrid/data/react';
+import type { EngineerLooked, StudioScreen } from '@raylinea/data/react';
 import { useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
 import type { SteelSplitFrame } from './use-steel-split-frame';

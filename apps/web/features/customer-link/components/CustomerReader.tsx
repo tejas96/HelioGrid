@@ -1,18 +1,18 @@
 'use client';
-import { UI_SOURCE_LOCALE, type UiLanguage } from '@heliogrid/contracts';
+import { UI_SOURCE_LOCALE, type UiLanguage } from '@raylinea/contracts';
 import {
   createI18nRuntime,
   disclosureWords,
   type I18nRuntime,
   provenanceWords,
-} from '@heliogrid/i18n';
-import { HelioI18nProvider, type LocaleChange, useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { HelioI18nProvider, type LocaleChange, useI18n } from '@raylinea/i18n/react';
 import {
   DisclosureWordsProvider,
   LoadingBars,
   MarketProvider,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type ReactNode, type RefObject, useCallback, useRef } from 'react';
 
 /**

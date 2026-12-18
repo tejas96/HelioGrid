@@ -1,6 +1,6 @@
 'use client';
-import type { WalksOffersView } from '@heliogrid/data/react';
-import { Button, Checkbox, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { WalksOffersView } from '@raylinea/data/react';
+import { Button, Checkbox, IconButton, ShellGlyph, useFormat } from '@raylinea/ui';
 import { StudioSteelWalkBars } from './StudioSteelWalkBars';
 import { StudioSteelWalkOne } from './StudioSteelWalkOne';
 import { GroupRow, ListedRows, OfferRow, UseAsk } from './StudioSteelWalkRows';

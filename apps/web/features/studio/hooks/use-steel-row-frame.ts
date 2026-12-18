@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import { useState } from 'react';
 import { reachOf, steelRowListed } from './use-steel-part-reveal';
 import type { SteelSplitFrame } from './use-steel-split-frame';

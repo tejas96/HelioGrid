@@ -1,4 +1,4 @@
-import { importWizardGoesBack, LEAD_IMPORT_FIELDS, type LeadImportField } from '@heliogrid/domain';
+import { importWizardGoesBack, LEAD_IMPORT_FIELDS, type LeadImportField } from '@raylinea/domain';
 import type { DataTableProps } from '../DataTable/DataTable.types';
 import type {
   ImportColumnsProps,

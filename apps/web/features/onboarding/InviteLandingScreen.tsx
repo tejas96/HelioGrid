@@ -1,8 +1,8 @@
 'use client';
-import { useFirstRunOwed, useInviteLanding, useSessionPhase } from '@heliogrid/data/react';
-import { inviteLandingWords } from '@heliogrid/i18n';
-import { useLanguageChoice, useTranslate } from '@heliogrid/i18n/react';
-import { DoorLanguage, InviteLanding } from '@heliogrid/ui';
+import { useFirstRunOwed, useInviteLanding, useSessionPhase } from '@raylinea/data/react';
+import { inviteLandingWords } from '@raylinea/i18n';
+import { useLanguageChoice, useTranslate } from '@raylinea/i18n/react';
+import { DoorLanguage, InviteLanding } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { LOGIN_ROUTE, WELCOME_ROLE_ROUTE, WELCOME_ROUTE } from '../auth';

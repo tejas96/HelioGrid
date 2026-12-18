@@ -6,7 +6,7 @@ import type {
   RoofScene,
   StudioDocument,
   StudioSteel,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import { type CardOwnShown, ownKey, ownShownOf, picksWithOwns } from './steel-card-owns';
 import { roofHereOf } from './steel-roof-here';

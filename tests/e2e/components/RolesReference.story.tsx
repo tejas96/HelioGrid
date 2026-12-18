@@ -1,6 +1,6 @@
-import { type ReadKind, roleHolders, type UiLanguage } from '@heliogrid/domain';
-import { createTranslator, rolesReferenceWords } from '@heliogrid/i18n';
-import { RolesReference } from '@heliogrid/ui';
+import { type ReadKind, roleHolders, type UiLanguage } from '@raylinea/domain';
+import { createTranslator, rolesReferenceWords } from '@raylinea/i18n';
+import { RolesReference } from '@raylinea/ui';
 import { useState } from 'react';
 import { readIn } from '../support/read';
 import { BOARD_ROSTER } from './roles-reference-roster';

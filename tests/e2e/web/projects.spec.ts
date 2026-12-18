@@ -1,5 +1,5 @@
-import { createTranslator, projectBoardTopWords, projectBoardWords } from '@heliogrid/i18n';
 import { expect, type Page, test } from '@playwright/test';
+import { createTranslator, projectBoardTopWords, projectBoardWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { OWNER_NAME } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

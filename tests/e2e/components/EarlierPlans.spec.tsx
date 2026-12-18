@@ -1,5 +1,5 @@
-import { createTranslator, projectMoneyWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, projectMoneyWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { EARLIER } from '../support/earlier-plans';
 import { expectNoSidewaysScroll } from '../support/layout';

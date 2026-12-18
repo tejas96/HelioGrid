@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { IDEMPOTENCY_KEY_HEADER, IDEMPOTENCY_KEY_REUSED } from '@heliogrid/contracts';
-import { trancheTemplate } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
+import { IDEMPOTENCY_KEY_HEADER, IDEMPOTENCY_KEY_REUSED } from '@raylinea/contracts';
+import { trancheTemplate } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Act } from '../../src/common/auth/session-context';

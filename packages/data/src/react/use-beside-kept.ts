@@ -1,5 +1,5 @@
 'use client';
-import { type KeptRow, layoutBeside, type PanelLayout } from '@heliogrid/domain';
+import { type KeptRow, layoutBeside, type PanelLayout } from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { LayoutRead, LayoutWanted } from './use-panel-layouts';
 

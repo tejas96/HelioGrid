@@ -1,5 +1,5 @@
 'use client';
-import { type ObjectShown, objectSizeHandles } from '@heliogrid/data/react';
+import { type ObjectShown, objectSizeHandles } from '@raylinea/data/react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useRef } from 'react';
 import { type Group, Vector3 } from 'three';

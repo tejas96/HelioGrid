@@ -1,4 +1,4 @@
-import { FIGURE_SLOT } from '@heliogrid/domain';
+import { FIGURE_SLOT } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { assembled, wordsAroundFigure } from '../src/copy/assembled';
 

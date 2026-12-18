@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   type CreateHeaders,
   IDEMPOTENCY_KEY_HEADER,
   IDEMPOTENCY_KEY_REUSED,
-} from '@heliogrid/contracts';
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 import { ContractException } from './errors/contract-exception';
 

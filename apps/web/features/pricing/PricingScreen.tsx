@@ -1,9 +1,9 @@
 'use client';
-import { type PricingView, usePricingPage } from '@heliogrid/data/react';
-import { BILLING_CYCLES, IN_PACK } from '@heliogrid/domain';
-import { PRICING, packWords } from '@heliogrid/i18n';
-import { useI18n, useTranslate } from '@heliogrid/i18n/react';
-import { Block, FactRow, FactRows, FilterChips, Provenance, useFormat } from '@heliogrid/ui';
+import { type PricingView, usePricingPage } from '@raylinea/data/react';
+import { BILLING_CYCLES, IN_PACK } from '@raylinea/domain';
+import { PRICING, packWords } from '@raylinea/i18n';
+import { useI18n, useTranslate } from '@raylinea/i18n/react';
+import { Block, FactRow, FactRows, FilterChips, Provenance, useFormat } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { COMPANY_SIGNUP_ROUTE, LOGIN_ROUTE } from '../auth';
 import { ComparedWith } from './components/ComparedWith';

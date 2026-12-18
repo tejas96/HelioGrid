@@ -1,7 +1,7 @@
-import type { LeadInbox } from '@heliogrid/contracts';
-import { customer, lead } from '@heliogrid/db';
-import { FOUNDER_ROLE, MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { LeadInbox } from '@raylinea/contracts';
+import { customer, lead } from '@raylinea/db';
+import { FOUNDER_ROLE, MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

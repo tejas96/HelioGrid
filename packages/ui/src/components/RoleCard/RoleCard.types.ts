@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 
 /** One grant or limit phrase, keyed by its line in domain's `ROLE_CARD_LINES`. */
 export interface RoleCardLine {
@@ -7,7 +7,7 @@ export interface RoleCardLine {
   readonly text: string;
 }
 
-/** Every word the card draws, already translated: `@heliogrid/i18n`'s `roleCardWords`. */
+/** Every word the card draws, already translated: `@raylinea/i18n`'s `roleCardWords`. */
 export interface RoleCardWords {
   /** The held presets' names, joined. */
   readonly presets: TranslatedText;

@@ -1,5 +1,5 @@
-import type { ProposalEntries } from '@heliogrid/contracts';
-import { PROPOSAL_ENTRY_FILTERS, type ProposalEntryFilter } from '@heliogrid/domain';
+import type { ProposalEntries } from '@raylinea/contracts';
+import { PROPOSAL_ENTRY_FILTERS, type ProposalEntryFilter } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { PickLeadSheetProps, ProposalListProps } from './ProposalList.types';
 

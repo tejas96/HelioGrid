@@ -1,7 +1,7 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
-import { Button, Pressable, SegmentedControl, Switch, useFormat } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { RoofSheetRows, RoofSheetView } from '@raylinea/domain';
+import { Button, Pressable, SegmentedControl, Switch, useFormat } from '@raylinea/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { StudioFacesRow } from './StudioFaceRows';
 import { StudioKindChips } from './StudioKindChips';

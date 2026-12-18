@@ -1,10 +1,10 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   basisPointsToPercent,
   type MinorUnits,
   type ProjectChainStage,
   type ProposalVersionSnapshot,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import type { SystemStepFacts } from './proposal-builder-system';
 

@@ -1,10 +1,10 @@
+import { expect, test } from '@playwright/experimental-ct-react';
 import {
   COMPANY_SIGNUP,
   createTranslator,
   PROFILE_PREFERENCES,
   reorderListWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
 import { bottomOf, rightOf, settledBox } from '../support/layout';
 import { resolvedBoxShadow, resolvedColour, TILE_FILL, TILE_SHADOW } from '../support/token';
 import { expectTouchFloor } from '../support/touch-target';

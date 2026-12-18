@@ -1,12 +1,12 @@
-import type { ProjectScreen, ProjectShown } from '@heliogrid/data/react';
+import type { ProjectScreen, ProjectShown } from '@raylinea/data/react';
 import {
   moneyCardWords,
   type ProjectDetailCopy,
   projectPackWords,
   projectSheetWords,
   projectToastWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type FocusHandle,
   MoneyCard,
@@ -15,7 +15,7 @@ import {
   type ProjectPageRoute,
   projectBodyOf,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { ProjectToast } from '../../shared/ProjectToast';
 import type { ProjectMoves } from '../hooks/use-project-moves';

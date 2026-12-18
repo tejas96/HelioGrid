@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of Profile & preferences' *Edit name* editor (`SCR-M01-11`), for the frame domain's
  * first-run flow decides. It takes First-Run Profile's field and photo words as they stand; only
@@ -6,7 +6,7 @@ import type { TranslatedText } from '@heliogrid/contracts';
  * upload reads the 1536 line at both widths: the phone's First-Run line points at this page.
  */
 
-import type { FirstRunProfileFrame } from '@heliogrid/domain';
+import type { FirstRunProfileFrame } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { FIRST_RUN_PROFILE, refusedPhotoLine } from './first-run-profile';
 import { SHELL } from './shell';

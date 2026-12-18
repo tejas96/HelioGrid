@@ -1,4 +1,4 @@
-import { OTP_LENGTH } from '@heliogrid/domain';
+import { OTP_LENGTH } from '@raylinea/domain';
 import { Text } from '../../primitives/Text/Text';
 import { Button } from '../Button/Button';
 import { DoorFrame } from '../DoorFrame/DoorFrame';

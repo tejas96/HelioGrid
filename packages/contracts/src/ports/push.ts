@@ -1,4 +1,4 @@
-import type { NotificationUrgency, PushPlatform, SubjectKind } from '@heliogrid/domain';
+import type { NotificationUrgency, PushPlatform, SubjectKind } from '@raylinea/domain';
 
 /**
  * The port a push leaves through (`F6-13`), shaped like `ports/message-delivery.ts` because it is

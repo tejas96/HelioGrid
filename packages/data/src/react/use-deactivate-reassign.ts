@@ -1,6 +1,6 @@
 'use client';
-import { type Assignee, MAX_PAGE_LIMIT } from '@heliogrid/contracts';
-import { mapRead, type Read, type TeamConfirmState } from '@heliogrid/domain';
+import { type Assignee, MAX_PAGE_LIMIT } from '@raylinea/contracts';
+import { mapRead, type Read, type TeamConfirmState } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

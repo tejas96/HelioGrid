@@ -1,6 +1,6 @@
-import { membershipRole, type TenantPool, tenantMembership, userAccount } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { membershipRole, type TenantPool, tenantMembership, userAccount } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

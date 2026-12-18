@@ -1,6 +1,6 @@
-import { ProposalPicture } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import { ProposalPicture } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { resolvedColour } from '../support/token';
 

@@ -1,8 +1,8 @@
 'use client';
-import { type ObjectPicked, type ObjectsScreen, objectNumberTyped } from '@heliogrid/data/react';
-import type { MeasurementSystem, NumberEntry, ObjectNumber, SetMetres } from '@heliogrid/domain';
-import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import { type ObjectPicked, type ObjectsScreen, objectNumberTyped } from '@raylinea/data/react';
+import type { MeasurementSystem, NumberEntry, ObjectNumber, SetMetres } from '@raylinea/domain';
+import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   type FocusAfter,
   IconButton,
@@ -11,7 +11,7 @@ import {
   ShellGlyph,
   Slider,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react';
 import { ShapeLine, SheetSwitches, StandsLine, TurnLine, TypeLine } from './StudioObjectSheetRows';
 

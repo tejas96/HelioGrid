@@ -1,4 +1,4 @@
-import type { CatalogSpec } from '@heliogrid/domain';
+import type { CatalogSpec } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { CATALOG_EDITOR } from '../src/copy/catalog-editor';
 import {

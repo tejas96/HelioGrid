@@ -1,4 +1,4 @@
-import type { Coordinate } from '@heliogrid/domain';
+import type { Coordinate } from '@raylinea/domain';
 import { find } from 'geo-tz';
 
 /**

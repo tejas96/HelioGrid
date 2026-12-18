@@ -1,4 +1,4 @@
-import type { RoleKind, TeamRowStatus } from '@heliogrid/domain';
+import type { RoleKind, TeamRowStatus } from '@raylinea/domain';
 import type { CategoryHue } from '../Avatar/Avatar.types';
 import type { BadgeTone } from './Chip.types';
 

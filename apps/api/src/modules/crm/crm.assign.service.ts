@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type Assignees,
   type AssignLead,
@@ -6,10 +7,9 @@ import {
   type LeadDetail,
   leadAssignContract,
   leadTransitionRefusedEnvelope,
-} from '@heliogrid/contracts';
-import { type FormatPack, formatPhone } from '@heliogrid/domain';
-import { leadAssignedNotice } from '@heliogrid/i18n';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { type FormatPack, formatPhone } from '@raylinea/domain';
+import { leadAssignedNotice } from '@raylinea/i18n';
 import type { Act } from '../../common/auth/session-context';
 import { ContractException, refusalWithFacts } from '../../common/errors/contract-exception';
 import {

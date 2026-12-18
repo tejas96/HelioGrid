@@ -4,7 +4,7 @@ import {
   LINE_GAP_LEAST_M,
   type SteelPick,
   type SteelRowLines,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   barCodeOf,
   dot3,
@@ -20,7 +20,7 @@ import {
   times3,
   unit3,
   type V3,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { frontOf, legsOf, type MarkedLeg } from './steel-legs-of';
 import type { SteelLegPull } from './steel-legs-view';
 import { steelPartAt } from './steel-pick';

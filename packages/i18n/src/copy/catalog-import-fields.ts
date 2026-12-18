@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CatalogImportField } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CatalogImportField } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 /**

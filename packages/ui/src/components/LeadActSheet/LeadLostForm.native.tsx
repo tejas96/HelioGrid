@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { LOST_REASONS, type LostReason, leadBillShownOf } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { LOST_REASONS, type LostReason, leadBillShownOf } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';

@@ -5,7 +5,7 @@ import {
   SITE_DATA_CREDITS,
   SITE_DATA_GAPS,
   SITE_DATA_SOURCES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum } from '../common';
 import { groundPointSchema } from './roof';

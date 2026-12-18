@@ -1,5 +1,5 @@
-import type { PlanChangePreview } from '@heliogrid/contracts';
-import type { BillingCycle, Tier } from '@heliogrid/domain';
+import type { PlanChangePreview } from '@raylinea/contracts';
+import type { BillingCycle, Tier } from '@raylinea/domain';
 import { figure } from '../BillingHome/BillingHome.values';
 import { row } from './PlanSelection.changes';
 import type { PlanSelectionInput } from './PlanSelection.state';

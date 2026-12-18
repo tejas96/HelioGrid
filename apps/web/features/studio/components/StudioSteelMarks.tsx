@@ -5,10 +5,10 @@ import {
   steelSizesLaid,
   useViewCalm,
   type WorldPoint,
-} from '@heliogrid/data/react';
-import type { CameraPose, ScreenBox, ScreenProjector } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import type { CameraPose, ScreenBox, ScreenProjector } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, useFormat } from '@raylinea/ui';
 import {
   useEffect,
   useImperativeHandle,

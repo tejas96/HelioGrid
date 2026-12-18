@@ -3,7 +3,7 @@
  * the ui package; catalogs live under src/ so tsc ships the compiled messages in dist/.
  *
  * The locale list is READ FROM THE CONTRACT, never restated. It is loaded from the BUILT
- * `@heliogrid/contracts` dist because this file is CommonJS and runs outside any TS
+ * `@raylinea/contracts` dist because this file is CommonJS and runs outside any TS
  * pipeline — which means extraction depends on contracts being built first. `pnpm check:all`
  * builds before `check:catalogs` extracts, and `turbo.json` gives i18n's tasks the `^build`
  * dependency.
@@ -12,12 +12,12 @@
  * mean a stale or unbuilt contract silently extracts against the wrong set of locales, and
  * a language would go missing from the catalogs with every gate green.
  */
-const { UI_LANGUAGES, UI_SOURCE_LOCALE } = require('@heliogrid/contracts');
+const { UI_LANGUAGES, UI_SOURCE_LOCALE } = require('@raylinea/contracts');
 
 if (!Array.isArray(UI_LANGUAGES) || UI_LANGUAGES.length === 0) {
   throw new Error(
-    'lingui.config.js: @heliogrid/contracts exports no UI_LANGUAGES. Build contracts first ' +
-      '(`pnpm turbo build --filter @heliogrid/contracts`); do NOT add a local locale list.',
+    'lingui.config.js: @raylinea/contracts exports no UI_LANGUAGES. Build contracts first ' +
+      '(`pnpm turbo build --filter @raylinea/contracts`); do NOT add a local locale list.',
   );
 }
 

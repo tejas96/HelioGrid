@@ -1,5 +1,5 @@
-import type { MyDay, MyDayItem } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { MyDay, MyDayItem } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';

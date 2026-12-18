@@ -1,4 +1,4 @@
-import { QUALIFY_QUESTIONS } from '@heliogrid/domain';
+import { QUALIFY_QUESTIONS } from '@raylinea/domain';
 import {
   type createTranslator,
   leadDetailPageWords,
@@ -6,7 +6,7 @@ import {
   leadSectionsWords,
   QUALIFY_QUESTION_LABEL,
   qualifyCardWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 
 /*
  * Lead Detail's words for its phone flow (`SCR-M02-04`, `mobile/lead-detail.yaml`), handed to Maestro

@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PanelsTotal, SteadyStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PanelsTotal, SteadyStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type ReactNode, useCallback, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { panelName } from './panel-name';

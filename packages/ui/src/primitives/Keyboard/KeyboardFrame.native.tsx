@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { type ReactElement, useState } from 'react';
 import {
   type LayoutChangeEvent,

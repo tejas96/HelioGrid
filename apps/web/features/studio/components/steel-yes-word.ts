@@ -1,5 +1,5 @@
-import type { SteelYes } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { SteelYes } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { roofsWord } from './StudioSteelLines';
 
 /** The yes's words (`T-M05-005`): one frame's own, both, the other roof's, or turning the panels first. */

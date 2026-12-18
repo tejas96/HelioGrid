@@ -1,6 +1,6 @@
-import { createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { Badge } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { Badge } from '@raylinea/ui';
 import { CATEGORY_HUES } from '../support/hues';
 import { resolvedColour } from '../support/token';
 

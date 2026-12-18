@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   EditorSurface,
   PaymentTermsEditor,
   PaymentTermsFoot,
   TERMS_PREVIEW,
   type TermsEditorView,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 /**
  * The template editor on the phone (`SCR-M01-20` m20-c, m20-c2, m20-c3): a full sheet over the

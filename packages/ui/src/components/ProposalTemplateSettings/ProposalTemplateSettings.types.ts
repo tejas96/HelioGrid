@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   CoverPictureKey,
   DefaultsPart,
@@ -6,7 +6,7 @@ import type {
   ProposalVersionSnapshot,
   Read,
   TimelinePhase,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode, Ref } from 'react';
 import type { FocusAfter, FocusHandle } from '../../primitives/FocusAfter';
 import type { ProposalBuilderWords } from '../ProposalBuilder/ProposalBuilder.types';
@@ -44,7 +44,7 @@ export interface DefaultsPartWords {
   readonly heading: TranslatedText;
 }
 
-/** Every word the page draws itself; `@heliogrid/i18n`'s `proposalDefaultsWords` writes them. */
+/** Every word the page draws itself; `@raylinea/i18n`'s `proposalDefaultsWords` writes them. */
 export interface ProposalDefaultsWords extends OverlayCloseWords {
   /** The frame's own words, said for a settings page: *Done* where the builder says *Generate*. */
   readonly frame: ProposalBuilderWords;

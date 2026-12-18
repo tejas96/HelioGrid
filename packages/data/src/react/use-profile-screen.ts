@@ -7,7 +7,7 @@ import {
   type SavedPhoto,
   type SessionUser,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useState } from 'react';
 import { useMyPhoto } from './use-my-photo';
 import { type NameAndPhotoEditor, useNameAndPhotoEditor } from './use-name-and-photo-editor';

@@ -1,4 +1,4 @@
-import { loadInvariantsEnv } from '@heliogrid/env/server';
+import { loadInvariantsEnv } from '@raylinea/env/server';
 import { runBannedWordOtherFiles } from './banned-word-other-files';
 import { runBiomePluginScopes } from './biome-plugin-scopes';
 import { runBrandRegistry } from './brand-registry';

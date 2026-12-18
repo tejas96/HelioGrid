@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Switch, type SwitchToggleAt } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Switch, type SwitchToggleAt } from '@raylinea/ui';
 import { useState } from 'react';
 
 /**

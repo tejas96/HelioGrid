@@ -5,7 +5,7 @@ import {
   minorUnits,
   type ProposalPage,
   type ProposalVersionSnapshot,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   figure,
   MONTHLY_BILL,

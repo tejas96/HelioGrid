@@ -21,7 +21,7 @@ import { join } from 'node:path';
 // TWO layouts, because this file runs from two places. Compiled, `__dirname` is
 // `dist/common/temporal` and the artifact is its grandparent's `dist/workflow-bundle.js`. Under
 // `tsx watch` it is `src/common/temporal`, and the build writes nothing into `src/` — so the
-// same climb lands on a path that cannot exist and `pnpm --filter @heliogrid/worker dev` died on
+// same climb lands on a path that cannot exist and `pnpm --filter @raylinea/worker dev` died on
 // the boot assertion from a clean clone until someone copied the artifact across by hand.
 // Not exported: `assertWorkflowBundle()` is the only way to obtain a path, so no caller can
 // reference one without the existence check that makes booting without it impossible.
@@ -33,7 +33,7 @@ export function assertWorkflowBundle(): string {
   if (found === undefined) {
     throw new Error(
       `Temporal workflow bundle missing. Looked in ${COMPILED_BUNDLE_PATH} and ` +
-        `${SOURCE_RUN_BUNDLE_PATH}. Run \`pnpm --filter @heliogrid/worker build\` — the bundle ` +
+        `${SOURCE_RUN_BUNDLE_PATH}. Run \`pnpm --filter @raylinea/worker build\` — the bundle ` +
         'is a BUILD artifact, and booting without it would silently bundle at runtime and lose ' +
         'the CI determinism check.',
     );

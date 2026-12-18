@@ -1,8 +1,8 @@
-import type { ProjectFile, ProjectJob, ProjectStep, TranslatedText } from '@heliogrid/contracts';
-import type { ProjectFileSlot, Read } from '@heliogrid/domain';
+import type { ProjectFile, ProjectJob, ProjectStep, TranslatedText } from '@raylinea/contracts';
+import type { ProjectFileSlot, Read } from '@raylinea/domain';
 
 /**
- * The installer's job words — `@heliogrid/i18n`'s `installerJobWords`, by shape. Nothing here is
+ * The installer's job words — `@raylinea/i18n`'s `installerJobWords`, by shape. Nothing here is
  * commercial, and nothing may become so (`M08-43`).
  */
 export interface InstallerJobWords {

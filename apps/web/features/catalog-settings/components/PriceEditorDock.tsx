@@ -1,12 +1,12 @@
 'use client';
-import type { CatalogOverlays } from '@heliogrid/data/react';
+import type { CatalogOverlays } from '@raylinea/data/react';
 import {
   CATALOG_EDITOR,
   CATALOG_FIGURES,
   catalogEditedItemOf,
   catalogPriceEditorWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   Button,
   type CatalogEditorOwnActs,
@@ -14,7 +14,7 @@ import {
   catalogEditorSwitches,
   EmptyState,
   useCatalogFormats,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { Foot } from './ItemsOverlays';
 
 /**

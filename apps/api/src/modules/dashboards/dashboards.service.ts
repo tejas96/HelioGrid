@@ -1,8 +1,5 @@
-import {
-  type OwnerDashboard,
-  type SetTarget,
-  TARGET_MONTH_NOT_CURRENT,
-} from '@heliogrid/contracts';
+import { ForbiddenException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { type OwnerDashboard, type SetTarget, TARGET_MONTH_NOT_CURRENT } from '@raylinea/contracts';
 import {
   basisPointsToPercent,
   daysFrom,
@@ -14,9 +11,8 @@ import {
   type OpenProposalValue,
   type ProvenanceTier,
   WIN_RATE_WINDOW_DAYS,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal, pipelineForecast, sumMinorUnits } from '@heliogrid/domain/server';
-import { ForbiddenException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal, pipelineForecast, sumMinorUnits } from '@raylinea/domain/server';
 import type { Act } from '../../common/auth/session-context';
 import { ContractException } from '../../common/errors/contract-exception';
 import { minorUnitsOnField } from '../../common/errors/minor-units-on-field';

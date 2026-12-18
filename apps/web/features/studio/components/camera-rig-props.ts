@@ -1,6 +1,6 @@
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { StudioPointing } from '@heliogrid/data/react/studio';
-import type { StudioView, ZoomEnds } from '@heliogrid/domain';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { StudioPointing } from '@raylinea/data/react/studio';
+import type { StudioView, ZoomEnds } from '@raylinea/domain';
 import type { RefObject } from 'react';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import type { OwnView } from '../hooks/use-own-view';

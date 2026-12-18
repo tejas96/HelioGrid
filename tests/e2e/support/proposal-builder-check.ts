@@ -5,8 +5,8 @@ import {
   proposalPartsWords,
   proposalStepNames,
   type Translator,
-} from '@heliogrid/i18n';
-import type { ProposalCheckState } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import type { ProposalCheckState } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { CUSTOMER } from './proposal-document-sample';
 

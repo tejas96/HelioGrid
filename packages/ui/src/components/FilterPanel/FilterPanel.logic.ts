@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { FilterOption } from '../FilterBar/FilterBar.types';
 import { optionLabel, optionValue } from '../FilterBar/FilterBar.types';
 import { rangeIsAny, rangeReadout } from '../RangeField/RangeField.logic';

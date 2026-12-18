@@ -1,7 +1,7 @@
 'use client';
-import type { StudioView, ViewLoad, ViewMeeting } from '@heliogrid/domain';
+import type { StudioView, ViewLoad, ViewMeeting } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own poses; the phone opens the studio in its web view
-import { viewMeeting } from '@heliogrid/domain';
+import { viewMeeting } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect, useRef } from 'react';
 import type { OwnView } from './use-own-view';

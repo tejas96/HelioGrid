@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Button, ToastHost, useToasts } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Button, ToastHost, useToasts } from '@raylinea/ui';
 import { useState } from 'react';
 
 /** A queue with one undoable toast: the frame counts the undos it ran as `data-undone`. */

@@ -7,9 +7,9 @@ import {
   type TeamSurface,
   teamRoster,
   teamRosterView,
-} from '@heliogrid/domain';
-import { createTranslator, teamActWords, teamListWords } from '@heliogrid/i18n';
-import { MemberAct, MemberList, memberActOf } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { createTranslator, teamActWords, teamListWords } from '@raylinea/i18n';
+import { MemberAct, MemberList, memberActOf } from '@raylinea/ui';
 import { useState } from 'react';
 
 const en = await createTranslator('en');

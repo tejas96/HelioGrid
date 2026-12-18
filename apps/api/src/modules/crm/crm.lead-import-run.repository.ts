@@ -1,19 +1,19 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   type DbTransaction,
   leadImport,
   leadImportRow,
   type TenantPool,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import type {
   CatalogImportState,
   FormatPack,
   ImportDuplicateChoice,
   LeadImportCells,
   LeadImportProblem,
-} from '@heliogrid/domain';
-import { readLeadImportRow } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { readLeadImportRow } from '@raylinea/domain/server';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

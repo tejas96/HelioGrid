@@ -1,5 +1,5 @@
 'use client';
-import type { CardFrame, SteelSize } from '@heliogrid/domain';
+import type { CardFrame, SteelSize } from '@raylinea/domain';
 import { type OutlinePoint, sectionOutlineOf } from './steel-outline';
 
 /**

@@ -1,5 +1,5 @@
-import { customer, type DbTransaction, lead } from '@heliogrid/db';
-import type { DealSegment, LeadSource } from '@heliogrid/domain';
+import { customer, type DbTransaction, lead } from '@raylinea/db';
+import type { DealSegment, LeadSource } from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';
 import { recordActivity } from './crm.timeline.repository';

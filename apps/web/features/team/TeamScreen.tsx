@@ -1,6 +1,6 @@
 'use client';
-import { useTeamScreen } from '@heliogrid/data/react';
-import { OPENED_FROM_ASSIGN_ROLES, SETTINGS_SEGMENT, type TeamRow } from '@heliogrid/domain';
+import { useTeamScreen } from '@raylinea/data/react';
+import { OPENED_FROM_ASSIGN_ROLES, SETTINGS_SEGMENT, type TeamRow } from '@raylinea/domain';
 import {
   confirmReassignOf,
   deactivatedReason,
@@ -11,8 +11,8 @@ import {
   teamActWords,
   teamListWords,
   toastHostWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   Button,
   DATA_TABLE_STACK_BELOW,
@@ -30,7 +30,7 @@ import {
   useOwnWidth,
   useRiseMoment,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 import { settingsRowPath } from '../settings';

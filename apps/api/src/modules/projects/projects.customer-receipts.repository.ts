@@ -1,4 +1,4 @@
-import { type DbTransaction, file } from '@heliogrid/db';
+import { type DbTransaction, file } from '@raylinea/db';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { EntryFacts } from './projects.payments-read.repository';
 

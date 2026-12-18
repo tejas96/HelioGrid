@@ -1,5 +1,5 @@
-import type { OpenGoogle } from '@heliogrid/data/react';
-import type { GoogleSheetResult } from '@heliogrid/domain';
+import type { OpenGoogle } from '@raylinea/data/react';
+import type { GoogleSheetResult } from '@raylinea/domain';
 import { GoogleSignin, isCancelledResponse } from '@react-native-google-signin/google-signin';
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '../env';
 

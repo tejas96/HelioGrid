@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ComponentCategory, ComponentLine, ProposalPhase } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ComponentCategory, ComponentLine, ProposalPhase } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 import type { OverlayCloseWords } from '../Sheet/OverlayClose.types';

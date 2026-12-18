@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of a roles save that takes presets away (`SCR-M01-13` m-confirm, m-after) — authored
  * once for both platforms (Law 11). The confirm names every preset leaving and, in the grant line's
@@ -11,7 +11,7 @@ import {
   firstNameOf,
   type RoleChange,
   type RolePreset,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assignRolesRefusalWords, presetClause } from './assign-roles';
 import { joinAnd } from './list-join';

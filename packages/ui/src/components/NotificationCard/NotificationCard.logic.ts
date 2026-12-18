@@ -1,4 +1,4 @@
-import type { NotificationType, NotificationTypeGroup } from '@heliogrid/domain';
+import type { NotificationType, NotificationTypeGroup } from '@raylinea/domain';
 import { useState } from 'react';
 import type { NotificationListRow } from './NotificationCard.types';
 

@@ -1,4 +1,4 @@
-import type { SessionLoss } from '@heliogrid/domain';
+import type { SessionLoss } from '@raylinea/domain';
 
 const UNAUTHENTICATED = 401;
 

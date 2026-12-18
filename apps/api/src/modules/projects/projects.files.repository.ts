@@ -4,14 +4,14 @@ import {
   projectDocument,
   projectFile,
   projectInstallStep,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   decideNotNeeded,
   isClosedStage,
   type ProjectActRefusal,
   type ProjectChainStage,
   type ProjectFileSlot,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { recordActivity } from '../crm/crm.public';
 import {

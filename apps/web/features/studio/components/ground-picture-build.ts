@@ -1,6 +1,6 @@
 'use client';
-import type { SkyPicturePiece } from '@heliogrid/contracts';
-import type { GroundBox } from '@heliogrid/domain';
+import type { SkyPicturePiece } from '@raylinea/contracts';
+import type { GroundBox } from '@raylinea/domain';
 import { CanvasTexture, Color, SRGBColorSpace } from 'three';
 import { fadeShare } from './picture-ground-room';
 import type { GroundPicture } from './StudioGroundLayer';

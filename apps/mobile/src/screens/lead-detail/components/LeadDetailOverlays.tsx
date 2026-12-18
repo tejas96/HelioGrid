@@ -1,21 +1,17 @@
-import type {
-  LeadDetailScreen,
-  LeadDetailShown,
-  LeadProposalsSection,
-} from '@heliogrid/data/react';
+import type { LeadDetailScreen, LeadDetailShown, LeadProposalsSection } from '@raylinea/data/react';
 import {
   leadAssignPickerWords,
   leadDetailSheetWords,
   markWonBasisWords,
   markWonWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   type FocusAfter,
   LeadAssignPicker,
   LeadDetailSheet,
   MarkWonSheet,
   markWonSheetOf,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useProposalFormats } from '../../shared/use-proposal-formats';
 import type { LeadDetailMoves } from '../hooks/use-lead-detail-moves';
 import { LeadProposalSheets } from './LeadProposals';

@@ -1,6 +1,6 @@
-import type { ProjectMoneyGlance } from '@heliogrid/contracts';
-import { createTranslator, moneyCardWords } from '@heliogrid/i18n';
-import { MoneyCard } from '@heliogrid/ui';
+import type { ProjectMoneyGlance } from '@raylinea/contracts';
+import { createTranslator, moneyCardWords } from '@raylinea/i18n';
+import { MoneyCard } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 

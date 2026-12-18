@@ -4,7 +4,7 @@
  * control — authored once, in three languages (`F3-07`). `TRANSCRIPT` holds the words
  * the transcript said before a caller named its own.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 import { joinAnd } from './list-join';
 

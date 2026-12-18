@@ -1,4 +1,4 @@
-# @heliogrid/ui — ONE component package, both platforms
+# @raylinea/ui — ONE component package, both platforms
 
 ## What lives here / what must never live here
 
@@ -64,7 +64,7 @@ src/utils/            shared helpers with no markup (format.ts, qr-encode.ts, br
 
 A component with only one platform half is incomplete, not "web-only" — unless its types file
 opens with one of the two waivers, `PRINT SURFACE` or `POINTER SURFACE`, and gives the reason.
-A `PRINT SURFACE` part is exported from `src/print.ts` (`@heliogrid/ui/print`), never from
+A `PRINT SURFACE` part is exported from `src/print.ts` (`@raylinea/ui/print`), never from
 `src/index.ts`: the phone typechecks the main entry with its `.native` halves first, and a print
 part there fails it.
 

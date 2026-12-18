@@ -4,8 +4,8 @@
  * cannot be read, or a store that stays down, ends the job `unreadable` with the reason step 1
  * shows. The step is called as the step host calls it; Temporal's own client only records.
  */
-import type { RoleSet } from '@heliogrid/contracts';
-import { catalogImportJob } from '@heliogrid/db';
+import type { RoleSet } from '@raylinea/contracts';
+import { catalogImportJob } from '@raylinea/db';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fileServiceOf } from '../files/support';

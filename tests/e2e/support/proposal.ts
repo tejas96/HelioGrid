@@ -1,6 +1,6 @@
-import { IDEMPOTENCY_KEY_HEADER, type ProposalDetail, type UiLanguage } from '@heliogrid/contracts';
-import type { Translator } from '@heliogrid/i18n';
 import { expect, type Page } from '@playwright/test';
+import { IDEMPOTENCY_KEY_HEADER, type ProposalDetail, type UiLanguage } from '@raylinea/contracts';
+import type { Translator } from '@raylinea/i18n';
 import { API } from './api-log';
 import { CUSTOMER, captureLead, ownerWithCompany } from './project';
 import { startProposalBody } from './proposal-flow';

@@ -1,7 +1,7 @@
 'use client';
-import type { GroundPoint, ModelPoint, StudioView, ViewPin } from '@heliogrid/domain';
+import type { GroundPoint, ModelPoint, StudioView, ViewPin } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone keeps its own limits; the phone opens the studio in its web view
-import { farthestRound, frameHoldsAt, pinnedView } from '@heliogrid/domain';
+import { farthestRound, frameHoldsAt, pinnedView } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type Box3, Spherical, Vector3 } from 'three';
 import { type ClearGround, cameraHoldOf, lookRoom, reachOf, seenPerMetre } from './camera-limits';

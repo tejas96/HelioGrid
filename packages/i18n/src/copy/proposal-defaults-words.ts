@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   CoverPictureKey,
   DefaultsPart,
   ProposalPage,
   ProposalPhase,
   SettingsStanding,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { proposalBuilderWords } from './proposal-builder-frame';

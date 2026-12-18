@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 
 /** The session's wait before any screen (`BootSplash`): what a screen reader says while it waits. */

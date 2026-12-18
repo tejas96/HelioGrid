@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * Frame 8 (`S1.wrong.4`): the company removed this person, said plainly, with one way on — sign
  * out to the door — and the grievance contact still in reach, since a removed person is still a

@@ -1,8 +1,8 @@
-import { useSettingsScreen } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT, type SettingsRow } from '@heliogrid/domain';
-import { destinationLabel, settingsListFor, settingsWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { SettingsList } from '@heliogrid/ui';
+import { useSettingsScreen } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT, type SettingsRow } from '@raylinea/domain';
+import { destinationLabel, settingsListFor, settingsWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { SettingsList } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { ShellPage } from '../shell/components/ShellPage';
 import { tabRoute } from '../shell/doors';

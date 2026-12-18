@@ -32,7 +32,7 @@ import {
   STEEL_PANEL_FRAME_MM,
   type StudioPanels,
   VALUE_SETTERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
 import { groundPointSchema, setDegreesTo, setMetres, storedName } from './roof';

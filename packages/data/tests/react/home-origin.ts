@@ -5,14 +5,14 @@ import {
   type MyDayItem,
   type OwnerDashboard,
   type SessionProjection,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   composedHome,
   ROLE_PRESETS,
   type RolePreset,
   showsMyDay,
   showsOwnerDashboard,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { cleanup, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach } from 'vitest';

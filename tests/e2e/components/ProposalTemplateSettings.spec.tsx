@@ -1,11 +1,11 @@
-import { PROPOSAL_PAGES } from '@heliogrid/domain';
+import { expect, test } from '@playwright/experimental-ct-react';
+import { PROPOSAL_PAGES } from '@raylinea/domain';
 import {
   createTranslator,
   proposalDefaultsCovers,
   proposalDefaultsPartWords,
   proposalDefaultsWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { PLAN_LINES, PLANS } from '../support/proposal-template-sample';
 import { ProposalDefaultsStory } from './ProposalTemplateSettings.story';

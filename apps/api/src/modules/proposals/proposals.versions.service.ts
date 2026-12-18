@@ -1,14 +1,14 @@
-import type { FileDownload, ProposalVersion, ProposalVersionSummary } from '@heliogrid/contracts';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { FileDownload, ProposalVersion, ProposalVersionSummary } from '@raylinea/contracts';
 import {
   type PrintedDocument,
   type ProposalDocumentPage,
   type ProposalDocumentStepInput,
   type ProposalDocumentStepResult,
   proposalDocumentWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { proposalNumberOf, versionDiff } from '@heliogrid/domain/server';
-import { proposalDocumentFailedNotice } from '@heliogrid/i18n';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
+import { proposalNumberOf, versionDiff } from '@raylinea/domain/server';
+import { proposalDocumentFailedNotice } from '@raylinea/i18n';
 import { PinoLogger } from 'nestjs-pino';
 import { stepCannotSucceed } from '../../common/temporal/temporal.activity-host';
 import { TemporalGateway } from '../../common/temporal/temporal.gateway';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { ActorClassWords } from '../ActorClass';
@@ -43,7 +43,7 @@ export interface TranscriptSpokenSwitch {
 }
 
 /**
- * `@heliogrid/i18n`'s `transcriptWords`: what the transcript draws and speaks of its own — the
+ * `@raylinea/i18n`'s `transcriptWords`: what the transcript draws and speaks of its own — the
  * language sentence and the switch marker, the count line, each turn's speaker and seek name,
  * and the reveal control.
  */

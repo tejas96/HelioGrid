@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Button } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Button } from '@raylinea/ui';
 import { type ReactNode, type RefObject, useRef } from 'react';
 
 /**

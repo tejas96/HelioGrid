@@ -5,7 +5,7 @@
  * `Record` over domain's chain, so a new stage fails to compile here. A sentence names no scheme:
  * a scheme's name comes from the pack.
  */
-import type { ProjectChainStage } from '@heliogrid/domain';
+import type { ProjectChainStage } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 
 const STAGE_WORDS: Record<

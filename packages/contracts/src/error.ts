@@ -1,4 +1,4 @@
-import { BILLING_CAPABILITIES, BILLING_PHASES, ENTITLEMENT_KEYS } from '@heliogrid/domain';
+import { BILLING_CAPABILITIES, BILLING_PHASES, ENTITLEMENT_KEYS } from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum } from './common';
 

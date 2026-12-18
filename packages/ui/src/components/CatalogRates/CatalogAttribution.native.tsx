@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { type RefObject, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { RetryButton } from '../Button/RetryButton.native';

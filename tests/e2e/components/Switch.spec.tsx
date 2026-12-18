@@ -1,6 +1,6 @@
-import { createTranslator, PROFILE_PREFERENCES } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { createTranslator, PROFILE_PREFERENCES } from '@raylinea/i18n';
 import { settledBox } from '../support/layout';
 import { resolvedColour, resolvedLength } from '../support/token';
 import { expectTouchFloor } from '../support/touch-target';

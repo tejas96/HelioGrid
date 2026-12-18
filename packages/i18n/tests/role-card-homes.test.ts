@@ -4,7 +4,7 @@ import {
   type RolePreset,
   roleCard,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { roleCardWords } from '../src/copy/role-card';
 import { createTranslator } from '../src/runtime';

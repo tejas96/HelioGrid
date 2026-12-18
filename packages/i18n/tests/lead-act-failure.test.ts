@@ -1,4 +1,4 @@
-import type { LeadActFailure, UiLanguage } from '@heliogrid/domain';
+import type { LeadActFailure, UiLanguage } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { leadActFailureWords } from '../src/copy/lead-act-failure';
 import { createTranslator } from '../src/runtime';

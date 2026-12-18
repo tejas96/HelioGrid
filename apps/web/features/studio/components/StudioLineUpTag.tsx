@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LineUpStatus } from '@heliogrid/domain';
-import { Pressable } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LineUpStatus } from '@raylinea/domain';
+import { Pressable } from '@raylinea/ui';
 
 /** The line-up's word beside the chip on the straight-down picture: a tap opens its sheet. */
 export interface ChipLineUp {

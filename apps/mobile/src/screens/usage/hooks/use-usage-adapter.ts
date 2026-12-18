@@ -1,5 +1,5 @@
-import type { UsageScreenAdapter } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
+import type { UsageScreenAdapter } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
 import { StackActions, useNavigation } from '@react-navigation/native';
 
 /** The settings page every way back from Usage returns to: Billing (`SCR-M12-02`). */

@@ -2,7 +2,7 @@ import {
   PROJECT_BOARD_SORTS,
   type ProjectBoardSort,
   type ProjectBoardView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Ref } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import type { FilterValue } from '../FilterPanel/FilterPanel.types';

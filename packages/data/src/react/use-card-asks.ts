@@ -10,8 +10,8 @@ import {
   type RoofFacts,
   type RoofScene,
   type StudioDocument,
-} from '@heliogrid/domain';
-import type { RoofAsk } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { RoofAsk } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import { type CardKept, type KeptInput, keptOn, NOTHING_KEPT } from './card-kept';
 import { type PanelOffered, panelKindFrom, panelSized } from './panel-kind-of';

@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Surface } from '../../primitives/Surface/Surface.native';
 import { ShellGlyph } from '../AppShell/ShellGlyph.native';

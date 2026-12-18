@@ -1,5 +1,5 @@
-import type { ComposedMessage } from '@heliogrid/contracts';
-import { basisPoints, type ProjectionAssumptions } from '@heliogrid/domain';
+import type { ComposedMessage } from '@raylinea/contracts';
+import { basisPoints, type ProjectionAssumptions } from '@raylinea/domain';
 import {
   destinationLabel,
   leadDesignsWords,
@@ -12,7 +12,7 @@ import {
   proposalPageHeadWords,
   proposalWithdrawWords,
   taxNumberNoticeWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   CustomerSurface,
   LeadSections,
@@ -22,7 +22,7 @@ import {
   PageTrail,
   ProposalWithdrawSheet,
   Provenance,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef, useState } from 'react';
 import {
   LEAD_PROPOSALS,

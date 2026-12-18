@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { checkableNumberOf, type FormatPack, type HandoverOpening } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { checkableNumberOf, type FormatPack, type HandoverOpening } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { LoadingBarsProps } from '../LoadingBars/LoadingBars.types';
 import type {

@@ -1,6 +1,6 @@
 'use client';
-import type { CustomerLink, CustomerLinks } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { CustomerLink, CustomerLinks } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

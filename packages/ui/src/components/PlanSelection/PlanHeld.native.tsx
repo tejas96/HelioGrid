@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { BillingStatusChip } from '../BillingHome/BillingNeeds.native';
 import { BillingValueText } from '../BillingStrip/BillingValue.native';

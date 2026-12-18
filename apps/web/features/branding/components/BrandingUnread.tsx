@@ -1,5 +1,5 @@
-import type { BrandingWords } from '@heliogrid/i18n';
-import { Banner, BannerAction, type FocusAfter, Text } from '@heliogrid/ui';
+import type { BrandingWords } from '@raylinea/i18n';
+import { Banner, BannerAction, type FocusAfter, Text } from '@raylinea/ui';
 
 /**
  * The page when a read got no answer: its title and the failure with *Try again*, nothing to edit

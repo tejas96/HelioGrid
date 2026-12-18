@@ -5,8 +5,8 @@ import type {
   ProjectPaymentEntry,
   ProjectPayments,
   TranslatedText,
-} from '@heliogrid/contracts';
-import { daysFrom } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { daysFrom } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { StatusTone } from '../StatusMark/StatusMark.types';
 import type { TimelineItem, TimelineStatus } from '../Timeline/Timeline.types';

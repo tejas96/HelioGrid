@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen, WalksLine, WalksSeen } from '@heliogrid/data/react';
+import type { StudioScreen, WalksLine, WalksSeen } from '@raylinea/data/react';
 import { useNotePlaceFrame } from './use-note-place-frame';
 import type { SteelSplitFrame } from './use-steel-split-frame';
 

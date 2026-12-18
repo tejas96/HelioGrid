@@ -1,9 +1,9 @@
-import { readsCompanyWide } from '@heliogrid/domain';
+import { readsCompanyWide } from '@raylinea/domain';
 import type { Request } from 'express';
 import { type LeadReader, readerOf } from '../../crm/crm.public';
 import { type ProjectReader, projectReaderOf } from '../../projects/projects.public';
 
-export { COMPANY_REPORTS, readsCompanyWide } from '@heliogrid/domain';
+export { COMPANY_REPORTS, readsCompanyWide } from '@raylinea/domain';
 
 /** Who reads the dashboard: their leads' reach, their projects' reach, and whether company-wide. */
 export interface DashboardReader {

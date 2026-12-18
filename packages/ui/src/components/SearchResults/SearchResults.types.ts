@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   ComponentKind,
   LeadLifecycleState,
@@ -7,9 +7,9 @@ import type {
   SearchGroup,
   SearchRead,
   SearchRow,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
-/** Every word the results say, built in `@heliogrid/i18n` (`searchWords`). */
+/** Every word the results say, built in `@raylinea/i18n` (`searchWords`). */
 export interface SearchResultsWords<Failure> {
   /** Nothing typed yet: what search covers. */
   idle: { readonly title: TranslatedText; readonly body: TranslatedText };

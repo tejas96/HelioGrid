@@ -1,4 +1,4 @@
-# @heliogrid/db — append-only, tenant-scoped, fail-closed
+# @raylinea/db — append-only, tenant-scoped, fail-closed
 
 > Migration numbers go in LANDING order: a branch whose merge of `origin/main` brings a migration
 > renumbers its own after it, fixes the docs that name it, and rebuilds `heliogrid_test`
@@ -23,7 +23,7 @@ src/migrate.ts              the sha256-locked runner
 ## Commands
 
 ```
-pnpm --filter @heliogrid/db build | migrate
+pnpm --filter @raylinea/db build | migrate
 pnpm db:migration:new                # drizzle-kit DRAFT into the git-ignored drizzle-draft/
 ```
 

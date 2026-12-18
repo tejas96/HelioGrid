@@ -1,4 +1,4 @@
-import type { ProjectDetail as ProjectDetailFacts } from '@heliogrid/contracts';
+import type { ProjectDetail as ProjectDetailFacts } from '@raylinea/contracts';
 import { useFocusAfter } from '../../primitives/FocusAfter';
 import { Pressable } from '../../primitives/Pressable';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

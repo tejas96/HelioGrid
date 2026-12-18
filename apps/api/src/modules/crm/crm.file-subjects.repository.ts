@@ -1,6 +1,6 @@
-import { lead, type TenantPool } from '@heliogrid/db';
-import { can, leadScopeOf } from '@heliogrid/domain';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { lead, type TenantPool } from '@raylinea/db';
+import { can, leadScopeOf } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { FileSubjectRegistry } from '../file/file.public';

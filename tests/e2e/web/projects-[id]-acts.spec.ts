@@ -1,11 +1,11 @@
-import { BLOCKER_REASONS_BY_PARTY, type NextStep } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import { BLOCKER_REASONS_BY_PARTY, type NextStep } from '@raylinea/domain';
 import {
   createTranslator,
   projectDetailWords,
   projectSheetWords,
   projectToastWords,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { OWNER_NAME } from '../support/door';
 import {

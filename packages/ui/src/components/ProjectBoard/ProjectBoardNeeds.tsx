@@ -1,4 +1,4 @@
-import type { ProjectBoardView } from '@heliogrid/domain';
+import type { ProjectBoardView } from '@raylinea/domain';
 import { useId } from 'react';
 import { useFormat } from '../MarketProvider';
 import { ProjectRowList } from '../ProjectRows';

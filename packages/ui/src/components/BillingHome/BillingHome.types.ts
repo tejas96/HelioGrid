@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Ref } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter/FocusAfter.types';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
@@ -145,7 +145,7 @@ export interface BillingTableWords extends DataTableWords {
   readonly unavailableTitle: TranslatedText;
 }
 
-/** Every word the body draws itself; `@heliogrid/i18n`'s `billingHomeWords` writes them. */
+/** Every word the body draws itself; `@raylinea/i18n`'s `billingHomeWords` writes them. */
 export interface BillingHomeWords {
   readonly yourPlan: TranslatedText;
   readonly usageThisCycle: TranslatedText;

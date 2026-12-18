@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactElement } from 'react';
 import type { ExplainerTriggerProps } from '../Explainer/Explainer.types';
 

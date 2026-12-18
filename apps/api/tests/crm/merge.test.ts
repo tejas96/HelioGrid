@@ -1,7 +1,7 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { customer, lead, task } from '@heliogrid/db';
-import { FOUNDER_ROLE, leadScopeOf, MERGE_WRITE_SET, MONEY_TABLES } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { LeadDetail } from '@raylinea/contracts';
+import { customer, lead, task } from '@raylinea/db';
+import { FOUNDER_ROLE, leadScopeOf, MERGE_WRITE_SET, MONEY_TABLES } from '@raylinea/domain';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mergeCustomers } from '../../src/modules/crm/crm.merge.repository';

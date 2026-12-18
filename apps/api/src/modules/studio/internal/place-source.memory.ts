@@ -1,4 +1,4 @@
-import type { Coordinate } from '@heliogrid/domain';
+import type { Coordinate } from '@raylinea/domain';
 import type { PlaceSource, SourcePlace, SourceSuggestion } from './place-source';
 
 interface KnownPlace extends SourcePlace {

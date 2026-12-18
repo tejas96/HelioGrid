@@ -1,6 +1,6 @@
-import type { CatalogItemWire, LeadDetail, ProposalList } from '@heliogrid/contracts';
-import { FOUNDER_ROLE, PROPOSAL_STEPS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { CatalogItemWire, LeadDetail, ProposalList } from '@raylinea/contracts';
+import { FOUNDER_ROLE, PROPOSAL_STEPS } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aPanelSpec } from '../catalog/support';
 import { aPair, mergeOf } from '../crm/merge-support';

@@ -3,7 +3,7 @@ import {
   firstRunProfileFrame,
   firstRunProfileReducer,
   firstRunProfileStart,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { type FirstRunProfileWords, firstRunProfileWords } from '../src/copy/first-run-profile';
 import { createTranslator } from '../src/runtime';

@@ -1,4 +1,4 @@
-import { ENTITLEMENT_BUFFER_DAYS, MS_PER_DAY, PAST_DUE_GRACE_DAYS } from '@heliogrid/domain';
+import { ENTITLEMENT_BUFFER_DAYS, MS_PER_DAY, PAST_DUE_GRACE_DAYS } from '@raylinea/domain';
 import type { UsageWindow } from '../usage.repository';
 import { monthsAfter } from './cycle-end';
 

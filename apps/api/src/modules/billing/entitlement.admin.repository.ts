@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   type Db,
   type DbTransaction,
@@ -5,7 +6,7 @@ import {
   entitlementOverride,
   subscription,
   tenant,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type Entitlement,
   type EntitlementKey,
@@ -14,8 +15,7 @@ import {
   storedLimit,
   type Tier,
   withCredits,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

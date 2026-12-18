@@ -1,6 +1,6 @@
-import type { FloatList, SpotFamily, SteelPartsDrawn } from '@heliogrid/data/react';
-import { MM_PER_M } from '@heliogrid/domain';
-import { CLEAT_M } from '@heliogrid/domain/studio-kernel';
+import type { FloatList, SpotFamily, SteelPartsDrawn } from '@raylinea/data/react';
+import { MM_PER_M } from '@raylinea/domain';
+import { CLEAT_M } from '@raylinea/domain/studio-kernel';
 import {
   BoxGeometry,
   type BufferGeometry,

@@ -1,6 +1,6 @@
 'use client';
-import type { LidarScreen } from '@heliogrid/data/react';
-import { useCoachMarks } from '@heliogrid/ui';
+import type { LidarScreen } from '@raylinea/data/react';
+import { useCoachMarks } from '@raylinea/ui';
 import { useEffect, useRef } from 'react';
 
 /** The coach marks' own keys: LiDAR's opening hint on the Roof step, and the Objects step's own. */

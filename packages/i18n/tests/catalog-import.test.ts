@@ -4,7 +4,7 @@ import {
   CATALOG_IMPORT_ROW_FAILURES,
   type CatalogImportAttentionReason,
   UI_LANGUAGES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { catalogImportWords, type ImportRowWordsFacts } from '../src/copy/catalog-import-rows';
 import { createTranslator } from '../src/runtime';

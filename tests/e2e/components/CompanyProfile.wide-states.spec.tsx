@@ -1,5 +1,5 @@
-import { COMPANY_PROFILE, createTranslator, SIGN_IN } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { COMPANY_PROFILE, createTranslator, SIGN_IN } from '@raylinea/i18n';
 import {
   bottomOf,
   expectNoSidewaysScroll,

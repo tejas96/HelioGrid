@@ -1,4 +1,4 @@
-import { PROPOSAL_START_MODES } from '@heliogrid/domain';
+import { PROPOSAL_START_MODES } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { ProposalStartSheetProps, StartMode } from './ProposalStart.types';
 

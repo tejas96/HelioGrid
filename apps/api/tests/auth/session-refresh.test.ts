@@ -1,7 +1,7 @@
-import { ACCESS_REMOVED } from '@heliogrid/contracts';
-import { session } from '@heliogrid/db';
-import { FOUNDER_ROLE, ROLE_PRESETS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { ACCESS_REMOVED } from '@raylinea/contracts';
+import { session } from '@raylinea/db';
+import { FOUNDER_ROLE, ROLE_PRESETS } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SESSION_COOKIE, TOKEN_COOKIE } from '../../src/common/auth/cookies';

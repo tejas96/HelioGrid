@@ -5,7 +5,7 @@ import {
   proposalSheetsOf,
   sheetKey,
   termsEstimate as termsPagePlan,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { createElement, Fragment, type ReactNode } from 'react';
 import { ScaledProposalPage } from '../ProposalPages/ProposalPages';
 import type {

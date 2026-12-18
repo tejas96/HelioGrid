@@ -1,5 +1,5 @@
-import { assignPendingWords, assignPickerWords, createTranslator } from '@heliogrid/i18n';
-import { AssignPicker } from '@heliogrid/ui';
+import { assignPendingWords, assignPickerWords, createTranslator } from '@raylinea/i18n';
+import { AssignPicker } from '@raylinea/ui';
 import { useState } from 'react';
 import { TEAM } from '../support/crm-sheets';
 

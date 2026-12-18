@@ -1,5 +1,5 @@
 /**
- * @heliogrid/env — the only package permitted to read a raw environment source.
+ * @raylinea/env — the only package permitted to read a raw environment source.
  *
  * Split by responsibility: `schema/` DESCRIBES shapes (and never reads), `parse.ts` VALIDATES,
  * and each entry module is the only place a raw source is touched — `./server` for Node.

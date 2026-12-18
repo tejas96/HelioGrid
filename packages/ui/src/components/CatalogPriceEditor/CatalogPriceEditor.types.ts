@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CatalogProvenanceLabel, ComponentKind, ExplainerPagerWords } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CatalogProvenanceLabel, ComponentKind, ExplainerPagerWords } from '@raylinea/domain';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 
 /**
@@ -75,7 +75,7 @@ export interface CatalogEditorOwnActs {
   readonly onArchive: () => void;
 }
 
-/** `@heliogrid/i18n`'s `catalogPriceEditorWords`. */
+/** `@raylinea/i18n`'s `catalogPriceEditorWords`. */
 export interface CatalogPriceEditorWords {
   readonly howItResolves: TranslatedText;
   readonly resolvesPages: readonly [TranslatedText, TranslatedText];

@@ -1,5 +1,5 @@
-import type { ScreenPoint, SteelPick } from '@heliogrid/domain';
-import { legEndCode, legEndOf, NO_LINE, spotCodeOf } from '@heliogrid/domain/studio-kernel';
+import type { ScreenPoint, SteelPick } from '@raylinea/domain';
+import { legEndCode, legEndOf, NO_LINE, spotCodeOf } from '@raylinea/domain/studio-kernel';
 import type { SteelPartsDrawn, WholeList } from './steel-drawn';
 import type { SteelScreenOf } from './studio-pointing';
 

@@ -1,5 +1,5 @@
 'use client';
-import { DEFAULT_PAGE_LIMIT, type ResolvedCatalogItemWire } from '@heliogrid/contracts';
+import { DEFAULT_PAGE_LIMIT, type ResolvedCatalogItemWire } from '@raylinea/contracts';
 import {
   allReads,
   badgedSchemesOf,
@@ -10,7 +10,7 @@ import {
   holdsOutright,
   mapRead,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

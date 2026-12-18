@@ -1,4 +1,4 @@
-import { COLOR_TOKENS, type ColorToken } from '@heliogrid/theme';
+import { COLOR_TOKENS, type ColorToken } from '@raylinea/theme';
 
 /**
  * Every colour as its custom property, so a value set from code follows light, dark and field mode

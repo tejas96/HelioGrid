@@ -1,4 +1,4 @@
-import { type Appearance, appearanceOf } from '@heliogrid/domain';
+import { type Appearance, appearanceOf } from '@raylinea/domain';
 import * as Keychain from 'react-native-keychain';
 
 /**

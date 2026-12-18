@@ -6,7 +6,7 @@
    the mid-range Android phones these screens are read on, so the native half emits the same modules
    as one <Path> of 1×1 squares. Identical geometry, identical output, one node. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useMemo } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';

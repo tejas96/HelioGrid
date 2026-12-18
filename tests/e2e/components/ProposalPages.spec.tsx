@@ -1,7 +1,7 @@
-import { PROPOSAL_VALIDITY_DAYS } from '@heliogrid/domain';
-import { createTranslator, documentDefaults } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator, Page } from '@playwright/test';
+import { PROPOSAL_VALIDITY_DAYS } from '@raylinea/domain';
+import { createTranslator, documentDefaults } from '@raylinea/i18n';
 import { settledBox } from '../support/layout';
 import { PAYABLE, printed } from '../support/proposal-document-figures';
 import { CUSTOMER, NUMBER, SNAPSHOT, versionOf } from '../support/proposal-document-sample';

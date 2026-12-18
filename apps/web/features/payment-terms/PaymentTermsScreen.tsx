@@ -1,10 +1,10 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type PaymentTermsPage,
   type PaymentTermsScreen as PaymentTermsScreenView,
   usePaymentTermsScreen,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   documentDefaults,
   type PaymentTermsWords,
@@ -12,9 +12,9 @@ import {
   paymentTermsSavedLine,
   type Translator,
   toastHostWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   LeaveConfirm,
   PaymentTermsEditorCard,
@@ -24,7 +24,7 @@ import {
   termsCardsOf,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { notFound } from 'next/navigation';
 import { useLeaveGuard } from '../../lib/leave-guard';
 import { TermsArchiveConfirm } from './components/TermsArchiveConfirm';

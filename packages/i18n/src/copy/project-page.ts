@@ -3,8 +3,8 @@
  * closed hero, the documents' rows and their spoken names, the activity, the checklist's own screen,
  * the install steps' screen, and the kind line *Remind* hands the person to send the customer.
  */
-import type { SignedProposalProof, TranslatedText } from '@heliogrid/contracts';
-import { type UiLanguage, uiLanguageOrSource } from '@heliogrid/domain';
+import type { SignedProposalProof, TranslatedText } from '@raylinea/contracts';
+import { type UiLanguage, uiLanguageOrSource } from '@raylinea/domain';
 import { createTranslator, type MessageRef, type Translator } from '../runtime';
 import { CANCEL_REASON_WORDS } from './project-cancel';
 import type { PackWord } from './projects';

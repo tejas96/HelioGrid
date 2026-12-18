@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Animated as RNAnimated } from 'react-native';
 import { Animated, View } from 'react-native';
 import { GroundProvider, useGround } from '../../primitives/Ground/Ground.native';

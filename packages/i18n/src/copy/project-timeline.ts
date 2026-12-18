@@ -1,5 +1,5 @@
-import type { KnownActivity, TranslatedText } from '@heliogrid/contracts';
-import { chainIndexOf, type ProjectChangedFact, type ProjectStage } from '@heliogrid/domain';
+import type { KnownActivity, TranslatedText } from '@raylinea/contracts';
+import { chainIndexOf, type ProjectChangedFact, type ProjectStage } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 

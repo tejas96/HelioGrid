@@ -1,6 +1,6 @@
-import type { RolePreset, SettingsRow, UiLanguage } from '@heliogrid/domain';
-import { createTranslator, settingsListFor } from '@heliogrid/i18n';
-import { SettingsList } from '@heliogrid/ui';
+import type { RolePreset, SettingsRow, UiLanguage } from '@raylinea/domain';
+import { createTranslator, settingsListFor } from '@raylinea/i18n';
+import { SettingsList } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

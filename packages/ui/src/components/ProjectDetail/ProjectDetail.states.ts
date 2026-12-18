@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { FailedReadProps } from '../EmptyState/EmptyState.types';
 import type { LoadingBarsProps } from '../LoadingBars/LoadingBars.types';

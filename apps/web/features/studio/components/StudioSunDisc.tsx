@@ -1,5 +1,5 @@
 'use client';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { ThemePalette } from '@raylinea/theme';
 import { Billboard } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';

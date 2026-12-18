@@ -1,12 +1,12 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { TeamInviteEditor } from '@heliogrid/data/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { TeamInviteEditor } from '@raylinea/data/react';
 import {
   Button,
   closeKeyboard,
   type FocusHandle,
   type InviteEditorProps,
   ShellGlyph,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type RefObject, useEffect, useRef } from 'react';
 import { useInviteForm } from './use-invite-form';
 

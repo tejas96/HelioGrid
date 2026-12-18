@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   CATALOG_SORTS,
   type CatalogFilter,
@@ -8,7 +8,7 @@ import {
   PANEL_WATT_RANGE,
   type PanelTechnology,
   withKinds,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { clearedFilterValue } from '../FilterPanel/FilterPanel.logic';
 import type { FilterDimension, FilterValue } from '../FilterPanel/FilterPanel.types';
 import { filterWithSortOf, type ListFilterBody } from '../ListTop/ListTop.logic';

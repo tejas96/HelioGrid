@@ -1,5 +1,5 @@
 'use client';
-import { useNotificationCentre } from '@heliogrid/data/react';
+import { useNotificationCentre } from '@raylinea/data/react';
 import {
   CARD,
   centreActToast,
@@ -11,9 +11,9 @@ import {
   SHELL,
   showOlderLabel,
   toastHostWords,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   Button,
   DetailPanel,
@@ -23,7 +23,7 @@ import {
   ToastHost,
   useFormat,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
 

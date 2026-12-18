@@ -1,8 +1,8 @@
 'use client';
-import type { ProposalDetail, TranslatedText } from '@heliogrid/contracts';
-import type { ProposalTrackScreen } from '@heliogrid/data/react';
-import { proposalActFailureWords, proposalWithdrawWords } from '@heliogrid/i18n';
-import { type FocusAfter, Menu, ProposalWithdrawSheet } from '@heliogrid/ui';
+import type { ProposalDetail, TranslatedText } from '@raylinea/contracts';
+import type { ProposalTrackScreen } from '@raylinea/data/react';
+import { proposalActFailureWords, proposalWithdrawWords } from '@raylinea/i18n';
+import { type FocusAfter, Menu, ProposalWithdrawSheet } from '@raylinea/ui';
 import { useProposalFormats } from '../shared/use-proposal-formats';
 
 /**

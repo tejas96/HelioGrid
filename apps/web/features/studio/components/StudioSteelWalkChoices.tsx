@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type SteelLengthView, steelLengthTypingOf, type WalkOneView } from '@heliogrid/data/react';
-import { STEEL_KG_M2, STEEL_WALK_WIDTH_M, type WalkFault } from '@heliogrid/domain';
-import { Button, Chip, Input, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type SteelLengthView, steelLengthTypingOf, type WalkOneView } from '@raylinea/data/react';
+import { STEEL_KG_M2, STEEL_WALK_WIDTH_M, type WalkFault } from '@raylinea/domain';
+import { Button, Chip, Input, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { useState } from 'react';
 import { StudioSteelNumber } from './StudioSteelNumber';
 import type { WalksFacts } from './walks-facts';

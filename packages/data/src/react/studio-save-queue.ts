@@ -1,5 +1,5 @@
-import type { MemberRef, SavedDocument } from '@heliogrid/contracts';
-import type { StudioDocument } from '@heliogrid/domain';
+import type { MemberRef, SavedDocument } from '@raylinea/contracts';
+import type { StudioDocument } from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import { DataError, isUnanswered } from '../errors/errors';
 import { DesignActRefusedError, DocumentConflictError } from '../studio/studio-repository';

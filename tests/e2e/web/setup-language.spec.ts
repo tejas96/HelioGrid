@@ -1,4 +1,5 @@
-import { can, LANGUAGES, ROLE_PRESETS } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import { can, LANGUAGES, ROLE_PRESETS } from '@raylinea/domain';
 import {
   createTranslator,
   SETUP_LANGUAGE,
@@ -6,8 +7,7 @@ import {
   SHELL,
   SIGN_IN,
   type Translator,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { passLanguageStep, reachLanguageStep } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

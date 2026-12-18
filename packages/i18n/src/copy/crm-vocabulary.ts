@@ -3,7 +3,7 @@
  * member domain adds fails to compile here until it is worded. The key is the stored value, never
  * the English; the words are the display (`F3-12`).
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   ActivityKind,
   BuyingTimeline,
@@ -21,7 +21,7 @@ import type {
   Shading,
   TaskKind,
   TaskProvenance,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 
 /** The eight-step funnel (`M02-41`). */

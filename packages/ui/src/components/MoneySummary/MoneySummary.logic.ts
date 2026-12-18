@@ -1,4 +1,4 @@
-import type { MinorUnits } from '@heliogrid/domain';
+import type { MinorUnits } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { MoneyLine } from './MoneySummary.types';
 

@@ -1,4 +1,4 @@
-import type { ProjectFile, TranslatedText } from '@heliogrid/contracts';
+import type { ProjectFile, TranslatedText } from '@raylinea/contracts';
 import { useRef } from 'react';
 import { type FocusAfter, useFocusAfter } from '../../primitives/FocusAfter';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

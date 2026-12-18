@@ -6,7 +6,7 @@ import type {
   PanelRow,
   RoofWay,
   RowDraft,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SafetyDrawn } from './panels-safety-view';
 import type { PanelsSunDrawn } from './panels-sun-view';
 import type { RowInScene } from './row-hand-view';

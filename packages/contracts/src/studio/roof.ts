@@ -22,7 +22,7 @@ import {
   VALUE_SETTERS,
   WALL_THICKNESS_MAX_M,
   WALL_THICKNESS_MIN_M,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
 

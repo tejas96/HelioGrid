@@ -1,5 +1,5 @@
-import { createTranslator, findingListWords } from '@heliogrid/i18n';
-import { FindingList, type FindingListProps } from '@heliogrid/ui';
+import { createTranslator, findingListWords } from '@raylinea/i18n';
+import { FindingList, type FindingListProps } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = findingListWords(en.t);

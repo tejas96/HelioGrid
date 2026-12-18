@@ -1,4 +1,4 @@
-import type { SkyGround } from '@heliogrid/contracts';
+import type { SkyGround } from '@raylinea/contracts';
 import {
   boxHolds,
   type Coordinate,
@@ -16,7 +16,7 @@ import {
   type ZoomArea,
   type ZoomCredit,
   zoomAreasBoxOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SkyGroundSource } from './sky-ground-source';
 import { staticMapsAddressOf } from './static-maps-address';
 

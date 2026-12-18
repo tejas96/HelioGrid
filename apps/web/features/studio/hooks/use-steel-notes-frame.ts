@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import { useMemo, useState } from 'react';
 import type { Reveal } from '../components/camera-reveal';
 import type { SteelSplitFrame } from './use-steel-split-frame';

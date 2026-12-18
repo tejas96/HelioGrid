@@ -1,5 +1,5 @@
-import { type DeclaredFile, type FileDownload, OBJECT_STORE } from '@heliogrid/contracts';
 import { HttpStatus } from '@nestjs/common';
+import { type DeclaredFile, type FileDownload, OBJECT_STORE } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MemoryObjectStore } from '../../src/modules/file/internal/object-store.memory';
 import { bootHttp, type Http, skipWithoutHarness } from '../support/http';

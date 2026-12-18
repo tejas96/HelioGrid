@@ -8,7 +8,7 @@ import {
   type SetupReadiness,
   setupReadiness,
   UI_SOURCE_LOCALE,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type UseQueryResult, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useRepositories } from './context';

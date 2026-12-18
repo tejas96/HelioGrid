@@ -5,15 +5,15 @@
  * judged again at its write; a step run again after its commit was lost writes nothing twice; and a
  * step that writes past midnight dates its prices that day, never backdating one (rule b4).
  */
-import type { RoleSet } from '@heliogrid/contracts';
+import type { RoleSet } from '@raylinea/contracts';
 import {
   catalogImportRow,
   catalogItem,
   catalogRateEntry,
   type TenantPool,
   tenantCatalogOverride,
-} from '@heliogrid/db';
-import { localDate } from '@heliogrid/domain';
+} from '@raylinea/db';
+import { localDate } from '@raylinea/domain';
 import { and, asc, eq, isNotNull } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fileServiceOf } from '../files/support';

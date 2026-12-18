@@ -1,4 +1,5 @@
-import { IDEMPOTENCY_KEY_HEADER, type LeadDetail, type MergePreview } from '@heliogrid/contracts';
+import { expect, type Page, test } from '@playwright/test';
+import { IDEMPOTENCY_KEY_HEADER, type LeadDetail, type MergePreview } from '@raylinea/contracts';
 import {
   CUSTOMER_MERGE,
   createTranslator,
@@ -6,8 +7,7 @@ import {
   customerMergeWords,
   MERGE_FIELD_WORD,
   MERGE_MOVE_WORD,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { API } from '../support/api-log';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany } from '../support/door';

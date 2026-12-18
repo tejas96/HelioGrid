@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BoardRow, ProjectBoardView } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BoardRow, ProjectBoardView } from '@raylinea/domain';
 import { type RefObject, useId, useRef, useState } from 'react';
 import { type FocusAfter, useFocusAfter } from '../../primitives/FocusAfter';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

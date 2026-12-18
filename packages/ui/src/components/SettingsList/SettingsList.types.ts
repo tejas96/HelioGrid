@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SettingsListGroup, SettingsRow, WorkDestination } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SettingsListGroup, SettingsRow, WorkDestination } from '@raylinea/domain';
 
 /** The signed-in person, as the first tile draws them: the name over their own settings row. */
 export interface SettingsListPerson {

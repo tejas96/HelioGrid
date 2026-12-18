@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   callbackRequest,
   customerQuestion,
@@ -5,8 +6,7 @@ import {
   linkEvent,
   type TenantPool,
   task,
-} from '@heliogrid/db';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
 import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { CustomerProjectsRegistry } from './customer-link.projects.repository';

@@ -16,7 +16,7 @@ import {
   walkLengthOf,
   walkNearestOn,
   walkRailHeightOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { floorUpAt } from './steel-walks-site-of';
 import type { WalkDrawn, WalksDrawn } from './steel-walks-view';
 

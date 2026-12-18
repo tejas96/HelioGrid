@@ -1,7 +1,7 @@
 'use client';
-import { useQuickAddScreen } from '@heliogrid/data/react';
-import { formLeaveWords, quickAddDoneToast, quickAddWords, toastHostWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import { useQuickAddScreen } from '@raylinea/data/react';
+import { formLeaveWords, quickAddDoneToast, quickAddWords, toastHostWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   EditorSurface,
   type FocusAfter,
@@ -13,7 +13,7 @@ import {
   ToastHost,
   useFormat,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { notFound } from 'next/navigation';
 import { useReopenOnArrival } from '../hooks/use-reopen-on-arrival';
 import { QuickAddDuplicateSheet } from './QuickAddDuplicateSheet';

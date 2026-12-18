@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { apiContract } from '@heliogrid/contracts';
+import { apiContract } from '@raylinea/contracts';
 import { afterAll, beforeAll } from 'vitest';
 
 /**

@@ -1,6 +1,6 @@
-import { CardRow, CardRows } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { CardRow, CardRows } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { resolvedColour } from '../support/token';
 

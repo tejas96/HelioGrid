@@ -4,10 +4,10 @@ import {
   type RowMoves,
   type RowNumbersView,
   rowNumberTyped,
-} from '@heliogrid/data/react';
-import type { MeasurementSystem, RowNumberShown } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import type { MeasurementSystem, RowNumberShown } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph, Switch, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
 import { useLineWords } from './StudioPanelsSaid';

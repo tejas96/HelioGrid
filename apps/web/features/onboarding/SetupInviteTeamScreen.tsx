@@ -1,9 +1,9 @@
 'use client';
-import { useSetupInvite } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { setupInviteWords, toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { SetupInviteTeam, ToastHost, useDesktopShell, useFormat, useToasts } from '@heliogrid/ui';
+import { useSetupInvite } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
+import { setupInviteWords, toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { SetupInviteTeam, ToastHost, useDesktopShell, useFormat, useToasts } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { settingsRowPath } from '../settings';

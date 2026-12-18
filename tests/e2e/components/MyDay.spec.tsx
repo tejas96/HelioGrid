@@ -1,5 +1,5 @@
-import { createTranslator, myDayWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, myDayWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { settledBox } from '../support/layout';
 import { ASHA, itemOf, KIRAN, MEERA, NEXT } from '../support/my-day';

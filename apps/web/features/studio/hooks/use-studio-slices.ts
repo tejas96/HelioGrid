@@ -1,5 +1,5 @@
 'use client';
-import { type StudioScreen, useSteadyStudio, useSunlessStudio } from '@heliogrid/data/react';
+import { type StudioScreen, useSteadyStudio, useSunlessStudio } from '@raylinea/data/react';
 import { type RefObject, useCallback, useMemo } from 'react';
 import type { SceneFit } from '../components/camera-poses';
 import type { Reveal } from '../components/camera-reveal';

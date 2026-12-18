@@ -1,11 +1,11 @@
-import type { DesignSubjectWire } from '@heliogrid/contracts';
+import type { DesignSubjectWire } from '@raylinea/contracts';
 import type {
   PanelMarketFacts,
   PanelsStepState,
   RoofFacts,
   RoofScene,
   StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelOffered } from './panel-kind-of';
 import type { Standing } from './panels-total';
 import type { PanelCatalog } from './use-panel-catalog';

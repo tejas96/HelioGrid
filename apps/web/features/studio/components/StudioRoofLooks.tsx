@@ -1,7 +1,7 @@
 'use client';
-import { useRoofDresses } from '@heliogrid/data/react/studio';
-import { type LookFamily, ROOF_SWATCHES, type RoofScene, type RoofSwatch } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import { useRoofDresses } from '@raylinea/data/react/studio';
+import { type LookFamily, ROOF_SWATCHES, type RoofScene, type RoofSwatch } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {

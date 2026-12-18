@@ -1,4 +1,4 @@
-import { auditLogEntry } from '@heliogrid/db';
+import { auditLogEntry } from '@raylinea/db';
 import { sql } from 'drizzle-orm';
 import { PinoLogger } from 'nestjs-pino';
 import { CreationReplies } from '../../src/common/creation-key';

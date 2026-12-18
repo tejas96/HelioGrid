@@ -1,4 +1,4 @@
-import { type CatalogFacts, type CatalogOverlays, useReleasePreview } from '@heliogrid/data/react';
+import { type CatalogFacts, type CatalogOverlays, useReleasePreview } from '@raylinea/data/react';
 import {
   CATALOG_EDITOR,
   CATALOG_SETTINGS,
@@ -6,8 +6,8 @@ import {
   catalogPriceEditorWords,
   catalogPublishView,
   catalogReleaseWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type CatalogEditorOwnActs,
   CatalogPriceEditor,
@@ -16,7 +16,7 @@ import {
   EditorSurface,
   Modal,
   useCatalogFormats,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { ReleasesSheet } from './ReleasesSheet';
 import { SheetFoot } from './SheetFoot';
 

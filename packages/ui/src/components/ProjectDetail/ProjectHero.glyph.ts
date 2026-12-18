@@ -1,4 +1,4 @@
-import type { NextStep } from '@heliogrid/domain';
+import type { NextStep } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 
 /** The glyph each next act carries (the picked design); a plain move carries none. */

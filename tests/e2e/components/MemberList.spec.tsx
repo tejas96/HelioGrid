@@ -1,5 +1,5 @@
-import { createTranslator, SIGN_IN, TEAM, TEAM_EMPTY_CHIP, teamActWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SIGN_IN, TEAM, TEAM_EMPTY_CHIP, teamActWords } from '@raylinea/i18n';
 import { settledBox } from '../support/layout';
 import { TeamListStory } from './MemberList.story';
 

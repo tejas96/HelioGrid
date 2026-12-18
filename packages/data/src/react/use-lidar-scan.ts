@@ -1,7 +1,7 @@
 'use client';
-import type { SiteDataWire, SkyPicturePiece } from '@heliogrid/contracts';
-import { type Read, roofsOn, type SiteLineUp, type StudioDocument } from '@heliogrid/domain';
-import type { BuildingScanFit, DrawnBuilding } from '@heliogrid/domain/studio-kernel';
+import type { SiteDataWire, SkyPicturePiece } from '@raylinea/contracts';
+import { type Read, roofsOn, type SiteLineUp, type StudioDocument } from '@raylinea/domain';
+import type { BuildingScanFit, DrawnBuilding } from '@raylinea/domain/studio-kernel';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';

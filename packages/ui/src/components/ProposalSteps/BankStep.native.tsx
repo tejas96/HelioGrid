@@ -1,5 +1,5 @@
-import { BANK_FACTS, type BankDetails } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { BANK_FACTS, type BankDetails } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Input } from '../Input/Input.native';
 import { ProposalBankBlock } from '../ProposalBlocks/ProposalBlocks.native';

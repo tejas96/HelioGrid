@@ -1,7 +1,7 @@
 'use client';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { SegmentedControl } from '@heliogrid/ui';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { SegmentedControl } from '@raylinea/ui';
 
 /**
  * Metres or feet, one small pill: the person's own pick, kept on their profile, changes every length

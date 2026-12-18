@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { SurfaceState } from '../UnavailableNote';
 import { clock, isCurrentTurn } from './Transcript.language';
 import type { TranscriptTurn, TranscriptWords } from './Transcript.types';

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { rolePresetSchema, type SessionProjection } from '@heliogrid/contracts';
-import { membershipRole, tenantMembership, trancheTemplate, userAccount } from '@heliogrid/db';
-import { PROPOSAL_SECTIONS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { rolePresetSchema, type SessionProjection } from '@raylinea/contracts';
+import { membershipRole, tenantMembership, trancheTemplate, userAccount } from '@raylinea/db';
+import { PROPOSAL_SECTIONS } from '@raylinea/domain';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Act } from '../../src/common/auth/session-context';

@@ -1,5 +1,5 @@
-import type { SteelPartsDrawn } from '@heliogrid/data/react';
-import type { GroundBox, RoofScene } from '@heliogrid/domain';
+import type { SteelPartsDrawn } from '@raylinea/data/react';
+import type { GroundBox, RoofScene } from '@raylinea/domain';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import {

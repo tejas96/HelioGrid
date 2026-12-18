@@ -1,4 +1,4 @@
-import { MESSAGE_TEMPLATE_KEYS } from '@heliogrid/domain';
+import { MESSAGE_TEMPLATE_KEYS } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { createHeadersSchema, uuidSchema } from '../common';

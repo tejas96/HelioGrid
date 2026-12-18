@@ -1,5 +1,5 @@
 'use client';
-import type { RoadEvent, RoadPhotos } from '@heliogrid/domain';
+import type { RoadEvent, RoadPhotos } from '@raylinea/domain';
 import { useEffect, useRef } from 'react';
 import type { RoadPhotoFound } from './road-screen-view';
 import { useStableMoves } from './stable-moves';

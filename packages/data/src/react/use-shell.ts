@@ -1,5 +1,5 @@
 'use client';
-import type { MyMembership, Tenant } from '@heliogrid/contracts';
+import type { MyMembership, Tenant } from '@raylinea/contracts';
 import {
   allReads,
   FIRST_RUN_COACH_MARKS,
@@ -11,7 +11,7 @@ import {
   type ShellDoor,
   type ShellView,
   shellViewFor,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { queryKeys } from '../cache/keys';

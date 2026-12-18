@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadContactView } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadContactView } from '@raylinea/domain';
 import type { LeadContactRow } from './LeadContactsCard.types';
 
 /** The words and formats a contact row is drawn with: the role's words, the number as written. */

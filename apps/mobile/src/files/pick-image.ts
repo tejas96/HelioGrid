@@ -1,5 +1,5 @@
-import type { ChosenPicture } from '@heliogrid/data/react';
-import { bytesOfBase64 } from '@heliogrid/domain';
+import type { ChosenPicture } from '@raylinea/data/react';
+import { bytesOfBase64 } from '@raylinea/domain';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 /** A shrunk photo's JPEG quality: no visible loss at an avatar's size. */

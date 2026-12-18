@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ObjectShown } from '@heliogrid/data/react';
-import type { GuideSpan } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ObjectShown } from '@raylinea/data/react';
+import type { GuideSpan } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { Html, Line } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
 import { type Camera, DoubleSide, type Object3D, Path, Shape, ShapeGeometry, Vector3 } from 'three';

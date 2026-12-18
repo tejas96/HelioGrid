@@ -1,4 +1,5 @@
-import { RESEND_SECONDS } from '@heliogrid/domain';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { RESEND_SECONDS } from '@raylinea/domain';
 import {
   accessRemovedWords,
   COMPANY_SIGNUP,
@@ -10,8 +11,7 @@ import {
   projectBoardWords,
   SHELL,
   SIGN_IN,
-} from '@heliogrid/i18n';
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import {
   createCompany,

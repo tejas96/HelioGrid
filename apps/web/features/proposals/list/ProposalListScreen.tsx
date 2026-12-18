@@ -1,5 +1,5 @@
 'use client';
-import { type ProposalListScreen as ListView, useProposalListScreen } from '@heliogrid/data/react';
+import { type ProposalListScreen as ListView, useProposalListScreen } from '@raylinea/data/react';
 import {
   pickLeadLine,
   pickLeadWords,
@@ -7,7 +7,7 @@ import {
   proposalListPageWords,
   proposalListWords,
   proposalStartSheetSaid,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   Button,
   LargeTitle,
@@ -17,7 +17,7 @@ import {
   proposalStartSheetPropsOf,
   ShellGlyph,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { QuickAddForProposal } from '../../quick-add-lead';
 import { designPath, designSitePath } from '../../shell';

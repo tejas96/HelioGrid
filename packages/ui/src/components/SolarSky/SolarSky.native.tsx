@@ -1,4 +1,4 @@
-import { type ThemePalette, theme } from '@heliogrid/theme';
+import { type ThemePalette, theme } from '@raylinea/theme';
 import { useId, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';

@@ -1,5 +1,5 @@
-import type { ComposedMessage } from '@heliogrid/contracts';
-import { DOOR_SEGMENT, SETTINGS_SEGMENT } from '@heliogrid/domain';
+import type { ComposedMessage } from '@raylinea/contracts';
+import { DOOR_SEGMENT, SETTINGS_SEGMENT } from '@raylinea/domain';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import { Linking, Platform, Share } from 'react-native';
 import { tabRoute } from '../shell/doors';

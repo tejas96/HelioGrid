@@ -1,5 +1,5 @@
-import { createTranslator, messageSheetWords, taxNumberNoticeWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, messageSheetWords, taxNumberNoticeWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { SHARE_MESSAGE } from '../support/proposal-after-lists';

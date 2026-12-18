@@ -1,4 +1,4 @@
-import { EASING, theme } from '@heliogrid/theme';
+import { EASING, theme } from '@raylinea/theme';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg from 'react-native-svg';

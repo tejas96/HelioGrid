@@ -1,7 +1,7 @@
 import { join } from 'node:path';
-import { type RoleCardNames, type RolePreset, roleCard } from '@heliogrid/domain';
-import { createTranslator, PROFILE_PREFERENCES, roleCardWords, SHELL } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { type RoleCardNames, type RolePreset, roleCard } from '@raylinea/domain';
+import { createTranslator, PROFILE_PREFERENCES, roleCardWords, SHELL } from '@raylinea/i18n';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';
 import { animationsSettled } from '../support/motion';
 import { resolvedColour } from '../support/token';

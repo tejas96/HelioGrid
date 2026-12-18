@@ -1,7 +1,7 @@
-import { useSettingsScreen } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT, type SettingsRow, type WorkDestination } from '@heliogrid/domain';
-import { destinationLabel, settingsListFor, settingsWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import { useSettingsScreen } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT, type SettingsRow, type WorkDestination } from '@raylinea/domain';
+import { destinationLabel, settingsListFor, settingsWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import { useInstantMove, usePrefetch, useShownPath } from '../../../lib/instant-move';
 import { DOOR_PATH, settingsRowPath } from '../constants';
 

@@ -1,5 +1,5 @@
 'use client';
-import type { SteelScreen } from '@heliogrid/data/react';
+import type { SteelScreen } from '@raylinea/data/react';
 import { useEffect, useState } from 'react';
 
 /** How long the numbers of rows whose steel changed by itself flash, once. */

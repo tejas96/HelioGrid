@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 
 /**
  * The room from which the list stands as the desktop's table: the stages as one band, every column

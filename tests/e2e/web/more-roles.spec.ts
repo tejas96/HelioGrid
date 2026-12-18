@@ -1,11 +1,11 @@
-import { firstNameOf, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import { expect, test } from '@playwright/test';
+import { firstNameOf, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import {
   assignRolesWords,
   createTranslator,
   rolesReferenceWords,
   settingsWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany, OWNER_NAME } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

@@ -1,4 +1,4 @@
-import { useDesignScreen } from '@heliogrid/data/react';
+import { useDesignScreen } from '@raylinea/data/react';
 import { type StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { tabRoute } from '../shell/doors';
 import { useOpenTab } from '../shell/use-open-tab';

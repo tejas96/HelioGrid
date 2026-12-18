@@ -1,5 +1,5 @@
-import { TYPICAL_SYSTEM_KWP } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { TYPICAL_SYSTEM_KWP } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { closeKeyboard } from '../../primitives/Keyboard/use-keyboard.native';
 import { Text } from '../../primitives/Text/Text.native';

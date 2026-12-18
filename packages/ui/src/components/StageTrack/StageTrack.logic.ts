@@ -1,4 +1,4 @@
-import { LEAD_STAGES, type LeadStage } from '@heliogrid/domain';
+import { LEAD_STAGES, type LeadStage } from '@raylinea/domain';
 import type { StageStepStanding } from './StageTrack.types';
 
 export interface StageStep {

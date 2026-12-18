@@ -7,7 +7,7 @@ import {
   type StudioDocument,
   type StudioSteel,
   steelSame,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelKey } from './steel-card-keys';
 import type { CardOwn } from './steel-card-owns';
 import type { SteelLead } from './steel-change-view';

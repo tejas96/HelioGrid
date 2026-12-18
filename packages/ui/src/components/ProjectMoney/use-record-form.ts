@@ -1,4 +1,4 @@
-import { amountAgainstLeft } from '@heliogrid/domain';
+import { amountAgainstLeft } from '@raylinea/domain';
 import { useEffect, useState } from 'react';
 import { useFormat } from '../MarketProvider';
 import { footOf } from '../ProjectActSheet/ProjectActSheet.logic';

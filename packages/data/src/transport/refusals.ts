@@ -4,7 +4,7 @@ import {
   clientUpgradeRequiredSchema,
   type EntitlementBlocked,
   entitlementBlockedEnvelope,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiFetcher } from '@ts-rest/core';
 
 /**

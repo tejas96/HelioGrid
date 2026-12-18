@@ -1,5 +1,5 @@
-import { catalogFiltersOn } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { catalogFiltersOn } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { FocusAfter } from '../../primitives/FocusAfter';

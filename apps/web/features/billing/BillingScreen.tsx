@@ -1,13 +1,13 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type BillingHomeScreen,
   useBillingDocuments,
   useBillingHistory,
   useBillingHomeScreen,
   useBillingReminders,
-} from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
+} from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
 import {
   billingPageWords,
   billingRecordWords,
@@ -15,9 +15,9 @@ import {
   settingsRowName,
   type Translator,
   toastHostWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   BillingHome,
   type BillingHomeFocus,
@@ -29,7 +29,7 @@ import {
   ToastHost,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { settingsRowPath } from '../settings';

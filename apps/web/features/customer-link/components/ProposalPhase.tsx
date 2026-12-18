@@ -1,16 +1,16 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
+import type { CustomerPage } from '@raylinea/contracts';
 import {
   type CustomerPageScreen,
   type ProposalPageFactsRead,
   useProposalReaderDocument,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   customerProposalWords,
   customerSheetWords,
   proposalDocumentReadWords,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   AfterSummary,
   Button,
@@ -20,7 +20,7 @@ import {
   ShellGlyph,
   Text,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type Ref, useRef } from 'react';
 import { AnswerActs, type Answering } from './AnswerActs';
 import { AnswerSheets } from './AnswerSheets';

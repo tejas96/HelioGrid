@@ -1,5 +1,5 @@
 'use client';
-import type { TrancheLine as TrancheLineWire } from '@heliogrid/contracts';
+import type { TrancheLine as TrancheLineWire } from '@raylinea/contracts';
 import {
   DEFAULT_COVER_PICTURE,
   DEFAULTS_PART_OF,
@@ -15,7 +15,7 @@ import {
   templateSampleSnapshot,
   termsValidityDays,
   UI_SOURCE_LOCALE,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useState } from 'react';
 import { type ProposalTemplateView, templateViewOf } from './proposal-template-view';
 import { type CoverPhoto, useCoverPhoto } from './use-cover-photo';

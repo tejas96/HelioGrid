@@ -21,8 +21,8 @@ import {
   safetyHeightSet,
   safetyRemoved,
   wayWidthSet,
-} from '@heliogrid/domain';
-import { type RoofStretch, wayOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { type RoofStretch, wayOf } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 import { useHeldNow } from './objects-hand-moves';

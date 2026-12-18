@@ -1,9 +1,9 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { DatePickerWords } from '../DatePicker/DatePicker.types';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 
-/** *Mark won*'s words — `@heliogrid/i18n`'s `markWonWords`, by shape. */
+/** *Mark won*'s words — `@raylinea/i18n`'s `markWonWords`, by shape. */
 export interface MarkWonWords {
   readonly title: TranslatedText;
   /** Whose deal it is, under the title — the lead's name, else its number. */
@@ -107,7 +107,7 @@ export interface MarkWonPlanPart {
   readonly amount: string | null;
 }
 
-/** Mark won's proposal basis, in words — `@heliogrid/i18n`'s `markWonBasisWords` over the server's answer. */
+/** Mark won's proposal basis, in words — `@raylinea/i18n`'s `markWonBasisWords` over the server's answer. */
 export interface MarkWonBasisView {
   /** The accepted version fills the value: it is shown locked and never typed. */
   readonly locked: boolean;

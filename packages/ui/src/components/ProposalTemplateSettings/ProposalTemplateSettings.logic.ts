@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   DEFAULTS_PART_PAGE,
   DEFAULTS_PARTS,
@@ -6,7 +6,7 @@ import {
   type ProposalPage,
   proposalSheetsOf,
   sheetNumber,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { BuilderStep } from '../ProposalBuilder/ProposalBuilder.types';
 import type { ProposalStepWords } from '../ProposalSteps/ProposalSteps.words.types';

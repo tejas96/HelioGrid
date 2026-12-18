@@ -1,7 +1,7 @@
 'use client';
-import type { GroundBox, StudioView } from '@heliogrid/domain';
+import type { GroundBox, StudioView } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own poses; the phone opens the studio in its web view
-import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_LOWEST, VIEW_TILT_PANELS } from '@heliogrid/domain';
+import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_LOWEST, VIEW_TILT_PANELS } from '@raylinea/domain';
 import CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
 import { fieldOfView, seenPerMetre } from './camera-limits';

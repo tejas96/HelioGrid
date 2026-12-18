@@ -1,4 +1,4 @@
-import { httpStatusFor } from '@heliogrid/contracts';
+import { httpStatusFor } from '@raylinea/contracts';
 import type { NextFunction, Request, Response } from 'express';
 
 /** No Postgres text column can hold this character; storing one is an opaque 500. */

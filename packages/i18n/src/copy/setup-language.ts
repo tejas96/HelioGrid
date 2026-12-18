@@ -3,8 +3,8 @@
  * own name, where an unmade choice came from, and what a failed save says — authored once for both
  * platforms (Law 11). The component picks no word by state; it draws what this returns.
  */
-import { type TranslatedText, UI_SOURCE_LOCALE, type UiLanguage } from '@heliogrid/contracts';
-import type { ExplainerPagerWords } from '@heliogrid/domain';
+import { type TranslatedText, UI_SOURCE_LOCALE, type UiLanguage } from '@raylinea/contracts';
+import type { ExplainerPagerWords } from '@raylinea/domain';
 import { languageOptions } from '../languages';
 import type { Translator } from '../runtime';
 import { type ExplainerWords, explainerPagerWords } from './explainer';

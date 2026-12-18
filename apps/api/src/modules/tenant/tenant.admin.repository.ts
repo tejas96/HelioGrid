@@ -1,11 +1,11 @@
-import { type Db, membershipRole, tenant, tenantMembership, userAccount } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import { type Db, membershipRole, tenant, tenantMembership, userAccount } from '@raylinea/db';
 import {
   type Entitlement,
   FOUNDER_ROLE,
   type TrancheTemplateDefault,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';
 import { ADMIN_DB } from '../../common/db/admin.token';

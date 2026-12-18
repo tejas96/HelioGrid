@@ -1,5 +1,5 @@
-import type { AuditLogEntry, Paginated, PaginationQuery } from '@heliogrid/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import type { AuditLogEntry, Paginated, PaginationQuery } from '@raylinea/contracts';
 import { AuditRepository } from './audit.repository';
 
 /**

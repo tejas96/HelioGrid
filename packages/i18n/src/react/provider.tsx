@@ -1,6 +1,6 @@
 'use client';
-import { LANGUAGES, type LanguageFacts, type UiLanguage } from '@heliogrid/contracts';
 import { I18nProvider as LinguiProvider } from '@lingui/react';
+import { LANGUAGES, type LanguageFacts, type UiLanguage } from '@raylinea/contracts';
 import {
   createContext,
   type ReactNode,

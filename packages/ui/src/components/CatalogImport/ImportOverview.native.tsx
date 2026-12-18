@@ -1,5 +1,5 @@
-import type { CatalogImportWire } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { CatalogImportWire } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { importFileOf } from '../Import/Import.logic';

@@ -1,10 +1,10 @@
 'use client';
-import type { PanelRowShown, WeatherDrawn } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import { studioWeatherWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import type { ThemePalette } from '@heliogrid/theme';
-import { useFormat } from '@heliogrid/ui';
+import type { PanelRowShown, WeatherDrawn } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import { studioWeatherWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import type { ThemePalette } from '@raylinea/theme';
+import { useFormat } from '@raylinea/ui';
 import { Html, Line } from '@react-three/drei';
 import { memo, type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {

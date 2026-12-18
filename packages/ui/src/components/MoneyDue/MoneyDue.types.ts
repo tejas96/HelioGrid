@@ -1,5 +1,5 @@
-import type { MoneyDue, MoneyDueRow, TranslatedText } from '@heliogrid/contracts';
-import type { MoneyDueGroup, MoneyDueGroupView, Read } from '@heliogrid/domain';
+import type { MoneyDue, MoneyDueRow, TranslatedText } from '@raylinea/contracts';
+import type { MoneyDueGroup, MoneyDueGroupView, Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 /**

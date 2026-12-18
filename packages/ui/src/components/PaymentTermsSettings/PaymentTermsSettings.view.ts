@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type AllocationVerdict,
   isTrancheDueStage,
@@ -7,7 +7,7 @@ import {
   type TrancheEdit,
   type TrancheLineRead,
   type TrancheRefusals,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type PaymentTermsContext,
   termsFootOf,
@@ -24,7 +24,7 @@ import type {
   PaymentTermsSettingsWords,
 } from './PaymentTermsSettings.types';
 
-/** The open editor as `@heliogrid/data`'s `useTrancheTemplates` answers it — read by shape. */
+/** The open editor as `@raylinea/data`'s `useTrancheTemplates` answers it — read by shape. */
 export interface TermsEditorFacts {
   readonly draft: TrancheDraft;
   /** Opened by *Add payment terms*: new until the editor closes, though its first save landed. */
@@ -54,7 +54,7 @@ export interface TermsEditorActs {
   cancel(): void;
 }
 
-/** The words the foot says that come off the verdict and the failure — `@heliogrid/i18n`'s. */
+/** The words the foot says that come off the verdict and the failure — `@raylinea/i18n`'s. */
 export interface TermsEditorSaid {
   /** `allocationSentence`. */
   readonly sentence: TranslatedText;

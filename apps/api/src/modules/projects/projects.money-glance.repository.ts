@@ -1,6 +1,6 @@
-import type { ProjectMoneyGlance } from '@heliogrid/contracts';
-import { type DbTransaction, project } from '@heliogrid/db';
-import { moneyScopeOf } from '@heliogrid/domain';
+import type { ProjectMoneyGlance } from '@raylinea/contracts';
+import { type DbTransaction, project } from '@raylinea/db';
+import { moneyScopeOf } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { glanceOf, type MoneyFormat, stoodPartsOf } from './internal/money';
 import type { ProjectReader } from './internal/reader';

@@ -1,4 +1,4 @@
-import { REQUEST_BODY_MAX_BYTES } from '@heliogrid/contracts';
+import { REQUEST_BODY_MAX_BYTES } from '@raylinea/contracts';
 import {
   EMPTY_STUDIO_DOCUMENT,
   type History,
@@ -6,7 +6,7 @@ import {
   historyOf,
   type Roof,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { changeOf } from '../../src/react/studio-views';
 

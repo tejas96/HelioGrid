@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { TileActionProps } from './TileActions.types';
 
 /** The pill's word: the on word while on, where the action has one; its own word otherwise. */

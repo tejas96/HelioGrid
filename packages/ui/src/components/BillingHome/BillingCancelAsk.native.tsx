@@ -1,5 +1,5 @@
-import { CANCELLATION_REASONS } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { CANCELLATION_REASONS } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { BillingValueText } from '../BillingStrip/BillingValue.native';

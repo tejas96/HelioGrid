@@ -1,7 +1,7 @@
-import { HOME_LADDER } from '@heliogrid/domain';
-import { createTranslator, homeGreeting, homeHeadWords, todayLine } from '@heliogrid/i18n';
-import { HomeHead } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { HOME_LADDER } from '@raylinea/domain';
+import { createTranslator, homeGreeting, homeHeadWords, todayLine } from '@raylinea/i18n';
+import { HomeHead } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const [OWNER, MANAGER] = HOME_LADDER;

@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LoginPress } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LoginPress } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { DoorStory, DoorTaskMeasure, DoorTitleProps } from '../DoorFrame/DoorFrame.types';
 import type { PhoneFieldWords } from '../PhoneField/PhoneField.types';
 import type { TintedBlockProps } from '../TintedBlock/TintedBlock.types';
 
-/** Every word the step draws beside its title; `@heliogrid/i18n`'s `numberStepWords` writes them. */
+/** Every word the step draws beside its title; `@raylinea/i18n`'s `numberStepWords` writes them. */
 export interface DoorNumberStepWords {
   /** Above the number, in reading order. */
   blocks: readonly TintedBlockProps[];

@@ -4,7 +4,7 @@ import type {
   PriceBookRateSent,
   PriceBookRateUnread,
   PriceBookVersionHeadWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type OfferedRateBasis,
   type PriceBookPublishProblem,
@@ -12,7 +12,7 @@ import {
   percentWireOf,
   RATE_BASIS_START,
   rateBasesOfferedBeside,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useRef, useState } from 'react';
 import { ApiError, DataError } from '../errors/errors';
 import type { Action } from './action';

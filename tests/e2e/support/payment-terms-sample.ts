@@ -1,4 +1,4 @@
-import type { TrancheTemplateRead } from '@heliogrid/domain';
+import type { TrancheTemplateRead } from '@raylinea/domain';
 
 /**
  * The board's tenant and its terms (`SCR-M01-20` m20-a, m20-n8), as a company types them — never a

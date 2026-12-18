@@ -1,4 +1,4 @@
-import { DEVICE_CLASSES, LINK_STATUSES } from '@heliogrid/domain';
+import { DEVICE_CLASSES, LINK_STATUSES } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { createHeadersSchema, extensibleEnum, uuidSchema } from '../common';

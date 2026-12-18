@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The Branding page's words (`SCR-M01-18`, `M01-50`), authored once for both platforms (Law 11) in
  * three languages (`F3-07`). The standing line, the logo's refusal and the switch names are chosen
@@ -15,7 +15,7 @@ import {
   letterheadLinesRefusal,
   megabytesShown,
   type SettingsStanding,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { type AttemptFailureLike, attemptFailureMessageId, INTERNAL_ERROR } from './api-error';
 import { brandColourFieldWords } from './brand-colour-field';
@@ -211,7 +211,7 @@ export function brandingWords(
 
 export type BrandingWords = ReturnType<typeof brandingWords>;
 
-/** What the page holds that chooses its words — `@heliogrid/data`'s `useBranding()` as it answers. */
+/** What the page holds that chooses its words — `@raylinea/data`'s `useBranding()` as it answers. */
 export interface BrandingPageFacts {
   /** The last save did not land. */
   readonly saveFailed: boolean;
@@ -223,7 +223,7 @@ export interface BrandingPageFacts {
     readonly lines: string;
     readonly footerNote: string;
   } | null;
-  /** The failed save, as `@heliogrid/data`'s `DataError` describes it; `null` when none failed. */
+  /** The failed save, as `@raylinea/data`'s `DataError` describes it; `null` when none failed. */
   readonly saveFailure: AttemptFailureLike | null;
 }
 

@@ -1,5 +1,5 @@
 'use client';
-import type { StudioPicture } from '@heliogrid/data/react';
+import type { StudioPicture } from '@raylinea/data/react';
 import { useEffect, useState } from 'react';
 import { CanvasTexture, Matrix3, SRGBColorSpace } from 'three';
 import { useGroundTinted } from './ground-tint';

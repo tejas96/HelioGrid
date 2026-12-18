@@ -1,6 +1,6 @@
 'use client';
-import type { ProposalVersion, ProposalVersionSummary } from '@heliogrid/contracts';
-import { allReads, type Read } from '@heliogrid/domain';
+import type { ProposalVersion, ProposalVersionSummary } from '@raylinea/contracts';
+import { allReads, type Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

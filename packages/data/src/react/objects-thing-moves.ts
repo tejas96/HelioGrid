@@ -25,7 +25,7 @@ import {
   type StudioDocument,
   type ThingFrame,
   thingOutline,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import { COPY_GAP_M, derived, type FoundRead, type HeldNumber, turned } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';

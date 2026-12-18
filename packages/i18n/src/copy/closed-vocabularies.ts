@@ -1,4 +1,4 @@
-import type { UiLanguage } from '@heliogrid/contracts';
+import type { UiLanguage } from '@raylinea/contracts';
 import type { MessageRef } from '../runtime';
 import { COMPANY_PROFILE_PART_TITLE, COMPANY_PROFILE_STANDING_WORD } from './company-profile';
 import {

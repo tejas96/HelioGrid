@@ -1,5 +1,5 @@
-import type { DesignWire, TranslatedText } from '@heliogrid/contracts';
-import { DESIGN_STATUSES, type DesignStatus } from '@heliogrid/domain';
+import type { DesignWire, TranslatedText } from '@raylinea/contracts';
+import { DESIGN_STATUSES, type DesignStatus } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 

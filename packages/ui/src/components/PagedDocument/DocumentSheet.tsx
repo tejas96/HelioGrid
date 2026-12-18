@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { DocumentAudience, PagedDocumentWords, PageGeometry } from './PagedDocument.types';
 import { FLOW_GAP, FOOT_H, HEAD_H } from './page-geometry';

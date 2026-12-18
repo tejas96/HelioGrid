@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { Member, SessionProjection } from '@heliogrid/contracts';
-import { type AssignRolesRefusal, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import type { Member, SessionProjection } from '@raylinea/contracts';
+import { type AssignRolesRefusal, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, expect } from 'vitest';

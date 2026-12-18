@@ -1,4 +1,4 @@
-import type { RoofMaterial } from '@heliogrid/domain';
+import type { RoofMaterial } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 
 /*

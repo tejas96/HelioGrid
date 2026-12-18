@@ -1,4 +1,4 @@
-import { goesByItself, MESSAGE_DWELL_MS, type MessageTone, worstMessage } from '@heliogrid/domain';
+import { goesByItself, MESSAGE_DWELL_MS, type MessageTone, worstMessage } from '@raylinea/domain';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** A message a screen may show for a while: who it is, how much it matters, whether it asks. */

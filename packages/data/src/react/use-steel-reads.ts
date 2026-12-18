@@ -1,6 +1,6 @@
 'use client';
-import { type StudioSteel, steelSame } from '@heliogrid/domain';
-import type { SteelAnswer, SteelAsk } from '@heliogrid/domain/studio-kernel';
+import { type StudioSteel, steelSame } from '@raylinea/domain';
+import type { SteelAnswer, SteelAsk } from '@raylinea/domain/studio-kernel';
 import { useContext, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { SiteReaderContext, type SiteSteelReader } from './site-readers';
 

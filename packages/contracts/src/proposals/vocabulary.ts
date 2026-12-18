@@ -28,7 +28,7 @@ import {
   SYSTEM_TYPES,
   VERSION_FACTS,
   VERSION_TRIGGERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum } from '../common';
 

@@ -1,5 +1,5 @@
-import { nextOpenGroup } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { nextOpenGroup } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { LayoutAnimation, ScrollView, StyleSheet, View } from 'react-native';
 import type { ThemeColor } from '../../primitives/Color/colors';

@@ -1,8 +1,8 @@
 'use client';
-import type { DesignSubjectWire } from '@heliogrid/contracts';
-import { siteDetailsPageWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { useFormat } from '@heliogrid/ui';
+import type { DesignSubjectWire } from '@raylinea/contracts';
+import { siteDetailsPageWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { useFormat } from '@raylinea/ui';
 
 /**
  * Who a design is for, as a studio page's head says it: the lead's name for the way back and the

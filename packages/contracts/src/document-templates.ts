@@ -5,7 +5,7 @@ import {
   PROPOSAL_SECTIONS,
   TIMELINE_PHASE_LIMIT,
   TRANCHE_LINE_LIMIT,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { percentSchema, uuidSchema } from './common';
 import { labelSchema, paragraphSchema, richTextValueSchema } from './document-content';

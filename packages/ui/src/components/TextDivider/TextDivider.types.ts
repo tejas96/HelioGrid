@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * TextDivider — one short word between two ways to do the same thing ("or" between Send code and
  * Continue with Google, `SCR-M01-01`). The word alone, centred across the full width, with no

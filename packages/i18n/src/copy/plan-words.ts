@@ -1,10 +1,5 @@
-import type { PublicPricingRead, TranslatedText } from '@heliogrid/contracts';
-import {
-  type BillingCycle,
-  FIGURE_SLOT,
-  type ScaledPower,
-  type TierLimit,
-} from '@heliogrid/domain';
+import type { PublicPricingRead, TranslatedText } from '@raylinea/contracts';
+import { type BillingCycle, FIGURE_SLOT, type ScaledPower, type TierLimit } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { PRICING } from './pricing';
 
@@ -16,7 +11,7 @@ import { PRICING } from './pricing';
 
 type T = Translator['t'];
 
-/** The market format's two calls these words need — `@heliogrid/ui`'s `MarketFormat` has them. */
+/** The market format's two calls these words need — `@raylinea/ui`'s `MarketFormat` has them. */
 export interface PlanFormat {
   number(value: number): string;
   money(value: string): string;

@@ -4,7 +4,7 @@ import type {
   MeasurePoint,
   MeasureSnap,
   SightAt,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PointerScale } from './roof-step-view';
 
 /**

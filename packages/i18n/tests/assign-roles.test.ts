@@ -4,7 +4,7 @@ import {
   ROLE_PRESETS,
   type RolePreset,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { apiErrorMessageId } from '../src/copy/api-error';
 import {

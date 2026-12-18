@@ -1,6 +1,6 @@
-import { LANGUAGES, RESEND_SECONDS } from '@heliogrid/domain';
-import { COMPANY_SIGNUP, createTranslator, SHELL, SIGN_IN } from '@heliogrid/i18n';
 import { type Browser, expect, type Page, type Response, test } from '@playwright/test';
+import { LANGUAGES, RESEND_SECONDS } from '@raylinea/domain';
+import { COMPANY_SIGNUP, createTranslator, SHELL, SIGN_IN } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import {
   createCompany,

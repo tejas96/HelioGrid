@@ -1,4 +1,4 @@
-import type { WeatherFact, WeatherFactKey } from '@heliogrid/contracts';
+import type { WeatherFact, WeatherFactKey } from '@raylinea/contracts';
 import type {
   CodeWindBand,
   ModelPoint,
@@ -7,7 +7,7 @@ import type {
   SightAt,
   SteelTapRefusal,
   WindWay,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The weather view of the Structure step (`T-M05-005`): one chip a fact, each with one

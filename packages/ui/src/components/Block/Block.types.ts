@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import { clampCount } from '../../utils/count';
 import type { ProvenanceProps, ProvenanceTierSpec } from '../Provenance';
@@ -57,7 +57,7 @@ export interface BlockFrameProps {
   provenance?: ProvenanceProps | ProvenanceTierSpec;
   /**
    * The empty sentence. Say what is true — "No blockers — nothing is waiting on anyone". Each
-   * state's words are drawn only when given — `@heliogrid/i18n`'s `BLOCK` holds the usual ones.
+   * state's words are drawn only when given — `@raylinea/i18n`'s `BLOCK` holds the usual ones.
    */
   emptyMessage?: TranslatedText;
   emptyTitle?: TranslatedText;

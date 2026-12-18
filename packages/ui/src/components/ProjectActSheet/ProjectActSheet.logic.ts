@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   BLOCKER_PARTIES,
   BLOCKER_REASONS_BY_PARTY,
   type BlockerParty,
   type BlockerReason,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ButtonProps } from '../Button/Button.types';
 import type { TimelineItem } from '../Timeline/Timeline.types';
 import type {

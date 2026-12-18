@@ -12,7 +12,7 @@ import {
   type StudioSteel,
   soilKgM2Of,
   steelCodeSizesOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   FEWER,
   leadKeyOf,

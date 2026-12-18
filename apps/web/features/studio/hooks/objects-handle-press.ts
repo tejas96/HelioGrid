@@ -1,5 +1,5 @@
-import { objectSizeHandles, type StudioScreen } from '@heliogrid/data/react';
-import type { GroundPoint, HandleCorner, ThingFrame } from '@heliogrid/domain';
+import { objectSizeHandles, type StudioScreen } from '@raylinea/data/react';
+import type { GroundPoint, HandleCorner, ThingFrame } from '@raylinea/domain';
 import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
 import { onThing, onTurnHandle, turnHandleOf } from '../components/objects-turn-handle';

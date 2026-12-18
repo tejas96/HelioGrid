@@ -1,4 +1,4 @@
-import type { Coordinate } from '@heliogrid/domain';
+import type { Coordinate } from '@raylinea/domain';
 import { z } from 'zod';
 import type { BuildingOutlineSource, MappedBuilding } from './site-surrounds';
 

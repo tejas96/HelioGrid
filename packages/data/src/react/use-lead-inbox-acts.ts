@@ -1,6 +1,6 @@
 'use client';
-import type { LeadSummary } from '@heliogrid/contracts';
-import { bulkAssignReportOf, type InboxActReturn, type InboxActState } from '@heliogrid/domain';
+import type { LeadSummary } from '@raylinea/contracts';
+import { bulkAssignReportOf, type InboxActReturn, type InboxActState } from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

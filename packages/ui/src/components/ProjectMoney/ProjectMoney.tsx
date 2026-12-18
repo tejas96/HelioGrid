@@ -1,4 +1,4 @@
-import type { ProjectPayments } from '@heliogrid/contracts';
+import type { ProjectPayments } from '@raylinea/contracts';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Card, CardHeader } from '../Card';
 import { EmptyState, FailedRead } from '../EmptyState';

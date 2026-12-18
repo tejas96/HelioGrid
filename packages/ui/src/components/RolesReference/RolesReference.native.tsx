@@ -1,5 +1,5 @@
-import type { RolePreset } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { RolePreset } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GroundProvider, tileSurface } from '../../primitives/Ground/Ground.native';

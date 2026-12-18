@@ -1,5 +1,5 @@
-import { catalogImportRow, type TenantScopedDb } from '@heliogrid/db';
-import type { CatalogImportCells, ImportNamedItem } from '@heliogrid/domain';
+import { catalogImportRow, type TenantScopedDb } from '@raylinea/db';
+import type { CatalogImportCells, ImportNamedItem } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { type NamedItem, namedIn } from './catalog.slice.repository';
 

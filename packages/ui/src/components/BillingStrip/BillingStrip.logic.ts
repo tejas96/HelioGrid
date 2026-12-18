@@ -1,5 +1,5 @@
-import type { BillingStanding, TranslatedText } from '@heliogrid/contracts';
-import { type BillingStripFact, billingStripFactOf } from '@heliogrid/domain';
+import type { BillingStanding, TranslatedText } from '@raylinea/contracts';
+import { type BillingStripFact, billingStripFactOf } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import { capView } from './BillingStrip.caps';
 import { dunningView } from './BillingStrip.dunning';

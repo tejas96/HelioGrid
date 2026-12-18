@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 import { Block } from '../Block/Block.native';
 import { BlockGrid } from '../Block/BlockGrid.native';

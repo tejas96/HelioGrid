@@ -1,4 +1,4 @@
-import type { ProposalDraftValueSet } from '@heliogrid/domain';
+import type { ProposalDraftValueSet } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { proposalCoverWords } from '../src/copy/proposal-document-cover';
 import { createTranslator } from '../src/runtime';

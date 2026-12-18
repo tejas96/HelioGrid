@@ -5,8 +5,8 @@ import {
   IDEMPOTENCY_KEY_HEADER,
   type SaveSite,
   type SessionProjection,
-} from '@heliogrid/contracts';
-import { type RolePreset, sameSiteSeen } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { type RolePreset, sameSiteSeen } from '@raylinea/domain';
 import { cleanup, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach } from 'vitest';

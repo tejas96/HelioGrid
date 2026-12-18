@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { InviteDeclineFrame, InviteLandingFrame, InviteLandingPress } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { InviteDeclineFrame, InviteLandingFrame, InviteLandingPress } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { OtpInputWords } from '../OtpInput/OtpInput.types';
@@ -43,7 +43,7 @@ export interface InviteDeclineProps {
 }
 
 /**
- * Every word the landing draws for the frame it is on; `@heliogrid/i18n`'s `inviteLandingWords`
+ * Every word the landing draws for the frame it is on; `@raylinea/i18n`'s `inviteLandingWords`
  * writes them. `null` where the frame has no such part.
  */
 export interface InviteLandingWords {

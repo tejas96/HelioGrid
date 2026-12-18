@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SheetRowKey, SteadyStudio } from '@heliogrid/data/react';
-import type { MeasurementSystem, RoofNumberShown } from '@heliogrid/domain';
-import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SheetRowKey, SteadyStudio } from '@raylinea/data/react';
+import type { MeasurementSystem, RoofNumberShown } from '@raylinea/domain';
+import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Button,
   IconButton,
@@ -12,7 +12,7 @@ import {
   Slider,
   type SliderTick,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { numberShownBy } from './sheet-number-shown';
 import { boxOnDigit } from './slider-digit';

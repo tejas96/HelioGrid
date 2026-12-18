@@ -12,7 +12,7 @@ import {
   type WalkOffers,
   type WalkSite,
   walkLengthOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import { walksDrawnOf } from './steel-walks-drawn';
 import type { WalksPage } from './steel-walks-page';

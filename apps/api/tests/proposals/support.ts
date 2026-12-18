@@ -1,9 +1,10 @@
+import { HttpStatus } from '@nestjs/common';
 import type {
   ComponentLineWire,
   EditProposal,
   ProposalDetail,
   ProposalFieldsEdit,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   acceptanceRecord,
   callbackRequest,
@@ -17,8 +18,7 @@ import {
   proposalVersion,
   savedPart,
   task,
-} from '@heliogrid/db';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/db';
 import { inArray } from 'drizzle-orm';
 import type { Caller, Staffed, Team } from '../crm/support';
 import { retryKey } from '../crm/support';

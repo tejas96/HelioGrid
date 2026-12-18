@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { LeadDetail } from '@heliogrid/contracts';
-import { task } from '@heliogrid/db';
-import { callBackDueAt, callBackWindowOf, FOUNDER_ROLE, IN_CALLING_RULES } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { LeadDetail } from '@raylinea/contracts';
+import { task } from '@raylinea/db';
+import { callBackDueAt, callBackWindowOf, FOUNDER_ROLE, IN_CALLING_RULES } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { raiseFirstCallBack } from '../../src/modules/crm/crm.raised-tasks.repository';

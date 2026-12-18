@@ -1,4 +1,4 @@
-import { formatDate, formatTime, IN_FORMATS } from '@heliogrid/domain';
+import { formatDate, formatTime, IN_FORMATS } from '@raylinea/domain';
 
 /** The days a loss postponed on Thursday 12 November 2026 comes back on, as Lead Detail hands them. */
 export const LOST_POSTPONE = {

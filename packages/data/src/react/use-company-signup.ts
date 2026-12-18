@@ -1,6 +1,6 @@
 'use client';
-import type { CreateTenant, RequestedCompany } from '@heliogrid/contracts';
-import type { JoinSteer, WriteFailure } from '@heliogrid/domain';
+import type { CreateTenant, RequestedCompany } from '@raylinea/contracts';
+import type { JoinSteer, WriteFailure } from '@raylinea/domain';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, isUnanswered } from '../errors/errors';
 import type { TenantRepository } from '../tenant/repository';

@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { proposalPageHeadWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { PageTrail, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { proposalPageHeadWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { PageTrail, useFormat } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 /**

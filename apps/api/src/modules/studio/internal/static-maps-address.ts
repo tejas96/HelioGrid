@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { type Coordinate, STATIC_SIDE_POINTS } from '@heliogrid/domain';
+import { type Coordinate, STATIC_SIDE_POINTS } from '@raylinea/domain';
 
 const STATIC_MAPS = 'https://maps.googleapis.com/maps/api/staticmap';
 /** Pictures are asked at twice the density: 640 points a side is 1,280 pixels. */

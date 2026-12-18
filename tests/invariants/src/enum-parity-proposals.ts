@@ -12,7 +12,7 @@ import {
   shareChannelSchema,
   supplyPhaseSchema,
   versionTriggerSchema,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 
 /**
  * The proposals' and the customer link's pg enums (migrations 0065 and 0066) → the contract schema

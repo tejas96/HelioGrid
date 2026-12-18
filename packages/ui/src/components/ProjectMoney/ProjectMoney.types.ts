@@ -1,5 +1,5 @@
-import type { ProjectMoneyGlance, ProjectPayments, TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { ProjectMoneyGlance, ProjectPayments, TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { EarlierPlanWords } from './ProjectMoney.parts.types';
 

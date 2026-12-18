@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import type { LeadDetail } from '@heliogrid/contracts';
+import type { LeadDetail } from '@raylinea/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useLeadDesignsSection } from '../../src/react/use-lead-designs-section';

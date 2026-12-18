@@ -1,8 +1,8 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { MaterialPickerView, MaterialTile } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Input, Pressable, SegmentedControl, ShellGlyph } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { MaterialPickerView, MaterialTile } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Input, Pressable, SegmentedControl, ShellGlyph } from '@raylinea/ui';
 import { type RefObject, useEffect, useRef } from 'react';
 import { usePressAway } from '../hooks/use-press-away';
 import { StudioMaterialPicture } from './StudioMaterialPicture';

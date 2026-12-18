@@ -1,6 +1,6 @@
 'use client';
-import type { CustomerPageScreen, ProposalPageFactsRead } from '@heliogrid/data/react';
-import type { CustomerProposalWords, proposalDocumentReadWords } from '@heliogrid/i18n';
+import type { CustomerPageScreen, ProposalPageFactsRead } from '@raylinea/data/react';
+import type { CustomerProposalWords, proposalDocumentReadWords } from '@raylinea/i18n';
 import {
   ProposalEmiBlock,
   ProposalGenerationBlock,
@@ -13,7 +13,7 @@ import {
   ProposalTimelineBlock,
   ProvenanceTier,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { PageCard } from './CustomerFrame';
 
 type Snapshot = NonNullable<CustomerPageScreen['snapshot']>;

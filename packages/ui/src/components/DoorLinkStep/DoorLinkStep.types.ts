@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { GoogleLinkFrame, LoginPress } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { GoogleLinkFrame, LoginPress } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { DoorStory } from '../DoorFrame/DoorFrame.types';
 import type { ExplainerProps } from '../Explainer/Explainer.types';
@@ -7,7 +7,7 @@ import type { PhoneFieldWords } from '../PhoneField/PhoneField.types';
 import type { TintedBlockProps } from '../TintedBlock/TintedBlock.types';
 
 /**
- * Every word the link step draws; `@heliogrid/i18n`'s `googleLinkWords` writes them. `null` where
+ * Every word the link step draws; `@raylinea/i18n`'s `googleLinkWords` writes them. `null` where
  * the frame has no such part.
  */
 export interface DoorLinkStepWords {

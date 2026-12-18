@@ -1,4 +1,4 @@
-import { MONEY_DUE_GROUPS, TRANCHE_STATES } from '@heliogrid/domain';
+import { MONEY_DUE_GROUPS, TRANCHE_STATES } from '@raylinea/domain';
 import { z } from 'zod';
 import {
   amountSchema,

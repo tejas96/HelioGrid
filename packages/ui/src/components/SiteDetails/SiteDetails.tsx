@@ -1,4 +1,4 @@
-import { SITE_NAME_MAX } from '@heliogrid/domain';
+import { SITE_NAME_MAX } from '@raylinea/domain';
 import { Text } from '../../primitives/Text/Text';
 import { Input } from '../Input/Input';
 import { SegmentedControl } from '../SegmentedControl/SegmentedControl';

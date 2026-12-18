@@ -7,15 +7,15 @@ import {
   type ProposalVersionSnapshot,
   QUICK_STEPS,
   type StepStanding,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   proposalBatteryNoticeWords,
   proposalNoTaxNoticeWords,
   proposalStepNames,
   proposalSystemStepWords,
   type Translator,
-} from '@heliogrid/i18n';
-import type { BuilderStep, ProposalStepView } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import type { BuilderStep, ProposalStepView } from '@raylinea/ui';
 import {
   type BuilderCase,
   FIRST_NAME,

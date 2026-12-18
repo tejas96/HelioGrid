@@ -1,4 +1,4 @@
-import { OTP_LENGTH } from '@heliogrid/domain';
+import { OTP_LENGTH } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

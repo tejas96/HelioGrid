@@ -1,4 +1,4 @@
-import type { ComposedMessage } from '@heliogrid/contracts';
+import type { ComposedMessage } from '@raylinea/contracts';
 import { Text } from '../../primitives/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button';

@@ -12,14 +12,14 @@ import {
   roofShiftOn,
   type SiteLineUp,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type HeightGrid,
   roadSees,
   roofEdgePoints,
   type SkylineGround,
   streetLevelAt,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { RoadPhotoFound, RoadRoofEdge } from './road-screen-view';
 
 /** What the road view reads off the design and the height map (`use-road-view.ts`). */

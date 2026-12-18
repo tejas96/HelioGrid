@@ -1,4 +1,4 @@
-import type { ProposalDetail } from '@heliogrid/contracts';
+import type { ProposalDetail } from '@raylinea/contracts';
 import { describe, expect, it } from 'vitest';
 import { trackActWord, trackRowWords } from '../src/copy/proposal-after-track-rows';
 import { createTranslator } from '../src/runtime';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of each code-step frame (`SCR-M01-01`, the `m-*` code family), keyed by the
  * vocabularies `packages/domain`'s `loginFrame` decides. Nothing here chooses: a frame's
@@ -27,7 +27,7 @@ import {
   RESEND_SECONDS,
   type ResendLabel,
   type SubLine,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { COMPANY_SIGNUP } from './company-signup';
 import { type ExplainerWords, explainerPagerWords } from './explainer';

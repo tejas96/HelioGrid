@@ -1,6 +1,6 @@
-import { COMPANY_SIGNUP, createTranslator } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { COMPANY_SIGNUP, createTranslator } from '@raylinea/i18n';
 import { RICH_TEXT_ENGLISH, RICH_TEXT_MARKED } from '../support/rich-text-words';
 import {
   FOCUS_RING,

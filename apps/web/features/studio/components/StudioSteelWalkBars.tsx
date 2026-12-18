@@ -1,6 +1,6 @@
 'use client';
-import { STEEL_WALKS_MAX, WALK_PIECES, WALK_SPLIT_LEAST_M } from '@heliogrid/domain';
-import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { STEEL_WALKS_MAX, WALK_PIECES, WALK_SPLIT_LEAST_M } from '@raylinea/domain';
+import { Button, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { WalksFacts } from './walks-facts';
 
 /**

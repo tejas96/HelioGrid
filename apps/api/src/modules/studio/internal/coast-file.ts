@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 import { createInflateRaw } from 'node:zlib';
-import type { Coordinate } from '@heliogrid/domain';
+import type { Coordinate } from '@raylinea/domain';
 import { askOf } from './weather-source';
 
 /*

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { type UsageRecordStepInput, usageRecordWorkflow } from '@heliogrid/contracts/workflows';
-import { createDb, orchestrationOutbox, usageEvent } from '@heliogrid/db';
-import { MS_PER_DAY } from '@heliogrid/domain';
+import { type UsageRecordStepInput, usageRecordWorkflow } from '@raylinea/contracts/workflows';
+import { createDb, orchestrationOutbox, usageEvent } from '@raylinea/db';
+import { MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { UsageAdminRepository } from '../../src/modules/billing/usage.admin.repository';

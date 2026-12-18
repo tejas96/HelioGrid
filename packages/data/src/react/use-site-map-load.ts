@@ -1,5 +1,5 @@
 'use client';
-import type { Read } from '@heliogrid/domain';
+import type { Read } from '@raylinea/domain';
 import { useCallback, useState } from 'react';
 
 /** The map under the pin as Site details holds it: its size, and how its live load stands. */

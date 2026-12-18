@@ -1,7 +1,7 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
- * Every word is the caller's (`@heliogrid/i18n`'s `qrCodeWords`): the code's accessible name names
+ * Every word is the caller's (`@raylinea/i18n`'s `qrCodeWords`): the code's accessible name names
  * the destination, and a code that cannot be drawn says why in the reader's language.
  */
 export interface QRCodeProps {

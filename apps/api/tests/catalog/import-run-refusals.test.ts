@@ -4,14 +4,15 @@
  * sent twice hands off once, and a role without the outright manage grant, another company, or a
  * job not yet previewed is refused with nothing written.
  */
-import type { RoleSet } from '@heliogrid/contracts';
+
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import type { RoleSet } from '@raylinea/contracts';
 import {
   catalogImportJob,
   catalogImportRow,
   orchestrationOutbox,
   type TenantPool,
-} from '@heliogrid/db';
-import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+} from '@raylinea/db';
 import { and, eq, isNotNull } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fileServiceOf } from '../files/support';

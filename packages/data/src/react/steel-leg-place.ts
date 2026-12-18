@@ -5,7 +5,7 @@ import {
   type SteelMarketFacts,
   type SteelPick,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   barCodeOf,
   clashAt,
@@ -19,7 +19,7 @@ import {
   type SteelSite,
   times3,
   type V3,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { linesIn, runAt, type TableAxis, tableAxisOf } from './steel-leg-of';
 import type { SteelPlaced } from './steel-legs-view';
 import { steelRowAt } from './steel-number-of';

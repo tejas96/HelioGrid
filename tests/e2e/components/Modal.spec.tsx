@@ -1,6 +1,6 @@
-import { createTranslator, SHELL } from '@heliogrid/i18n';
-import { Modal } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SHELL } from '@raylinea/i18n';
+import { Modal } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { animationsSettled } from '../support/motion';
 

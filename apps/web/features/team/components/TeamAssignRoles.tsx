@@ -1,8 +1,8 @@
 'use client';
-import type { TeamRolesEditor } from '@heliogrid/data/react';
-import { assignRolesShown, removeRolesWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { AssignRoles, TEAM_STATUS_TONE, useFormat } from '@heliogrid/ui';
+import type { TeamRolesEditor } from '@raylinea/data/react';
+import { assignRolesShown, removeRolesWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { AssignRoles, TEAM_STATUS_TONE, useFormat } from '@raylinea/ui';
 
 /**
  * Assign Roles over the Team page (`SCR-M01-13`): the person the row opened, their ticks, the grant

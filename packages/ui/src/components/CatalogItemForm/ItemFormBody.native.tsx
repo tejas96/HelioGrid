@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Banner } from '../Banner/Banner.native';
 import { CATALOG_KIND_LEADING } from '../CatalogItems/CatalogItems.rows';

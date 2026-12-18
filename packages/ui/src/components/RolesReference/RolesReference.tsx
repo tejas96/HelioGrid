@@ -1,4 +1,4 @@
-import type { RolePreset } from '@heliogrid/domain';
+import type { RolePreset } from '@raylinea/domain';
 import { type CSSProperties, useRef, useState } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { ShellAction } from '../AppShell/ShellAction';

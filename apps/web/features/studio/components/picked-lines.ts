@@ -1,4 +1,4 @@
-import type { ThemePalette } from '@heliogrid/theme';
+import type { ThemePalette } from '@raylinea/theme';
 
 /**
  * Round each row in hand (`T-M05-004`, S23, S31): a blue line, and over its middle a white one as wide as a

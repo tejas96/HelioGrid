@@ -12,7 +12,7 @@ import {
   OVERAGE_ADDON_STATUSES,
   SUBSCRIPTION_CAUSES,
   TIERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { errorEnvelope, unauthenticatedEnvelope } from './error';
@@ -20,7 +20,7 @@ import { errorEnvelope, unauthenticatedEnvelope } from './error';
 const c = initContract();
 
 /**
- * The subscription's two vocabularies, built from `@heliogrid/domain` and never restated. The
+ * The subscription's two vocabularies, built from `@raylinea/domain` and never restated. The
  * migration mirrors each as a pgEnum (invariant `enum-parity`), so a value on one side alone is a
  * row the API can never return or a value the database rejects.
  */

@@ -1,12 +1,12 @@
 'use client';
-import { MAX_PAGE_LIMIT, type MoneyDue, type MoneyDueRow } from '@heliogrid/contracts';
+import { MAX_PAGE_LIMIT, type MoneyDue, type MoneyDueRow } from '@raylinea/contracts';
 import {
   type MoneyDueGroupView as GroupView,
   MONEY_DUE_GROUPS,
   type MoneyDueGroup,
   type Read,
   showsMoneyDue,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

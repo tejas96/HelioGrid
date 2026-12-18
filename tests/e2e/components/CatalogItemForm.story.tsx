@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   blankItemDraft,
   type ComponentKind,
@@ -9,14 +9,14 @@ import {
   judgeItemDraft,
   type SchemeDraft,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type AddItemCaller,
   catalogAddItemWords,
   catalogItemFailureWords,
   createTranslator,
-} from '@heliogrid/i18n';
-import { CatalogItemForm } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { CatalogItemForm } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

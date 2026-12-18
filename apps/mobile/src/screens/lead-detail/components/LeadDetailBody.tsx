@@ -1,6 +1,6 @@
-import type { LeadDetailScreen, LeadDetailShown } from '@heliogrid/data/react';
-import { leadDetailCardsWords, leadTimelineWords, leadWorkCardsWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import type { LeadDetailScreen, LeadDetailShown } from '@raylinea/data/react';
+import { leadDetailCardsWords, leadTimelineWords, leadWorkCardsWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type LeadDesignsPanel,
   LeadDetailCards,
@@ -8,7 +8,7 @@ import {
   LeadTimeline,
   LeadWorkCards,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { LeadDetailMoves } from '../hooks/use-lead-detail-moves';
 
 /**

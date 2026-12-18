@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BankDetails, ProposalType } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BankDetails, ProposalType } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { numberFieldWords } from './number-field';

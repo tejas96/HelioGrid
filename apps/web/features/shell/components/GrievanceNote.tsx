@@ -1,7 +1,7 @@
 'use client';
-import { SHELL } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Modal, UnavailableNote } from '@heliogrid/ui';
+import { SHELL } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Modal, UnavailableNote } from '@raylinea/ui';
 
 /**
  * The grievance contact's place (`F1-59`). The market pack has not authored the contact yet

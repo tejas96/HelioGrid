@@ -17,7 +17,7 @@ import {
   type SiteObject,
   type StudioDocument,
   snapReachM,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useCallback, useRef, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { hitOf } from './objects-hits';

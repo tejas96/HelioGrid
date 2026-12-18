@@ -1,7 +1,7 @@
-import type { ProjectScreen } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { projectRemindLine } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import type { ProjectScreen } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
+import { projectRemindLine } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import { useNavigation } from '@react-navigation/native';
 import { Linking, Share } from 'react-native';
 import { useProjectFilePick } from '../../shared/use-file-pick';

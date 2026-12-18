@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { TeamInviteEditor } from '@heliogrid/data/react';
-import type { FocusHandle, InviteEditorProps } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { TeamInviteEditor } from '@raylinea/data/react';
+import type { FocusHandle, InviteEditorProps } from '@raylinea/ui';
 import { useEffect, useRef } from 'react';
 import { useInviteForm } from './use-invite-form';
 

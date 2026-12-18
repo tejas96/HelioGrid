@@ -6,7 +6,7 @@ import {
   proposal,
   tenantMembership,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   FOUNDER_ROLE,
   type FormatPack,
@@ -15,8 +15,8 @@ import {
   type ProposalDealFacts,
   phoneDigitsMismatch,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { fieldSetOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { fieldSetOf } from '@raylinea/domain/server';
 import { and, asc, eq } from 'drizzle-orm';
 import {
   type LeadReader,

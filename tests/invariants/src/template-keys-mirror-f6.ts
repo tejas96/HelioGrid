@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MESSAGE_TEMPLATE_KEYS } from '@heliogrid/domain';
+import { MESSAGE_TEMPLATE_KEYS } from '@raylinea/domain';
 import { REPO_ROOT } from './repo-root';
 
 /**

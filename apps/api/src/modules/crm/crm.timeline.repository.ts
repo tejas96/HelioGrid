@@ -1,6 +1,6 @@
-import type { ActivityActor, KnownActivity } from '@heliogrid/contracts';
-import { activity, type DbTransaction, lead, leadStageTransition } from '@heliogrid/db';
-import { activityRecorded, type LeadActResult, type LeadTransition } from '@heliogrid/domain';
+import type { ActivityActor, KnownActivity } from '@raylinea/contracts';
+import { activity, type DbTransaction, lead, leadStageTransition } from '@raylinea/db';
+import { activityRecorded, type LeadActResult, type LeadTransition } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import type { CreationKey } from '../../common/creation-key';
 import { lifecycleColumnsOf, lifecycleOf } from './internal/lead-lifecycle';

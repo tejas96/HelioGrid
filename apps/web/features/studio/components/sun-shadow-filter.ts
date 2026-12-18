@@ -1,4 +1,4 @@
-import { SCENE_DETAIL_LOOK } from '@heliogrid/domain';
+import { SCENE_DETAIL_LOOK } from '@raylinea/domain';
 import { MeshDepthMaterial, type MeshDepthMaterialParameters, ShaderChunk } from 'three';
 
 /**

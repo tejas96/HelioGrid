@@ -1,12 +1,12 @@
 import { Writable } from 'node:stream';
-import type { ObjectStore } from '@heliogrid/contracts';
+import type { ObjectStore } from '@raylinea/contracts';
 import {
   can,
   FILE_SUBJECT_RULES,
   FOUNDER_ROLE,
   ROLE_PRESETS,
   type RolePreset,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import { CreationReplies } from '../../src/common/creation-key';
 import { FileRepository } from '../../src/modules/file/file.repository';

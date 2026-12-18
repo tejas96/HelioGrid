@@ -1,5 +1,5 @@
-import type { ProposalDetail, ProposalTracking, TranslatedText } from '@heliogrid/contracts';
-import { customerShortNameOf, versionAwaitingShare, versionsOnLink } from '@heliogrid/domain';
+import type { ProposalDetail, ProposalTracking, TranslatedText } from '@raylinea/contracts';
+import { customerShortNameOf, versionAwaitingShare, versionsOnLink } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { proposalStandingWord } from './proposal-after-standing';

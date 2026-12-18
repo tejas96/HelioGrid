@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet } from 'react-native';
 
 /** Lead Detail's own layout on the phone; the hero, the dock and every card are `packages/ui`'s. */

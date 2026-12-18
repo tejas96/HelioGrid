@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { useEffect, useRef, useState } from 'react';
 import type { CoachMarkAnchor, CoachMarkSequenceProps, CoachMarkStep } from './CoachMark.types';
 import { MAX_STEPS } from './CoachMark.types';

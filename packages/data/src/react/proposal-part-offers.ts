@@ -1,5 +1,5 @@
-import type { ComponentLineWire, ResolvedCatalogItemWire, SavedPart } from '@heliogrid/contracts';
-import type { SavedPartKind } from '@heliogrid/domain';
+import type { ComponentLineWire, ResolvedCatalogItemWire, SavedPart } from '@raylinea/contracts';
+import type { SavedPartKind } from '@raylinea/domain';
 
 /**
  * What step 8's picker offers (`M06-27`, `M06-28`): a resolved catalog brand, or one of the

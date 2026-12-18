@@ -1,5 +1,5 @@
 'use client';
-import type { LeadList, LeadListRow, LeadPipeline } from '@heliogrid/contracts';
+import type { LeadList, LeadListRow, LeadPipeline } from '@raylinea/contracts';
 import {
   can,
   LEADS_QUERY_SETTLE_MS,
@@ -18,7 +18,7 @@ import {
   offersDoor,
   type Read,
   shellViewFor,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type InfiniteData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';

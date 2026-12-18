@@ -3,7 +3,7 @@
  * words its states share — finding the other record, the waits, the calm done — and why a pair
  * cannot merge. A pair's words, chosen by its facts, are `customer-merge-pair.ts`.
  */
-import type { MergeField, MergeMove, MergeUnavailable } from '@heliogrid/domain';
+import type { MergeField, MergeMove, MergeUnavailable } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { SHELL } from './shell';
 

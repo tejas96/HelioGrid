@@ -1,4 +1,4 @@
-import { teamStatusFilterOf } from '@heliogrid/domain';
+import { teamStatusFilterOf } from '@raylinea/domain';
 import { FilterChips } from '../FilterBar/FilterChips';
 import { SearchField } from '../SearchField/SearchField';
 import type { MemberListHeadProps } from './MemberCard.types';

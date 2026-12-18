@@ -1,4 +1,4 @@
-import { BILLING_NOTICES } from '@heliogrid/domain';
+import { BILLING_NOTICES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import { boolean, index, pgEnum, pgTable, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { uuidv7 } from '../uuid';

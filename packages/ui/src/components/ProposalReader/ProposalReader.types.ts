@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ProposalPage, ProposalVersionSnapshot, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ProposalPage, ProposalVersionSnapshot, Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { ProposalPageFacts, ProposalPagesWords } from '../ProposalPages/ProposalPages.types';
 

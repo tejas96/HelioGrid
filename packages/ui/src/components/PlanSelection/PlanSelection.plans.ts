@@ -1,4 +1,4 @@
-import type { BillingStanding, PublicPricingRead } from '@heliogrid/contracts';
+import type { BillingStanding, PublicPricingRead } from '@raylinea/contracts';
 import {
   MS_PER_DAY,
   scaledPower,
@@ -8,7 +8,7 @@ import {
   TRIAL_DAYS,
   tierBand,
   tierStepOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { billingHomeViewOf } from '../BillingHome/BillingHome.logic';
 import { planChipOf, planOf } from '../BillingHome/BillingHome.plan';
 import type { BillingFact } from '../BillingHome/BillingHome.types';

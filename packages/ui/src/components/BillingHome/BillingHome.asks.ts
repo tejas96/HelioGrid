@@ -1,4 +1,4 @@
-import type { BillingHome } from '@heliogrid/contracts';
+import type { BillingHome } from '@raylinea/contracts';
 import type { MarketFormat } from '../../utils/format';
 import type { BillingValue } from './BillingHome.types';
 import { figure } from './BillingHome.values';

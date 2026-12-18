@@ -1,7 +1,7 @@
 'use client';
-import { useShell } from '@heliogrid/data/react';
-import { onItsWayWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import { useShell } from '@raylinea/data/react';
+import { onItsWayWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import { notFound } from 'next/navigation';
 import { ComingPage } from './components/ComingPage';
 import { DOOR_PATH } from './constants';

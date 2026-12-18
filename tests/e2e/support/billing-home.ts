@@ -1,4 +1,4 @@
-import type { BillingHome } from '@heliogrid/contracts';
+import type { BillingHome } from '@raylinea/contracts';
 
 /**
  * A paid company's billing home as the billing flows read it back (`SCR-M12-02`, `SCR-M12-03`):

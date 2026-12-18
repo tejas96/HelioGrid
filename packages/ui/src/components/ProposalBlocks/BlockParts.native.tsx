@@ -1,5 +1,5 @@
-import type { ProvenanceTier as Tier, TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { ProvenanceTier as Tier, TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import type { TextStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';

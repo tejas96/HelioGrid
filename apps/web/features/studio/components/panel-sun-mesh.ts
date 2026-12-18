@@ -1,5 +1,5 @@
-import type { PanelRowShown, PanelsSunDrawn, RoofSunDrawn } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { PanelRowShown, PanelsSunDrawn, RoofSunDrawn } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import {
   BufferGeometry,
   Color,

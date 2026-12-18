@@ -1,4 +1,4 @@
-import { ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import { ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 
 /**
  * The QA companies live QA signs in as, one per surface: each owner owns exactly one company, so a

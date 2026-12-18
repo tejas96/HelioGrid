@@ -1,5 +1,5 @@
-import type { ProposalDetail, ProposalTracking, TranslatedText } from '@heliogrid/contracts';
-import { customerShortNameOf, LANGUAGES } from '@heliogrid/domain';
+import type { ProposalDetail, ProposalTracking, TranslatedText } from '@raylinea/contracts';
+import { customerShortNameOf, LANGUAGES } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { leadTaskTitle } from './lead-detail-parts';

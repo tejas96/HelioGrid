@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ProposalStep, StepStanding } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ProposalStep, StepStanding } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { BuilderStep } from './ProposalBuilder.types';
 

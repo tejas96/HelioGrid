@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { weekdayOf } from '../DatePicker/calendar-grid';
 import type { DayMarker, ISODate } from '../DatePicker/DatePicker.types';
 import type { ValueSourceSpec } from '../ValueSource/ValueSource.types';

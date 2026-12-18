@@ -1,9 +1,4 @@
-import {
-  LANGUAGES,
-  type TranslatedText,
-  UI_LANGUAGES,
-  type UiLanguage,
-} from '@heliogrid/contracts';
+import { LANGUAGES, type TranslatedText, UI_LANGUAGES, type UiLanguage } from '@raylinea/contracts';
 import { namedInItself } from '../copy/assembled';
 import { SIGN_IN } from '../copy/sign-in';
 import { useI18n } from './provider';

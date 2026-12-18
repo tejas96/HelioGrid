@@ -1,3 +1,4 @@
+import { expect, type Page } from '@playwright/test';
 import {
   type DeclaredFile,
   type HandoverPreview,
@@ -5,10 +6,9 @@ import {
   type LeadDetail,
   type ProjectDetail,
   type ProjectPerson,
-} from '@heliogrid/contracts';
-import { checksumSha256Of, type ProjectChainStage } from '@heliogrid/domain';
-import type { Translator } from '@heliogrid/i18n';
-import { expect, type Page } from '@playwright/test';
+} from '@raylinea/contracts';
+import { checksumSha256Of, type ProjectChainStage } from '@raylinea/domain';
+import type { Translator } from '@raylinea/i18n';
 import { API } from './api-log';
 import { createCompany } from './door';
 import { freshMobile } from './phone';

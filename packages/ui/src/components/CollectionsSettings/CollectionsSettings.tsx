@@ -1,4 +1,4 @@
-import type { CollectionsSettings as Settings } from '@heliogrid/contracts';
+import type { CollectionsSettings as Settings } from '@raylinea/contracts';
 import { useFocusAfter } from '../../primitives/FocusAfter';
 import { Button } from '../Button';
 import { Chip } from '../Chip';

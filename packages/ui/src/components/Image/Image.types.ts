@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 export type ImageStatus = 'auto' | 'loading' | 'present' | 'missing';
@@ -79,7 +79,7 @@ export interface ImageMissingWords {
   detail: TranslatedText;
 }
 
-/** The words an image frame says itself, in the reader's language (`@heliogrid/i18n`'s `imageWords`). */
+/** The words an image frame says itself, in the reader's language (`@raylinea/i18n`'s `imageWords`). */
 export interface ImageWords {
   /** Each kind of missing — they are different facts, so they never read alike. */
   missing: Readonly<Record<ImageMissingReason, ImageMissingWords>>;

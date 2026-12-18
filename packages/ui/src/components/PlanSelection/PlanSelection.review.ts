@@ -1,5 +1,5 @@
-import type { PlanChangePreview, TranslatedText } from '@heliogrid/contracts';
-import { minorUnitsOfDecimal, type Tier, tierStepOf } from '@heliogrid/domain';
+import type { PlanChangePreview, TranslatedText } from '@raylinea/contracts';
+import { minorUnitsOfDecimal, type Tier, tierStepOf } from '@raylinea/domain';
 import type { BillingWorkingPart } from '../BillingHome/BillingHome.types';
 import { figured } from '../BillingHome/BillingHome.values';
 import { blockRowOf, changeRowsOf, cycleRowsOf, row } from './PlanSelection.changes';

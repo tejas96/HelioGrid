@@ -1,6 +1,6 @@
-import { IN_FORMATS } from '@heliogrid/domain';
-import { createTranslator, leadsListWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { IN_FORMATS } from '@raylinea/domain';
+import { createTranslator, leadsListWords } from '@raylinea/i18n';
 import { expectNothingClipped } from '../support/layout';
 import { NamedLeadCard } from './LeadListRow.story';
 

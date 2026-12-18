@@ -1,11 +1,11 @@
-import type { TenantOwners, TranslatedText, UiLanguage } from '@heliogrid/contracts';
+import type { TenantOwners, TranslatedText, UiLanguage } from '@raylinea/contracts';
 import {
   type BillingCapability,
   type BillingPhase,
   FIGURE_SLOT,
   type PackLabel,
   pauseNoticeOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type MessageRef, packWords, type Translator } from '../runtime';
 import { assembled } from './assembled';
 import { bannerWords } from './banner';

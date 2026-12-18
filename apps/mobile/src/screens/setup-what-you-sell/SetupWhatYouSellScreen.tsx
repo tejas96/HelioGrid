@@ -1,7 +1,7 @@
-import { useSetupWhatYouSell } from '@heliogrid/data/react';
-import { setupWhatYouSellWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { SetupWhatYouSell } from '@heliogrid/ui';
+import { useSetupWhatYouSell } from '@raylinea/data/react';
+import { setupWhatYouSellWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { SetupWhatYouSell } from '@raylinea/ui';
 import { InsetDoor } from '../shared/InsetDoor';
 
 /**

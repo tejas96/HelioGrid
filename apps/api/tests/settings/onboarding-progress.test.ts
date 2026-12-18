@@ -1,4 +1,4 @@
-import { FOUNDER_ROLE, ONBOARDING_STEPS } from '@heliogrid/domain';
+import { FOUNDER_ROLE, ONBOARDING_STEPS } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SettingsOnboardingRepository } from '../../src/modules/settings/settings.onboarding.repository';
 import { SettingsOnboardingService } from '../../src/modules/settings/settings.onboarding.service';

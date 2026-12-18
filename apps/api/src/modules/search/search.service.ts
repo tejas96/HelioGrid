@@ -1,6 +1,6 @@
-import type { SearchQuery, SearchResults } from '@heliogrid/contracts';
-import { type SearchQuery as AskedQuery, rankSearchHits, searchQueryOf } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { SearchQuery, SearchResults } from '@raylinea/contracts';
+import { type SearchQuery as AskedQuery, rankSearchHits, searchQueryOf } from '@raylinea/domain';
 import { CatalogService } from '../catalog/catalog.public';
 import type { LeadReader } from '../crm/crm.public';
 import { SettingsService } from '../settings/settings.public';

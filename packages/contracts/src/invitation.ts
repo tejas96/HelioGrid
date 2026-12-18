@@ -1,4 +1,4 @@
-import { type FormatPack, INVITATION_STATUSES, phoneDigitsMismatch } from '@heliogrid/domain';
+import { type FormatPack, INVITATION_STATUSES, phoneDigitsMismatch } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {
@@ -16,7 +16,7 @@ import { sessionProjectionSchema } from './session';
 const c = initContract();
 
 /**
- * Where an invitation stands (`M01-12`). Built from `INVITATION_STATUSES` in `@heliogrid/domain`,
+ * Where an invitation stands (`M01-12`). Built from `INVITATION_STATUSES` in `@raylinea/domain`,
  * never restated; the migration mirrors the same tuple as a pgEnum (invariant `enum-parity`).
  * `expired` is a reading of a pending invitation past its expiry — the server derives it, the store
  * never writes it.

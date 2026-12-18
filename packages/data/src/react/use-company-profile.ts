@@ -1,5 +1,5 @@
 'use client';
-import type { MarketPackRead, OnboardingProgress, Tenant } from '@heliogrid/contracts';
+import type { MarketPackRead, OnboardingProgress, Tenant } from '@raylinea/contracts';
 import {
   allReads,
   announcesSave,
@@ -25,7 +25,7 @@ import {
   taxPackOf,
   whatYouSellAnsweredBy,
   whatYouSellUnanswered,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

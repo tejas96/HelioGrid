@@ -51,7 +51,7 @@ import {
   type SteelRailless,
   type SteelRules,
   type SteelSlots,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
 import { storedName } from './roof';

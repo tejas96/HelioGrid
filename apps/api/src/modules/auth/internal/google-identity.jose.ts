@@ -1,4 +1,4 @@
-import type { IdentityProvider, IdentityVerdict } from '@heliogrid/contracts';
+import type { IdentityProvider, IdentityVerdict } from '@raylinea/contracts';
 import { createRemoteJWKSet, errors, type JWTVerifyGetKey, jwtVerify } from 'jose';
 
 /** Where Google publishes the keys its ID tokens are signed with. */

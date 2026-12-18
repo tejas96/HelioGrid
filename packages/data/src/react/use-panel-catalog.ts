@@ -5,7 +5,7 @@ import {
   type PanelFilter,
   type Read,
   type ReadFailure,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

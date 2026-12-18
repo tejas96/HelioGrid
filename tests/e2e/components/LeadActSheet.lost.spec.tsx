@@ -1,6 +1,6 @@
-import { createTranslator, leadDetailSheetWords, provenanceWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import { createTranslator, leadDetailSheetWords, provenanceWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { settledBox } from '../support/layout';
 import { LOST_POSTPONE, lostNoteValues } from '../support/lead-lost';

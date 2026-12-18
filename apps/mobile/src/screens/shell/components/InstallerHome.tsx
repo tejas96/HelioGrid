@@ -1,7 +1,7 @@
-import { useInstallerJobs } from '@heliogrid/data/react';
-import { installerJobWords, projectPackWords, projectToastWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { InstallerJob, installerJobActsOf, useFormat } from '@heliogrid/ui';
+import { useInstallerJobs } from '@raylinea/data/react';
+import { installerJobWords, projectPackWords, projectToastWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { InstallerJob, installerJobActsOf, useFormat } from '@raylinea/ui';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { dial, openDirections, openOutside } from '../../shared/open-outside';

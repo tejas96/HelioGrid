@@ -1,4 +1,4 @@
-import type { BillingUsage } from '@heliogrid/contracts';
+import type { BillingUsage } from '@raylinea/contracts';
 import {
   BYTES_PER_GB,
   CAP_HELD_STEPS,
@@ -6,7 +6,7 @@ import {
   MS_PER_DAY,
   scaledPower,
   type TierLimit,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { BillingChip } from '../BillingHome/BillingHome.types';
 import { figure, figured } from '../BillingHome/BillingHome.values';
 import type { UsageState } from '../UsageMeter/UsageMeter.types';

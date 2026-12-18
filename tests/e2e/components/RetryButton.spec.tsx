@@ -1,7 +1,7 @@
-import { BLOCK, bannerWords, createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { Banner } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator, Page } from '@playwright/test';
+import { BLOCK, bannerWords, createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { Banner } from '@raylinea/ui';
 import { RetriedBlockStory } from './RetryButton.story';
 
 /**

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   customerShortNameOf,
   type DealSegment,
@@ -9,7 +9,7 @@ import {
   type ProposalVersionSnapshot,
   proposalSheetsOf,
   sheetNumber,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import {
   proposalBuilderWords,

@@ -5,7 +5,7 @@ import type {
   UsageRecordStepResult,
   usageRecordWorkflow,
   WorkflowInput,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import { proxyActivities, workflowInfo } from '@temporalio/workflow';
 
 /**

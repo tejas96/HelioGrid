@@ -1,4 +1,4 @@
-import { BLOCKER_PARTIES, type BlockerParty, type BlockerReason } from '@heliogrid/domain';
+import { BLOCKER_PARTIES, type BlockerParty, type BlockerReason } from '@raylinea/domain';
 import { useState } from 'react';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button';

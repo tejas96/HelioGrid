@@ -1,4 +1,4 @@
-import { type DevicePart, type DeviceRead, NO_FACTS, photoPlan } from '@heliogrid/data';
+import { type DevicePart, type DeviceRead, NO_FACTS, photoPlan } from '@raylinea/data';
 import exifr from 'exifr';
 
 /**

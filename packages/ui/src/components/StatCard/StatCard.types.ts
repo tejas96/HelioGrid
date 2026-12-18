@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { BandSpec } from '../BandedFigure';
@@ -12,7 +12,7 @@ export type StatCardDeltaDir = 'up' | 'down' | 'flat';
 /** **Whether that movement is good news** — a separate fact, because the component cannot infer it. */
 export type StatCardSentiment = 'good' | 'bad' | 'neutral';
 
-/** The words a stat card says itself, in the reader's language (`@heliogrid/i18n`'s `statCardWords`). */
+/** The words a stat card says itself, in the reader's language (`@raylinea/i18n`'s `statCardWords`). */
 export interface StatCardWords {
   /** What a screen reader hears while the figure loads — *Loading {label}*, the card's own label. */
   loading(label: string): TranslatedText;
@@ -96,7 +96,7 @@ export interface StatCardProps {
    */
   read: SurfaceRead;
   /**
-   * Each state's words are drawn only when given — `@heliogrid/i18n`'s `STAT_CARD` holds the
+   * Each state's words are drawn only when given — `@raylinea/i18n`'s `STAT_CARD` holds the
    * usual ones.
    */
   emptyMessage?: TranslatedText;

@@ -8,5 +8,5 @@ JsImport() as $import where {
     includes "keyboard-controller"
   },
   $import <: r"(?s).*(?:\bKeyboard(?:AvoidingView)?\b[^;]*from\s*['\x22]react-native['\x22]|from\s*['\x22]react-native-keyboard-controller['\x22]).*",
-  register_diagnostic(span=$import, message="Answer the keyboard through @heliogrid/ui: KeyboardFrame, useKeyboardUp, useKeyboardHeight or closeKeyboard (packages/ui/src/primitives/Keyboard).")
+  register_diagnostic(span=$import, message="Answer the keyboard through @raylinea/ui: KeyboardFrame, useKeyboardUp, useKeyboardHeight or closeKeyboard (packages/ui/src/primitives/Keyboard).")
 }

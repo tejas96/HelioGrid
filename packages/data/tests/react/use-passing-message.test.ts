@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { MESSAGE_DWELL_MS, type MessageTone } from '@heliogrid/domain';
+import { MESSAGE_DWELL_MS, type MessageTone } from '@raylinea/domain';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type PassingMessage, usePassingMessage } from '../../src/react/use-passing-message';

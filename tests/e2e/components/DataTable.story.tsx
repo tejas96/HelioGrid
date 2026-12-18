@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { createTranslator, DATA_TABLE, dataTableWords } from '@heliogrid/i18n';
-import { Button, DataTable, type DataTableProps, Pagination } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { createTranslator, DATA_TABLE, dataTableWords } from '@raylinea/i18n';
+import { Button, DataTable, type DataTableProps, Pagination } from '@raylinea/ui';
 import { useState } from 'react';
 
 const en = await createTranslator('en');

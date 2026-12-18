@@ -1,13 +1,13 @@
 import 'reflect-metadata';
 import { parseArgs } from 'node:util';
-import { ENTITLEMENT_KEYS, type EntitlementKey } from '@heliogrid/domain';
 import { NestFactory } from '@nestjs/core';
+import { ENTITLEMENT_KEYS, type EntitlementKey } from '@raylinea/domain';
 import { AppModule } from '../app.module';
 import { EntitlementService } from '../modules/billing/billing.public';
 import { redactCredentials } from './redact-credentials';
 
 /**
- * `pnpm --filter @heliogrid/api billing:override` — support's audited override on one company
+ * `pnpm --filter @raylinea/api billing:override` — support's audited override on one company
  * (`M12-19`, `M12-52`). No staff console exists, so this is support's one door; the service writes
  * the override, its audit entry and the recomputed limits in one transaction.
  *

@@ -1,8 +1,8 @@
 'use client';
-import type { AddMoves, AddView, PanelsScreen } from '@heliogrid/data/react';
-import { BLOCK_SQUARES, PANEL_ADDS, type PanelAdd } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Pressable, SegmentedControl, useFormat } from '@heliogrid/ui';
+import type { AddMoves, AddView, PanelsScreen } from '@raylinea/data/react';
+import { BLOCK_SQUARES, PANEL_ADDS, type PanelAdd } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, Pressable, SegmentedControl, useFormat } from '@raylinea/ui';
 import { type PointerEvent, type ReactNode, type Ref, useId, useRef } from 'react';
 import { useRadioKeys } from '../hooks/use-radio-panel';
 import { StudioArtTile } from './StudioArtTile';

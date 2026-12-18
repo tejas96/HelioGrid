@@ -1,6 +1,6 @@
-import type { EarlierPlan } from '@heliogrid/contracts';
-import { createTranslator, projectMoneyWords } from '@heliogrid/i18n';
-import { EarlierPlans } from '@heliogrid/ui';
+import type { EarlierPlan } from '@raylinea/contracts';
+import { createTranslator, projectMoneyWords } from '@raylinea/i18n';
+import { EarlierPlans } from '@raylinea/ui';
 import { EARLIER } from '../support/earlier-plans';
 
 const en = await createTranslator('en');

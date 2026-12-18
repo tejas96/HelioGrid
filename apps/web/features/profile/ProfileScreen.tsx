@@ -1,20 +1,20 @@
 'use client';
-import { useProfileScreen } from '@heliogrid/data/react';
+import { useProfileScreen } from '@raylinea/data/react';
 import {
   appearanceWords,
   nameAndPhotoEditorWords,
   profilePreferencesWords,
   roleCardWords,
   SHELL,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   AppearanceSwitch,
   NameAndPhotoEditor,
   ProfilePreferences,
   RoleCardSurface,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useAppearance } from '../../lib/appearance';
 import { openImagePicker, useImageFile } from '../../lib/use-image-file';
 

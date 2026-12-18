@@ -1,5 +1,5 @@
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { MarketFormat } from '@heliogrid/ui';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { MarketFormat } from '@raylinea/ui';
 
 /** A stock bar's length to the centimetre at most, so a whole one reads plainly. */
 const STOCK_DIGITS = 2;

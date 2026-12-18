@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { SelectOption } from '../Select/Select.types';
 
 /** One person to reach on the lead: the customer themself (`id` null) or one of their contacts. */
@@ -17,7 +17,7 @@ export interface LeadContactRow {
   readonly dial: boolean;
 }
 
-/** Every word the card says, built in `@heliogrid/i18n` (`leadContactsWords`). */
+/** Every word the card says, built in `@raylinea/i18n` (`leadContactsWords`). */
 export interface LeadContactsCardWords {
   /** "Contacts · 2". */
   readonly title: (count: number) => TranslatedText;

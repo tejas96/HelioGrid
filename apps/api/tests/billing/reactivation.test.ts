@@ -1,12 +1,12 @@
-import { billingCheckout, subscription } from '@heliogrid/db';
+import { HttpStatus } from '@nestjs/common';
+import { billingCheckout, subscription } from '@raylinea/db';
 import {
   bookEntitlements,
   type Entitlement,
   IN_PACK,
   MS_PER_DAY,
   REACTIVATION_PAGE_HOURS,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { EntitlementService } from '../../src/modules/billing/billing.public';

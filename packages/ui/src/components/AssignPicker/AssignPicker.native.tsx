@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Avatar } from '../Avatar/Avatar.native';
 import { ListRow } from '../ListRow/ListRow.native';

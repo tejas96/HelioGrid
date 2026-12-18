@@ -1,4 +1,4 @@
-import type { CompanyProfilePart } from '@heliogrid/domain';
+import type { CompanyProfilePart } from '@raylinea/domain';
 import type { Density } from '../../primitives/Surface/Surface.types';
 import { Text } from '../../primitives/Text/Text';
 import { Dropzone } from '../Dropzone/Dropzone';

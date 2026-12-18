@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of the second setup step (`SCR-M01-04`, `M01-23`): the two questions, each one's
  * refusal, the size's source, and what a failed save says — authored once for both platforms
@@ -9,7 +9,7 @@ import {
   TENANT_SEGMENTS,
   type TenantSegment,
   type WhatYouSellQuestion,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { type ExplainerWords, explainerPagerWords } from './explainer';
 import { numberFieldWords } from './number-field';

@@ -6,15 +6,15 @@ import {
   useLeadDesignsSection,
   useLeadDetailScreen,
   useLeadProposalsSection,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   destinationLabel,
   leadDetailPageWords,
   leadTitleWords,
   leadWorkCardsWords,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { LeadDetailStates, LeadRecordMenu, useFormat } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { LeadDetailStates, LeadRecordMenu, useFormat } from '@raylinea/ui';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

@@ -1,4 +1,4 @@
-import type { ProposalDetail } from '@heliogrid/contracts';
+import type { ProposalDetail } from '@raylinea/contracts';
 import { Pressable } from '../../primitives/Pressable';
 import { Text } from '../../primitives/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

@@ -11,7 +11,7 @@ import {
   importWizardStepIndex,
   importWizardViewAfter,
   judgeFileDeclaration,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type QueryKey, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../errors/errors';

@@ -1,6 +1,6 @@
 'use client';
-import type { Assignee, LeadDetail, MemberRef } from '@heliogrid/contracts';
-import { type LeadActFailure, mapRead, type Read } from '@heliogrid/domain';
+import type { Assignee, LeadDetail, MemberRef } from '@raylinea/contracts';
+import { type LeadActFailure, mapRead, type Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

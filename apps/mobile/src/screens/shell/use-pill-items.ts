@@ -1,9 +1,9 @@
-import type { Shell } from '@heliogrid/data/react';
-import type { StandingDestination } from '@heliogrid/domain';
-import { destinationLabel, verbLabel } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import type { BottomNavItem } from '@heliogrid/ui';
-import { DESTINATION_GLYPH, ShellGlyph } from '@heliogrid/ui';
+import type { Shell } from '@raylinea/data/react';
+import type { StandingDestination } from '@raylinea/domain';
+import { destinationLabel, verbLabel } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import type { BottomNavItem } from '@raylinea/ui';
+import { DESTINATION_GLYPH, ShellGlyph } from '@raylinea/ui';
 import { createElement, type RefObject } from 'react';
 import type { View } from 'react-native';
 import type { PillDoor } from './use-open-tab';

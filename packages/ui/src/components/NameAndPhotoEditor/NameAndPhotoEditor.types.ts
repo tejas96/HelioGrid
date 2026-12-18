@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { FirstRunProfileFrame } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { FirstRunProfileFrame } from '@raylinea/domain';
 import type { PickedFile } from '../Dropzone/Dropzone.types';
 
-/** Every word the editor draws, already translated: `@heliogrid/i18n`'s `nameAndPhotoEditorWords`. */
+/** Every word the editor draws, already translated: `@raylinea/i18n`'s `nameAndPhotoEditorWords`. */
 export interface NameAndPhotoEditorWords {
   readonly title: TranslatedText;
   readonly close: TranslatedText;

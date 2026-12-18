@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { LeadImport, LeadImportRowWire, SessionProjection } from '@heliogrid/contracts';
-import { ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import type { LeadImport, LeadImportRowWire, SessionProjection } from '@raylinea/contracts';
+import { ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { cleanup, render } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach } from 'vitest';

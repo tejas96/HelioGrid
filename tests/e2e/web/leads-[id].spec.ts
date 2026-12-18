@@ -1,5 +1,6 @@
-import { IDEMPOTENCY_KEY_HEADER, type KnownActivity, type LeadDetail } from '@heliogrid/contracts';
-import { IN_FORMATS } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import { IDEMPOTENCY_KEY_HEADER, type KnownActivity, type LeadDetail } from '@raylinea/contracts';
+import { IN_FORMATS } from '@raylinea/domain';
 import {
   assignPickerWords,
   createTranslator,
@@ -10,8 +11,7 @@ import {
   leadSectionsWords,
   leadTimelineEntryWords,
   qualifyCardWords,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { API } from '../support/api-log';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany, OWNER_NAME } from '../support/door';

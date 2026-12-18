@@ -1,6 +1,6 @@
 'use client';
-import type { ComposedMessage, ProjectDetail } from '@heliogrid/contracts';
-import { type CrewMessageFact, crewMessageMissing, type Read } from '@heliogrid/domain';
+import type { ComposedMessage, ProjectDetail } from '@raylinea/contracts';
+import { type CrewMessageFact, crewMessageMissing, type Read } from '@raylinea/domain';
 import { useState } from 'react';
 import { chatOrCopy } from './chat-or-copy';
 import { useCrewMessage } from './use-proposal-hand-off';

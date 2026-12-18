@@ -14,7 +14,7 @@ and no product model beyond the list (`F3-28`).
    set, so drizzle-kit writes the new value; the `enum-parity` invariant proves the two agree. An
    older build that meets the new language reads English (`uiLanguageOrSource`), and the person's
    stored choice is untouched.
-3. **Translate.** `pnpm --filter @heliogrid/i18n extract` writes `src/locales/<code>/messages.po`
+3. **Translate.** `pnpm --filter @raylinea/i18n extract` writes `src/locales/<code>/messages.po`
    with every line's `msgstr` empty; fill each one, with any tool. `pnpm check:catalogs` refuses an
    empty line (`lingui compile --strict`), and `packages/i18n/tests/catalog-messages.test.ts` a
    line whose `{slots}` differ from its English. Every plural message carries every category

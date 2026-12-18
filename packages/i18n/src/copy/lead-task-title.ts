@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { TASK_KINDS, type TaskKind } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { TASK_KINDS, type TaskKind } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { TASK_KIND_WORD } from './crm-vocabulary';

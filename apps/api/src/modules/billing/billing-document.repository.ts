@@ -1,5 +1,5 @@
-import { creditNote, subscriptionInvoice, type TenantPool } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import { creditNote, subscriptionInvoice, type TenantPool } from '@raylinea/db';
 import { and, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

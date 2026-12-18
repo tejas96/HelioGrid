@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { IN_FORMATS } from '@heliogrid/domain';
+import { IN_FORMATS } from '@raylinea/domain';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useProposalTemplateScreen } from '../../src/react/use-proposal-template-screen';

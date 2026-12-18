@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ListFilterProps, ListSortProps } from './ListTop.types';
 
 /** The chosen order's words; an order the choices do not hold reads as the first choice. */

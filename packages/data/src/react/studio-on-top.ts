@@ -3,7 +3,7 @@ import {
   type RoadView,
   type RoofStepState,
   type StudioView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
 import type { OwnPictureView } from './own-picture-screen-view';

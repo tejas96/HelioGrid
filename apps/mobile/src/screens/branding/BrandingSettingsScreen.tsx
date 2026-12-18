@@ -1,7 +1,7 @@
-import { useBrandingScreen } from '@heliogrid/data/react';
-import { brandingPageWords, brandingWords, SHELL } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { BrandingSettings, brandingDocumentOf, useFormat } from '@heliogrid/ui';
+import { useBrandingScreen } from '@raylinea/data/react';
+import { brandingPageWords, brandingWords, SHELL } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { BrandingSettings, brandingDocumentOf, useFormat } from '@raylinea/ui';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { SavedToast } from '../settings/components/SavedToast';

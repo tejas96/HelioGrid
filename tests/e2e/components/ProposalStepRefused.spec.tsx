@@ -1,6 +1,6 @@
-import type { ProposalStep } from '@heliogrid/domain';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import type { ProposalStep } from '@raylinea/domain';
 import type { BuilderCase } from '../support/proposal-builder-sample';
 import { refusalOf } from '../support/proposal-step-cases';
 import { StepRefusedStory } from './ProposalStepRefused.story';

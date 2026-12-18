@@ -8,7 +8,7 @@ import {
   settingsRowOfSegment,
   shellViewFor,
   type WorkDestination,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useSession } from './use-session';
 
 /**

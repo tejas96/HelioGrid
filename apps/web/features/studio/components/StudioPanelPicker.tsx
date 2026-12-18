@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Button, IconButton, SearchField, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Button, IconButton, SearchField, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type Ref, useEffect, useRef } from 'react';
 import { StudioPanelFilter } from './StudioPanelFilter';
 import { StudioPanelFill, StudioPanelNumbers } from './StudioPanelNumbers';

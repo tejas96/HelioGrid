@@ -1,13 +1,13 @@
 'use client';
-import { type CatalogFacts, useCatalogItemsPanel } from '@heliogrid/data/react';
+import { type CatalogFacts, useCatalogItemsPanel } from '@raylinea/data/react';
 import {
   CATALOG_FIGURES,
   catalogActToast,
   catalogItemAddedToast,
   catalogItemsViewOf,
   catalogStripFigures,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   CatalogItems,
   catalogEditorOwnActs,
@@ -16,7 +16,7 @@ import {
   useDesktopShell,
   useFormat,
   type useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { AddItemPanel } from './AddItemPanel';
 import { ImportPanel } from './ImportPanel';

@@ -12,7 +12,7 @@ import {
   type RoofsPanelEvent,
   roofsPanelAfter,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useState } from 'react';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 

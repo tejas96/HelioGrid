@@ -1,6 +1,6 @@
-import { type DbTransaction, proposal } from '@heliogrid/db';
-import { PROPOSAL_STATUSES_ON_A_LINK, type ProposalActResult } from '@heliogrid/domain';
-import { proposalNumberOf } from '@heliogrid/domain/server';
+import { type DbTransaction, proposal } from '@raylinea/db';
+import { PROPOSAL_STATUSES_ON_A_LINK, type ProposalActResult } from '@raylinea/domain';
+import { proposalNumberOf } from '@raylinea/domain/server';
 import { and, eq, inArray, ne } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import {

@@ -6,7 +6,7 @@ import {
   PRICE_BOOK_RATE_BASES_OFFERED,
   type PriceBookRateBasis,
   percentToBasisPoints,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { priceSchema } from './catalog';

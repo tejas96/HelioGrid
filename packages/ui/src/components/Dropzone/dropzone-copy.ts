@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { takesImages } from './Dropzone.logic';
 import type { DropzoneWords } from './Dropzone.types';
 

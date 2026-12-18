@@ -1,8 +1,8 @@
 'use client';
-import type { StudioScreen, SunlessStudio } from '@heliogrid/data/react';
-import type { PinLaid } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { StudioScreen, SunlessStudio } from '@raylinea/data/react';
+import type { PinLaid } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { useFrame } from '@react-three/fiber';
 import { memo, type RefObject, useCallback, useRef, useState } from 'react';
 import type { StudioDrive } from './StudioCameraRig';

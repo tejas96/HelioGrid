@@ -1,6 +1,6 @@
-import { acceptanceRecord, proposal, proposalVersion } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { acceptanceRecord, proposal, proposalVersion } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

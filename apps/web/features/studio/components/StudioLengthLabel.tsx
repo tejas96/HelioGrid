@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Pressable, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Pressable, ShellGlyph } from '@raylinea/ui';
 
 /**
  * A length's label on the model (`T-M05-002`, part b): "~" and no outline from the picture, a

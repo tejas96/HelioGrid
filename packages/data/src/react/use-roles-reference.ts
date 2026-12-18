@@ -7,7 +7,7 @@ import {
   type RolePreset,
   roleHolders,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import { useSession } from './use-session';
 import { useTeam } from './use-team';

@@ -1,4 +1,4 @@
-import type { PackEnvelope } from '@heliogrid/domain';
+import type { PackEnvelope } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   check,

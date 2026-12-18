@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BlurEvent, FocusEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';

@@ -8,7 +8,7 @@ import {
   walkRemoved,
   walkSplit,
   walkSplitAt,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { edgeChanged, endChanged, lifelineSet, pathChanged } from './steel-walks-changes';
 import { lineKeys } from './steel-walks-line';
 import type { WalksMovesContext } from './steel-walks-page';

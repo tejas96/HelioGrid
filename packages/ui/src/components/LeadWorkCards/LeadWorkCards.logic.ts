@@ -1,4 +1,4 @@
-import { leadValueShownOf } from '@heliogrid/domain';
+import { leadValueShownOf } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { MarketFormat } from '../../utils/format';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';

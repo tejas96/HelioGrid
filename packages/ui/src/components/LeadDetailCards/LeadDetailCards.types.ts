@@ -1,5 +1,5 @@
-import type { LeadDetail, LeadFile, TranslatedText } from '@heliogrid/contracts';
-import type { LeadDetailSection, LeadDetailView, Read } from '@heliogrid/domain';
+import type { LeadDetail, LeadFile, TranslatedText } from '@raylinea/contracts';
+import type { LeadDetailSection, LeadDetailView, Read } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { LeadContactRowWords } from '../LeadContactsCard/LeadContactsCard.logic';
 import type {
@@ -81,7 +81,7 @@ export interface LeadFileLineFacts {
   readonly day: string;
 }
 
-/** Every word the cards say, built in `@heliogrid/i18n` (`leadDetailCardsWords`). */
+/** Every word the cards say, built in `@raylinea/i18n` (`leadDetailCardsWords`). */
 export interface LeadDetailCardsWords<Failure> {
   readonly contacts: LeadContactsCardWords;
   readonly sections: LeadSectionsWords;

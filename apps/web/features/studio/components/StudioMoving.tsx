@@ -1,6 +1,6 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { RoofStepState } from '@heliogrid/domain';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { RoofStepState } from '@raylinea/domain';
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
 type Sizing = Extract<RoofStepState, { kind: 'sizing' }>;

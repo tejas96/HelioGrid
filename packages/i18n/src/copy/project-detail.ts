@@ -2,8 +2,8 @@
  * One project (`SCR-M08-02`…`04`): every word its page, its checklist and its steps say, for both
  * platforms. A stage, a party, a reason, a row and a step are the market pack's words.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ProjectActRefusal } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ProjectActRefusal } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { ACTIVITY_STREAM, activityStreamWords } from './activity-stream';
 import { actorClassWords } from './actor-class';

@@ -1,5 +1,5 @@
-import type { StartProposal } from '@heliogrid/contracts';
-import type { createTranslator } from '@heliogrid/i18n';
+import type { StartProposal } from '@raylinea/contracts';
+import type { createTranslator } from '@raylinea/i18n';
 import {
   proposalBuilderWords,
   proposalCheckWords,
@@ -13,7 +13,7 @@ import {
   proposalStepNames,
   proposalTrackWords,
   proposalVersionsWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 
 /**
  * What starts a lead's draft through the api (`POST /leads/:id/proposals`), as the start sheet

@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 
 /**

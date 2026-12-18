@@ -1,6 +1,6 @@
-import { formatMoneyPlainly } from '@heliogrid/domain';
-import { paymentDueNotice } from '@heliogrid/i18n';
 import { Inject, Injectable } from '@nestjs/common';
+import { formatMoneyPlainly } from '@raylinea/domain';
+import { paymentDueNotice } from '@raylinea/i18n';
 import { renderedInEveryLanguage } from '../notification/notification.public';
 import { SettingsService } from '../settings/settings.public';
 import type { PaymentNoticeWords } from './projects.payment-notices.repository';

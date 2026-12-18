@@ -1,4 +1,4 @@
-import type { QuickAddDone } from '@heliogrid/domain';
+import type { QuickAddDone } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { quickAddDoneToast } from '../src/copy/quick-add';
 import { createTranslator } from '../src/runtime';

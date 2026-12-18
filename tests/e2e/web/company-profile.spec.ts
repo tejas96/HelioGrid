@@ -1,4 +1,5 @@
-import { IN_PACK, inLanguage } from '@heliogrid/domain';
+import { expect, type Page, type Request, test } from '@playwright/test';
+import { IN_PACK, inLanguage } from '@raylinea/domain';
 import {
   COMPANY_PROFILE,
   COMPANY_PROFILE_PART_TITLE,
@@ -7,8 +8,7 @@ import {
   createTranslator,
   SHELL,
   SIGN_IN,
-} from '@heliogrid/i18n';
-import { expect, type Page, type Request, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import {
   abortWrites,

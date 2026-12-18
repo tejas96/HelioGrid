@@ -1,8 +1,8 @@
 'use client';
-import { useSetupReady } from '@heliogrid/data/react';
-import { setupReadyWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { SetupReady } from '@heliogrid/ui';
+import { useSetupReady } from '@raylinea/data/react';
+import { setupReadyWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { SetupReady } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { DOOR_PATH } from '../shell';
 

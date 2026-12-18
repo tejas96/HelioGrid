@@ -1,7 +1,7 @@
 // biome-ignore-all lint/a11y/useSemanticElements: the CARD is the radio or the checkbox — an
 // <input> cannot hold a title row, a price, a description and a feature list.
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { KeyboardEvent, Ref } from 'react';
 import { renderActionReason } from '../ActionReason';
 import { CheckboxTick } from '../Checkbox/CheckboxTick';

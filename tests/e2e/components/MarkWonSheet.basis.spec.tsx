@@ -1,6 +1,6 @@
-import { formatMoneyPlainly, IN_FORMATS } from '@heliogrid/domain';
-import { createTranslator, markWonBasisWords, markWonWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { formatMoneyPlainly, IN_FORMATS } from '@raylinea/domain';
+import { createTranslator, markWonBasisWords, markWonWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { WON_BASIS, type WonCase } from '../support/proposal-after-lists';

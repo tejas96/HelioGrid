@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { ThemeColor } from '../../primitives/Color/colors';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';
@@ -52,7 +52,7 @@ export interface FindingStatusMeta {
 }
 
 /**
- * Every word the list composes itself, in the reader's language — `@heliogrid/i18n`'s
+ * Every word the list composes itself, in the reader's language — `@raylinea/i18n`'s
  * `findingListWords(t)`. The count in each sentence comes from the list (`findingVerdict`).
  */
 export interface FindingListWords {

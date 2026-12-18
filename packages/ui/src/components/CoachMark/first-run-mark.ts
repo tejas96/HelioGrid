@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { MarkInView } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { MarkInView } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { CoachMarkProps } from './CoachMark.types';
 

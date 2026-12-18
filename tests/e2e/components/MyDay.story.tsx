@@ -1,7 +1,7 @@
-import type { MyDay as Day, MyDayItem } from '@heliogrid/contracts';
-import type { CallOutcome, MyDayBand } from '@heliogrid/domain';
-import { createTranslator, myDayWords, provenanceWords } from '@heliogrid/i18n';
-import { MyDay, type MyDayBandRows, ProvenanceWordsProvider } from '@heliogrid/ui';
+import type { MyDay as Day, MyDayItem } from '@raylinea/contracts';
+import type { CallOutcome, MyDayBand } from '@raylinea/domain';
+import { createTranslator, myDayWords, provenanceWords } from '@raylinea/i18n';
+import { MyDay, type MyDayBandRows, ProvenanceWordsProvider } from '@raylinea/ui';
 import { itemOf, SEEDS, type Seed } from '../support/my-day';
 
 const en = await createTranslator('en');

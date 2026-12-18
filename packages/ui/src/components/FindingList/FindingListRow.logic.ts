@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import type { Finding, FindingListWords, FindingStatus } from './FindingList.types';
 

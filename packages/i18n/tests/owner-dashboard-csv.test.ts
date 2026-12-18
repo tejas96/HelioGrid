@@ -1,5 +1,5 @@
-import type { OwnerDashboard } from '@heliogrid/contracts';
-import { winRateOf } from '@heliogrid/domain';
+import type { OwnerDashboard } from '@raylinea/contracts';
+import { winRateOf } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { ownerDashboardCsv } from '../src/copy/owner-dashboard-csv';
 import { createTranslator } from '../src/runtime';

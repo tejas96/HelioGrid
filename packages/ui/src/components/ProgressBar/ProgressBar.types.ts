@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
  * **The 6px pill rail, and nothing else.** Accent fill, or brand gradient for AI work.

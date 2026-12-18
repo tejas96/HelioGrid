@@ -1,4 +1,4 @@
-import { FIGURE_SLOT } from '@heliogrid/domain';
+import { FIGURE_SLOT } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];

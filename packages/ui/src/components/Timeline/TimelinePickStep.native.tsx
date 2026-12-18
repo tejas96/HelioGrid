@@ -6,7 +6,7 @@
    react-native-svg has no currentColor, so the node cannot hand its ink to the caller's glyph: the
    caller draws the `icon` in the tone that suits the node (`inverse` on the chosen step). */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { Pressable } from '../../primitives/Pressable/Pressable.native';

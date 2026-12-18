@@ -1,4 +1,4 @@
-import { type KeyField, typesText } from '@heliogrid/data/react';
+import { type KeyField, typesText } from '@raylinea/data/react';
 
 /** The focused control as the studio's keys read it (`typesText`, `enterSetsLength`). */
 export function keyFieldOf(target: EventTarget | null): KeyField | null {

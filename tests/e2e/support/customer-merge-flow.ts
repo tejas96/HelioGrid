@@ -1,4 +1,4 @@
-import { CUSTOMER_MERGE, createTranslator, customerMergeWords } from '@heliogrid/i18n';
+import { CUSTOMER_MERGE, createTranslator, customerMergeWords } from '@raylinea/i18n';
 
 /*
  * Customer Merge's words for its phone flow (`SCR-M02-06`, `mobile/customer-merge.yaml`), handed to

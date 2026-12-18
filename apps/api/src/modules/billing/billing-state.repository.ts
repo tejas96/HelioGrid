@@ -1,6 +1,6 @@
-import { subscription, type TenantPool } from '@heliogrid/db';
-import type { SubscriptionClock } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { subscription, type TenantPool } from '@raylinea/db';
+import type { SubscriptionClock } from '@raylinea/domain';
 import { desc, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

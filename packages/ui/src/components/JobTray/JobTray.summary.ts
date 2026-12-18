@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { BackgroundJob, JobTraySummary, JobTrayWords } from './JobTray.types';
 
 /** A job with no state is running: the tray only holds work that has started. */

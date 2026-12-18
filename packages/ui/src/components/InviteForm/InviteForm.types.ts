@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { InviteRefusal, RolePreset } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { InviteRefusal, RolePreset } from '@raylinea/domain';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import type { ExplainerProps } from '../Explainer/Explainer.types';
@@ -7,7 +7,7 @@ import type { PhoneFieldWords } from '../PhoneField/PhoneField.types';
 
 /**
  * One invite field as its binding hands it over: what it holds, how it changes, and its answer to
- * a press — `@heliogrid/i18n`'s `inviteFieldWords` writes the words.
+ * a press — `@raylinea/i18n`'s `inviteFieldWords` writes the words.
  */
 export interface InviteFieldState<Value> {
   value: Value;
@@ -36,7 +36,7 @@ export interface InviteRole {
   description: TranslatedText;
 }
 
-/** Every word the form draws; `@heliogrid/i18n`'s `inviteWords` writes them. */
+/** Every word the form draws; `@raylinea/i18n`'s `inviteWords` writes them. */
 export interface InviteFormWords {
   name: TranslatedText;
   namePlaceholder: TranslatedText;

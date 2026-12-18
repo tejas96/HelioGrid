@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { useCallback, useRef, useState } from 'react';
 import type { MoveDirection } from './ReorderList.defaults';
 import { atEndSentence, defaultKeyOf } from './ReorderList.defaults';

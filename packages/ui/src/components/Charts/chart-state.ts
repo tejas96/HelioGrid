@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { retryOf, surfaceStateOf } from '../UnavailableNote/UnavailableNote.read';
 import type { SurfaceState } from '../UnavailableNote/UnavailableNote.types';
 import type { ChartFrameProps, ChartWords } from './Charts.types';

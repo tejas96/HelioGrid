@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { DOOR_PATH } from '../shell';
 
 /** Where the page's ways back lead: the leads list, under the Leads door. */

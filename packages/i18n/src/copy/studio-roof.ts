@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type EditRefusal,
   type KindLine,
@@ -7,7 +7,7 @@ import {
   ROOF_CORNERS_MAX,
   type RoofName,
   type RoofSaid,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { studioFacesWords } from './studio-faces';

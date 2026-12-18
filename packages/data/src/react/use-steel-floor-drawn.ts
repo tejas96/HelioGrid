@@ -1,5 +1,5 @@
 'use client';
-import type { RoofScene, StructureFoot, StudioDocument } from '@heliogrid/domain';
+import type { RoofScene, StructureFoot, StudioDocument } from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { SteelFallDrawn, SteelRodDrawn } from './steel-drawn';
 import { steelFallOf } from './steel-fall-drawn';

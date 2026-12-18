@@ -1,16 +1,16 @@
 import {
-  type EntitlementBlocked,
-  type ErrorDetail,
-  genericErrorCodeByStatus,
-  httpStatusFor,
-} from '@heliogrid/contracts';
-import {
   type ArgumentsHost,
   Catch,
   type ExceptionFilter,
   HttpException,
   Inject,
 } from '@nestjs/common';
+import {
+  type EntitlementBlocked,
+  type ErrorDetail,
+  genericErrorCodeByStatus,
+  httpStatusFor,
+} from '@raylinea/contracts';
 import {
   RequestValidationError,
   ResponseValidationError as TsRestResponseValidationError,

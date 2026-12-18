@@ -1,5 +1,5 @@
 'use client';
-import type { DesignDetail } from '@heliogrid/contracts';
+import type { DesignDetail } from '@raylinea/contracts';
 import {
   DESIGN_MOUNTS,
   type DesignMount,
@@ -13,7 +13,7 @@ import {
   siteFormRebased,
   siteFormStep,
   type UtilityDirectory,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 interface Draft {

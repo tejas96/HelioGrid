@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { Pressable } from '../../primitives/Pressable';
 import { Button } from '../Button';
 import { Chip } from '../Chip';

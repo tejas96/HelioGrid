@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ProjectDetail } from '@heliogrid/contracts';
+import type { ProjectDetail } from '@raylinea/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PACK_LOOK_MS, PACK_LOOKS, useHandover } from '../../src/react/use-handover';

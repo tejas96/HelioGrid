@@ -1,4 +1,4 @@
-import type { InboxCard, InboxLead } from '@heliogrid/domain';
+import type { InboxCard, InboxLead } from '@raylinea/domain';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { AssignPicker } from '../AssignPicker';
 import { Button } from '../Button';

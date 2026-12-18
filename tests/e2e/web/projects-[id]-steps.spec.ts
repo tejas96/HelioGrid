@@ -1,12 +1,12 @@
-import type { NextStep } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import type { NextStep } from '@raylinea/domain';
 import {
   createTranslator,
   installerJobWords,
   projectDetailWords,
   projectSheetWords,
   projectToastWords,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { OWNER_NAME } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

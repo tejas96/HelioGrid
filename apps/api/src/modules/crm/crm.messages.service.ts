@@ -1,18 +1,18 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type ComposedMessageWire,
   type ComposeMessage,
   type CreateHeaders,
   leadMessagesContract,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   composeMessage,
   type FormatPack,
   formatDate,
   formatPhone,
   formatTime,
-} from '@heliogrid/domain';
-import { createTranslator, crmMessageTemplate } from '@heliogrid/i18n';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
+import { createTranslator, crmMessageTemplate } from '@raylinea/i18n';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { SettingsService } from '../settings/settings.public';

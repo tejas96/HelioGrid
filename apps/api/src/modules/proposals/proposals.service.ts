@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CreateHeaders,
   type EditProposal,
@@ -9,10 +10,9 @@ import {
   proposalConflictEnvelope,
   proposalsContract,
   type StartProposal,
-} from '@heliogrid/contracts';
-import { type ProposalActRefusal, type ProposalFieldSet } from '@heliogrid/domain';
-import { paymentFromTemplate, timelineFromTemplate } from '@heliogrid/domain/server';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { type ProposalActRefusal, type ProposalFieldSet } from '@raylinea/domain';
+import { paymentFromTemplate, timelineFromTemplate } from '@raylinea/domain/server';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException, refusalWithFacts } from '../../common/errors/contract-exception';

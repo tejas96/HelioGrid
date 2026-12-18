@@ -1,5 +1,6 @@
-import type { BillingHome, BillingStanding } from '@heliogrid/contracts';
-import { type BillingState, billingNeedOf } from '@heliogrid/domain';
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import type { BillingHome, BillingStanding } from '@raylinea/contracts';
+import { type BillingState, billingNeedOf } from '@raylinea/domain';
 import {
   billingCancelWords,
   billingScopeWords,
@@ -8,8 +9,7 @@ import {
   PRICING,
   SHELL,
   settingsRowName,
-} from '@heliogrid/i18n';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { at, GROWTH, GROWTH_SHOWN, paidHome } from '../support/billing-home';
 import { createCompany, OWNER_NAME } from '../support/door';

@@ -16,7 +16,7 @@ import {
   type StudioView,
   steelAskStartsOf,
   steelStepAfter,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { type DesignChange, panelsCommitOf } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';

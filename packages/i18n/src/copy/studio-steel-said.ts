@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   ReadyAsk,
   RoofAsked,
@@ -6,7 +6,7 @@ import type {
   SteelFramePart,
   SteelMakerSaid,
   SteelSaidNote,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { listOf } from './list-of';

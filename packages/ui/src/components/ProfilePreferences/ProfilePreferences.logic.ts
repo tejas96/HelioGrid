@@ -6,7 +6,7 @@ import {
   roleKind,
   UI_LANGUAGES,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { ROLE_KIND_TONE } from '../Chip/Chip.logic';
 import type { LoadingBarSize } from '../LoadingBars/LoadingBars.types';
 import type { ProfilePreferencesProps, ProfilePreferencesWords } from './ProfilePreferences.types';

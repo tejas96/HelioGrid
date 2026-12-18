@@ -1,4 +1,5 @@
-import type { OnboardingProgress } from '@heliogrid/contracts';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import type { OnboardingProgress } from '@raylinea/contracts';
 import {
   absentFacts,
   type OnboardingStep,
@@ -9,8 +10,7 @@ import {
   recordStep,
   resumeStep,
   type StepState,
-} from '@heliogrid/domain';
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { type ProgressRow, SettingsOnboardingRepository } from './settings.onboarding.repository';
 import { SettingsRepository } from './settings.repository';
 

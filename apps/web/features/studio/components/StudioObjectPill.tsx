@@ -1,10 +1,10 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import { OBJECT_ROWS_GAP_MAX_M, OBJECT_ROWS_MAX } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteadyStudio } from '@raylinea/data/react';
+import { OBJECT_ROWS_GAP_MAX_M, OBJECT_ROWS_MAX } from '@raylinea/domain';
+import { type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, IconButton, ShellGlyph, Slider, useFormat } from '@raylinea/ui';
 import { lidarShown } from './StudioLidar';
 import { StudioObjectBar } from './StudioObjectBar';
 

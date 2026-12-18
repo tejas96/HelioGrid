@@ -1,4 +1,4 @@
-import type { DURATION, EASING } from '@heliogrid/theme';
+import type { DURATION, EASING } from '@raylinea/theme';
 import { circle, path, rect, type SceneMark } from './EmptyScene.marks';
 import type { EmptySceneName } from './EmptyScene.types';
 

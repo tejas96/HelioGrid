@@ -1,9 +1,9 @@
-import { useCompanyProfile } from '@heliogrid/data/react';
-import type { CompanyProfileLife } from '@heliogrid/domain';
-import { COMPANY_PROFILE, companyProfileStepWords, toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
-import { CompanyProfile, closeKeyboard, ToastHost, useFormat, useToasts } from '@heliogrid/ui';
+import { useCompanyProfile } from '@raylinea/data/react';
+import type { CompanyProfileLife } from '@raylinea/domain';
+import { COMPANY_PROFILE, companyProfileStepWords, toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
+import { CompanyProfile, closeKeyboard, ToastHost, useFormat, useToasts } from '@raylinea/ui';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

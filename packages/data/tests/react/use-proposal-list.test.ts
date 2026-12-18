@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import type { ProposalEntry } from '@heliogrid/contracts';
+import type { ProposalEntry } from '@raylinea/contracts';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useProposalList } from '../../src/react/use-proposal-list';

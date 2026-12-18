@@ -1,5 +1,5 @@
 'use client';
-import { type Invitation, MAX_PAGE_LIMIT, type Member, type Paginated } from '@heliogrid/contracts';
+import { type Invitation, MAX_PAGE_LIMIT, type Member, type Paginated } from '@raylinea/contracts';
 import {
   allReads,
   mapRead,
@@ -12,7 +12,7 @@ import {
   teamRosterView,
   teamSurface,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';

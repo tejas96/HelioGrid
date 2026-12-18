@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
-import { Avatar, Card, IconButton, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
+import { Avatar, Card, IconButton, ShellGlyph, Text, useFormat } from '@raylinea/ui';
 
 /**
  * The person to call (`F5-55`, `F5-73`): on every page of the link and on every failure, a name

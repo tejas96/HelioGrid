@@ -1,4 +1,5 @@
-import { type DbTransaction, proposal, proposalShare, type TenantPool } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import { type DbTransaction, proposal, proposalShare, type TenantPool } from '@raylinea/db';
 import {
   PROPOSAL_TASK_PROVENANCES,
   type ProposalActRefusal,
@@ -6,8 +7,7 @@ import {
   type ShareChannel,
   shareProposal,
   withdrawProposal,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

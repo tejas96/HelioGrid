@@ -1,8 +1,8 @@
-import { useCatalogSettingsScreen } from '@heliogrid/data/react';
-import { CATALOG_SETTINGS, toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
-import { SegmentedControl, ToastHost, useToasts } from '@heliogrid/ui';
+import { useCatalogSettingsScreen } from '@raylinea/data/react';
+import { CATALOG_SETTINGS, toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
+import { SegmentedControl, ToastHost, useToasts } from '@raylinea/ui';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

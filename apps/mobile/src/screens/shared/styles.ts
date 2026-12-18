@@ -1,4 +1,4 @@
-import { colors } from '@heliogrid/ui';
+import { colors } from '@raylinea/ui';
 import { StyleSheet } from 'react-native';
 
 /** Shared scaffold layout — full-screen centred container. */

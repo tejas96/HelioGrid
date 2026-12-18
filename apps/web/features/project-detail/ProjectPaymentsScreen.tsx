@@ -1,5 +1,5 @@
 'use client';
-import { useProjectPayments } from '@heliogrid/data/react';
+import { useProjectPayments } from '@raylinea/data/react';
 import {
   destinationLabel,
   moneySheetWords,
@@ -7,8 +7,8 @@ import {
   paymentsPageWords,
   projectMoneyWords,
   projectTitleWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   LargeTitle,
   MoneyQrFull,
@@ -19,7 +19,7 @@ import {
   ProjectMoney,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { PaymentToast } from './components/PaymentToast';
 import { ProjectTrail } from './components/ProjectTrail';
 import { usePaymentMoves } from './hooks/use-payment-moves';

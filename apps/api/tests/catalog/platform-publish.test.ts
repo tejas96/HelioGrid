@@ -1,9 +1,5 @@
-import {
-  catalogItem,
-  catalogItemCertification,
-  catalogItemMarketAvailability,
-} from '@heliogrid/db';
-import { parseCatalogSpec } from '@heliogrid/domain';
+import { catalogItem, catalogItemCertification, catalogItemMarketAvailability } from '@raylinea/db';
+import { parseCatalogSpec } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { IN_PLATFORM_ITEMS } from '../../src/modules/catalog/catalog.public';

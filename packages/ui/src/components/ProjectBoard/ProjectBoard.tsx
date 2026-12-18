@@ -1,4 +1,4 @@
-import type { ProjectBoardView } from '@heliogrid/domain';
+import type { ProjectBoardView } from '@raylinea/domain';
 import { type RefObject, useRef } from 'react';
 import type { FocusAfter, FocusHandle } from '../../primitives/FocusAfter';
 import { useOwnWidth } from '../../primitives/use-own-width';

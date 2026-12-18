@@ -1,4 +1,4 @@
-import type { SteelFramesPast, SteelLegsAre, SteelStormUnknown } from '@heliogrid/domain';
+import type { SteelFramesPast, SteelLegsAre, SteelStormUnknown } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];

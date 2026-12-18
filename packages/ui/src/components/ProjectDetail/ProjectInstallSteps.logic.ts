@@ -1,5 +1,5 @@
-import type { ProjectDetail as ProjectDetailFacts } from '@heliogrid/contracts';
-import { isClosedStage, isProjectStage } from '@heliogrid/domain';
+import type { ProjectDetail as ProjectDetailFacts } from '@raylinea/contracts';
+import { isClosedStage, isProjectStage } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { InstallerStepsProps } from '../InstallerJob/InstallerJob.types';
 import type { ProjectBlock } from './ProjectDetail.blocks';

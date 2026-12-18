@@ -1,5 +1,5 @@
-import type { ImportColumnView } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { ImportColumnView } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { Text } from '../../primitives/Text/Text.native';

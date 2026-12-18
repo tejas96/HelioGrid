@@ -1,5 +1,5 @@
-import { type ErrorDetail, openErrorEnvelopeSchema } from '@heliogrid/contracts';
-import type { TransportFailure } from '@heliogrid/domain';
+import { type ErrorDetail, openErrorEnvelopeSchema } from '@raylinea/contracts';
+import type { TransportFailure } from '@raylinea/domain';
 import { ResponseValidationError, UnknownStatusError } from '@ts-rest/core';
 import { ZodError } from 'zod';
 

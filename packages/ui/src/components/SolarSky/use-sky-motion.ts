@@ -1,4 +1,4 @@
-import { cssEasing, theme } from '@heliogrid/theme';
+import { cssEasing, theme } from '@raylinea/theme';
 import { type RefObject, useEffect, useRef } from 'react';
 import { riseOffsets, type SkyPhase, wireRun } from './SolarSky.logic';
 import { WIRES } from './SolarSky.shapes';

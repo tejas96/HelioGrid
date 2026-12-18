@@ -1,5 +1,5 @@
 'use client';
-import type { SunYield } from '@heliogrid/domain';
+import type { SunYield } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';

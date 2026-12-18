@@ -1,4 +1,4 @@
-import { AUDIT_ACTOR_KINDS, AUDIT_EVENT_TYPES, type AuditChangePayload } from '@heliogrid/domain';
+import { AUDIT_ACTOR_KINDS, AUDIT_EVENT_TYPES, type AuditChangePayload } from '@raylinea/domain';
 import { boolean, index, jsonb, pgEnum, pgTable, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { uuidv7 } from '../uuid';
 import { subjectKind } from './subject';

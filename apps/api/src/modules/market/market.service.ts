@@ -1,4 +1,5 @@
-import type { MarketPackRead } from '@heliogrid/contracts';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type { MarketPackRead } from '@raylinea/contracts';
 import {
   type MarketPack,
   nextEnvelope,
@@ -7,8 +8,7 @@ import {
   phoneReach,
   readStoredPack,
   tenantReadablePayload,
-} from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import { ContractException } from '../../common/errors/contract-exception';
 import { MarketPackAdminRepository } from './market.admin.repository';

@@ -2,9 +2,9 @@
 import {
   type CatalogSettingsScreen as CatalogSettings,
   useCatalogSettingsScreen,
-} from '@heliogrid/data/react';
-import { CATALOG_SETTINGS, toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/data/react';
+import { CATALOG_SETTINGS, toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   DATA_TABLE_STACK_BELOW,
   LargeTitle,
@@ -12,7 +12,7 @@ import {
   ToastHost,
   useOwnWidth,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { notFound } from 'next/navigation';
 import { ChangedItems } from './components/ChangedItems';
 import { ItemsPanel } from './components/ItemsPanel';

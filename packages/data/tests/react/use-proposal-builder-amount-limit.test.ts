@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { AMOUNT_WHOLE_DIGITS_MAX } from '@heliogrid/domain';
+import { AMOUNT_WHOLE_DIGITS_MAX } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { bodies, mounted, readyOf, type Screen, stepOf } from './proposal-builder-mounted';

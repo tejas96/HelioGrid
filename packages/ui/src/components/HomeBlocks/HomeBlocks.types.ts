@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 
 /** One block of the home: the home's own work, or a composed preset's (`M13-10`). */
 export interface HomeBlock {

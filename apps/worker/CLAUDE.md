@@ -1,4 +1,4 @@
-# @heliogrid/worker — NestJS standalone: durable orchestration and heavy compute
+# @raylinea/worker — NestJS standalone: durable orchestration and heavy compute
 
 Orchestration is Temporal (ADR-0025); the local stack, its runbooks and traps are in
 `infra/temporal/README.md`. No HTTP surface.
@@ -22,7 +22,7 @@ activity interface, the registration carrying no activities).
 ## Commands
 
 ```
-pnpm --filter @heliogrid/worker dev | build | typecheck
+pnpm --filter @raylinea/worker dev | build | typecheck
 ```
 
 ## Local conventions
@@ -40,4 +40,4 @@ proven for anything that touches money.
 ## Traps
 
 - The local Temporal token from `pnpm infra:token` lives 12 hours; the api and worker re-read its file every minute → re-mint it with `pnpm infra:token` when it runs out; a worker that already logged `Request unauthorized` is restarted.
-- `dev` reloads the source but runs the BUILT `dist/workflow-bundle.js`, and the bundle reads the compiled `dist/`, so until it is built a workflow edit never runs and its handoff completes doing nothing → after any `*.workflows.ts` change, `pnpm --filter @heliogrid/worker build` (it compiles, then emits the bundle; `build:workflows` alone is not enough), then restart the worker; the `worker` launch configuration builds before it starts.
+- `dev` reloads the source but runs the BUILT `dist/workflow-bundle.js`, and the bundle reads the compiled `dist/`, so until it is built a workflow edit never runs and its handoff completes doing nothing → after any `*.workflows.ts` change, `pnpm --filter @raylinea/worker build` (it compiles, then emits the bundle; `build:workflows` alone is not enough), then restart the worker; the `worker` launch configuration builds before it starts.

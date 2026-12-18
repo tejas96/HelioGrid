@@ -5,7 +5,7 @@ import {
   type ImportCatalog,
   type ImportCurrency,
   type ImportNamedItem,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { RowVerdict, StoredRow } from '../catalog.import-rows.repository';
 import type { NamedItem } from '../catalog.slice.repository';
 

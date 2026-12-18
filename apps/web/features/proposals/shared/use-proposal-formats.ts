@@ -1,7 +1,7 @@
 'use client';
-import { proposalMoments } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { useFormat } from '@heliogrid/ui';
+import { proposalMoments } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { useFormat } from '@raylinea/ui';
 
 /**
  * How every proposal page prints the tenant's facts: money as a headline amount (a zero fraction

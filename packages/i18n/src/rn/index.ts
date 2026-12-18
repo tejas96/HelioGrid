@@ -1,5 +1,5 @@
 /**
- * @heliogrid/i18n/rn — Hermes Intl polyfills. Its own entry because importing it has GLOBAL
+ * @raylinea/i18n/rn — Hermes Intl polyfills. Its own entry because importing it has GLOBAL
  * SIDE EFFECTS: it installs `Intl.Locale` and `Intl.PluralRules` and their locale data.
  * A web bundle must never reach it (browsers ship Intl; the polyfill would be dead weight
  * and could shadow a better implementation), which a shared root export could not prevent.
@@ -15,7 +15,7 @@ import '@formatjs/intl-pluralrules/polyfill.js';
 import * as en from '@formatjs/intl-pluralrules/locale-data/en.js';
 import * as hi from '@formatjs/intl-pluralrules/locale-data/hi.js';
 import * as mr from '@formatjs/intl-pluralrules/locale-data/mr.js';
-import { UI_LANGUAGES, type UiLanguage } from '@heliogrid/contracts';
+import { UI_LANGUAGES, type UiLanguage } from '@raylinea/contracts';
 
 /**
  * The plural data each language installs on import. Importing a module runs it; naming it here is
@@ -34,7 +34,7 @@ export function assertPluralRulesReady(): void {
   );
   if (missing.length > 0) {
     throw new Error(
-      `@heliogrid/i18n/rn: no plural-rule data for ${missing.join(', ')}. ` +
+      `@raylinea/i18n/rn: no plural-rule data for ${missing.join(', ')}. ` +
         'Add the @formatjs/intl-pluralrules/locale-data import for each.',
     );
   }

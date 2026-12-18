@@ -1,4 +1,4 @@
-import { firstNameOf } from '@heliogrid/domain';
+import { firstNameOf } from '@raylinea/domain';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import { Avatar } from '../Avatar';

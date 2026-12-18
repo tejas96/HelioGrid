@@ -4,7 +4,7 @@ import {
   planPrice,
   subscription,
   subscriptionInvoice,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type BillingCycle,
   type CollectionKind,
@@ -12,7 +12,7 @@ import {
   type MinorUnits,
   minorUnits,
   type Tier,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 
 /**

@@ -3,7 +3,7 @@
  * kind and body. A kind a newer server has learned reads as a plain system entry, its code shown as
  * sent (`F3-05`), so a new kind never breaks an older reader.
  */
-import type { KnownActivity, TranslatedText } from '@heliogrid/contracts';
+import type { KnownActivity, TranslatedText } from '@raylinea/contracts';
 import {
   type ActivityActor,
   DEAL_SEGMENTS,
@@ -11,7 +11,7 @@ import {
   formatMoneyPlainly,
   LANGUAGES,
   MESSAGE_TEMPLATE_KEYS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import {

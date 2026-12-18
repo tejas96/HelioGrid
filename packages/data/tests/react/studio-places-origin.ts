@@ -1,4 +1,4 @@
-import type { Place } from '@heliogrid/contracts';
+import type { Place } from '@raylinea/contracts';
 
 /** The two places the origin's map service knows. */
 export const SANGLI: Place = {

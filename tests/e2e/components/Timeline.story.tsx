@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Badge, ShellGlyph, Timeline } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Badge, ShellGlyph, Timeline } from '@raylinea/ui';
 import { useState } from 'react';
 
 /** One stage as the spec states it: plain words, so they cross from the test process to the page. */

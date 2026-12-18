@@ -1,4 +1,4 @@
-import { DOOR_SEGMENT } from '@heliogrid/domain';
+import { DOOR_SEGMENT } from '@raylinea/domain';
 import { BillingPlansScreen } from '../../screens/billing';
 import { CompanyProfileScreen } from '../../screens/company-profile';
 import { CompanySignupScreen } from '../../screens/company-signup';

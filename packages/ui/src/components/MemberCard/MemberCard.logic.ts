@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   INVITATION_EXPIRY_DAYS,
   type RolePreset,
@@ -7,7 +7,7 @@ import {
   type TeamRow,
   type TeamSurface,
   teamRowAct,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import { ROLE_KIND_TONE, TEAM_STATUS_TONE } from '../Chip/Chip.logic';
 import type {

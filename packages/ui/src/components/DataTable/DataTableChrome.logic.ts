@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import { pageWindow } from './DataTable.logic';
 import type { DataTableWords, PageRange, PaginationProps } from './DataTable.types';

@@ -1,5 +1,5 @@
-import { createTranslator, proposalPageHeadWords, proposalVersionsWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/test';
+import { createTranslator, proposalPageHeadWords, proposalVersionsWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { ownerWithDraft } from '../support/proposal';

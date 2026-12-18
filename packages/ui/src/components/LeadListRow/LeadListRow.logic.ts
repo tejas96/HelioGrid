@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type FormatPack,
   formatPhone,
@@ -8,7 +8,7 @@ import {
   leadBillShownOf,
   type MinorUnits,
   minorUnitsOfDecimal,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import { LEAD_STATE_TONE } from '../LeadStateBadge/LeadStateBadge.logic';
 import type { StatusTone } from '../StatusMark';

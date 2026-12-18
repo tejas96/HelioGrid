@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BrandingWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BrandingWords } from '@raylinea/i18n';
 import {
   BRANDING_FULL_SIZE,
   type BrandingDocumentFacts,
@@ -8,7 +8,7 @@ import {
   brandingCoverProps,
   DocumentPreview,
   EditorSurface,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 /**
  * *Open full size* (`SCR-M01-18` m18-f, d18-i): what the stage shows, larger — a full sheet below

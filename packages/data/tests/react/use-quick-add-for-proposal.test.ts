@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { IN_FORMATS, type QuickAddDone } from '@heliogrid/domain';
+import { IN_FORMATS, type QuickAddDone } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { type QuickAddOptions, useQuickAddScreen } from '../../src/react/use-quick-add-screen';

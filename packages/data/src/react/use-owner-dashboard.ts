@@ -1,5 +1,5 @@
 'use client';
-import type { OwnerDashboard } from '@heliogrid/contracts';
+import type { OwnerDashboard } from '@raylinea/contracts';
 import {
   type NeedsYouKind,
   needsYouKindsOf,
@@ -7,7 +7,7 @@ import {
   showsOwnerDashboard,
   type WinRate,
   winRateOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../cache/keys';
 import { useAction } from './action';

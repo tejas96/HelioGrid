@@ -8,8 +8,8 @@ import {
   type RowStop,
   rowsMoved,
   wantKept,
-} from '@heliogrid/domain';
-import { type HandDesign, handReadyOf, rowsWithKind } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { type HandDesign, handReadyOf, rowsWithKind } from '@raylinea/domain/studio-kernel';
 import { aKey } from '../client/creation-key';
 import { type PanelOffered, panelKindFrom } from './panel-kind-of';
 import type { PanelsCommit } from './panels-commit';

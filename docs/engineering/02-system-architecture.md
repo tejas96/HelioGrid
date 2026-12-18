@@ -137,7 +137,7 @@ subscriptions, entitlements, usage), `catalog`, `agent` (voice config/calls/know
 apps/{api,worker}/src/
   main.ts · app.ts   createApp() is the one boot path (api today); main.ts only listens
   app.module.ts
-  config/            env.ts — the app's typed view over @heliogrid/env; packages/env is the only raw process.env reader
+  config/            env.ts — the app's typed view over @raylinea/env; packages/env is the only raw process.env reader
   common/            common.module.ts · tokens.ts · request-id.ts · logging.ts ·
                      guards/ decorators/ filters/ interceptors/ errors/ db/ temporal/
                      — framework plumbing, never behaviour. A concern with exactly one file
@@ -176,7 +176,7 @@ extract anything before a scaling or isolation reason exists.
 **Web** — browser → `apps/web` (Next.js). The session layer terminates at the BFF and is
 authored by the auth module, which is not yet built;
 route handlers/server components call `apps/api` through
-`createServerDataContext` (`@heliogrid/data/server`), which is request-scoped and forwards
+`createServerDataContext` (`@raylinea/data/server`), which is request-scoped and forwards
 only `cookie`, `authorization` and `x-request-id`. Next.js composes pages and holds sessions; it computes
 nothing.
 

@@ -1,7 +1,7 @@
-import { createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { Pressable } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { Pressable } from '@raylinea/ui';
 
 const tryAgain = (await createTranslator('en')).t(SIGN_IN.tryAgain);
 

@@ -1,5 +1,5 @@
-import { UI_LANGUAGES, type UiLanguage } from '@heliogrid/contracts';
-import { type PerLanguage, TRANSPORT_FAILURES, type TransportFailure } from '@heliogrid/domain';
+import { UI_LANGUAGES, type UiLanguage } from '@raylinea/contracts';
+import { type PerLanguage, TRANSPORT_FAILURES, type TransportFailure } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { attemptFailureMessageId } from '../src/copy/api-error';
 import { createTranslator } from '../src/runtime';

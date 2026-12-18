@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type MoneyDue,
   PAYMENT_ACT_REFUSED,
@@ -6,16 +7,15 @@ import {
   type RecordedPayment,
   type RecordPayment,
   type ReferenceCheck,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   availablePaymentModes,
   can,
   localDate,
   type MoneyDueGroup,
   monthOf,
-} from '@heliogrid/domain';
-import { createTranslator, paymentRecordedNotice, paymentReversedNotice } from '@heliogrid/i18n';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
+import { createTranslator, paymentRecordedNotice, paymentReversedNotice } from '@raylinea/i18n';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';
 import { ContractException, refusalWithFacts } from '../../common/errors/contract-exception';

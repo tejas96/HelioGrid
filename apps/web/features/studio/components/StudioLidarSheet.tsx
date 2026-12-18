@@ -1,8 +1,8 @@
 'use client';
-import type { LidarSheet, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
-import type { SunFigure } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { LidarSheet, SteadyStudio, StudioScreen } from '@raylinea/data/react';
+import type { SunFigure } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type Ref, useId, useMemo, useRef } from 'react';
 import { usePressedKept } from '../hooks/use-pressed-kept';
 import { NudgeCross } from './NudgeCross';

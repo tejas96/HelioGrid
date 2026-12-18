@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { minorUnits } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { minorUnits } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { MarketFormat } from '../../utils/format';
 import type { DataTableTotalRow, DataTableWords } from './DataTable.types';

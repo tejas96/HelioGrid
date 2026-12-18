@@ -10,8 +10,8 @@ import {
   type StudioDocument,
   sunFigureOf,
   topTagSpotsOf,
-} from '@heliogrid/domain';
-import type { buildingsOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { buildingsOf } from '@raylinea/domain/studio-kernel';
 import type { lidarPicksOf } from './lidar-picks';
 import type { LidarScreen } from './lidar-view';
 

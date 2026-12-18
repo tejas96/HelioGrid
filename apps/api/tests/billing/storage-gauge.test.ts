@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { storageGaugeSnapshot } from '@heliogrid/db';
-import { MS_PER_DAY } from '@heliogrid/domain';
+import { storageGaugeSnapshot } from '@raylinea/db';
+import { MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { UsageService } from '../../src/modules/billing/usage.service';

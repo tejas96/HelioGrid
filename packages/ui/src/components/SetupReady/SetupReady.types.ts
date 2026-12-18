@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { DemoDoor, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { DemoDoor, Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 /** One door's words: its name, the line under it, and its one act. */
@@ -9,7 +9,7 @@ export interface SetupReadyDoorWords {
   act: TranslatedText;
 }
 
-/** Every word *You're ready* draws; `@heliogrid/i18n`'s `setupReadyWords` writes them. */
+/** Every word *You're ready* draws; `@raylinea/i18n`'s `setupReadyWords` writes them. */
 export interface SetupReadyWords {
   title: TranslatedText;
   /** The company read back: *Suryodaya Solar Solutions is set up.* */

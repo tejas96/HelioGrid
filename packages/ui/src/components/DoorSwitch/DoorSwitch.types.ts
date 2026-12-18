@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-/** Every word the switch decision draws; `@heliogrid/i18n`'s `doorSwitchWords` writes them. */
+import type { TranslatedText } from '@raylinea/contracts';
+/** Every word the switch decision draws; `@raylinea/i18n`'s `doorSwitchWords` writes them. */
 export interface DoorSwitchWords {
   /** Who is signing in, and how much held work the switch discards. */
   title: TranslatedText;

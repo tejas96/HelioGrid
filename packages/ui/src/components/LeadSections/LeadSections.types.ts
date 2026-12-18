@@ -1,5 +1,5 @@
-import type { DesignWire, LeadProposals, TranslatedText } from '@heliogrid/contracts';
-import type { LeadDetailSection, Read } from '@heliogrid/domain';
+import type { DesignWire, LeadProposals, TranslatedText } from '@raylinea/contracts';
+import type { LeadDetailSection, Read } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 
 /** One task as the Tasks section draws it (`M07-05`). */
@@ -39,7 +39,7 @@ export interface LeadSiteVisit {
   readonly onConfirmation: () => void;
 }
 
-/** Every word the sections say, built in `@heliogrid/i18n` (`leadSectionsWords`). */
+/** Every word the sections say, built in `@raylinea/i18n` (`leadSectionsWords`). */
 export interface LeadSectionsWords {
   readonly tabs: Readonly<Record<LeadDetailSection, TranslatedText>>;
   /** The tab list's name — "Lead sections". */

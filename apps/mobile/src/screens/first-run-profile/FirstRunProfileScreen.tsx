@@ -1,8 +1,8 @@
-import { useFirstRunProfile } from '@heliogrid/data/react';
-import { PROFILE_PHOTO_MAX_SIDE_PX } from '@heliogrid/domain';
-import { firstRunProfileWords } from '@heliogrid/i18n';
-import { useLanguageChoice, useTranslate } from '@heliogrid/i18n/react';
-import { DoorLanguage, FirstRunProfile } from '@heliogrid/ui';
+import { useFirstRunProfile } from '@raylinea/data/react';
+import { PROFILE_PHOTO_MAX_SIDE_PX } from '@raylinea/domain';
+import { firstRunProfileWords } from '@raylinea/i18n';
+import { useLanguageChoice, useTranslate } from '@raylinea/i18n/react';
+import { DoorLanguage, FirstRunProfile } from '@raylinea/ui';
 import { useEffect } from 'react';
 import { pickImage } from '../../files/pick-image';
 import { roleExplainerRoute } from '../../navigation/guards';

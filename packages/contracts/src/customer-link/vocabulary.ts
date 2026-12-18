@@ -6,7 +6,7 @@ import {
   LINK_SCOPES,
   LINK_SECTIONS,
   LINK_STATUSES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 
 /*

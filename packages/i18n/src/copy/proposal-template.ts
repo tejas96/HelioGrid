@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The Proposal template page's words (`SCR-M01-19`, `M01-51`, `M01-52`), authored once for both
  * platforms (Law 11) in every catalog language (`F3-07`). The section names are a `Record` over
@@ -11,7 +11,7 @@ import {
   type ProposalSection,
   type SettingsStanding,
   TIMELINE_PHASE_LIMIT,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { numberFieldWords } from './number-field';
 import { reorderListWords } from './reorder-list';

@@ -1,5 +1,5 @@
 'use client';
-import type { DedupeMatchWire } from '@heliogrid/contracts';
+import type { DedupeMatchWire } from '@raylinea/contracts';
 import {
   type ImportDuplicateChoice,
   type LeadImportRowScope,
@@ -8,7 +8,7 @@ import {
   leadImportRowViewOf,
   mapRead,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';

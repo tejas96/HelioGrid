@@ -1,6 +1,6 @@
-import type { MemberRef } from '@heliogrid/contracts';
-import { type DbTransaction, lead, task, userAccount } from '@heliogrid/db';
-import { isOpenLead, type TaskStatus } from '@heliogrid/domain';
+import type { MemberRef } from '@raylinea/contracts';
+import { type DbTransaction, lead, task, userAccount } from '@raylinea/db';
+import { isOpenLead, type TaskStatus } from '@raylinea/domain';
 import { and, count, eq, inArray, lt } from 'drizzle-orm';
 import { activeMembersHolding, memberName } from './crm.member-roles.repository';
 

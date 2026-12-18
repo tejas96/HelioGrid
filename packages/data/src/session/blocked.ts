@@ -1,4 +1,4 @@
-import type { EntitlementBlocked } from '@heliogrid/contracts';
+import type { EntitlementBlocked } from '@raylinea/contracts';
 import type { BlockedSignals } from '../transport/transport';
 
 /** One refusal to show, numbered so the same refusal twice still opens the denial again. */

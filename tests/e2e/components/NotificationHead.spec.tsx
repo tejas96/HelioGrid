@@ -1,6 +1,6 @@
-import { centreHeadWords, createTranslator } from '@heliogrid/i18n';
-import { NotificationHead } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { centreHeadWords, createTranslator } from '@raylinea/i18n';
+import { NotificationHead } from '@raylinea/ui';
 
 /** The centre's head (`SCR-SHELL-03`, the owner's board change), at the web panel's 456. */
 const en = await createTranslator('en');

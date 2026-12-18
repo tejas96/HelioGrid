@@ -1,7 +1,7 @@
-import { creditNoteDocumentWorkflow } from '@heliogrid/contracts/workflows';
-import { creditNote, orchestrationOutbox } from '@heliogrid/db';
-import { localDate, localMinutes, MS_PER_DAY, refundWindowClosesAt } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { creditNoteDocumentWorkflow } from '@raylinea/contracts/workflows';
+import { creditNote, orchestrationOutbox } from '@raylinea/db';
+import { localDate, localMinutes, MS_PER_DAY, refundWindowClosesAt } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OutboxDispatcher } from '../../src/common/temporal/outbox.dispatcher';

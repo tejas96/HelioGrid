@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { PendingActionSpec } from '../PendingAction';
 import type { ProvenanceProps, ProvenanceStanding, ProvenanceTierSpec } from '../Provenance';
@@ -33,7 +33,7 @@ export interface KanbanCardItem {
 
 export interface KanbanColumn {
   key: string;
-  /** The stage's name, in the reader's language (`@heliogrid/i18n`'s `stageWords`). */
+  /** The stage's name, in the reader's language (`@raylinea/i18n`'s `stageWords`). */
   label: TranslatedText;
   /** Drives the header StatusChip. */
   status?: SolarStatus;
@@ -44,7 +44,7 @@ export interface KanbanColumn {
   emptyLabel?: TranslatedText;
 }
 
-/** The words a board says itself, in the reader's language (`@heliogrid/i18n`'s `kanbanWords`). */
+/** The words a board says itself, in the reader's language (`@raylinea/i18n`'s `kanbanWords`). */
 export interface KanbanWords {
   /** What a screen reader hears while the board loads. */
   loading: TranslatedText;
@@ -89,7 +89,7 @@ export interface KanbanProps {
   /** The board's own words — its loading name, its move buttons, its stage strip. */
   words: KanbanWords;
   /**
-   * Each state's words are drawn only when given — `@heliogrid/i18n`'s `KANBAN` holds the usual
+   * Each state's words are drawn only when given — `@raylinea/i18n`'s `KANBAN` holds the usual
    * ones.
    */
   emptyTitle?: TranslatedText;

@@ -1,5 +1,5 @@
 'use client';
-import { typesText } from '@heliogrid/data/react';
+import { typesText } from '@raylinea/data/react';
 import { type RefObject, useLayoutEffect, useSyncExternalStore } from 'react';
 import { keyFieldOf } from './key-field';
 

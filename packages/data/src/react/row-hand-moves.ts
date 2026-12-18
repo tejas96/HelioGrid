@@ -16,7 +16,7 @@ import {
   rowsLetGo,
   rowsMoved,
   snapReachM,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type HandReady,
   type RowsSet,
@@ -29,7 +29,7 @@ import {
   rowsQuartered,
   rowToggled,
   rowTurning,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { aKey } from '../client/creation-key';
 import { panelHitOf, panelNear, sightMeets } from './panel-hit';
 import type { PanelRowShown } from './panel-row-shown';

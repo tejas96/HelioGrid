@@ -3,7 +3,7 @@
  * checklist row and an install step are the market pack's words (`format.word`), never these.
  */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type FormatPack,
   formatDayMonth,
@@ -12,7 +12,7 @@ import {
   PROJECT_STAGE_CHAIN,
   type TodoKind,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type MessageRef, projectPackWords, type Translator } from '../runtime';
 import { assembled } from './assembled';
 import { SHELL } from './shell';

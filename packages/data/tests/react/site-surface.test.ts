@@ -1,5 +1,5 @@
-import { IN_FORMATS, type StudioDocument } from '@heliogrid/domain';
-import { siteGridsOf } from '@heliogrid/domain/studio-kernel';
+import { IN_FORMATS, type StudioDocument } from '@raylinea/domain';
+import { siteGridsOf } from '@raylinea/domain/studio-kernel';
 import { describe, expect, it } from 'vitest';
 import { sunRoofsAt } from '../../src/react/site-surface';
 import { box, scanned, TRACED } from './lidar-origin';

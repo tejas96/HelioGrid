@@ -10,13 +10,13 @@ import {
   type SteelStepState,
   type StructureFoot,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type HandDesign,
   type SteelAnswer,
   type SteelMade,
   steelSiteOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useMemo, useRef, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData } from './same-data';

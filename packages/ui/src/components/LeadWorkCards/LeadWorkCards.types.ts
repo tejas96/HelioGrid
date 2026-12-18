@@ -1,4 +1,4 @@
-import type { LeadDetail, TranslatedText } from '@heliogrid/contracts';
+import type { LeadDetail, TranslatedText } from '@raylinea/contracts';
 import type {
   LeadActFailure,
   LeadDetailView,
@@ -6,7 +6,7 @@ import type {
   LeadQuickStanding,
   LeadStateAct,
   QualifyQuestion,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { LeadDockWords } from '../LeadActionDock/LeadActionDock.logic';
 import type { LeadActionDockLayout } from '../LeadActionDock/LeadActionDock.types';
 import type { LeadHeroWords } from '../LeadHero/LeadHero.types';
@@ -45,7 +45,7 @@ export interface LeadWorkCardsScreen {
   readonly canOpenProject: boolean;
 }
 
-/** Every word the cards say, built in `@heliogrid/i18n` (`leadWorkCardsWords`) over this lead. */
+/** Every word the cards say, built in `@raylinea/i18n` (`leadWorkCardsWords`) over this lead. */
 export interface LeadWorkCardsWords {
   readonly hero: LeadHeroWords;
   readonly dock: LeadDockWords;

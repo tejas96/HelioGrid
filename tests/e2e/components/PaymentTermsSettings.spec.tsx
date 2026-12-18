@@ -1,13 +1,13 @@
-import { allocationVerdict, basisPoints } from '@heliogrid/domain';
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Locator, Page } from '@playwright/test';
+import { allocationVerdict, basisPoints } from '@raylinea/domain';
 import {
   allocationRefusal,
   allocationSentence,
   createTranslator,
   paymentTermsWords,
   stageWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Locator, Page } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { PaymentTermsAsHeld } from './PaymentTermsSettings.story';
 

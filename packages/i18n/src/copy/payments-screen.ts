@@ -4,8 +4,8 @@
  * Every figure, day and pack word arrives already formatted; a sentence holds its value (`From
  * {price}`), never a word beside it.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PaymentRefusal, TrancheState } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PaymentRefusal, TrancheState } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { PAYMENT_ACTS } from './payment-acts';

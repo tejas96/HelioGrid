@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { OBJECT_STORE, type ProjectDetail } from '@heliogrid/contracts';
-import { file } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { OBJECT_STORE, type ProjectDetail } from '@raylinea/contracts';
+import { file } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { PDFDocument } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

@@ -4,7 +4,7 @@ import {
   useSettingsScreen,
   useShellScreen,
   useSidebar,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   accessRemovedWords,
   accountMenuWords,
@@ -15,9 +15,9 @@ import {
   SHELL,
   SIDEBAR,
   searchWords,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   AccessRemoved,
   AccountMenu,
@@ -30,7 +30,7 @@ import {
   Text,
   useFormat,
   Wordmark,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useAppearance } from '../../lib/appearance';

@@ -1,6 +1,6 @@
 'use client';
-import type { SunlessStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { SunlessStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { pointText } from './roof-marks-place';
 import { lidarShown } from './StudioLidar';
 import { Crossings, LitSide } from './StudioRoofLit';

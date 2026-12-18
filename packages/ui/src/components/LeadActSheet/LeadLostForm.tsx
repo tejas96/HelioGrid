@@ -1,4 +1,4 @@
-import { LOST_REASONS, type LostReason, leadBillShownOf } from '@heliogrid/domain';
+import { LOST_REASONS, type LostReason, leadBillShownOf } from '@raylinea/domain';
 import { useId, useRef, useState } from 'react';
 import { Pressable } from '../../primitives/Pressable';
 import { rovingTargetOf } from '../../primitives/press-keys';

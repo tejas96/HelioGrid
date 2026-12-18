@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { StyleProp, TextStyle } from 'react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';

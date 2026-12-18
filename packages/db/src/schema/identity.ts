@@ -8,7 +8,7 @@ import {
   PLATFORM_KINDS,
   ROLE_PRESETS,
   STUDIO_HELPERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   check,

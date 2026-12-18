@@ -7,6 +7,7 @@ import {
   S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { HttpStatus } from '@nestjs/common';
 import type {
   DocumentPutRequest,
   DownloadLinkRequest,
@@ -15,9 +16,8 @@ import type {
   SignedUpload,
   StoredObject,
   UploadLinkRequest,
-} from '@heliogrid/contracts';
-import type { StorageProvider } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import type { StorageProvider } from '@raylinea/domain';
 
 export interface S3StoreSettings {
   readonly provider: StorageProvider;

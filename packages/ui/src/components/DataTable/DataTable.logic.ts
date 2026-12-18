@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import type { FieldOverrideSpec } from '../FieldOverride/FieldOverride.types';

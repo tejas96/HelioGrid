@@ -1,5 +1,5 @@
-import type { ProposalDetail, ProposalTracking } from '@heliogrid/contracts';
-import { proposalSheetsOf, versionAwaitingShare } from '@heliogrid/domain';
+import type { ProposalDetail, ProposalTracking } from '@raylinea/contracts';
+import { proposalSheetsOf, versionAwaitingShare } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { HueTileProps } from '../HueTile/HueTile.types';
 import type { ProposalTrackProps, TrackAct, TrackRowKind } from './ProposalTrack.types';

@@ -1,4 +1,4 @@
-import type { ChosenSpreadsheet } from '@heliogrid/data/react';
+import type { ChosenSpreadsheet } from '@raylinea/data/react';
 import { pickSpreadsheet } from '../../../files/pick-document';
 
 /**

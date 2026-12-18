@@ -1,12 +1,12 @@
-import { COMPANY_LOGO_LIMITS, checksumSha256Of, companyLogoRefusal } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import { COMPANY_LOGO_LIMITS, checksumSha256Of, companyLogoRefusal } from '@raylinea/domain';
 import {
   COMPANY_LOGO,
   COMPANY_PROFILE,
   COMPANY_PROFILE_PART_TITLE,
   companyLogoWords,
   createTranslator,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { companyProfileAct, inviteStep, reachCompanyProfileStep } from '../support/door';
 import { freshMobile } from '../support/phone';
 import { pngOf } from '../support/png';

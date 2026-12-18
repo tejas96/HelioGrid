@@ -1,5 +1,5 @@
 'use client';
-import type { StudioPicture } from '@heliogrid/data/react';
+import type { StudioPicture } from '@raylinea/data/react';
 import { useMemo } from 'react';
 import type { ClearGround } from './camera-limits';
 import { cameraRoomOf, sharpnessOf } from './scene-pictures';

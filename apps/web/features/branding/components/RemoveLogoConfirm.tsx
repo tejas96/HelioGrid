@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BrandingWords } from '@heliogrid/i18n';
-import { Button, Modal, SheetActions, Text } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BrandingWords } from '@raylinea/i18n';
+import { Button, Modal, SheetActions, Text } from '@raylinea/ui';
 
 /**
  * *Remove your logo?* (`SCR-M01-18` s18-q): asks before the draft drops the logo. Closable and

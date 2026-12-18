@@ -4,8 +4,8 @@
    AN UNRESOLVED LINE IS NOT A ZERO. It says so in the amount's own footprint, and the summary
    withholds the payable on the strength of it. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import type { TextVariant } from '../../primitives/Text/Text.types';

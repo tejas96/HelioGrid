@@ -1,8 +1,8 @@
 'use client';
-import type { WeatherScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem, WindWay } from '@heliogrid/domain';
-import type { StudioCanvasWords, StudioWeatherWords } from '@heliogrid/i18n';
-import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { WeatherScreen } from '@raylinea/data/react';
+import type { MeasurementSystem, WindWay } from '@raylinea/domain';
+import type { StudioCanvasWords, StudioWeatherWords } from '@raylinea/i18n';
+import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type Ref, useId, useState } from 'react';
 import type { FootUndo } from './StudioFootUndo';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';

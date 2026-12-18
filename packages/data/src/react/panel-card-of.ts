@@ -1,4 +1,4 @@
-import type { DesignSubjectWire } from '@heliogrid/contracts';
+import type { DesignSubjectWire } from '@raylinea/contracts';
 import {
   type CountedLayout,
   kwBeside,
@@ -24,8 +24,8 @@ import {
   type StudioDocument,
   tallIn,
   unitsCoveredPercent,
-} from '@heliogrid/domain';
-import { roofMountingOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { roofMountingOf } from '@raylinea/domain/studio-kernel';
 import type { NothingFits, PanelsCover, PanelsMade, RoofWithNone } from './panel-card-view';
 import type { PanelOffered } from './panel-kind-of';
 import type { RoofToLay } from './panels-asks';

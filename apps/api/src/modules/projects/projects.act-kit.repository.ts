@@ -1,5 +1,5 @@
-import type { ProjectDetail } from '@heliogrid/contracts';
-import type { DbTransaction } from '@heliogrid/db';
+import type { ProjectDetail } from '@raylinea/contracts';
+import type { DbTransaction } from '@raylinea/db';
 import {
   type CrewMessageRules,
   decideProof,
@@ -9,7 +9,7 @@ import {
   type ProjectMoveResult,
   stepsProve,
   type VersionInForceRefusal,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import type { ProjectReader } from './internal/reader';
 import { type LockedProject, proofFactsOf, standingOfLocked } from './projects.lock.repository';

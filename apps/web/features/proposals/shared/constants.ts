@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 
 /**
  * The room from which a proposal page stands as the desktop's: the breadcrumb above the title, the

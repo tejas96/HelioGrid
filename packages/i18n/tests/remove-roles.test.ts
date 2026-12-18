@@ -1,4 +1,4 @@
-import { ROLE_PRESETS, roleChange, type UiLanguage } from '@heliogrid/domain';
+import { ROLE_PRESETS, roleChange, type UiLanguage } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import {
   removeRolesWords,

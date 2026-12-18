@@ -1,4 +1,4 @@
-import type { Coordinate } from '@heliogrid/domain';
+import type { Coordinate } from '@raylinea/domain';
 
 /**
  * The two free sources part g's site data reads beside the height map (`T-M05-002`, part g):

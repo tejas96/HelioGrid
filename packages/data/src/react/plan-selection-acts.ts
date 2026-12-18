@@ -1,4 +1,4 @@
-import type { PlanChangePreview, PlanPick } from '@heliogrid/contracts';
+import type { PlanChangePreview, PlanPick } from '@raylinea/contracts';
 import { focusManager, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import type { Repositories } from '../data-layer';
 import { ApiError } from '../errors/errors';

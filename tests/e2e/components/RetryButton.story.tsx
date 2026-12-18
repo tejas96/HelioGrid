@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Block } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Block } from '@raylinea/ui';
 import { useState } from 'react';
 
 /** A block whose read failed: its *Try again* sends the read out again, so the retry leaves. */

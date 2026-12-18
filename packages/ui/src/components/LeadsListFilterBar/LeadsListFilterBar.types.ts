@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   LeadSource,
   LeadStage,
@@ -6,7 +6,7 @@ import type {
   LeadsListSort,
   LeadsPipeline,
   LeadsWhose,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { FilterPanelWords } from '../FilterPanel/FilterPanel.types';
 import type { ListRoom } from '../ListTop/ListTop.types';
 import type { SegmentedOption } from '../SegmentedControl/SegmentedControl.types';
@@ -28,7 +28,7 @@ export interface LeadsListFilterBarScreen {
   setQuery(query: string): void;
 }
 
-/** Every word the bar says, built in `@heliogrid/i18n` (`leadsListWords`). */
+/** Every word the bar says, built in `@raylinea/i18n` (`leadsListWords`). */
 export interface LeadsListFilterBarWords {
   readonly whoseLabel: TranslatedText;
   /** Each scope the reader may choose by its word, then the inbox with how many wait in it. */
@@ -41,7 +41,7 @@ export interface LeadsListFilterBarWords {
   readonly clearSearch: TranslatedText;
 }
 
-/** The list top's own words, built in `@heliogrid/i18n` (`leadsListTopWords`). */
+/** The list top's own words, built in `@raylinea/i18n` (`leadsListTopWords`). */
 export interface LeadsListTopWords {
   /** The hero's overline — *Today · Wednesday, 11 Nov*. */
   readonly today: TranslatedText;

@@ -1,4 +1,4 @@
-import { CANCEL_REASONS, type CancelReason } from '@heliogrid/domain';
+import { CANCEL_REASONS, type CancelReason } from '@raylinea/domain';
 import { useState } from 'react';
 import { Button } from '../Button';
 import { Input } from '../Input';

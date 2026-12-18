@@ -1,6 +1,6 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { GroundPoint, SiteLineUp } from '@heliogrid/domain';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { GroundPoint, SiteLineUp } from '@raylinea/domain';
 import { type PointerEvent, type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pressMoved } from '../snap-reach';

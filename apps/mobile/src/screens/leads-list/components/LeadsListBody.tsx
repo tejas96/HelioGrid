@@ -1,6 +1,6 @@
-import type { LeadsListScreen } from '@heliogrid/data/react';
-import { type LeadsListWords, leadsListTopWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import type { LeadsListScreen } from '@raylinea/data/react';
+import { type LeadsListWords, leadsListTopWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   Button,
   type FocusHandle,
@@ -10,7 +10,7 @@ import {
   LeadsListFilterBar,
   ShellGlyph,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import type { LeadsListMoves } from '../hooks/use-leads-list-moves';

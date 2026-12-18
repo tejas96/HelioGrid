@@ -1,4 +1,4 @@
-import type { MyPhoto, UpdateUserProfile, UserProfile } from '@heliogrid/contracts';
+import type { MyPhoto, UpdateUserProfile, UserProfile } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { normalizeClientError, toApiError } from '../errors/errors';
 

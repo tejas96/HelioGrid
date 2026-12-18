@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { AllocationMeter } from '../AllocationMeter/AllocationMeter.native';
 import { Banner } from '../Banner/Banner.native';

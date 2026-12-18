@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { MarketFormat } from '../../utils/format';
 /**
  * NumberField's commit rules, once, for both platforms — MS12-26 / MS3-26.
@@ -10,7 +10,7 @@ import type { MarketFormat } from '../../utils/format';
  * that happened, and a clamp puts a figure into a ledger that nobody typed.
  *
  * **Money display is not implemented here.** The design system reads the symbol, the grouping and
- * the fraction digits from the active market pack (`useFormat`), which `@heliogrid/ui` does not
+ * the fraction digits from the active market pack (`useFormat`), which `@raylinea/ui` does not
  * have — see the folder's port notes. Every number is therefore printed as a plain number, in
  * both modes, rather than in an invented locale.
  */

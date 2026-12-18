@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { InviteRefusal } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { InviteRefusal } from '@raylinea/domain';
 import type { Ref } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import type {
@@ -15,7 +15,7 @@ export interface SetupInviteAfterStep {
 }
 
 /**
- * Every word the setup step draws, over the form's; `@heliogrid/i18n`'s `inviteWords` and
+ * Every word the setup step draws, over the form's; `@raylinea/i18n`'s `inviteWords` and
  * `setupInviteWords` write them.
  */
 export interface SetupInviteTeamWords extends InviteFormWords {

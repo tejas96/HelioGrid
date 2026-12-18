@@ -1,6 +1,6 @@
-import { auditLogEntry } from '@heliogrid/db';
-import { FOUNDER_ROLE, ROLE_PRESETS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { auditLogEntry } from '@raylinea/db';
+import { FOUNDER_ROLE, ROLE_PRESETS } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aDevice, type Device } from '../support/devices';

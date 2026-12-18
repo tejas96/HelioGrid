@@ -2,8 +2,8 @@
  * The project hero's next step (`SCR-M08-02`): its title, its line and its act, for each step domain
  * names. A stage in them is the pack's word, as the journey and the board say it.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { NextStep } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { NextStep } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import type { PackWord } from './projects';
 

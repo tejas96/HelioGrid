@@ -1,6 +1,6 @@
-import { linkEvent, proposal } from '@heliogrid/db';
-import { FOUNDER_ROLE, LINK_CEILINGS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { linkEvent, proposal } from '@raylinea/db';
+import { FOUNDER_ROLE, LINK_CEILINGS } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { noticesOf } from '../crm/support';

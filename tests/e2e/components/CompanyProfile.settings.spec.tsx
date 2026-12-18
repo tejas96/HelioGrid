@@ -1,12 +1,12 @@
 import { join } from 'node:path';
+import { expect, test } from '@playwright/experimental-ct-react';
 import {
   backToSettings,
   COMPANY_PROFILE,
   createTranslator,
   SIGN_IN,
   settingsRowName,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
 import { bottomOf, expectNoSidewaysScroll, settledBox } from '../support/layout';
 import { resolvedLength } from '../support/token';
 import { CompanyProfileAsHeld } from './CompanyProfile.story';

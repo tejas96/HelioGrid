@@ -1,6 +1,6 @@
-import type { SiteDataWire, StudioDocumentWire } from '@heliogrid/contracts';
-import { IN_FORMATS } from '@heliogrid/domain';
-import { gridToWire } from '@heliogrid/domain/studio-kernel';
+import type { SiteDataWire, StudioDocumentWire } from '@raylinea/contracts';
+import { IN_FORMATS } from '@raylinea/domain';
+import { gridToWire } from '@raylinea/domain/studio-kernel';
 import { waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { expect } from 'vitest';

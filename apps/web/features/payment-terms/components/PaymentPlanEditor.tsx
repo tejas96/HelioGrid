@@ -1,6 +1,6 @@
 'use client';
-import type { PaymentTermsScreen } from '@heliogrid/data/react';
-import { LeaveConfirm } from '@heliogrid/ui';
+import type { PaymentTermsScreen } from '@raylinea/data/react';
+import { LeaveConfirm } from '@raylinea/ui';
 import { useTermsEditor } from '../hooks/use-terms-editor';
 import { TermsArchiveConfirm } from './TermsArchiveConfirm';
 import { TermsEditorSheet } from './TermsEditorSheet';

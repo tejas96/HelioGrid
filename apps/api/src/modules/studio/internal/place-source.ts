@@ -1,4 +1,4 @@
-import type { Coordinate, MarketCode, PlaceRegion } from '@heliogrid/domain';
+import type { Coordinate, MarketCode, PlaceRegion } from '@raylinea/domain';
 
 /** One suggestion as the map service names it. */
 export interface SourceSuggestion {

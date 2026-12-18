@@ -1,8 +1,8 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
-import type { CustomerProposalWords } from '@heliogrid/i18n';
-import { theme } from '@heliogrid/theme';
-import { AfterHint, LottieMoment, StatusChip, Text, useFormat } from '@heliogrid/ui';
+import type { CustomerPage } from '@raylinea/contracts';
+import type { CustomerProposalWords } from '@raylinea/i18n';
+import { theme } from '@raylinea/theme';
+import { AfterHint, LottieMoment, StatusChip, Text, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { PageCard, PageNote } from './CustomerFrame';
 

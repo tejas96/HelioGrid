@@ -1,6 +1,6 @@
-import type { DedupeChoice, UiLanguage } from '@heliogrid/domain';
-import { createTranslator, dedupeSheetWords, SHELL } from '@heliogrid/i18n';
-import { DedupeSheet } from '@heliogrid/ui';
+import type { DedupeChoice, UiLanguage } from '@raylinea/domain';
+import { createTranslator, dedupeSheetWords, SHELL } from '@raylinea/i18n';
+import { DedupeSheet } from '@raylinea/ui';
 import { useState } from 'react';
 import { TYPED_PHONE } from '../support/crm-sheets';
 

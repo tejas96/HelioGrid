@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode, Ref } from 'react';
 import type { ThemeColor } from '../../primitives/Color/colors';
 import type { FocusHandle } from '../../primitives/FocusAfter/FocusAfter.types';

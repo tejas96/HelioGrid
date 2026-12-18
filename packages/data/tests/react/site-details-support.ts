@@ -1,4 +1,4 @@
-import { IN_FORMATS } from '@heliogrid/domain';
+import { IN_FORMATS } from '@raylinea/domain';
 import { waitFor } from '@testing-library/react';
 import { expect } from 'vitest';
 import { useSiteDetailsScreen } from '../../src/react/use-site-details-screen';

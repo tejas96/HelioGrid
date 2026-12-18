@@ -1,5 +1,5 @@
-import { MESSAGE_DWELL_MS } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { MESSAGE_DWELL_MS } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useEffect, useMemo, useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';

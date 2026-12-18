@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   ComponentCategory,
   GenerateBlock,
@@ -7,7 +7,7 @@ import type {
   RequiredField,
   SkippedCheck,
   SkipReason,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 /**

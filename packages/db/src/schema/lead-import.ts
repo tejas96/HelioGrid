@@ -4,7 +4,7 @@ import {
   type ImportSheet,
   type LeadImportCells,
   type LeadImportMapping,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   check,

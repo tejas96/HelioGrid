@@ -1,5 +1,5 @@
 'use client';
-import { mergeCandidatesOf, type Read, SEARCH_SETTLE_MS } from '@heliogrid/domain';
+import { mergeCandidatesOf, type Read, SEARCH_SETTLE_MS } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { queryKeys } from '../cache/keys';

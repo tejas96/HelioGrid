@@ -3,8 +3,8 @@ import {
   IDEMPOTENCY_KEY_HEADER,
   type TrancheTemplate,
   type TrancheTemplateWrite,
-} from '@heliogrid/contracts';
-import { standardTrancheTemplates } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { standardTrancheTemplates } from '@raylinea/domain';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, expect } from 'vitest';

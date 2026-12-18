@@ -1,5 +1,5 @@
-import type { BillingUsage, BillingUsageEvent, UsageEventMeter } from '@heliogrid/contracts';
-import { mapRead, type Read } from '@heliogrid/domain';
+import type { BillingUsage, BillingUsageEvent, UsageEventMeter } from '@raylinea/contracts';
+import { mapRead, type Read } from '@raylinea/domain';
 import { rangeOf } from './UsagePage.logic';
 import type { UsageEventRow, UsageInput, UsageLedgerView } from './UsagePage.types';
 

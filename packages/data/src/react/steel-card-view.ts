@@ -14,7 +14,7 @@ import type {
   SteelMakerFrame,
   SteelStormUnknown,
   SteelTiedWhy,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelLightest } from './steel-card-keys';
 import type { SteelChangeView } from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';

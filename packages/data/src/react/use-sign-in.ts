@@ -14,7 +14,7 @@ import {
   type PhoneGoogle,
   phoneGoogle,
   type SignInDoor,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useInsertionEffect, useMemo, useReducer, useRef } from 'react';
 import { useDataLayer } from './context';
 import { useSession } from './use-session';

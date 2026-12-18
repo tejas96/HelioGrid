@@ -1,5 +1,5 @@
 'use client';
-import type { SteelLit, SteelPartsDrawn, StudioScreen } from '@heliogrid/data/react';
+import type { SteelLit, SteelPartsDrawn, StudioScreen } from '@raylinea/data/react';
 import { type RefObject, useMemo, useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
 import type { Reveal, RevealRoom } from '../components/camera-reveal';

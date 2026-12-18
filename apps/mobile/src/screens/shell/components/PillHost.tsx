@@ -1,7 +1,7 @@
-import { useShell } from '@heliogrid/data/react';
-import { SHELL } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { BottomNav, useKeyboardUp } from '@heliogrid/ui';
+import { useShell } from '@raylinea/data/react';
+import { SHELL } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { BottomNav, useKeyboardUp } from '@raylinea/ui';
 import { CommonActions } from '@react-navigation/native';
 import { useState } from 'react';
 import { View } from 'react-native';

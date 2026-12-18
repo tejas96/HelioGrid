@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { ROOFS_MAX, type TypedRefusal } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { ROOFS_MAX, type TypedRefusal } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import type { RoofWordsShown } from './studio-roof';
 

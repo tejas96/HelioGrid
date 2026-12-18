@@ -1,7 +1,7 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import { STEEL_FINGER_PX, steelBarsNear } from '@heliogrid/data/react/studio';
-import type { GroundPoint, ScreenProjector } from '@heliogrid/domain';
+import type { StudioScreen } from '@raylinea/data/react';
+import { STEEL_FINGER_PX, steelBarsNear } from '@raylinea/data/react/studio';
+import type { GroundPoint, ScreenProjector } from '@raylinea/domain';
 import { type PointerEvent, type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { legHeld, onPageAway, type PartPullHeld } from './steel-leg-held';

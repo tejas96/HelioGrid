@@ -10,9 +10,9 @@ import {
   type ReadKind,
   type RolePreset,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { createTranslator, profilePreferencesWords } from '@heliogrid/i18n';
-import { ProfilePreferences } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { createTranslator, profilePreferencesWords } from '@raylinea/i18n';
+import { ProfilePreferences } from '@raylinea/ui';
 import { useState } from 'react';
 import { readIn } from '../support/read';
 

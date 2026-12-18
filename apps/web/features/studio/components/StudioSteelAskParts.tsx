@@ -1,14 +1,14 @@
 'use client';
-import type { SteelAskView, SteelRoofMoves } from '@heliogrid/data/react';
+import type { SteelAskView, SteelRoofMoves } from '@raylinea/data/react';
 import {
   type MeasurementSystem,
   STEEL_PANEL_FRAME_MM,
   STEEL_PANEL_FRAME_START_MM,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { numberFieldWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Chip, NumberField, ShellGlyph, Switch } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { numberFieldWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Chip, NumberField, ShellGlyph, Switch } from '@raylinea/ui';
 import { useState } from 'react';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 

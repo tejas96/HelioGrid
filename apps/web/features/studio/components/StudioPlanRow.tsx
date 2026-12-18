@@ -1,7 +1,7 @@
 'use client';
-import type { PlanShown, SteadyStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, Pressable, ShellGlyph } from '@heliogrid/ui';
+import type { PlanShown, SteadyStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, Pressable, ShellGlyph } from '@raylinea/ui';
 
 /**
  * The plan's row in the picture menu (`T-M05-002d`, board 4.7, 4.8): its name — a tap picks it — its

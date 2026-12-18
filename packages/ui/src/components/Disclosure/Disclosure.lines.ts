@@ -1,4 +1,4 @@
-import { RULED_DISCLOSURES, type RuledDisclosure } from '@heliogrid/domain';
+import { RULED_DISCLOSURES, type RuledDisclosure } from '@raylinea/domain';
 import type { DisclosureKind } from './Disclosure.types';
 
 /** The canonical document order: `domain`'s ruled lines, basis first, then a caller's own. */

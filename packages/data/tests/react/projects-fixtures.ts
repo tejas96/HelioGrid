@@ -1,5 +1,5 @@
-import type { ProjectBoard, ProjectCard, ProjectDetail, ProjectJob } from '@heliogrid/contracts';
-import { PROJECT_STAGE_CHAIN } from '@heliogrid/domain';
+import type { ProjectBoard, ProjectCard, ProjectDetail, ProjectJob } from '@raylinea/contracts';
+import { PROJECT_STAGE_CHAIN } from '@raylinea/domain';
 
 /**
  * The projects as the api answers them, in the contract's shapes: one project at Won with a

@@ -1,7 +1,7 @@
-import { useMyDay } from '@heliogrid/data/react';
-import { myDayToastWords, myDayWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { MyDay } from '@heliogrid/ui';
+import { useMyDay } from '@raylinea/data/react';
+import { myDayToastWords, myDayWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { MyDay } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

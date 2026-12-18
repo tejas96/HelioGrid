@@ -5,14 +5,14 @@ import type {
   WeatherRead,
   WeatherSaid,
   WeatherScreen,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   STEEL_GROWS_PER_C,
   SUN_ON_METAL_C,
   WEATHER_CYCLONE_REACH_KM,
   WEATHER_CYCLONES_SINCE_YEAR,
   WEATHER_NO_SNOW_ABOVE_C,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   bandWind,
   celsius,

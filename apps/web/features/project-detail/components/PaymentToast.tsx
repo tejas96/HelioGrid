@@ -1,7 +1,7 @@
 'use client';
-import type { PaymentsScreen } from '@heliogrid/data/react';
-import type { paymentsPageWords } from '@heliogrid/i18n';
-import type { FocusAfter } from '@heliogrid/ui';
+import type { PaymentsScreen } from '@raylinea/data/react';
+import type { paymentsPageWords } from '@raylinea/i18n';
+import type { FocusAfter } from '@raylinea/ui';
 import { OneToast } from '../../../lib/one-toast';
 
 /**

@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { WaitingLead, WaitingLeadWords } from '../LeadDeckCard/LeadDeckCard.types';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';
 
-/** Every word a queued lead says, built in `@heliogrid/i18n` (`leadInboxWords`). */
+/** Every word a queued lead says, built in `@raylinea/i18n` (`leadInboxWords`). */
 export interface LeadTileWords extends WaitingLeadWords {
   /** "Assign Priya Sharma", or "Assign this lead" with no name. */
   assign: (name: string | null) => TranslatedText;

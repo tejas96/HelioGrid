@@ -11,7 +11,7 @@ import type {
   RoofName,
   RoofNumber,
   SightAt,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelCardView } from './panel-card-view';
 import type { PanelCutView } from './panel-cut-view';
 import type { PanelOffered } from './panel-kind-of';

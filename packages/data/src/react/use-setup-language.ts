@@ -1,5 +1,5 @@
 'use client';
-import type { UiLanguage } from '@heliogrid/contracts';
+import type { UiLanguage } from '@raylinea/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

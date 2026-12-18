@@ -3,7 +3,7 @@ import {
   type DealSegment,
   type ProposalVersionSnapshot,
   shareTextOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { proposalBlockWords } from './proposal-document';
 import { blockFacts, type ProposalPageInput } from './proposal-document-pages';

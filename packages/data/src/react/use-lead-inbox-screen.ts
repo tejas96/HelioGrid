@@ -1,5 +1,5 @@
 'use client';
-import type { Assignee, LeadInbox, LeadSummary } from '@heliogrid/contracts';
+import type { Assignee, LeadInbox, LeadSummary } from '@raylinea/contracts';
 import {
   can,
   cursorStepped,
@@ -12,7 +12,7 @@ import {
   offersDoor,
   type Read,
   shellViewFor,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,4 +1,4 @@
-import { type MarkAsk, type MarkPlaced, marksPlacedOf, type ScreenBox } from '@heliogrid/domain';
+import { type MarkAsk, type MarkPlaced, marksPlacedOf, type ScreenBox } from '@raylinea/domain';
 import { STEEL_MARKS_MOST } from './steel-marks-laid';
 
 /**

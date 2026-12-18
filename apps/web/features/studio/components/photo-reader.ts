@@ -1,4 +1,4 @@
-import type { GroundPoint, PhotoReader, Rgb } from '@heliogrid/domain';
+import type { GroundPoint, PhotoReader, Rgb } from '@raylinea/domain';
 import { type CanvasTexture, type Matrix3, Vector3 } from 'three';
 
 /**

@@ -1,5 +1,5 @@
 'use client';
-import type { PublicPricingRead } from '@heliogrid/contracts';
+import type { PublicPricingRead } from '@raylinea/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';

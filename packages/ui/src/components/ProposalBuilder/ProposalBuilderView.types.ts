@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   BankDetails,
   ComponentCategory,
   ProposalPage,
   ProposalPhase,
   Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode, RefObject } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import type { CheckSaid } from '../ProposalCheck/ProposalCheck.logic';

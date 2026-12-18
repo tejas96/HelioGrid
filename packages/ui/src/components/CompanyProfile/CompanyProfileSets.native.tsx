@@ -1,5 +1,5 @@
-import type { CompanyProfilePart } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { CompanyProfilePart } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import type { Density } from '../../primitives/Surface/Surface.types';
 import { Text } from '../../primitives/Text/Text.native';

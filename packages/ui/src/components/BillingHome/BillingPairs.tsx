@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { BillingValueText } from '../BillingStrip/BillingValue';
 import { FactRow, FactRows } from '../FactRow';
 import type { BillingFact } from './BillingHome.types';

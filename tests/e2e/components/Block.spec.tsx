@@ -1,6 +1,6 @@
-import { BLOCK, createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { Block } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { BLOCK, createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { Block } from '@raylinea/ui';
 import { resolvedBoxShadow, resolvedColour, SECONDARY_EDGE } from '../support/token';
 
 const en = await createTranslator('en');

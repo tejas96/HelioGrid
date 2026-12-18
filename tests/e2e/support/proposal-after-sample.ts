@@ -4,7 +4,7 @@ import type {
   ProposalVersion,
   ProposalVersionSummary,
   VersionInForcePreview,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 
 /**
  * The proposal's sample after it is built, which the after-build parts' story and specs both name:

@@ -6,14 +6,14 @@ import {
   type RoofFacts,
   type RoofScene,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   insideRings,
   ringAreaM2,
   rowSurfaceOf,
   steelZonesOf,
   upOn,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { SteelPartsDrawn } from './steel-drawn';
 import type { EdgesShown, WeatherFlow } from './weather-view';
 

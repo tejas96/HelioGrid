@@ -1,3 +1,4 @@
+import { ConflictException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   type CatalogImportMappingWrite,
   type CatalogImportSheetWire,
@@ -9,11 +10,11 @@ import {
   type Paginated,
   type PaginationQuery,
   type RoleSet,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type {
   CatalogImportStepInput,
   CatalogImportStepResult,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import {
   type CatalogImportMapping,
   type CatalogImportMappingProblem,
@@ -26,8 +27,7 @@ import {
   importRunProgress,
   sameImportMapping,
   takesImportMapping,
-} from '@heliogrid/domain';
-import { ConflictException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

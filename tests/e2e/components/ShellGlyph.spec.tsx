@@ -1,12 +1,12 @@
-import { COMPANY_SIGNUP, createTranslator } from '@heliogrid/i18n';
-import { ShellGlyph } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { COMPANY_SIGNUP, createTranslator } from '@raylinea/i18n';
+import { ShellGlyph } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const word = en.t(COMPANY_SIGNUP.city);
 
 /**
- * Every icon in `@heliogrid/ui` is a named Lucide shape drawn by `ShellGlyph` (`F7-19`): the size
+ * Every icon in `@raylinea/ui` is a named Lucide shape drawn by `ShellGlyph` (`F7-19`): the size
  * is a step of the ladder, the stroke is Lucide's 2 at every size, and the two shapes Lucide lacks
  * are drawn in its style.
  */

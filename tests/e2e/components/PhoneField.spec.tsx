@@ -1,5 +1,5 @@
-import { createTranslator, SIGN_IN } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SIGN_IN } from '@raylinea/i18n';
 import { HeldPhoneField } from './PhoneField.story';
 
 const label = (await createTranslator('en')).t(SIGN_IN.mobileNumber);

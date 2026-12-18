@@ -1,6 +1,6 @@
-import { createTranslator, SIGN_IN, teamActWords } from '@heliogrid/i18n';
-import { Button, Card } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SIGN_IN, teamActWords } from '@raylinea/i18n';
+import { Button, Card } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { resolvedBoxShadow, resolvedColour, SECONDARY_EDGE } from '../support/token';
 import { MIN_TOUCH_TARGET } from '../support/touch-target';

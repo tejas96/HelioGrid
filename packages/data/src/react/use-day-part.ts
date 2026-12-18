@@ -1,4 +1,4 @@
-import { type DayPart, dayPart } from '@heliogrid/domain';
+import { type DayPart, dayPart } from '@raylinea/domain';
 import { useSyncExternalStore } from 'react';
 
 const noChange = () => () => {};

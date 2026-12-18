@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { PRICING_SETS, type PricingSet } from '@heliogrid/data/react';
-import { PRICING } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { FilterChips } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { PRICING_SETS, type PricingSet } from '@raylinea/data/react';
+import { PRICING } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { FilterChips } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 const SET_WORDS = {

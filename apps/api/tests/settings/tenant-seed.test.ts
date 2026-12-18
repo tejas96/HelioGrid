@@ -3,14 +3,14 @@ import {
   onboardingProgress,
   trancheTemplate,
   trancheTemplateLine,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   allocationVerdict,
   basisPoints,
   bookEntitlements,
   IN_PACK,
   ONBOARDING_STEPS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { asc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { documentDefaultsIn } from '../../src/modules/settings/internal/document-defaults';

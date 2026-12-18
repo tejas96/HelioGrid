@@ -2,7 +2,7 @@
  * The handover (`SCR-M08-06`): what still waits, the ready message the person sends themselves —
  * no delivery claimed — and the referral ask in the same flow (`M08-47`).
  */
-import { LANGUAGES, uiLanguageOrSource } from '@heliogrid/domain';
+import { LANGUAGES, uiLanguageOrSource } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { phoneFieldWords } from './phone-field';

@@ -7,7 +7,7 @@ import type {
   ProposalMoneyWire,
   ProposalSavingsWire,
   ProposalVersion,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   basisPointsToPercent,
   bestMonth,
@@ -23,8 +23,8 @@ import {
   type QualifiedAmount,
   type VersionDiff,
   type VersionFactValue,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 import { type FieldSetReader, fieldSetWire } from './field-set-wire';
 
 /*

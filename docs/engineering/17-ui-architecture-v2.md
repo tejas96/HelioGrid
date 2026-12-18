@@ -112,7 +112,7 @@ No runtime cost, no build plugin, no translation layer.
 **No Radix, and Tailwind for LAYOUT ONLY** (`flex`, `grid`, `min-h-dvh`). `Pressable` owns the
 44px target, the focus ring and the roles, on both platforms — Radix under the web half alone
 would split that ownership and leave native unserved. A Tailwind colour, spacing or type class is
-the same defect as a raw hex: values come from `@heliogrid/theme` through `var()`. See ADR-0026.
+the same defect as a raw hex: values come from `@raylinea/theme` through `var()`. See ADR-0026.
 
 ### React Native — `StyleSheet`
 
@@ -247,7 +247,7 @@ Each needs updating when phase 3 lands. Listed so none is missed:
 
 - `package.json` — no design-system command is left; §6 says what holds a port now
 - `.dependency-cruiser.cjs` — package boundary rules naming `ui` / `ui-api` / `tokens`
-- `apps/web/next.config.ts` — `transpilePackages: ['@heliogrid/ui', '@heliogrid/theme']`
+- `apps/web/next.config.ts` — `transpilePackages: ['@raylinea/ui', '@raylinea/theme']`
   **done 2026-08-25 (task 2)**
 - `apps/mobile/babel.config.js` — no styling plugin: §3 takes plain `StyleSheet` (ADR-0026)
 - **hardcoded English in `packages/ui` — 78 occurrences / 46 unique strings across 64 files
@@ -255,7 +255,7 @@ Each needs updating when phase 3 lands. Listed so none is missed:
   reader speaks and which are therefore copy. Each becomes a REQUIRED prop on the
   component's one `<Name>.types.ts`, so by Law 7 it changes both platform halves and every
   call site together — a design-system change, sequenced here rather than with the i18n
-  track that established the rule; `packages/ui` gains no dependency on `@heliogrid/i18n`.
+  track that established the rule; `packages/ui` gains no dependency on `@raylinea/i18n`.
 - `docs/engineering/03-tech-stack.md` — the design-tokens row must name `packages/theme`
 
 ---
@@ -263,9 +263,9 @@ Each needs updating when phase 3 lands. Listed so none is missed:
 ## 8 · Constraints that carry over unchanged
 
 - TypeScript strict, no new `any`
-- No deep imports into package internals — apps import from `@heliogrid/ui` and
-  `@heliogrid/theme` only
-- No business logic, navigation, API calls or app state inside `@heliogrid/ui`
+- No deep imports into package internals — apps import from `@raylinea/ui` and
+  `@raylinea/theme` only
+- No business logic, navigation, API calls or app state inside `@raylinea/ui`
 - Keep the repo building at every step; do not land a broken intermediate state
 - Metro must resolve workspace packages (`watchFolders` + `nodeModulesPaths` — already
   correct today, do not regress it)

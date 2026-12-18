@@ -1,4 +1,4 @@
-import { cutsBox, type ScreenBox, type ScreenPoint } from '@heliogrid/domain';
+import { cutsBox, type ScreenBox, type ScreenPoint } from '@raylinea/domain';
 
 /**
  * Where the words of the Height sheet's side view stand (`T-M05-005`, `M19`), in the drawing's own

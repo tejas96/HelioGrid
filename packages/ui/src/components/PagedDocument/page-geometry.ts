@@ -11,7 +11,7 @@ import type {
 } from './PagedDocument.types';
 
 /**
- * 96dpi paper, matching @heliogrid/theme/print.css. Both orientations are derived. A paper's label
+ * 96dpi paper, matching @raylinea/theme/print.css. Both orientations are derived. A paper's label
  * is its standard name and size, as the standard writes it in every language.
  */
 // biome-ignore lint/plugin/copy-prop-type: the paper's standard name and size, as the standard writes it

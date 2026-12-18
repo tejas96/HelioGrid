@@ -1,6 +1,6 @@
-import { createTranslator, SIGN_IN, teamActWords } from '@heliogrid/i18n';
-import { Button } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SIGN_IN, teamActWords } from '@raylinea/i18n';
+import { Button } from '@raylinea/ui';
 import type { ReactElement } from 'react';
 
 /* A disabled act's reason opens in the Explainer bubble, the act itself its trigger (D264,

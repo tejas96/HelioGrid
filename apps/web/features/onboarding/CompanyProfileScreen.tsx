@@ -1,9 +1,9 @@
 'use client';
-import { useCompanyProfile } from '@heliogrid/data/react';
-import type { CompanyProfileLife } from '@heliogrid/domain';
-import { COMPANY_PROFILE, companyProfileStepWords, toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { CompanyProfile, ToastHost, useFormat, useToasts } from '@heliogrid/ui';
+import { useCompanyProfile } from '@raylinea/data/react';
+import type { CompanyProfileLife } from '@raylinea/domain';
+import { COMPANY_PROFILE, companyProfileStepWords, toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { CompanyProfile, ToastHost, useFormat, useToasts } from '@raylinea/ui';
 import { notFound } from 'next/navigation';
 import { useRef } from 'react';
 import { useImageFile } from '../../lib/use-image-file';

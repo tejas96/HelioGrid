@@ -1,6 +1,6 @@
-import { tenantMembership } from '@heliogrid/db';
-import { FOUNDER_ROLE, ROLE_PRESETS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { tenantMembership } from '@raylinea/db';
+import { FOUNDER_ROLE, ROLE_PRESETS } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aDevice, type Device } from '../support/devices';

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BankDetails, CoverCount } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BankDetails, CoverCount } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { ProposalPictureName } from '../ProposalPicture/ProposalPicture.types';
 

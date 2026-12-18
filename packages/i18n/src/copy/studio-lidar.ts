@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   compassWayOf,
   type LidarFoot,
   type LidarHint,
   type LidarStatus,
   type RoofName,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { roofNameWord } from './studio-roof-kinds';
 import { compassWord } from './studio-sheet';

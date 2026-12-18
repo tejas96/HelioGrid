@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { type KeyboardEvent, useEffect, useRef } from 'react';
 import { fieldBox } from '../../primitives/FieldBox';
 import { Pressable } from '../../primitives/Pressable';

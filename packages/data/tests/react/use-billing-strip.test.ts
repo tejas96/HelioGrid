@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { EntitlementBlocked } from '@heliogrid/contracts';
+import type { EntitlementBlocked } from '@raylinea/contracts';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useBillingStrip } from '../../src/react/use-billing-strip';

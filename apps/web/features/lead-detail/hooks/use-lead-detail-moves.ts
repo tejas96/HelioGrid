@@ -4,7 +4,7 @@ import type {
   LeadDetailScreen,
   LeadFiles,
   LeadProposalsMoves,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 import { openExternal } from '../../../lib/open-external';

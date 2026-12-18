@@ -1,4 +1,4 @@
-import type { ProposalTrackMoves, ProposalTrackScreen } from '@heliogrid/data/react';
+import type { ProposalTrackMoves, ProposalTrackScreen } from '@raylinea/data/react';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect } from 'react';
 import type { ProposalMoves } from '../../shared/use-proposal-moves';

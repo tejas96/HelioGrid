@@ -1,4 +1,4 @@
-import type { AttachLeadFile, LeadFiles } from '@heliogrid/contracts';
+import type { AttachLeadFile, LeadFiles } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt } from '../errors/errors';
 

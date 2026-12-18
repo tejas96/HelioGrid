@@ -7,7 +7,7 @@ import type {
   SignedUpload,
   StoredObject,
   UploadLinkRequest,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 
 interface Expected {
   readonly byteSize: number;

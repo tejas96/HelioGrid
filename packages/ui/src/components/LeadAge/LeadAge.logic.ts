@@ -1,4 +1,4 @@
-import { isUnassignedOverdue, UNASSIGNED_ESCALATES_AFTER_MS } from '@heliogrid/domain';
+import { isUnassignedOverdue, UNASSIGNED_ESCALATES_AFTER_MS } from '@raylinea/domain';
 import type { LeadAgeStanding } from './LeadAge.types';
 
 /**

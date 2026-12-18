@@ -1,5 +1,5 @@
 'use client';
-import type { SteelFrameRow } from '@heliogrid/contracts';
+import type { SteelFrameRow } from '@raylinea/contracts';
 import {
   engineerFrameOf,
   holdsOutright,
@@ -14,7 +14,7 @@ import {
   steelFrameKept,
   steelOwnUsed,
   steelSectionName,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useMemo, useState } from 'react';
 import { answerOf } from '../errors/errors';
 import { useAction } from './action';

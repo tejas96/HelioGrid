@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { createTranslator, FIRST_RUN_PROFILE } from '@heliogrid/i18n';
-import { PhotoField } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { createTranslator, FIRST_RUN_PROFILE } from '@raylinea/i18n';
+import { PhotoField } from '@raylinea/ui';
 import { useState } from 'react';
 
 const en = await createTranslator('en');

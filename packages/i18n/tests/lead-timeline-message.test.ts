@@ -1,4 +1,4 @@
-import { IN_FORMATS } from '@heliogrid/domain';
+import { IN_FORMATS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { crmVocabularyWords } from '../src/copy/crm-vocabulary';
 import { type LeadTimelineEntryFacts, leadTimelineEntryWords } from '../src/copy/lead-timeline';

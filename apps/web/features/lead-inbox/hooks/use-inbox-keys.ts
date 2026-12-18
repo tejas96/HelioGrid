@@ -1,5 +1,5 @@
 'use client';
-import type { LeadInboxScreen } from '@heliogrid/data/react';
+import type { LeadInboxScreen } from '@raylinea/data/react';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /** A key typed into a field is the field's, never the inbox's. */

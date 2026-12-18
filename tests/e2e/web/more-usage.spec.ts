@@ -1,3 +1,4 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
   type BillingUsage,
   type BillingUsageEvents,
@@ -5,9 +6,8 @@ import {
   billingUsageEventsSchema,
   billingUsageSchema,
   billingUsageSignalsSchema,
-} from '@heliogrid/contracts';
-import { createTranslator, settingsRowName, usagePageWords, usageViewWords } from '@heliogrid/i18n';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+} from '@raylinea/contracts';
+import { createTranslator, settingsRowName, usagePageWords, usageViewWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { at } from '../support/billing-home';
 import { createCompany, OWNER_NAME } from '../support/door';

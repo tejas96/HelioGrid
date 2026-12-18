@@ -25,7 +25,7 @@ Layers, top to bottom — imports point strictly downward:
 
 - Packages NEVER import apps. Imports point downward, or WITHIN a layer where a §2 block
   declares the edge (contracts → domain is legal and intra-layer).
-- The only wire path for frontend apps is @heliogrid/data (ADR-0023) — the sole
+- The only wire path for frontend apps is @raylinea/data (ADR-0023) — the sole
   initClient call in the repo lives there.
 - db is backend-only. The uuid subpath is consumed by the backend (repositories, common/db);
   the Node-only frontend exemption is retired — no app ever imported it.
@@ -48,7 +48,7 @@ between a reader and the code. Split ONLY for:
 1. **Incompatible runtime dependencies** — the halves cannot share one dependency set (a
    Node-only server entry beside a bundle that must never see `node:*`).
 2. **Independent bundling or deployment** — one half must be reachable without pulling the
-   other in (why `@heliogrid/i18n` publishes `./rn` separately: importing it installs global
+   other in (why `@raylinea/i18n` publishes `./rn` separately: importing it installs global
    Intl polyfills that must never enter a web bundle).
 3. **Measured build cost** — a rebuild time you have actually recorded, not one you expect.
 4. **Stable independent ownership** — a different team or release cadence, sustained, not
@@ -63,7 +63,7 @@ Owns: the shared compiler options (`tsconfig/base.json`), the presets that exten
 (node-package, nest-app), and the Biome lint plugins (`biome/*.grit`), which the root
 `biome.json` registers with the files each one reads — nothing else. The repo-root `tsconfig.base.json` extends this
 package's `base.json`, not the other way round: **every `extends` inside this package must be
-package-relative.** A consumer reads these files through `node_modules/@heliogrid/config/`, a
+package-relative.** A consumer reads these files through `node_modules/@raylinea/config/`, a
 pnpm symlink, so a path climbing out of the package resolves to
 `packages/<consumer>/node_modules/` for any tool that does not realpath first. `tsc` does
 realpath, which hid this for months; Vite's transform does not, and no unit test in the repo
@@ -249,7 +249,7 @@ declares config as a devDep. No mobile source file may import from config; dep-c
 enforces this and config has no runtime exports to import. Platform scope: native only (iOS + Android, bare React Native —
 no Expo, no DOM). Belongs: screen composition and the native adapters the screens consume;
 anything both platforms need belongs in a package instead (Law 11). Never: a local
-component mirror (the RN half lives in @heliogrid/ui as `.native.tsx`), db (mobile-no-db — uuid subpath included),
+component mirror (the RN half lives in @raylinea/ui as `.native.tsx`), db (mobile-no-db — uuid subpath included),
 wire/form internals (same fences as web), expo/EAS/
 AsyncStorage (owner rulings). Extension point: a new screen is a new src/screens/<screen>/
 folder. Platform rules: §3.
@@ -295,7 +295,7 @@ SIGTERM), and one folder per business area under src/modules/<area>/ holding
 `<area>.activities.types.ts` (the seam the workflow types against), `<area>.activities.ts`
 (idempotent side effects) and `<area>.public.ts` — or no activity files at all, when the area's
 steps run in apps/api beside their data (the outbox, the catalog and lead imports): the workflow then types
-its steps against the activity interface in `@heliogrid/contracts/workflows`, and its registration
+its steps against the activity interface in `@raylinea/contracts/workflows`, and its registration
 carries no activities. The workflow BUNDLE is a build artifact, built from `src/worker.workflows.ts`,
 which re-exports every area; the worker refuses to boot without it. Held by: workflows-are-deterministic ·
 workflows-take-no-core-modules · temporal-client-fenced · no-bullmq. Allowed deps: contracts, domain,
@@ -338,7 +338,7 @@ written (`CLAUDE.md` §3). `tests/e2e/web/qa-seed.setup.ts` still seeds the QA c
 ## §3 Platform rules — React Native · Next.js · shared
 
 ### React Native (apps/mobile)
-- UI composes from @heliogrid/ui ONLY — its RN half is the `.native.tsx` file in each
+- UI composes from @raylinea/ui ONLY — its RN half is the `.native.tsx` file in each
   component folder (docs/engineering/17 §2). Interactive RN primitives (Text, Pressable, TextInput…)
   are lint-banned in screens; layout primitives (View, ScrollView) allowed.
 - No web-only dependencies, no DOM APIs. No expo, no EAS, no AsyncStorage (owner rulings;
@@ -356,7 +356,7 @@ written (`CLAUDE.md` §3). `tests/e2e/web/qa-seed.setup.ts` still seeds the QA c
   loading view proves nothing (QA lore, measured property of Metro).
 
 ### Next.js (apps/web)
-- UI composes from @heliogrid/ui ONLY (raw elements lint-banned across app/ and
+- UI composes from @raylinea/ui ONLY (raw elements lint-banned across app/ and
   features/). app/ routes, a page in one session group ((door) (open) (inside)) whose layout gates it; features/ own capability; page.tsx never holds logic.
 - Server/Client boundary: product screens are client components ("use client" at the
   screen/feature level, not sprinkled per-widget); server components are the default only
@@ -369,7 +369,7 @@ written (`CLAUDE.md` §3). `tests/e2e/web/qa-seed.setup.ts` still seeds the QA c
 ### Shared (packages/*)
 - Platform-agnostic: no DOM, no react-native, no Node-only APIs outside
   declared server entries (env/server, db, data's client is isomorphic-fetch). The
-  @heliogrid/db/uuid subpath imports node:crypto and is backend-only; the former frontend
+  @raylinea/db/uuid subpath imports node:crypto and is backend-only; the former frontend
   exemption is retired (web-no-db/mobile-no-db now cover the full db package).
 - Business logic, policy numbers, protocol constants → domain. Flow view-model TYPES and
   policy shared by both platforms → domain, authored once BEFORE either screen consumes

@@ -2,7 +2,7 @@
  * `RangeField`'s words (`packages/ui`'s `boxLabels` and `anyLabel`): the two ends' names, on the
  * boxes and in each thumb's accessible name, and the readout of an untouched pair.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 
 export const RANGE_FIELD = {

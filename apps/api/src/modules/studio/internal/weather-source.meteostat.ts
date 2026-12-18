@@ -6,7 +6,7 @@ import {
   WEATHER_MOST_GUST_MS,
   WEATHER_MOST_SNOW_CM,
   WEATHER_STATION_REACH_KM,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import {
   askOf,

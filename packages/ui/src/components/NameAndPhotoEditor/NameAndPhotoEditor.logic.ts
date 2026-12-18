@@ -1,4 +1,4 @@
-import type { FirstRunProfileFrame } from '@heliogrid/domain';
+import type { FirstRunProfileFrame } from '@raylinea/domain';
 import type { PhotoFieldActIcon, PhotoFieldSize } from '../PhotoField/PhotoField.types';
 import type { NameAndPhotoEditorWords } from './NameAndPhotoEditor.types';
 

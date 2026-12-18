@@ -7,9 +7,9 @@ import {
   TIMELINE_PHASE_LIMIT,
   TRANCHE_LINE_LIMIT,
   type TrancheLine,
-} from '@heliogrid/domain';
-import { createTranslator, provenanceWords } from '@heliogrid/i18n';
-import { ProvenanceWordsProvider, ScaledProposalPage } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { createTranslator, provenanceWords } from '@raylinea/i18n';
+import { ProvenanceWordsProvider, ScaledProposalPage } from '@raylinea/ui';
 import { moneyOf } from '../support/proposal-document-money';
 import { DATE_TEXT, NUMBER, versionOf } from '../support/proposal-document-sample';
 import { pageWordsOf } from '../support/proposal-document-words';

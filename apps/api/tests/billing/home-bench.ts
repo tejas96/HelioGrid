@@ -8,7 +8,7 @@ import {
   subscriptionInvoice,
   subscriptionPayment,
   subscriptionStateHistory,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type BillingCycle,
   type BillingNotice,
@@ -21,8 +21,8 @@ import {
   MS_PER_DAY,
   type SubscriptionCause,
   type Tier,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 import { eq } from 'drizzle-orm';
 import { aDevice } from '../support/devices';
 import {

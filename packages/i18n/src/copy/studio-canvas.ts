@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { NoPictureReason, StepLock, StudioStep } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { NoPictureReason, StepLock, StudioStep } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { MAP_SURFACE } from './map-surface';

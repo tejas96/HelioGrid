@@ -1,7 +1,7 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { AssignPickerPerson } from '../AssignPicker/AssignPicker.types';
 
-/** Every word the dock says, built in `@heliogrid/i18n` (`leadInboxWords`). */
+/** Every word the dock says, built in `@raylinea/i18n` (`leadInboxWords`). */
 export interface TeamDockWords {
   /** The reader's own face — "You". */
   you: TranslatedText;

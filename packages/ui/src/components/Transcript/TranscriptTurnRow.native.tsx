@@ -1,8 +1,8 @@
 /* Transcript's turn (native) — the speaker in ActorClass's own words and glyph, the offset as a
    real 44px seek control when the recording is still playable, and the words themselves. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { GroundProvider, glassTileSurface } from '../../primitives/Ground/Ground.native';

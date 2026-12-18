@@ -1,4 +1,4 @@
-import { UI_LANGUAGES } from '@heliogrid/contracts';
+import { UI_LANGUAGES } from '@raylinea/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   CLOSED_VOCABULARY_GROUPS,

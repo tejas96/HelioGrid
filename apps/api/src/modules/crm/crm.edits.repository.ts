@@ -1,7 +1,7 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { customer, type DbTransaction, lead, type TenantPool } from '@heliogrid/db';
-import { isClosed, minorUnitsOfDecimal, roundPin } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { LeadDetail } from '@raylinea/contracts';
+import { customer, type DbTransaction, lead, type TenantPool } from '@raylinea/db';
+import { isClosed, minorUnitsOfDecimal, roundPin } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

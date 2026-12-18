@@ -1,4 +1,4 @@
-import { SUBJECT_KINDS } from '@heliogrid/domain';
+import { SUBJECT_KINDS } from '@raylinea/domain';
 import { pgEnum } from 'drizzle-orm/pg-core';
 
 /**

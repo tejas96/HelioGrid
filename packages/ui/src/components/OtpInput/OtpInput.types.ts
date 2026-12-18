@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /** The boxes' spoken names, in the reader's language. */
 export interface OtpInputWords {

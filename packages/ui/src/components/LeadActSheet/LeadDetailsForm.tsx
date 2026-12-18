@@ -1,4 +1,4 @@
-import { COMPANY_PROFILE_FIELD_CAP, PERSON_NAME_CAP } from '@heliogrid/domain';
+import { COMPANY_PROFILE_FIELD_CAP, PERSON_NAME_CAP } from '@raylinea/domain';
 import { useState } from 'react';
 import { Input } from '../Input';
 import type { FormFrame } from './LeadActForms';

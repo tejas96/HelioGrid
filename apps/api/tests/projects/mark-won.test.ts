@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { auditEntriesOf, retryKey } from '../crm/support';
 import { skipWithoutDatabase } from '../support/fixture';

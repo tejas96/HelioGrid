@@ -1,12 +1,12 @@
+import { HttpStatus } from '@nestjs/common';
 import {
   IDEMPOTENCY_KEY_REUSED,
   type LeadDetail,
   type LeadInbox,
   type LeadList,
-} from '@heliogrid/contracts';
-import { customer } from '@heliogrid/db';
-import { FOUNDER_ROLE, LEAD_SOURCES } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { customer } from '@raylinea/db';
+import { FOUNDER_ROLE, LEAD_SOURCES } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

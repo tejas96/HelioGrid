@@ -1,10 +1,10 @@
-import type { ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ProposalFieldSetWire } from '@raylinea/contracts';
 import {
   type FormatPack,
   type ProjectChainStage,
   type SubsidyPack,
   trancheDueStages,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { editStep, percentWire, type StepContext } from './proposal-builder-context';
 
 /**

@@ -5,19 +5,19 @@ import {
   IN_PACK,
   type SettingsStanding,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   brandingPageWords,
   brandingWords,
   createTranslator,
   settingsRowName,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   type BrandingDocumentFacts,
   type BrandingPart,
   type BrandingPreview,
   BrandingSettings,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 import { REFUSED_IMAGE } from '../support/company-logo';
 

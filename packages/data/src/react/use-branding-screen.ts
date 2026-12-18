@@ -1,5 +1,5 @@
 'use client';
-import { type BrandingPart, type BrandingPreview, opensSettingsRow } from '@heliogrid/domain';
+import { type BrandingPart, type BrandingPreview, opensSettingsRow } from '@raylinea/domain';
 import { useState } from 'react';
 import { type BrandingPage, useBranding } from './use-branding';
 import { type LeaveAsk, useLeaveAsk } from './use-leave-ask';

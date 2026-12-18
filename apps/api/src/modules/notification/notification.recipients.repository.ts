@@ -1,4 +1,4 @@
-import { type DbTransaction, membershipRole, tenantMembership, userAccount } from '@heliogrid/db';
+import { type DbTransaction, membershipRole, tenantMembership, userAccount } from '@raylinea/db';
 import {
   type Capability,
   can,
@@ -7,7 +7,7 @@ import {
   type NotificationRecipientRule,
   type NotificationType,
   type RolePreset,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { NoticeRecipient } from './notification.writes.repository';
 

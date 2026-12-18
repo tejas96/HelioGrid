@@ -1,5 +1,5 @@
-import type { EntitlementBlocked, TenantOwners, TranslatedText } from '@heliogrid/contracts';
-import type { BillingStripAudience, PackLabel, Read } from '@heliogrid/domain';
+import type { EntitlementBlocked, TenantOwners, TranslatedText } from '@raylinea/contracts';
+import type { BillingStripAudience, PackLabel, Read } from '@raylinea/domain';
 import { billingDenialOf } from '../BillingDenial/BillingDenial.logic';
 import type { BillingDenialView } from '../BillingDenial/BillingDenial.types';
 import type { BillingStripContext, BillingStripFacts } from './BillingStrip.facts';

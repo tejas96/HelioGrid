@@ -1,5 +1,5 @@
 'use client';
-import type { ResolvedCatalogItemWire } from '@heliogrid/contracts';
+import type { ResolvedCatalogItemWire } from '@raylinea/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,4 +1,4 @@
-import type { CardFrame, SteelLegsAre } from '@heliogrid/domain';
+import type { CardFrame, SteelLegsAre } from '@raylinea/domain';
 import type { SteelTileFigures } from './steel-figures-view';
 import type { SteelLengthView } from './steel-sizes-view';
 

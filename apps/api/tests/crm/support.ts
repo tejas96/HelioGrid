@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   type ActivityKind,
   type ActivityPage,
@@ -7,10 +8,9 @@ import {
   IDEMPOTENCY_KEY_HEADER,
   type LeadDetail,
   rolePresetSchema,
-} from '@heliogrid/contracts';
-import { activity, auditLogEntry, customer, lead, notification } from '@heliogrid/db';
-import { MS_PER_DAY, type RolePreset } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { activity, auditLogEntry, customer, lead, notification } from '@raylinea/db';
+import { MS_PER_DAY, type RolePreset } from '@raylinea/domain';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { documentDefaultsIn } from '../../src/modules/settings/internal/document-defaults';
 import { seedTenantSettings } from '../../src/modules/settings/settings.admin.repository';

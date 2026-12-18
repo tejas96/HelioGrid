@@ -1,8 +1,8 @@
 'use client';
-import type { SkyPicturePiece } from '@heliogrid/contracts';
-import type { LidarCut, LidarMesh } from '@heliogrid/data/react';
-import type { GroundPoint, LidarLook, SiteLineUp } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { SkyPicturePiece } from '@raylinea/contracts';
+import type { LidarCut, LidarMesh } from '@raylinea/data/react';
+import type { GroundPoint, LidarLook, SiteLineUp } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import {

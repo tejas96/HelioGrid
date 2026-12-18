@@ -3,7 +3,7 @@
  * `M02-39`), contacts and calling facts (`LeadContactsCardWords`, `M02-34`, `M02-37`) and the six
  * sections (`LeadSectionsWords`, `M02-32`).
  */
-import type { LeadDetail, TranslatedText } from '@heliogrid/contracts';
+import type { LeadDetail, TranslatedText } from '@raylinea/contracts';
 import {
   type ContactRoleSeed,
   FILE_SUBJECT_RULES,
@@ -13,7 +13,7 @@ import {
   type LeadDetailView,
   type LeadSiteView,
   type QualifyChoiceQuestion,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import {

@@ -1,14 +1,14 @@
 'use client';
-import { useLeadImportScreen } from '@heliogrid/data/react';
-import { catalogImportNotes, leadImportWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import { useLeadImportScreen } from '@raylinea/data/react';
+import { catalogImportNotes, leadImportWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   IMPORT_FILE_ACCEPT,
   IMPORT_FILE_MAX_MB,
   LargeTitle,
   LeadImport,
   UnavailableNote,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import { useSpreadsheetFile } from '../../lib/use-spreadsheet-file';

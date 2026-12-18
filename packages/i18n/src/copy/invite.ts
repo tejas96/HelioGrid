@@ -1,4 +1,4 @@
-import { createInvitationSchema, type TranslatedText } from '@heliogrid/contracts';
+import { createInvitationSchema, type TranslatedText } from '@raylinea/contracts';
 import {
   type FormatPack,
   INVITATION_EXPIRY_DAYS,
@@ -8,7 +8,7 @@ import {
   phoneDigitsMismatch,
   ROLE_PRESETS,
   type RolePreset,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { type ExplainerWords, explainerPagerWords } from './explainer';

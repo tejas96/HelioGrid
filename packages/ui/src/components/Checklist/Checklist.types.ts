@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { ActorClassSpec } from '../ActorClass';
 import type { PendingActionSpec } from '../PendingAction';
@@ -67,7 +67,7 @@ export interface ChecklistProps {
    */
   read: SurfaceRead;
   /**
-   * Each state's words are drawn only when given — `@heliogrid/i18n`'s `CHECKLIST` holds the
+   * Each state's words are drawn only when given — `@raylinea/i18n`'s `CHECKLIST` holds the
    * usual ones.
    */
   emptyTitle?: TranslatedText;
@@ -81,7 +81,7 @@ export interface ChecklistProps {
   note?: ReactNode;
 }
 
-/** The words a checklist says itself, in the reader's language (`@heliogrid/i18n`'s `checklistWords`). */
+/** The words a checklist says itself, in the reader's language (`@raylinea/i18n`'s `checklistWords`). */
 export interface ChecklistWords {
   /** What a screen reader hears while the list loads. */
   loading: TranslatedText;

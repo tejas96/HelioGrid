@@ -1,4 +1,4 @@
-import { IN_FORMATS, ROLE_PRESETS } from '@heliogrid/domain';
+import { IN_FORMATS, ROLE_PRESETS } from '@raylinea/domain';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { apiErrorMessageId } from '../src/copy/api-error';
 import { inviteFieldWords, inviteWords, setupInviteWords } from '../src/copy/invite';

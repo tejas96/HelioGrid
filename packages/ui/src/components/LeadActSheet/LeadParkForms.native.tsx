@@ -1,5 +1,5 @@
-import { DISQUALIFY_REASONS, type DisqualifyReason } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { DISQUALIFY_REASONS, type DisqualifyReason } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';

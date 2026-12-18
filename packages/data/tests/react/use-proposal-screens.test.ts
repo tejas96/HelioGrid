@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ComposedMessage } from '@heliogrid/contracts';
+import type { ComposedMessage } from '@raylinea/contracts';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useNewProposalFlow } from '../../src/react/use-new-proposal-flow';

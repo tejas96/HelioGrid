@@ -1,6 +1,6 @@
 'use client';
-import type { SiteDataWire, SkyPicturePiece } from '@heliogrid/contracts';
-import { type AutomaticLineUp, lineUpAppliesTo, type StudioDocument } from '@heliogrid/domain';
+import type { SiteDataWire, SkyPicturePiece } from '@raylinea/contracts';
+import { type AutomaticLineUp, lineUpAppliesTo, type StudioDocument } from '@raylinea/domain';
 import { useEffect, useState } from 'react';
 import type { SiteLineUpReader } from './site-readers';
 

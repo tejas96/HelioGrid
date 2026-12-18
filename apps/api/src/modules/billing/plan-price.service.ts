@@ -1,4 +1,5 @@
-import { BILLING_GATEWAY, type BillingGateway } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import { BILLING_GATEWAY, type BillingGateway } from '@raylinea/contracts';
 import {
   BILLING_CYCLES,
   type BillingCycle,
@@ -7,9 +8,8 @@ import {
   type MinorUnits,
   TIERS,
   type Tier,
-} from '@heliogrid/domain';
-import { platformSaleTotal } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { platformSaleTotal } from '@raylinea/domain/server';
 import { PlanPriceAdminRepository } from './plan-price.admin.repository';
 
 /**

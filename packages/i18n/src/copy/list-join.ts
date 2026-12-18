@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * Lists joined with the reader's *and* — authored once for every sentence that names several
  * things (the role card's presets, Assign Roles' clauses). Hermes ships no list formatter, so the

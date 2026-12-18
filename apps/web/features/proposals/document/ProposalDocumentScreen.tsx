@@ -1,19 +1,13 @@
 'use client';
-import { useProposalReaderScreen } from '@heliogrid/data/react';
+import { useProposalReaderScreen } from '@raylinea/data/react';
 import {
   destinationLabel,
   proposalDocumentSummary,
   proposalPageHeadWords,
   proposalReaderWords,
   proposalScreenSaid,
-} from '@heliogrid/i18n';
-import {
-  IconButton,
-  ProposalReader,
-  readerPageWidth,
-  ShellGlyph,
-  useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { IconButton, ProposalReader, readerPageWidth, ShellGlyph, useOwnWidth } from '@raylinea/ui';
 import { OneToast } from '../../../lib/one-toast';
 import { PROPOSAL_WIDE_FROM } from '../shared/constants';
 import { ProposalPageHead } from '../shared/ProposalPageHead';

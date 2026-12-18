@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { RuledDisclosure } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { RuledDisclosure } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { BASIS_LINE_WORD } from './document-basis';
 import { STRUCTURE_DISCLAIMER } from './structure-disclaimer';

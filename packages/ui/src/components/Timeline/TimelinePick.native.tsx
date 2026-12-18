@@ -3,7 +3,7 @@
    `accessibilityLabel` names it without making it a leaf, so each step stays separately
    reachable. The rail is neutral: nothing is done or current here, so nothing is lit. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { View } from 'react-native';
 import { stepKeyOf } from './Timeline.logic';
 import { pickedIndex } from './Timeline.pick';

@@ -1,5 +1,5 @@
-import type { SearchResults } from '@heliogrid/contracts';
-import { PROPOSAL_STANDINGS, type ProposalStanding, type SearchHits } from '@heliogrid/domain';
+import type { SearchResults } from '@raylinea/contracts';
+import { PROPOSAL_STANDINGS, type ProposalStanding, type SearchHits } from '@raylinea/domain';
 
 const KNOWN_STANDINGS: ReadonlySet<string> = new Set(PROPOSAL_STANDINGS);
 

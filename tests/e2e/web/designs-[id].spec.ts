@@ -1,3 +1,4 @@
+import { expect, test } from '@playwright/test';
 import {
   createTranslator,
   designPageWords,
@@ -6,8 +7,7 @@ import {
   siteDetailsPageWords,
   siteDetailsWords,
   studioCanvasWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { captureLead, ownerWithCompany } from '../support/project';

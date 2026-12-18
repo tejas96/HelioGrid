@@ -1,4 +1,4 @@
-import { DEAL_SEGMENTS, type DealSegment } from '@heliogrid/domain';
+import { DEAL_SEGMENTS, type DealSegment } from '@raylinea/domain';
 import type { LeaveConfirmProps } from '../LeaveConfirm/LeaveConfirm.types';
 import type { SegmentedOption } from '../SegmentedControl/SegmentedControl.types';
 import type { StatusTone } from '../StatusMark/StatusMark.types';

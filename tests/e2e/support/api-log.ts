@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { OTP_LENGTH } from '@heliogrid/domain';
+import { OTP_LENGTH } from '@raylinea/domain';
 
 /** Where the api listens on every machine the suite runs on, the developer's and CI's. */
 export const API = 'http://localhost:8084';

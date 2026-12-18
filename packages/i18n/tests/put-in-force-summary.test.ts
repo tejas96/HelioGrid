@@ -1,4 +1,4 @@
-import { formatMoneyPlainly, IN_FORMATS } from '@heliogrid/domain';
+import { formatMoneyPlainly, IN_FORMATS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { putInForceWords } from '../src/copy/proposal-after-in-force';
 import { proposalVersionsWords } from '../src/copy/proposal-after-versions';

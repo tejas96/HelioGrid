@@ -4,9 +4,9 @@
  * row the run never wrote shows the price its item holds now and none applied, and a written row
  * whose item's price was cleared before the run shows no price before it.
  */
-import type { RoleSet } from '@heliogrid/contracts';
-import { catalogItem } from '@heliogrid/db';
-import { type CatalogImportRowResult, localDate } from '@heliogrid/domain';
+import type { RoleSet } from '@raylinea/contracts';
+import { catalogItem } from '@raylinea/db';
+import { type CatalogImportRowResult, localDate } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fileServiceOf } from '../files/support';

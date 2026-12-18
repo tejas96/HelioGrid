@@ -13,7 +13,7 @@ import {
   type WalksCovered,
   walkCutAtGlass,
   walkMovedOffGlass,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { pathChanged } from './steel-walks-changes';
 import { walkNumberOf } from './steel-walks-shown';

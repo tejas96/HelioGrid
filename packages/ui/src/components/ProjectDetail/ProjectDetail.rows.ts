@@ -2,7 +2,7 @@ import type {
   ProjectDetail as ProjectDetailFacts,
   ProjectFile,
   TranslatedText,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { MarketFormat } from '../../utils/format';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { ButtonVariant } from '../Button/Button.types';

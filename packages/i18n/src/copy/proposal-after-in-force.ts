@@ -1,10 +1,10 @@
-import type { TranslatedText, VersionInForcePreview } from '@heliogrid/contracts';
+import type { TranslatedText, VersionInForcePreview } from '@raylinea/contracts';
 import {
   customerShortNameOf,
   type DealSegment,
   percentToBasisPoints,
   shareTextOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import type { ProposalVersionsFormats } from './proposal-after-versions';

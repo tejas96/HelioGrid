@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { RichText, type RichTextTemplate, type RichTextValue } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { RichText, type RichTextTemplate, type RichTextValue } from '@raylinea/ui';
 import { useState } from 'react';
 import { RICH_TEXT_ENGLISH, RICH_TEXT_MARKED } from '../support/rich-text-words';
 

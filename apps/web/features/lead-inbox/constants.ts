@@ -1,5 +1,5 @@
-import { DOOR_SEGMENT } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { DOOR_SEGMENT } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 
 export { LEAD_INBOX_PATH, leadPath } from '../shell';
 

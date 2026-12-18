@@ -1,5 +1,5 @@
-import { createTranslator, FIRST_RUN_PROFILE } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, FIRST_RUN_PROFILE } from '@raylinea/i18n';
 import { PhotoFieldAt } from './PhotoField.story';
 
 const en = await createTranslator('en');

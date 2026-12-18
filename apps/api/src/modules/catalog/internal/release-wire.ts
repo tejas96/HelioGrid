@@ -2,9 +2,9 @@ import type {
   CatalogReleaseLineWire,
   CatalogReleaseSideWire,
   CatalogReleaseWire,
-} from '@heliogrid/contracts';
-import type { CatalogReleaseSnapshot } from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
+} from '@raylinea/contracts';
+import type { CatalogReleaseSnapshot } from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 import type { ReleaseHead, ReleaseLine } from '../catalog.release-reads.repository';
 
 export function releaseWire(head: ReleaseHead): CatalogReleaseWire {

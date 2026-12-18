@@ -12,13 +12,13 @@ import {
   type SteelMarketFacts,
   type StructureFoot,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   legEndCode,
   type SteelMade,
   tableRailsOf,
   tablesKgOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { legsOf } from './steel-legs-of';
 import { apartOf, rowEndsOf } from './steel-marks-of';
 import { steelLengthOf, steelRowAt } from './steel-number-of';

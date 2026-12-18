@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { MarkWon, ProjectBoard, ProjectDetail } from '@heliogrid/contracts';
+import { HttpStatus } from '@nestjs/common';
+import type { MarkWon, ProjectBoard, ProjectDetail } from '@raylinea/contracts';
 import {
   file,
   project,
@@ -13,9 +14,8 @@ import {
   projectTranche,
   tenantCounter,
   trancheRequestShare,
-} from '@heliogrid/db';
-import { checklistForDeal, IN_PACK, type ProjectStage } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/db';
+import { checklistForDeal, IN_PACK, type ProjectStage } from '@raylinea/domain';
 import { inArray } from 'drizzle-orm';
 import { dayFromToday } from '../crm/lead-work';
 import {

@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import type {
   Coordinate,
   GroundPoint,
@@ -11,9 +11,9 @@ import type {
   RoofScene,
   SiteLineUp,
   StudioDocument,
-} from '@heliogrid/domain';
-import { placesShownOf, roofsOn } from '@heliogrid/domain';
-import type { SiteGrids } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { placesShownOf, roofsOn } from '@raylinea/domain';
+import type { SiteGrids } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
 import { groundShiftOf } from './objects-shifts';

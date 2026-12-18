@@ -10,14 +10,14 @@ import {
   IN_PACK,
   type Read,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { companyProfileWords, createTranslator, packWords, provenanceWords } from '@heliogrid/i18n';
+} from '@raylinea/domain';
+import { companyProfileWords, createTranslator, packWords, provenanceWords } from '@raylinea/i18n';
 import {
   CompanyProfile,
   type CompanyProfileField,
   type CompanyProfileValues,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 import { REFUSED_IMAGE } from '../support/company-logo';
 

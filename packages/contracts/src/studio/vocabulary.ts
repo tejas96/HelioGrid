@@ -4,7 +4,7 @@ import {
   DESIGN_STATUSES,
   NUMBER_ENTRIES,
   STUDIO_HELPERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum } from '../common';
 

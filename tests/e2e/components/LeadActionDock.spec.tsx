@@ -1,6 +1,6 @@
-import { createTranslator, LEAD_DETAIL } from '@heliogrid/i18n';
-import { LeadActionDock } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, LEAD_DETAIL } from '@raylinea/i18n';
+import { LeadActionDock } from '@raylinea/ui';
 
 /**
  * A closed lead (`M02-32`, disqualified or junk) offers Reopen alone in both layouts — the phone's

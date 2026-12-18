@@ -1,6 +1,6 @@
-import { createTranslator, groupSentence, NOTIFICATION_CENTRE } from '@heliogrid/i18n';
-import { IconButton, NotificationGroup } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, groupSentence, NOTIFICATION_CENTRE } from '@raylinea/i18n';
+import { IconButton, NotificationGroup } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { resolvedColour } from '../support/token';
 import { MIN_TOUCH_TARGET } from '../support/touch-target';

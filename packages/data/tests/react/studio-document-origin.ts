@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { SiteDataWire, SkyPictureWire, StudioDocumentWire } from '@heliogrid/contracts';
+import type { SiteDataWire, SkyPictureWire, StudioDocumentWire } from '@raylinea/contracts';
 import { afterEach } from 'vitest';
 import { refusal, send, writeBodyOf } from './origin-wire';
 import { PICTURE_ROUTES } from './studio-picture-origin';

@@ -3,8 +3,8 @@
  * each entry with its actor and its words from `lead-timeline.ts`, the CRM's kinds by name, and the
  * stream's own words for its count, its days and each state of its read.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ActivityActor } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ActivityActor } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { ACTIVITY_STREAM, activityStreamWords } from './activity-stream';
 import { actorClassWords } from './actor-class';

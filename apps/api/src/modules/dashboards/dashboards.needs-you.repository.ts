@@ -1,4 +1,4 @@
-import { BULK_ASSIGN_MAX, type MemberRef } from '@heliogrid/contracts';
+import { BULK_ASSIGN_MAX, type MemberRef } from '@raylinea/contracts';
 import {
   customer,
   type DbTransaction,
@@ -7,13 +7,13 @@ import {
   project,
   projectBlocker,
   task,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type CalendarDate,
   type LeadStage,
   lightestHolderOf,
   UNASSIGNED_ESCALATES_AFTER_MS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, asc, count, eq, isNull, lt, min, type SQL, sql } from 'drizzle-orm';
 import {
   activeLead,

@@ -1,5 +1,5 @@
-import type { MyDay } from '@heliogrid/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import type { MyDay } from '@raylinea/contracts';
 import { SettingsService } from '../settings/settings.public';
 import { CrmMyDayRepository } from './crm.my-day.repository';
 import { moneyOf } from './internal/lead-wire';

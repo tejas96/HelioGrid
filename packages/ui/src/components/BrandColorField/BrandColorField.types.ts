@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /** Which of the document's two inks rides on the colour. The words name it; this package never does. */
 export type BrandTextInk = 'white' | 'near-black';
@@ -77,7 +77,7 @@ export interface BrandFullVerdictWords {
 }
 
 /**
- * Every word the field shows, in the reader's language — built from `@heliogrid/i18n`. Required:
+ * Every word the field shows, in the reader's language — built from `@raylinea/i18n`. Required:
  * the field holds no word of its own, so an untranslated line cannot ship.
  */
 export interface BrandColorFieldWords {

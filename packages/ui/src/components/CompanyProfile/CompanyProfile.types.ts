@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   CompanyProfileField,
   CompanyProfileLife,
@@ -7,7 +7,7 @@ import type {
   Read,
   StandingMark,
   TenantSegment,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { DropzoneWords, PickedFile } from '../Dropzone/Dropzone.types';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 
@@ -20,7 +20,7 @@ export interface CompanyProfilePartWords {
 }
 
 /**
- * Every word the screen draws; `@heliogrid/i18n`'s `companyProfileWords` writes them. The words are
+ * Every word the screen draws; `@raylinea/i18n`'s `companyProfileWords` writes them. The words are
  * the state: `loading` names the busy region while the record is read, `unread` holds the message
  * and both ways of a profile that could not be read, and `act.alert` is a save that failed — so the
  * component cannot draw one state under another's words.

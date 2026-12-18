@@ -5,7 +5,7 @@ import type {
   MemberRef,
   SkyPicturePiece,
   SkyPictureWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   EDIT_TURN_RENEW_SECONDS,
   type FormatPack,
@@ -23,7 +23,7 @@ import {
   type StudioDocument,
   straightDownShown,
   withRiders,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

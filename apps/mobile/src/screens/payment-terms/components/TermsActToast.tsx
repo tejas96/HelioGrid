@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { toastHostWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
-import { type FocusAfter, ToastHost, type ToastItem } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { toastHostWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
+import { type FocusAfter, ToastHost, type ToastItem } from '@raylinea/ui';
 import { useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { underPill } from '../../shell/styles';

@@ -1,5 +1,5 @@
-import { useLanding, useSessionPhase } from '@heliogrid/data/react';
-import type { SessionLanding, SessionPhase } from '@heliogrid/domain';
+import { useLanding, useSessionPhase } from '@raylinea/data/react';
+import type { SessionLanding, SessionPhase } from '@raylinea/domain';
 import { createContext, type ReactNode, useContext } from 'react';
 
 /**

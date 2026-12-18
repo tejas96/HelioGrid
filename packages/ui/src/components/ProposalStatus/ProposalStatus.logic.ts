@@ -1,4 +1,4 @@
-import type { ProposalStanding } from '@heliogrid/domain';
+import type { ProposalStanding } from '@raylinea/domain';
 import type { ShellGlyphProps } from '../AppShell/AppShell.types';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { StatusTone } from '../StatusMark';

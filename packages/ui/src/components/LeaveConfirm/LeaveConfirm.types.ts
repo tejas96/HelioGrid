@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * LeaveConfirm — *Leave without saving?* (`SCR-M01-18` s18-w, `SCR-M01-19` m19-n10): the ask a
  * settings page raises when the person moves away holding an unsaved change. The move waits on an

@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { TeamConfirmWords } from '@heliogrid/ui';
-import { Button, TeamConfirm } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { TeamConfirmWords } from '@raylinea/ui';
+import { Button, TeamConfirm } from '@raylinea/ui';
 import { useState } from 'react';
 
 /** An act that opens the Team confirm and shuts it on Cancel — the focus return needs both in the browser. */

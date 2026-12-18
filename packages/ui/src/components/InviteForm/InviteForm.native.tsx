@@ -1,5 +1,5 @@
-import { numberOnTeam } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { numberOnTeam } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { Banner } from '../Banner/Banner.native';

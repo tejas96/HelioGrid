@@ -7,8 +7,8 @@ import {
   type StudioDocument,
   type StudioSteel,
   steelRowsHeld,
-} from '@heliogrid/domain';
-import type { SteelAnswer, SteelAsk } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SteelAnswer, SteelAsk } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import { STANDING, type SteelKey } from './steel-card-keys';
 import { type SteelFigures, steelFiguresOf } from './steel-shown';

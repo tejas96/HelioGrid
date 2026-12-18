@@ -1,8 +1,8 @@
 'use client';
-import { usePlanSelectionScreen } from '@heliogrid/data/react';
-import { PRICING, planSelectionWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+import { usePlanSelectionScreen } from '@raylinea/data/react';
+import { PRICING, planSelectionWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   LargeTitle,
   PlanReview,
@@ -10,7 +10,7 @@ import {
   planSelectionPageOf,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef, useState } from 'react';
 import { usePlansAdapter } from './hooks/use-plans-adapter';
 import './billing-plans.css';

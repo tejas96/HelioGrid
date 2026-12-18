@@ -4,7 +4,7 @@ import {
   pointInside,
   type RoofScene,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { STEEL_FALL_ARROW_M, type SteelFallDrawn } from './steel-drawn';
 import { inRowOf } from './steel-rod-of';
 import { floorUpAt } from './steel-walks-site-of';

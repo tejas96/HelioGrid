@@ -6,8 +6,8 @@ import type {
   BillingUsageSignals,
   PlanChangePreview,
   SessionProjection,
-} from '@heliogrid/contracts';
-import { ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, expect } from 'vitest';

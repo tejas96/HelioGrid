@@ -1,5 +1,5 @@
-import { proposalSheetsOf, sheetKey } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { proposalSheetsOf, sheetKey } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useRef, useState } from 'react';
 import {
   type LayoutChangeEvent,

@@ -1,7 +1,7 @@
 'use client';
-import { type SteelRailsView, steelLengthTypingOf } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Switch, useFormat } from '@heliogrid/ui';
+import { type SteelRailsView, steelLengthTypingOf } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, Switch, useFormat } from '@raylinea/ui';
 import { type Ref, useState } from 'react';
 import { StudioSteelNumber } from './StudioSteelNumber';
 import { type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';

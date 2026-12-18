@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Button } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Button } from '@raylinea/ui';
 
 interface TrialActProps {
   label: TranslatedText;

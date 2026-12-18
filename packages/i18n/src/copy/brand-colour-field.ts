@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The brand colour field's words (`BrandColorField`, `F7-07`, `SCR-M01-18`), authored once for both
  * platforms. A sentence that names which ink rides on the colour is one whole message per ink, never

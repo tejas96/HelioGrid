@@ -1,5 +1,5 @@
-import type { ProjectPayments } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { ProjectPayments } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { Text } from '../../primitives/Text/Text.native';

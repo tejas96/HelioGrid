@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import {
   type GroundBox,
   type GroundPoint,
@@ -19,8 +19,8 @@ import {
   type SiteReads,
   type StepInHand,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { buildingsOf, type SiteGrids } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { buildingsOf, type SiteGrids } from '@raylinea/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { onStraightDown, previewOf } from './lidar-drawn';
 import { lidarMovesOf } from './lidar-moves';

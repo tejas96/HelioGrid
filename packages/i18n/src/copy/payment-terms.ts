@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The Payment terms page's words (`SCR-M01-20`, `M01-54`), authored once for both platforms
  * (Law 11) in three languages (`F3-07`). A stage's label is the pack's (`stageLabel`); its short
@@ -9,7 +9,7 @@ import {
   type AllocationVerdict,
   type SettingsStanding,
   TRANCHE_LINE_LIMIT,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { allocationMeterWords, allocationRefusal, allocationSentence } from './allocation';
 import { type AttemptFailureLike, attemptFailureMessageId } from './api-error';

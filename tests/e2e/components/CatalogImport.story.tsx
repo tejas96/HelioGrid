@@ -2,7 +2,7 @@ import type {
   CatalogImportSummaryWire,
   CatalogImportWire,
   CatalogImportRowWire as Row,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type CatalogSpec,
   type ComponentKind,
@@ -10,9 +10,9 @@ import {
   importContinueGate,
   mappingForHeader,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { catalogImportWords, createTranslator } from '@heliogrid/i18n';
-import { CatalogImport, type ImportLists, type ImportRowList, useFormat } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { catalogImportWords, createTranslator } from '@raylinea/i18n';
+import { CatalogImport, type ImportLists, type ImportRowList, useFormat } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

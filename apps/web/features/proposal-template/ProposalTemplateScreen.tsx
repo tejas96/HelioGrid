@@ -2,8 +2,8 @@
 import {
   type ProposalTemplateScreen as ProposalDefaults,
   useProposalTemplateScreen,
-} from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
+} from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
 import {
   documentDefaults,
   proposalBuilderLabels,
@@ -19,9 +19,9 @@ import {
   settingsSavedToast,
   templateFieldRefusals,
   toastHostWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   defaultsPartsOf,
   type FocusHandle,
@@ -33,7 +33,7 @@ import {
   useOwnWidth,
   useSavedMoment,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { useGuardedMove, useLeaveGuard } from '../../lib/leave-guard';

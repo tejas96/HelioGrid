@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   customerShortNameOf,
   type IncludedLine,
@@ -8,7 +8,7 @@ import {
   type SystemType,
   shareTextOf,
   timelineDays,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { BASIS_LINE_WORD } from './document-basis';
 import { energySourceLabel } from './energy-source';

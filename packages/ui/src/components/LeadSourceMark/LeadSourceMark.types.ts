@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadSource } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadSource } from '@raylinea/domain';
 
 /** `word` draws the glyph and the word; `glyph` draws the glyph alone, the word spoken. */
 export type LeadSourceMarkForm = 'word' | 'glyph';
@@ -11,7 +11,7 @@ export type LeadSourceMarkForm = 'word' | 'glyph';
  */
 export interface LeadSourceMarkProps {
   source: LeadSource | (string & {});
-  /** The source's word, from `@heliogrid/i18n` (`leadSourceWord`) — drawn, or spoken alone. */
+  /** The source's word, from `@raylinea/i18n` (`leadSourceWord`) — drawn, or spoken alone. */
   label: TranslatedText;
   form?: LeadSourceMarkForm;
 }

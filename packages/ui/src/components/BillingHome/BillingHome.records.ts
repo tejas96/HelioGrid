@@ -1,5 +1,5 @@
-import type { BillingHistory, BillingReminders, TranslatedText } from '@heliogrid/contracts';
-import type { BillingState } from '@heliogrid/domain';
+import type { BillingHistory, BillingReminders, TranslatedText } from '@raylinea/contracts';
+import type { BillingState } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { BillingTimelineItem } from './BillingHome.parts.types';
 

@@ -1,4 +1,4 @@
-import type { ObjectFoundGroup, ObjectKind } from '@heliogrid/domain';
+import type { ObjectFoundGroup, ObjectKind } from '@raylinea/domain';
 
 /** What the foot's one note says in this step. */
 export type ObjectsNote =

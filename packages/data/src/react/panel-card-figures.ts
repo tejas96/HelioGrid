@@ -6,7 +6,7 @@ import {
   type PanelNeed,
   type PanelWant,
   panelTicksOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { CardInput } from './panel-card-input';
 import { countedOf, coverOf } from './panel-card-of';
 import { energyOf } from './panel-card-tiles';

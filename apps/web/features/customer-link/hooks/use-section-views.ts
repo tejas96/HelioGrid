@@ -1,5 +1,5 @@
 'use client';
-import type { LinkSection } from '@heliogrid/domain';
+import type { LinkSection } from '@raylinea/domain';
 import { type RefCallback, useCallback, useLayoutEffect, useRef } from 'react';
 
 /** A glance shorter than this is a scroll past, not a read. */

@@ -1,4 +1,4 @@
-import { DOOR_SEGMENT, type ShellDoor } from '@heliogrid/domain';
+import { DOOR_SEGMENT, type ShellDoor } from '@raylinea/domain';
 
 /**
  * The URL of each door the shell opens, over the address domain gives it. Until its module lands,

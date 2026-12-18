@@ -1,7 +1,7 @@
-import { HOME_LADDER } from '@heliogrid/domain';
-import { BLOCK, createTranslator, homeBlocksWords } from '@heliogrid/i18n';
-import { HomeBlocks } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { HOME_LADDER } from '@raylinea/domain';
+import { BLOCK, createTranslator, homeBlocksWords } from '@raylinea/i18n';
+import { HomeBlocks } from '@raylinea/ui';
 import { expectNoSidewaysScroll, expectSharedEdge, settledBox } from '../support/layout';
 
 const en = await createTranslator('en');

@@ -5,7 +5,7 @@
    The shimmer keyframe has no RN equivalent, so `loading` holds the same bubble footprint in
    --canvas-sunken. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { GroundProvider } from '../../primitives/Ground/Ground.native';

@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   bookEntitlements,
   ENTITLEMENT_KEYS,
@@ -5,8 +6,7 @@ import {
   type EntitlementKey,
   limitOf,
   type MarketPack,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import { MarketPackService } from '../market/market.public';
 import { EntitlementAdminRepository, type LimitsFor } from './entitlement.admin.repository';

@@ -1,4 +1,4 @@
-import type { LeadLifecycleState } from '@heliogrid/domain';
+import type { LeadLifecycleState } from '@raylinea/domain';
 import type { StatusTone } from '../StatusMark';
 
 /**

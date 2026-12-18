@@ -1,6 +1,6 @@
-import type { BulkAssigned } from '@heliogrid/contracts';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { BulkAssigned } from '@raylinea/contracts';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

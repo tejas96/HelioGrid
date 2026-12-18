@@ -1,7 +1,7 @@
 /* The header of one transcript (native) — its name, the call's identity line, THE ONE LANGUAGE
    LABEL, why the words are here without the audio, and the count line. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
 import { NamedGap } from '../NamedGap/NamedGap.native';

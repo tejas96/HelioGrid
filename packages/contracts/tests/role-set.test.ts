@@ -1,4 +1,4 @@
-import { ROLE_PRESETS } from '@heliogrid/domain';
+import { ROLE_PRESETS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { roleSetSchema } from '../src/common';
 

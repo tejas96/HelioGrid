@@ -1,5 +1,5 @@
-import type { TenantOwners, TranslatedText, UiLanguage } from '@heliogrid/contracts';
-import { type BillingCycle, FIGURE_SLOT, type PackLabel, type Tier } from '@heliogrid/domain';
+import type { TenantOwners, TranslatedText, UiLanguage } from '@raylinea/contracts';
+import { type BillingCycle, FIGURE_SLOT, type PackLabel, type Tier } from '@raylinea/domain';
 import { packWords, type Translator } from '../runtime';
 import { bannerWords } from './banner';
 import { BILLING_HOME, BILLING_STATE_WORD, billingViewWords } from './billing-home';
@@ -34,7 +34,7 @@ const ALL: Record<PlanSet, typeof P.allLimits> = {
   charges: P.allCharges,
 };
 
-/** Why the plans' act did not land (`@heliogrid/data`'s `PlanActFailure`). */
+/** Why the plans' act did not land (`@raylinea/data`'s `PlanActFailure`). */
 function failureWords(t: T, why: string): TranslatedText {
   if (why === 'not_possible') return t(P.notPossible);
   if (why === 'not_sold') return t(P.notSold);
@@ -42,7 +42,7 @@ function failureWords(t: T, why: string): TranslatedText {
 }
 
 /**
- * Every word the plans screen says, as `@heliogrid/ui`'s `PlanSelectionWords` takes them. The
+ * Every word the plans screen says, as `@raylinea/ui`'s `PlanSelectionWords` takes them. The
  * market format places the book's figures (`planWords`), the same as the pricing page's.
  */
 export function planSelectionWords(t: T, reader: UiLanguage, format: PlanFormat) {

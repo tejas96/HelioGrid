@@ -1,5 +1,5 @@
-import type { PricingPlan } from '@heliogrid/data/react';
-import type { BillingCycle } from '@heliogrid/domain';
+import type { PricingPlan } from '@raylinea/data/react';
+import type { BillingCycle } from '@raylinea/domain';
 import {
   PLAN_POSITIONING,
   PLAN_SUPPORT,
@@ -8,8 +8,8 @@ import {
   planLimitsLine,
   planName,
   planWords,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Button,
   Card,
@@ -18,7 +18,7 @@ import {
   FactRows,
   PlanCard as PlanCardBody,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { OpenRow } from './OpenRow';
 
 interface PlanCardProps {

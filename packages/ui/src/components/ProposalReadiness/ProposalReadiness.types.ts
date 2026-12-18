@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 
 /** One setup step: its name, what it fills in, whether it is done, and where it is done. */
@@ -12,7 +12,7 @@ export interface ReadinessStep {
   readonly onOpen: () => void;
 }
 
-/** Every word the hero and its steps draw; `@heliogrid/i18n`'s `readinessWords` writes them. */
+/** Every word the hero and its steps draw; `@raylinea/i18n`'s `readinessWords` writes them. */
 export interface ProposalReadinessWords {
   readonly overline: TranslatedText;
   readonly title: TranslatedText;

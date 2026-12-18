@@ -1,5 +1,5 @@
-import type { EnergyAnswer, EnergySourceOfRecord } from '@heliogrid/contracts';
-import type { Coordinate } from '@heliogrid/domain';
+import type { EnergyAnswer, EnergySourceOfRecord } from '@raylinea/contracts';
+import type { Coordinate } from '@raylinea/domain';
 
 /**
  * The energy source under test and on a machine with no network: it answers what it was told to,

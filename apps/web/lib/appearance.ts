@@ -1,5 +1,5 @@
 'use client';
-import { type Appearance, appearanceOf } from '@heliogrid/domain';
+import { type Appearance, appearanceOf } from '@raylinea/domain';
 import { useSyncExternalStore } from 'react';
 
 /**

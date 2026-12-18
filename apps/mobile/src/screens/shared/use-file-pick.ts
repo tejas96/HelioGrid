@@ -1,7 +1,7 @@
-import type { FilePickTarget, FilePlace, PickedFile, ProjectScreen } from '@heliogrid/data/react';
-import { filePickWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { useFormat } from '@heliogrid/ui';
+import type { FilePickTarget, FilePlace, PickedFile, ProjectScreen } from '@raylinea/data/react';
+import { filePickWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { useFormat } from '@raylinea/ui';
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
 import { choosePdf, choosePhoto, takePhoto } from '../../files/pick-file';
 

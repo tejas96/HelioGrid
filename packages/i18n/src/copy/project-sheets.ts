@@ -3,7 +3,7 @@
  * wait, *Not needed*, cancel, a new install date, a new manager, how to get in, where a file comes
  * from; and the toasts each act leaves with its *Undo*.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { datePickerWords } from './date-picker';

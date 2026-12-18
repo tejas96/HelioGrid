@@ -5,7 +5,7 @@ import type {
   ObjectKind,
   PanelArea,
   RoofName,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** One place of a roof, or the whole of it, as the Panels step speaks of it (`T-M05-004`, S2 to S8). */
 

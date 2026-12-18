@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   DesignMount,
   SiteForm,
   SiteLocationFault,
   SiteLocationMode,
   SupplyPhase,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { MapSurfaceWords } from '../MapSurface/MapSurface.types';
 import type { SurfaceRead } from '../UnavailableNote';
@@ -54,7 +54,7 @@ export interface SiteMapSlot {
   readonly onSmall: () => void;
 }
 
-/** Every word Site details says, built in `@heliogrid/i18n` (`siteDetailsWords`). */
+/** Every word Site details says, built in `@raylinea/i18n` (`siteDetailsWords`). */
 export interface SiteDetailsWords {
   readonly name: TranslatedText;
   /** "Where do the panels go?", its two answers and what each means. */

@@ -1,8 +1,8 @@
 'use client';
-import type { ProjectScreen } from '@heliogrid/data/react';
-import { UNDO_TOAST_MS } from '@heliogrid/domain';
-import type { ProjectToastCopy } from '@heliogrid/i18n';
-import type { FocusAfter } from '@heliogrid/ui';
+import type { ProjectScreen } from '@raylinea/data/react';
+import { UNDO_TOAST_MS } from '@raylinea/domain';
+import type { ProjectToastCopy } from '@raylinea/i18n';
+import type { FocusAfter } from '@raylinea/ui';
 import { OneToast } from './one-toast';
 
 /** An act's one line, with its *Undo* where a person's own move can be taken back (ruling 16). */

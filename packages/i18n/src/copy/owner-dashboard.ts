@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ForecastStage, LeadStage, LostReason, NeedsYouKind } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ForecastStage, LeadStage, LostReason, NeedsYouKind } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { LEAD_STAGE_WORD, LOST_REASON_WORD } from './crm-vocabulary';

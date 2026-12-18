@@ -1,5 +1,5 @@
-import type { ReadKind } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { ReadKind } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { type ReactNode, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';

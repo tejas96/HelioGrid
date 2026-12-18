@@ -1,5 +1,5 @@
 'use client';
-import type { CustomerPageScreen } from '@heliogrid/data/react';
+import type { CustomerPageScreen } from '@raylinea/data/react';
 import { openExternal } from '../../../lib/open-external';
 
 /**

@@ -2,17 +2,17 @@
 import {
   type LeadInboxScreen as LeadInboxScreenView,
   useLeadInboxScreen,
-} from '@heliogrid/data/react';
-import type { LeadSource } from '@heliogrid/domain';
+} from '@raylinea/data/react';
+import type { LeadSource } from '@raylinea/domain';
 import {
   bulkAssignToasts,
   inboxNoteToast,
   leadInboxSummary,
   leadInboxWords,
   toastHostWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { LargeTitle, LeadInbox, ToastHost, useFormat, useOwnWidth } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { LargeTitle, LeadInbox, ToastHost, useFormat, useOwnWidth } from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import { DOOR_PATH } from '../shell';

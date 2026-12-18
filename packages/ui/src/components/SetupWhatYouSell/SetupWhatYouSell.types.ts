@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { TenantSegment } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { TenantSegment } from '@raylinea/domain';
 import type { ExplainerProps } from '../Explainer/Explainer.types';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 
@@ -10,7 +10,7 @@ export interface SetupWhatYouSellOption {
   description: TranslatedText;
 }
 
-/** Every word the screen draws; `@heliogrid/i18n`'s `setupWhatYouSellWords` writes them. */
+/** Every word the screen draws; `@raylinea/i18n`'s `setupWhatYouSellWords` writes them. */
 export interface SetupWhatYouSellWords {
   /** The question; after a failed save, what went wrong. */
   title: TranslatedText;

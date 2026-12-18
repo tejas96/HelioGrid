@@ -1,4 +1,4 @@
-import { type DbTransaction, design } from '@heliogrid/db';
+import { type DbTransaction, design } from '@raylinea/db';
 import { and, count, eq } from 'drizzle-orm';
 
 /**

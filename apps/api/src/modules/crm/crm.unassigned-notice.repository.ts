@@ -1,5 +1,5 @@
-import { customer, type DbTransaction, lead } from '@heliogrid/db';
-import { type UiLanguage, UNASSIGNED_ESCALATES_AFTER_MS } from '@heliogrid/domain';
+import { customer, type DbTransaction, lead } from '@raylinea/db';
+import { type UiLanguage, UNASSIGNED_ESCALATES_AFTER_MS } from '@raylinea/domain';
 import { and, asc, eq, isNull, lt, type SQL } from 'drizzle-orm';
 import {
   type NoticeWords,

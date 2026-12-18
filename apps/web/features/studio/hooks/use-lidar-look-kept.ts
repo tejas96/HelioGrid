@@ -1,5 +1,5 @@
 'use client';
-import { LIDAR_LOOKS, type LidarLook } from '@heliogrid/domain';
+import { LIDAR_LOOKS, type LidarLook } from '@raylinea/domain';
 import { useEffect, useRef } from 'react';
 
 /** Where the device keeps LiDAR's last look. */

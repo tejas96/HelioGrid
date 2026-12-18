@@ -17,7 +17,7 @@ import {
   SKY_PICTURE_VIEWS,
   STUDIO_DOCUMENT_SCHEMA,
   VALUE_SETTERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum, memberRefSchema, uuidSchema } from '../common';
 import { errorEnvelopeWithFacts } from '../error';

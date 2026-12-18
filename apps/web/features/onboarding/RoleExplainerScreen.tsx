@@ -1,8 +1,8 @@
 'use client';
-import { useEndFirstRun, useRoleCard, useSession, useSessionPhase } from '@heliogrid/data/react';
-import { roleCardWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { RoleExplainer } from '@heliogrid/ui';
+import { useEndFirstRun, useRoleCard, useSession, useSessionPhase } from '@raylinea/data/react';
+import { roleCardWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { RoleExplainer } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { HOME_ROUTE } from '../auth';

@@ -1,7 +1,7 @@
 'use client';
-import type { ChosenPicture } from '@heliogrid/data/react';
-import { FILE_SUBJECT_RULES } from '@heliogrid/domain';
-import { type PickedFile, pickedFileOf } from '@heliogrid/ui';
+import type { ChosenPicture } from '@raylinea/data/react';
+import { FILE_SUBJECT_RULES } from '@raylinea/domain';
+import { type PickedFile, pickedFileOf } from '@raylinea/ui';
 import { useEffect, useRef } from 'react';
 
 /**

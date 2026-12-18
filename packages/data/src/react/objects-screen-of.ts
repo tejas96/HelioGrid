@@ -23,7 +23,7 @@ import {
   type SetMetres,
   type SiteObject,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import type { ObjectsNote } from './objects-note-view';
 import type { ObjectPicked } from './objects-screen-view';

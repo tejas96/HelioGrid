@@ -1,6 +1,6 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import type { ReactElement, Ref } from 'react';
 import { StudioSteelAsk } from './StudioSteelAsk';
 import { StudioSteelFeet } from './StudioSteelFeet';

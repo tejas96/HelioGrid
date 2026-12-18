@@ -1,4 +1,4 @@
-import { WALK_PART_NAMES, WALK_PART_UNITS } from '@heliogrid/domain';
+import { WALK_PART_NAMES, WALK_PART_UNITS } from '@raylinea/domain';
 import type { SteelWalkParts } from './steel-views-view';
 import type { WalkCounted } from './steel-walks-view';
 

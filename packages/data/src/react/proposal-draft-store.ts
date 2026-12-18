@@ -1,5 +1,5 @@
 'use client';
-import type { ProposalDetail } from '@heliogrid/contracts';
+import type { ProposalDetail } from '@raylinea/contracts';
 import { onlineManager, type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,6 +1,6 @@
 'use client';
-import type { ProposalEntries, ProposalEntry } from '@heliogrid/contracts';
-import { offersDoor, type ProposalEntryFilter, type Read, shellViewFor } from '@heliogrid/domain';
+import type { ProposalEntries, ProposalEntry } from '@raylinea/contracts';
+import { offersDoor, type ProposalEntryFilter, type Read, shellViewFor } from '@raylinea/domain';
 import { type NewProposalFlow, useNewProposalFlow } from './use-new-proposal-flow';
 import { useProposalList } from './use-proposal-list';
 import { useSession } from './use-session';

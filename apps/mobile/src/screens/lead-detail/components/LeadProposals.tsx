@@ -1,18 +1,18 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import type { LeadProposalsSection } from '@heliogrid/data/react';
+import type { LeadDetail } from '@raylinea/contracts';
+import type { LeadProposalsSection } from '@raylinea/data/react';
 import {
   leadProposalsWords,
   proposalActFailureWords,
   proposalStartSheetSaid,
   proposalWithdrawWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   type FocusAfter,
   type LeadProposalsPanel,
   ProposalStartSheet,
   ProposalWithdrawSheet,
   proposalStartSheetPropsOf,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useProposalFormats } from '../../shared/use-proposal-formats';
 
 /**

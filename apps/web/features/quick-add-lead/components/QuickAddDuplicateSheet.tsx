@@ -1,8 +1,8 @@
 'use client';
-import type { QuickAddScreen } from '@heliogrid/data/react';
-import { quickAddDuplicateWords, quickAddSheetAct } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { DedupeSheet, useFormat } from '@heliogrid/ui';
+import type { QuickAddScreen } from '@raylinea/data/react';
+import { quickAddDuplicateWords, quickAddSheetAct } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { DedupeSheet, useFormat } from '@raylinea/ui';
 
 /**
  * The duplicate sheet over the capture (`M02-08`, `M02-09`, `M02-66`), whether the live check or

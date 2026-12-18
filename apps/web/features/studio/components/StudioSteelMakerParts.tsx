@@ -5,11 +5,11 @@ import {
   type MakerPartPer,
   STEEL_MAKER_PARTS_MAX,
   STEEL_NAME_MAX,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { numberFieldWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, Chip, IconButton, Input, NumberField, Select, ShellGlyph } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { numberFieldWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, Chip, IconButton, Input, NumberField, Select, ShellGlyph } from '@raylinea/ui';
 import type { Dispatch, SetStateAction } from 'react';
 
 /** The parts of *Add a maker* (`T-M05-005`, `R20`): its numbers, and the rows of the maker's table. */

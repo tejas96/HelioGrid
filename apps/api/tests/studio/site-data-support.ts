@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { usageRecordWorkflow } from '@heliogrid/contracts/workflows';
-import { orchestrationOutbox } from '@heliogrid/db';
-import { EMPTY_STUDIO_DOCUMENT } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { usageRecordWorkflow } from '@raylinea/contracts/workflows';
+import { orchestrationOutbox } from '@raylinea/db';
+import { EMPTY_STUDIO_DOCUMENT } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { expect } from 'vitest';
 import type { Caller, StudioWorld } from './support';

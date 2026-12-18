@@ -1,6 +1,6 @@
 'use client';
-import type { ProposalDocument } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { ProposalDocument } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { MadeFileRead } from './use-made-file';
 import { type ProposalRead, useProposal } from './use-proposal';
 import { useProposalVersions } from './use-proposal-versions';

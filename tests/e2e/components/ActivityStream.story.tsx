@@ -3,8 +3,8 @@ import {
   activityStreamWords,
   actorClassWords,
   createTranslator,
-} from '@heliogrid/i18n';
-import { ActivityStream, type ActivityStreamProps } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { ActivityStream, type ActivityStreamProps } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = activityStreamWords(en.t, actorClassWords(en.t));

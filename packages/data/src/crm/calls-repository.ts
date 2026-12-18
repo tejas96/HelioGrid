@@ -1,4 +1,4 @@
-import type { AddNote, LeadDetail, LogCall } from '@heliogrid/contracts';
+import type { AddNote, LeadDetail, LogCall } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { bodyAt } from '../errors/errors';

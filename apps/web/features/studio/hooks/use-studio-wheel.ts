@@ -1,7 +1,7 @@
 'use client';
-import type { WheelReading, WheelUnit } from '@heliogrid/domain';
+import type { WheelReading, WheelUnit } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone reads its own wheel; the phone opens the studio in its web view
-import { wheelReading, wheelZoomFactor } from '@heliogrid/domain';
+import { wheelReading, wheelZoomFactor } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect } from 'react';
 import type { CameraGrip } from '../components/camera-grip';

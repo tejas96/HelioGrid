@@ -1,4 +1,4 @@
-import { useDayPart, useSignInScreen } from '@heliogrid/data/react';
+import { useDayPart, useSignInScreen } from '@raylinea/data/react';
 import {
   doorGreeting,
   doorStoryWords,
@@ -8,8 +8,8 @@ import {
   numberStepWords,
   SIGN_IN,
   signInWords,
-} from '@heliogrid/i18n';
-import { useLanguageChoice, useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useLanguageChoice, useTranslate } from '@raylinea/i18n/react';
 import {
   DoorLanguage,
   DoorLinkStep,
@@ -18,7 +18,7 @@ import {
   DoorSwitch,
   SuccessDwell,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { openGoogle } from '../../auth/google-sign-in';
 import { InsetCodeStep } from '../shared/InsetCodeStep';

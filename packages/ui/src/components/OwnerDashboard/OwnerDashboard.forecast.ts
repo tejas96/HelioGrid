@@ -1,4 +1,4 @@
-import type { Forecast, TranslatedText } from '@heliogrid/contracts';
+import type { Forecast, TranslatedText } from '@raylinea/contracts';
 import type { MarketFormat } from '../../utils/format';
 import type { OwnerDashboardWords } from './OwnerDashboard.types';
 

@@ -1,8 +1,8 @@
 'use client';
-import type { SteelRowLine, SteelRowsView } from '@heliogrid/data/react';
-import { CARD_FRAMES } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Checkbox, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteelRowLine, SteelRowsView } from '@raylinea/data/react';
+import { CARD_FRAMES } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, Checkbox, IconButton, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type Ref, useState } from 'react';
 import { ROW_OPENS, useRowEnterOpens } from '../hooks/use-row-enter';
 import { SteelSectionGlyph } from './StudioSteelArt';

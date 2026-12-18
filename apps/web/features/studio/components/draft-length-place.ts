@@ -1,4 +1,4 @@
-import type { LabelPlace, LevelAsk, RoofLabelAsk, ScreenPoint } from '@heliogrid/domain';
+import type { LabelPlace, LevelAsk, RoofLabelAsk, ScreenPoint } from '@raylinea/domain';
 
 /**
  * The length of an edge of the roof being drawn (`T-M05-002`, part b), laid each frame by the marks'

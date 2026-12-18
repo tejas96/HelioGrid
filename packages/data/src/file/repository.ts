@@ -4,8 +4,8 @@ import type {
   FileErrorCode,
   FileUpload,
   StoredFile,
-} from '@heliogrid/contracts';
-import { checksumSha256Of, FILE_UPLOAD_LINK_SECONDS } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { checksumSha256Of, FILE_UPLOAD_LINK_SECONDS } from '@raylinea/domain';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import {

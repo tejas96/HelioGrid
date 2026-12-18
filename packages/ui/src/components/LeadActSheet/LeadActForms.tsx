@@ -1,10 +1,10 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   CALL_OUTCOMES,
   type CallOutcome,
   DISQUALIFY_REASONS,
   type DisqualifyReason,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useState } from 'react';
 import { DatePicker } from '../DatePicker';
 import { SegmentedControl } from '../SegmentedControl';

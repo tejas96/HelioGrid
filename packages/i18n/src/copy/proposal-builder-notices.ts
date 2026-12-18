@@ -1,4 +1,4 @@
-import type { SystemType } from '@heliogrid/domain';
+import type { SystemType } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 /** The notices step 3 raises (`M06-30`, `T-M06-024`): a battery the system needs, a tax it cannot collect. */

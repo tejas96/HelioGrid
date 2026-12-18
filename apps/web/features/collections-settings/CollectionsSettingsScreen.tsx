@@ -1,9 +1,9 @@
 'use client';
-import { useCollectionsSettings } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { collectionsSettingsWords, settingsSavedLine } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { CollectionsSettings, LargeTitle, useFormat } from '@heliogrid/ui';
+import { useCollectionsSettings } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
+import { collectionsSettingsWords, settingsSavedLine } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { CollectionsSettings, LargeTitle, useFormat } from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { settingsRowPath } from '../shell';

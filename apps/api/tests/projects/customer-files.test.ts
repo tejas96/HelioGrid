@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { MoneyDue } from '@heliogrid/contracts';
-import { projectStageTransition } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { MoneyDue } from '@raylinea/contracts';
+import { projectStageTransition } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { PDFDocument } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

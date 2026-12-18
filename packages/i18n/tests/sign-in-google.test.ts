@@ -1,10 +1,10 @@
-import { UI_LANGUAGES } from '@heliogrid/contracts';
+import { UI_LANGUAGES } from '@raylinea/contracts';
 import {
   INITIAL_LOGIN_STATE,
   type LoginState,
   loginFrame,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { explainerPagerWords } from '../src/copy/explainer';
 import { SIGN_IN } from '../src/copy/sign-in';

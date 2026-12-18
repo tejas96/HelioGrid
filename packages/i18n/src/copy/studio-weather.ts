@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { WindWay } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { WindWay } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { studioWeatherRainWords } from './studio-weather-rain';
 

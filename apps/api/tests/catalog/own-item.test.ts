@@ -1,6 +1,6 @@
-import type { CatalogItemWire, SessionProjection } from '@heliogrid/contracts';
-import { catalogRateEntry, tenantCatalogItem } from '@heliogrid/db';
 import { HttpStatus } from '@nestjs/common';
+import type { CatalogItemWire, SessionProjection } from '@raylinea/contracts';
+import { catalogRateEntry, tenantCatalogItem } from '@raylinea/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openPools } from '../support/fixture';

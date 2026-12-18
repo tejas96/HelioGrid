@@ -1,4 +1,4 @@
-import { RELEASE_CHANGE_KINDS } from '@heliogrid/domain';
+import { RELEASE_CHANGE_KINDS } from '@raylinea/domain';
 import type { TextColor } from '../../primitives/Text/Text.types';
 import type { CatalogReleaseChanges, CatalogReleaseItem } from './CatalogRelease.types';
 

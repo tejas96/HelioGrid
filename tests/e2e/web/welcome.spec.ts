@@ -1,5 +1,5 @@
-import { createTranslator, SIGN_IN } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/test';
+import { createTranslator, SIGN_IN } from '@raylinea/i18n';
 import { createCompany } from '../support/door';
 import { freshMobile } from '../support/phone';
 

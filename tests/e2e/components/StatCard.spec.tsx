@@ -1,6 +1,6 @@
-import { createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { Button } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { Button } from '@raylinea/ui';
 import {
   GLASS_TILE_FILL,
   GLASS_TILE_SHADOW,

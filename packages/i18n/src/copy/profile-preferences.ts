@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of Profile & preferences (`SCR-M01-11`), for the view domain's
  * `profilePreferencesView` decides — authored once for both platforms (Law 11). Each language is
@@ -14,7 +14,7 @@ import {
   packLabel,
   type RolePreset,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { languageOptions } from '../languages';
 import type { Translator } from '../runtime';
 import { TYPE_GROUP_NAME } from './notifications';

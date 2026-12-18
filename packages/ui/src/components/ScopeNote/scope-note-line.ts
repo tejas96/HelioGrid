@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import { isValidElement } from 'react';
 import type { ScopeNoteSpec } from './ScopeNote.types';

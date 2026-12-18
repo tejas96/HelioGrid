@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PanelsMoves, WhyView } from '@heliogrid/data/react';
-import type { EmptyReason, MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, type ShellGlyphName, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PanelsMoves, WhyView } from '@raylinea/data/react';
+import type { EmptyReason, MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, type ShellGlyphName, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioPanelsNote } from './StudioPanelsNote';
 

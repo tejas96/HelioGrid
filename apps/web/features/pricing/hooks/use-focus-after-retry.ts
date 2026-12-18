@@ -1,5 +1,5 @@
 'use client';
-import type { ReadKind } from '@heliogrid/domain';
+import type { ReadKind } from '@raylinea/domain';
 import { type RefObject, useEffect, useRef } from 'react';
 
 /**

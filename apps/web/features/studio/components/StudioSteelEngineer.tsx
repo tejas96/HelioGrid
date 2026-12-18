@@ -1,14 +1,14 @@
 'use client';
-import type { EngineerScreen } from '@heliogrid/data/react';
+import type { EngineerScreen } from '@raylinea/data/react';
 import {
   type EngineerFrame,
   type MeasurementSystem,
   OWN_LIMIT_KEYS,
   OWN_SIZES_SOURCE,
   type OwnLimitKey,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, type MarketFormat, ShellGlyph, useFormat } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, type MarketFormat, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioSteelEngineerFaults } from './StudioSteelEngineerFaults';
 import { EngineerGroup, EngineerLine, EngineerNotes, lookOf } from './StudioSteelEngineerLines';

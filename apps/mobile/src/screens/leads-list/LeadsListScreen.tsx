@@ -1,7 +1,7 @@
-import { useLeadsListScreen } from '@heliogrid/data/react';
-import { leadsListWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { useFormat } from '@heliogrid/ui';
+import { useLeadsListScreen } from '@raylinea/data/react';
+import { leadsListWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { useFormat } from '@raylinea/ui';
 import { ShellNotFoundState } from '../shell/components/ShellNotFoundState';
 import { ShellPage } from '../shell/components/ShellPage';
 import { LeadsListBody } from './components/LeadsListBody';

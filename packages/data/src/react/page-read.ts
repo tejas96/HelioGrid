@@ -1,4 +1,4 @@
-import { allReads, type Read } from '@heliogrid/domain';
+import { allReads, type Read } from '@raylinea/domain';
 
 /**
  * **A settings page's read**: drawn once its own reads answered, while its other reads only fill

@@ -1,4 +1,4 @@
-import type { ProjectFile, TranslatedText } from '@heliogrid/contracts';
+import type { ProjectFile, TranslatedText } from '@raylinea/contracts';
 import { useState } from 'react';
 import type { PressableProps } from '../../primitives/Pressable/Pressable.types';
 import type { ButtonProps } from '../Button/Button.types';

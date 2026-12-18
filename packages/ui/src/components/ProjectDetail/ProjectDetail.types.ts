@@ -3,13 +3,13 @@ import type {
   ProjectFile,
   SignedProposalProof,
   TranslatedText,
-} from '@heliogrid/contracts';
-import type { ActivityKind, NextStep, ProjectDetailView, ProjectFileSlot } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { ActivityKind, NextStep, ProjectDetailView, ProjectFileSlot } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { ActivityStreamWords } from '../ActivityStream/ActivityStream.types';
 
-/** A move on the journey as the activity names it — `@heliogrid/i18n`'s `ProjectEventKind`. */
+/** A move on the journey as the activity names it — `@raylinea/i18n`'s `ProjectEventKind`. */
 export type ProjectEventKind =
   | 'started'
   | 'moved'
@@ -19,7 +19,7 @@ export type ProjectEventKind =
   | 'cancelled'
   | 'wait';
 
-/** The project's words — `@heliogrid/i18n`'s `projectDetailWords`, by shape. */
+/** The project's words — `@raylinea/i18n`'s `projectDetailWords`, by shape. */
 export interface ProjectDetailWords {
   readonly now: TranslatedText;
   readonly next: TranslatedText;

@@ -1,6 +1,6 @@
-import type { ComposedMessage } from '@heliogrid/contracts';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { ComposedMessage } from '@raylinea/contracts';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ProjectsCustomerService } from '../../src/modules/projects/projects.public';
 import {

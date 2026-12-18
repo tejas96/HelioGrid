@@ -1,4 +1,4 @@
-import type { SkyPicturePiece } from '@heliogrid/contracts';
+import type { SkyPicturePiece } from '@raylinea/contracts';
 import type {
   GroundPoint,
   LidarFoot,
@@ -13,7 +13,7 @@ import type {
   SightAt,
   SiteLineUp,
   SunFigure,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** LiDAR's view model (`T-M05-002g`): what its hook assembles for the studio's screen. */
 

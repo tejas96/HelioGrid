@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of the invite landing (`SCR-M01-08`, `M01-13`), for the frame domain's
  * `inviteLandingFrame` decides — authored once for both platforms (Law 11). The code area is the
@@ -13,7 +13,7 @@ import {
   type InviteLandingFrame,
   type InvitePrimaryLabel,
   RESEND_SECONDS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { CARD } from './card';
 import {

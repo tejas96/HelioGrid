@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ProvenanceProps, ProvenanceTierSpec } from '../Provenance';
 
 /** Density mode — expressive is the brand's roomy default, functional the dense working set. */

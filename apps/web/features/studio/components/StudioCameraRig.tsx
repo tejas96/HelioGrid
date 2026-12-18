@@ -1,5 +1,5 @@
 'use client';
-import type { ModelView, StudioView } from '@heliogrid/domain';
+import type { ModelView, StudioView } from '@raylinea/domain';
 import { CameraControls } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';

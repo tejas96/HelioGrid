@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BlockerParty, BlockerReason, CancelReason, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BlockerParty, BlockerReason, CancelReason, Read } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { DatePickerWords, ISODate } from '../DatePicker/DatePicker.types';
@@ -24,7 +24,7 @@ export interface ProjectWaitDraft {
   readonly note: string | null;
 }
 
-/** The sheets' words — `@heliogrid/i18n`'s `projectSheetWords`, by shape. */
+/** The sheets' words — `@raylinea/i18n`'s `projectSheetWords`, by shape. */
 export interface ProjectActSheetWords {
   /** The project a sheet acts on, under its title: its name, and its place where known. */
   readonly lead: (name: string, place: string | null) => TranslatedText;

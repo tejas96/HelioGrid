@@ -1,4 +1,4 @@
-import type { ProjectBoardView, StageGroup } from '@heliogrid/domain';
+import type { ProjectBoardView, StageGroup } from '@raylinea/domain';
 import { useId } from 'react';
 import { CardRows } from '../CardRows';
 import { ProjectRowList } from '../ProjectRows';

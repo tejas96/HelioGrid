@@ -1,5 +1,5 @@
 'use client';
-import { mapRead, type Read, type RoleCard, type RoleCardNames, roleCard } from '@heliogrid/domain';
+import { mapRead, type Read, type RoleCard, type RoleCardNames, roleCard } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { useDataLayer, useRepositories } from './context';

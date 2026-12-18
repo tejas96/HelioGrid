@@ -1,5 +1,5 @@
 'use client';
-import type { BillingHomeAdapter } from '@heliogrid/data/react';
+import type { BillingHomeAdapter } from '@raylinea/data/react';
 import { useRouter } from 'next/navigation';
 import { openExternal } from '../../../lib/open-external';
 import { BILLING_PLANS_PATH } from '../constants';

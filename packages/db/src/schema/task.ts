@@ -1,4 +1,4 @@
-import { TASK_KINDS, TASK_PROVENANCES, TASK_STATUSES } from '@heliogrid/domain';
+import { TASK_KINDS, TASK_PROVENANCES, TASK_STATUSES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   check,

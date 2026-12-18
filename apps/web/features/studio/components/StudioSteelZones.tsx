@@ -1,6 +1,6 @@
 'use client';
-import type { PanelRowShown, SteelDrawn } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { PanelRowShown, SteelDrawn } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import { memo, useEffect, useMemo } from 'react';
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, MeshBasicMaterial } from 'three';
 import { sceneAt } from './scene-point';

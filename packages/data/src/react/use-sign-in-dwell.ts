@@ -1,5 +1,5 @@
 'use client';
-import { DONE_DWELL_MS, type SessionStatus } from '@heliogrid/domain';
+import { DONE_DWELL_MS, type SessionStatus } from '@raylinea/domain';
 import { useEffect, useRef, useState } from 'react';
 
 /** The beat after a sign-in: `holding` while "You are in" is read, then `over`; `none` while signed out. */

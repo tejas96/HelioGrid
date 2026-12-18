@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { Text } from '../../primitives/Text/Text';
 import { ShellGlyph } from '../AppShell';
 import { EmptyScene } from '../EmptyScene/EmptyScene';

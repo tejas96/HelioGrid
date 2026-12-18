@@ -1,6 +1,6 @@
-import { useUsageScreen } from '@heliogrid/data/react';
-import { BILLING_HOME, usagePageWords, usageViewWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import { useUsageScreen } from '@raylinea/data/react';
+import { BILLING_HOME, usagePageWords, usageViewWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type UsageInput,
   UsagePage,
@@ -8,7 +8,7 @@ import {
   usagePageViewOf,
   usageWaitingView,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useSettingsDrillDown } from '../settings/hooks/use-settings-drill-down';
 import { ShellPage } from '../shell/components/ShellPage';
 import { useUsageAdapter } from './hooks/use-usage-adapter';

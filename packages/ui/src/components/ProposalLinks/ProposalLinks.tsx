@@ -1,4 +1,4 @@
-import type { CustomerLink, CustomerLinks } from '@heliogrid/contracts';
+import type { CustomerLink, CustomerLinks } from '@raylinea/contracts';
 import type { CSSProperties } from 'react';
 import { useFocusAfter } from '../../primitives/FocusAfter';
 import { Text } from '../../primitives/Text';

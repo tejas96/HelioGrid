@@ -1,4 +1,4 @@
-import type { ProjectPayments } from '@heliogrid/contracts';
+import type { ProjectPayments } from '@raylinea/contracts';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button';
 import { HeroPanel } from '../HeroPanel';

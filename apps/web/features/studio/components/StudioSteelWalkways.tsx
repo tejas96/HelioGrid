@@ -1,7 +1,7 @@
 'use client';
-import type { WalkDrawn, WalksDrawn } from '@heliogrid/data/react';
-import type { ScreenProjector } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { WalkDrawn, WalksDrawn } from '@raylinea/data/react';
+import type { ScreenProjector } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {

@@ -1,8 +1,8 @@
 'use client';
-import { type FilePlace, type ProjectScreen, useShell } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT, type ShellDoor, type StandingDestination } from '@heliogrid/domain';
-import { projectRemindLine } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import { type FilePlace, type ProjectScreen, useShell } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT, type ShellDoor, type StandingDestination } from '@raylinea/domain';
+import { projectRemindLine } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import { useRouter } from 'next/navigation';
 import { openExternal } from '../../../lib/open-external';
 import { pickProjectFile } from '../../../lib/pick-file';

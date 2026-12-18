@@ -1,7 +1,7 @@
-import { useCatalogChanged } from '@heliogrid/data/react';
-import { catalogAttributionRowOf, catalogAttributionWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { CatalogAttribution, useCatalogFormats } from '@heliogrid/ui';
+import { useCatalogChanged } from '@raylinea/data/react';
+import { catalogAttributionRowOf, catalogAttributionWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { CatalogAttribution, useCatalogFormats } from '@raylinea/ui';
 
 /**
  * *Why a price is what it is* under the rates on the phone (`SCR-M01-15` m15-d, m15-e).

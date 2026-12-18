@@ -1,6 +1,6 @@
-import { PLAN_INCLUDES, PRICING, STUDIO_INCLUDES } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { FactRow, FactRows } from '@heliogrid/ui';
+import { PLAN_INCLUDES, PRICING, STUDIO_INCLUDES } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { FactRow, FactRows } from '@raylinea/ui';
 import { OpenRow } from './OpenRow';
 
 interface PlanIncludesProps {

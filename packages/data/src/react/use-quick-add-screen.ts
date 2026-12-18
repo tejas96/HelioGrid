@@ -1,5 +1,5 @@
 'use client';
-import type { CreateLead, LogEnquiry } from '@heliogrid/contracts';
+import type { CreateLead, LogEnquiry } from '@raylinea/contracts';
 import {
   can,
   checkableNumberOf,
@@ -19,7 +19,7 @@ import {
   quickAddDraftFor,
   quickAddDuplicateOf,
   subjectAddressOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

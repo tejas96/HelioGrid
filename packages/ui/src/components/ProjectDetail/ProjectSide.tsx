@@ -1,4 +1,4 @@
-import { PROJECT_STAGE_CHAIN } from '@heliogrid/domain';
+import { PROJECT_STAGE_CHAIN } from '@raylinea/domain';
 import { StreamEntries } from '../ActivityStream/ActivityStreamEntries';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Avatar } from '../Avatar';

@@ -1,6 +1,6 @@
-import { CARD, createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { Button, Card, DataTable } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { CARD, createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { Button, Card, DataTable } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import {
   GLASS_TILE_FILL,

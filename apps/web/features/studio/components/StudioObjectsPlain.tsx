@@ -1,5 +1,5 @@
 'use client';
-import type { ObjectShown } from '@heliogrid/data/react';
+import type { ObjectShown } from '@raylinea/data/react';
 import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry,

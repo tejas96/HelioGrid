@@ -1,5 +1,5 @@
-import { parseHexColour, toHexColour } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { parseHexColour, toHexColour } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { createContext, useContext } from 'react';
 import type { ThemeColor } from '../../primitives/Color/colors';
 import { colors } from '../../primitives/Color/colors';

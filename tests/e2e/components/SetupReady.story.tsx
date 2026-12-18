@@ -1,6 +1,6 @@
-import type { DemoDoor, UiLanguage } from '@heliogrid/domain';
-import { createTranslator, setupReadyWords } from '@heliogrid/i18n';
-import { SetupReady } from '@heliogrid/ui';
+import type { DemoDoor, UiLanguage } from '@raylinea/domain';
+import { createTranslator, setupReadyWords } from '@raylinea/i18n';
+import { SetupReady } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

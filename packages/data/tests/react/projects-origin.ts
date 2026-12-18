@@ -5,7 +5,7 @@ import {
   type ProjectDetail,
   type ProjectJob,
   type SessionProjection,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   can,
   composedHome,
@@ -14,7 +14,7 @@ import {
   type RolePreset,
   shellViewFor,
   showsInstallerJob,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { cleanup, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach } from 'vitest';

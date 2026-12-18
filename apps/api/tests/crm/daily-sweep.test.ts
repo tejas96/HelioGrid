@@ -1,7 +1,7 @@
-import type { BulkAssigned, LeadDetail } from '@heliogrid/contracts';
-import { lead, leadStageTransition } from '@heliogrid/db';
-import { DORMANT_AFTER_DAYS, FOUNDER_ROLE, localDate, MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { BulkAssigned, LeadDetail } from '@raylinea/contracts';
+import { lead, leadStageTransition } from '@raylinea/db';
+import { DORMANT_AFTER_DAYS, FOUNDER_ROLE, localDate, MS_PER_DAY } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CrmDailySweepAdminRepository } from '../../src/modules/crm/crm.daily-sweep.admin.repository';

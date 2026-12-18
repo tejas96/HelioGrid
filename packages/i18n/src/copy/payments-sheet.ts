@@ -4,13 +4,13 @@
  * mode, its bank routing label — arrive from the pack; every figure arrives formatted.
  */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   FILE_SUBJECT_RULES,
   type FormatPack,
   type UiLanguage,
   UNDO_TOAST_MS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type MessageRef, projectPackWords, type Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { datePickerWords } from './date-picker';

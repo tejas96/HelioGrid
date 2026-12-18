@@ -1,4 +1,4 @@
-import type { Read } from '@heliogrid/domain';
+import type { Read } from '@raylinea/domain';
 import type {
   MarkWonManager,
   MarkWonSheetDraft,

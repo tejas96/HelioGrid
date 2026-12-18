@@ -1,5 +1,5 @@
-import { PERSON_NAME_CAP, phoneDigitsMismatch } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { PERSON_NAME_CAP, phoneDigitsMismatch } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';

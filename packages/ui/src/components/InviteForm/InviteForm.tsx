@@ -1,4 +1,4 @@
-import { numberOnTeam, type RolePreset } from '@heliogrid/domain';
+import { numberOnTeam, type RolePreset } from '@raylinea/domain';
 import { useEffect, useId, useRef } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { Banner } from '../Banner/Banner';

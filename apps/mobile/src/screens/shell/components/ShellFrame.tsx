@@ -1,11 +1,5 @@
-import { theme } from '@heliogrid/theme';
-import {
-  BarScrollContext,
-  BrandBloom,
-  colors,
-  createBarScroll,
-  KeyboardFrame,
-} from '@heliogrid/ui';
+import { theme } from '@raylinea/theme';
+import { BarScrollContext, BrandBloom, colors, createBarScroll, KeyboardFrame } from '@raylinea/ui';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';

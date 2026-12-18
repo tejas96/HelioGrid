@@ -1,5 +1,5 @@
 'use client';
-import { Pressable, useFormat } from '@heliogrid/ui';
+import { Pressable, useFormat } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 /**

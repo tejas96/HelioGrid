@@ -1,6 +1,6 @@
-import type { SkyPicturePiece } from '@heliogrid/contracts';
-import type { StudioPicture } from '@heliogrid/data/react';
-import type { GroundBox } from '@heliogrid/domain';
+import type { SkyPicturePiece } from '@raylinea/contracts';
+import type { StudioPicture } from '@raylinea/data/react';
+import type { GroundBox } from '@raylinea/domain';
 import type { ClearGround } from './StudioCameraRig';
 
 /**

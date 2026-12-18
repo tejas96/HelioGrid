@@ -1,5 +1,5 @@
-import { numberOnTeam, sendsNothing } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { numberOnTeam, sendsNothing } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { FocusHandle } from '../../primitives/FocusAfter';

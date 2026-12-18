@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   MergeField,
   MergeMove,
   MergeOption,
   MergeRecordView,
   MergeView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type {
   MergeCompareOption,
@@ -32,7 +32,7 @@ export const MERGE_MOVE_GLYPH: Record<MergeMove, ShellGlyphName> = {
   files: 'file',
 };
 
-/** The words `mergeCompareOf` puts beside the view's facts, built in `@heliogrid/i18n`. */
+/** The words `mergeCompareOf` puts beside the view's facts, built in `@raylinea/i18n`. */
 export interface MergeCompareViewWords {
   readonly field: (field: MergeField) => TranslatedText;
   /** "From Sunita Kulkarni" — the record a value is taken from, by its name or its number. */

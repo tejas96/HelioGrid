@@ -3,7 +3,7 @@ import type {
   LeadDetailScreen,
   LeadFiles,
   LeadProposalsMoves,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect } from 'react';
 import { Linking, Share } from 'react-native';

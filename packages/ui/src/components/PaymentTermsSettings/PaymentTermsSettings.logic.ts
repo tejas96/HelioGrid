@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type AllocationVerdict,
   type DisplayVocabulary,
@@ -15,7 +15,7 @@ import {
   type TrancheLineRead,
   type TrancheRefusals,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import { brandingCoverProps, brandingDocumentOf } from '../BrandingSettings/BrandingSettings.logic';
 import type { DocumentPreviewProps } from '../DocumentPreview/DocumentPreview.types';

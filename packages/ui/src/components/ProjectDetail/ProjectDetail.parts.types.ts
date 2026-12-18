@@ -2,8 +2,8 @@ import type {
   ProjectDetail as ProjectDetailFacts,
   ProjectFile,
   TranslatedText,
-} from '@heliogrid/contracts';
-import type { ProjectDetailView } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { ProjectDetailView } from '@raylinea/domain';
 import type { InstallerJobWords } from '../InstallerJob/InstallerJob.types';
 import type { ProjectFilePlace, ProjectMenuAct } from './ProjectDetail.types';
 

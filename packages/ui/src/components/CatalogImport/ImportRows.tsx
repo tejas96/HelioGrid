@@ -1,4 +1,4 @@
-import { mapRead } from '@heliogrid/domain';
+import { mapRead } from '@raylinea/domain';
 import { useEffect, useRef, useState } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import type { ImportFormats } from '../Import/Import.types';

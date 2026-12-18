@@ -81,7 +81,7 @@ packages/i18n/src/locales/**/messages.ts
 # a large PRD module (42). They also created ~12 of the top-30 "communities"
 # (Worker Package Manifest, Knip Dead-Code Config, ...), displacing real subsystems.
 # Note the workspace dep graph is NOT lost by this: it was never captured — the
-# @heliogrid/* deps became isolated nodes inside each manifest's own community,
+# @raylinea/* deps became isolated nodes inside each manifest's own community,
 # which is what the 2-edge connectivity number proves.
 # ---------------------------------------------------------------------------
 package.json

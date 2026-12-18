@@ -1,4 +1,5 @@
-import { OTP_LENGTH } from '@heliogrid/domain';
+import { expect, type Page } from '@playwright/test';
+import { OTP_LENGTH } from '@raylinea/domain';
 import {
   COMPANY_PROFILE,
   COMPANY_SIGNUP,
@@ -9,8 +10,7 @@ import {
   setupInviteWords,
   setupReadyWords,
   type Translator,
-} from '@heliogrid/i18n';
-import { expect, type Page } from '@playwright/test';
+} from '@raylinea/i18n';
 import { codeSentTo } from './api-log';
 import { expectNoSidewaysScroll } from './layout';
 import type { freshMobile } from './phone';

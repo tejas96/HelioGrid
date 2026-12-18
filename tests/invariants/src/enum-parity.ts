@@ -40,9 +40,9 @@ import {
   tenantSegmentSchema,
   tierSchema,
   uiLanguageSchema,
-} from '@heliogrid/contracts';
-import { usageRecordWorkflow } from '@heliogrid/contracts/workflows';
-import { RETIRED_LEDGER_METERS, SCHEDULED_PLAN_CHANGES } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { usageRecordWorkflow } from '@raylinea/contracts/workflows';
+import { RETIRED_LEDGER_METERS, SCHEDULED_PLAN_CHANGES } from '@raylinea/domain';
 import postgres from 'postgres';
 import { CRM_ENUMS } from './enum-parity-crm';
 import { PAYMENT_ENUMS } from './enum-parity-payments';

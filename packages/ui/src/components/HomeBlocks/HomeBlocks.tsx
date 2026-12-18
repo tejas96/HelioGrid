@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { Block } from '../Block/Block';
 import { BlockGrid } from '../Block/BlockGrid';
 import { homeBlockProps } from './HomeBlocks.logic';

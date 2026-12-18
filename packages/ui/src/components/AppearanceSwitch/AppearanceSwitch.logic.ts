@@ -1,4 +1,4 @@
-import { APPEARANCES, type Appearance } from '@heliogrid/domain';
+import { APPEARANCES, type Appearance } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import type { AppearanceWords } from './AppearanceSwitch.types';
 

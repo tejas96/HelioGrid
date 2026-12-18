@@ -1,4 +1,4 @@
-import type { FileSubjectRule } from '@heliogrid/domain';
+import type { FileSubjectRule } from '@raylinea/domain';
 
 /** A megabyte as a person reads a file's size: a million bytes. */
 const BYTES_PER_MB = 1_000_000;

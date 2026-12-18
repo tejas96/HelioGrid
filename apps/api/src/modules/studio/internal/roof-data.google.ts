@@ -5,8 +5,8 @@ import type {
   HeightMapAnswer,
   RoofDataPort,
   RoofFaceAnswer,
-} from '@heliogrid/contracts';
-import type { Coordinate, HeightDataQuality } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { Coordinate, HeightDataQuality } from '@raylinea/domain';
 import { z } from 'zod';
 
 const SOLAR = 'https://solar.googleapis.com/v1';

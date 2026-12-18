@@ -1,4 +1,4 @@
-import { TYPICAL_SYSTEM_KWP } from '@heliogrid/domain';
+import { TYPICAL_SYSTEM_KWP } from '@raylinea/domain';
 import { useRef } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

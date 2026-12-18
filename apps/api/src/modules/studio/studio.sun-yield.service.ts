@@ -1,6 +1,6 @@
-import type { EnergyPlane, SunYieldWire } from '@heliogrid/contracts';
-import type { AreaRef, Coordinate } from '@heliogrid/domain';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { EnergyPlane, SunYieldWire } from '@raylinea/contracts';
+import type { AreaRef, Coordinate } from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import type { LeadReader } from '../crm/crm.public';
 import { ProposalsEnergyService } from '../proposals/proposals.public';

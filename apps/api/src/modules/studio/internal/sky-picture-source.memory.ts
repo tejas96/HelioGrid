@@ -1,4 +1,4 @@
-import type { Coordinate } from '@heliogrid/domain';
+import type { Coordinate } from '@raylinea/domain';
 import type { SkyPictureSource, SourcePicture } from './sky-picture-source';
 
 /** One grey pixel: a picture small enough to send in every test. */

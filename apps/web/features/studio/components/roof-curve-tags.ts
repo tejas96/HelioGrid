@@ -1,4 +1,4 @@
-import type { TagRoom } from '@heliogrid/domain';
+import type { TagRoom } from '@raylinea/domain';
 
 /**
  * A round side's length sits on its spot's middle (the pencil plan's 4.4), nudged to stand whole

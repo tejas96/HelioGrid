@@ -1,5 +1,5 @@
-import type { ProjectFile, TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { ProjectFile, TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { useRef } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { colors } from '../../primitives/Color/colors';

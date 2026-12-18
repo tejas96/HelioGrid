@@ -1,6 +1,6 @@
-import { createTranslator } from '@heliogrid/i18n';
-import { SegmentedControl } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator } from '@raylinea/i18n';
+import { SegmentedControl } from '@raylinea/ui';
 
 /*
  * A choice nobody has made draws no pill (a component never states a value it was

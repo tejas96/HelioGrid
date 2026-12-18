@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BillingPhase, BillingStripGo, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BillingPhase, BillingStripGo, Read } from '@raylinea/domain';
 import type { DerivationKind, DerivationKindWords } from '../Derivation/Derivation.types';
 
 /**

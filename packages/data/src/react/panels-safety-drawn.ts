@@ -6,8 +6,8 @@ import {
   type RoofScene,
   type SafetyKind,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { insideRings, type RoofStretch, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { insideRings, type RoofStretch, rowSurfaceOf } from '@raylinea/domain/studio-kernel';
 import { areaRing } from './panels-safety-near';
 import type { SafetyDrawn, SafetyHeld } from './panels-safety-view';
 

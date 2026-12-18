@@ -1,6 +1,6 @@
-import { useProposalTrackScreen } from '@heliogrid/data/react';
-import { proposalPageHeadWords, proposalTrackWords } from '@heliogrid/i18n';
-import { ProposalTrack, ScaledProposalPage, TRACK_COVER_WIDTH } from '@heliogrid/ui';
+import { useProposalTrackScreen } from '@raylinea/data/react';
+import { proposalPageHeadWords, proposalTrackWords } from '@raylinea/i18n';
+import { ProposalTrack, ScaledProposalPage, TRACK_COVER_WIDTH } from '@raylinea/ui';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

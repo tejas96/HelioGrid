@@ -3,8 +3,8 @@ import {
   AUTH_PATH_PREFIX,
   CLIENT_VERSION_HEADER,
   REQUEST_ID_HEADER,
-} from '@heliogrid/contracts';
-import type { SessionLoss, UiLanguage } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { SessionLoss, UiLanguage } from '@raylinea/domain';
 import { type ApiFetcher, type ApiFetcherArgs, tsRestFetchApi } from '@ts-rest/core';
 import { ZodError } from 'zod';
 import type { DataError } from '../errors/errors';

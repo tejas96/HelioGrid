@@ -1,8 +1,8 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import { FIGURE_SLOT } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import { FIGURE_SLOT } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 
 interface MeasureFacts {

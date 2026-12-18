@@ -1,4 +1,4 @@
-import type { SteelSize } from '@heliogrid/domain';
+import type { SteelSize } from '@raylinea/domain';
 
 /**
  * A steel section's true outline (`T-M05-005`), in mm about its middle: x across its width, y up its

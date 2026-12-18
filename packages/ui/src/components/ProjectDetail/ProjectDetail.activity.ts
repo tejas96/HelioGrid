@@ -1,4 +1,4 @@
-import type { ProjectDetail as ProjectDetailFacts } from '@heliogrid/contracts';
+import type { ProjectDetail as ProjectDetailFacts } from '@raylinea/contracts';
 import type { ActivityEntry } from '../ActivityStream/ActivityStream.types';
 import type { ProjectDetailWords, ProjectEventKind } from './ProjectDetail.types';
 

@@ -1,6 +1,6 @@
-import { RollingNumber, Text } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { RollingNumber, Text } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { animationsSettled } from '../support/motion';
 

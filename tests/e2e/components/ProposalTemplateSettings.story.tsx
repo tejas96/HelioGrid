@@ -6,7 +6,7 @@ import {
   type Read,
   sectionOfPage,
   type TemplateEdit,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   createTranslator,
   proposalDefaultsCovers,
@@ -14,7 +14,7 @@ import {
   proposalDefaultsWords,
   proposalStepWords,
   provenanceWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   type DefaultsSample,
   type DefaultsViewShape,
@@ -23,7 +23,7 @@ import {
   PageTrail,
   ProposalTemplateSettings,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef, useState } from 'react';
 import { DATE_TEXT, SNAPSHOT } from '../support/proposal-document-sample';
 import { pageWordsOf } from '../support/proposal-document-words';

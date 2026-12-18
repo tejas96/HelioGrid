@@ -1,13 +1,13 @@
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Locator, Page } from '@playwright/test';
 import {
   type ImportWizardFrame,
   importContinueGate,
   importWizardStepIndex,
   mappingForHeader,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { catalogImportWords, createTranslator } from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Locator, Page } from '@playwright/test';
+} from '@raylinea/domain';
+import { catalogImportWords, createTranslator } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { framesDrawn } from '../support/catalog-import-frames';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';

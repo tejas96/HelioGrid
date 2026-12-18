@@ -1,5 +1,5 @@
-import { createTranslator, moneyDueWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, moneyDueWords } from '@raylinea/i18n';
 import { MoneyDueOfOnePart } from './MoneyDue.story';
 
 const en = await createTranslator('en');

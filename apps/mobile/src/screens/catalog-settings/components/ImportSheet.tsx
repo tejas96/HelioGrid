@@ -1,7 +1,7 @@
-import { useCatalogImportPanel } from '@heliogrid/data/react';
-import { catalogImportNotes, catalogImportWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { CatalogImport, IMPORT_FILE_ACCEPT, IMPORT_FILE_MAX_MB } from '@heliogrid/ui';
+import { useCatalogImportPanel } from '@raylinea/data/react';
+import { catalogImportNotes, catalogImportWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { CatalogImport, IMPORT_FILE_ACCEPT, IMPORT_FILE_MAX_MB } from '@raylinea/ui';
 import { useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pickSpreadsheet } from '../../../files/pick-document';

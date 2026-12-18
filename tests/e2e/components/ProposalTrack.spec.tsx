@@ -1,7 +1,7 @@
-import { proposalSheetsOf } from '@heliogrid/domain';
-import { createTranslator, proposalTrackWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import { proposalSheetsOf } from '@raylinea/domain';
+import { createTranslator, proposalTrackWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { detailAt } from '../support/proposal-after-sample';

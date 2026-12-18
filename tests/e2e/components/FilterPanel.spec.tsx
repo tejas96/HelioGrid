@@ -1,7 +1,7 @@
-import { createTranslator, filterPanelWords } from '@heliogrid/i18n';
-import type { FilterDimension } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import { createTranslator, filterPanelWords } from '@raylinea/i18n';
+import type { FilterDimension } from '@raylinea/ui';
 import { HeldFilterPanel } from './FilterPanel.story';
 
 /**

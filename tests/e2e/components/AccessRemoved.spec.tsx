@@ -1,6 +1,6 @@
-import { accessRemovedWords, createTranslator } from '@heliogrid/i18n';
-import { AccessRemoved } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { accessRemovedWords, createTranslator } from '@raylinea/i18n';
+import { AccessRemoved } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = accessRemovedWords(en.t, 'Suryodaya Solar');

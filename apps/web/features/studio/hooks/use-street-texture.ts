@@ -1,4 +1,4 @@
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import { useEffect, useMemo } from 'react';
 import {
   ClampToEdgeWrapping,

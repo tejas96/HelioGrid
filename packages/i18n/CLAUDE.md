@@ -1,4 +1,4 @@
-# @heliogrid/i18n — ONE Lingui catalog (EN/HI/MR) for Next.js AND bare RN
+# @raylinea/i18n — ONE Lingui catalog (EN/HI/MR) for Next.js AND bare RN
 
 ## What lives here / what must never live here
 
@@ -30,7 +30,7 @@ background work), `./react` (provider and hooks), `./rn` (Hermes polyfills that 
 ## Commands
 
 ```
-pnpm --filter @heliogrid/i18n extract | build | typecheck   # extract sweeps web, mobile and ui
+pnpm --filter @raylinea/i18n extract | build | typecheck   # extract sweeps web, mobile and ui
 ```
 
 ## Local conventions

@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * Every word company signup's step 3 picks by what holds (`SCR-M01-02`): the plain step's frames,
  * and the join steer that takes the primary's place (`M01-09`) — authored once for both platforms
  * (Law 11). The screen says which facts hold; the step's component draws what this returns and
  * picks nothing.
  */
-import type { WriteFailure } from '@heliogrid/domain';
+import type { WriteFailure } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { COMPANY_SIGNUP, type SignupStepsWords, signupStepsWords } from './company-signup';
 import {

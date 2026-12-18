@@ -1,4 +1,4 @@
-import { IN_FORMATS } from '@heliogrid/domain';
+import { IN_FORMATS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { type LeadTimelineEntryFacts, leadTimelineEntryWords } from '../src/copy/lead-timeline';
 import { createTranslator } from '../src/runtime';

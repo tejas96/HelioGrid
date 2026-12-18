@@ -4,7 +4,7 @@ import {
   type RoofStepEvent,
   type RoofStepState,
   snapReachM,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { RefObject } from 'react';
 import type { PointerScale, RoofMoves } from './roof-step-view';
 

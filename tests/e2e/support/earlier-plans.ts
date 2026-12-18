@@ -1,4 +1,4 @@
-import type { EarlierPlan } from '@heliogrid/contracts';
+import type { EarlierPlan } from '@raylinea/contracts';
 
 /** Two plans a newer version replaced, the older one from before who and which were kept. */
 export const EARLIER: readonly EarlierPlan[] = [

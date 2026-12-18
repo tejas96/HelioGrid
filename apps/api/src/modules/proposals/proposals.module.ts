@@ -1,5 +1,5 @@
-import { ENERGY_SOURCE_OF_RECORD } from '@heliogrid/contracts';
 import { Module, type Provider } from '@nestjs/common';
+import { ENERGY_SOURCE_OF_RECORD } from '@raylinea/contracts';
 import { ENV } from '../../config/env';
 import { BillingModule } from '../billing/billing.public';
 import { FileModule } from '../file/file.public';

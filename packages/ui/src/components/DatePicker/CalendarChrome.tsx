@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { SKELETON_CELLS } from './calendar-grid';
 import type { CalendarCellProps } from './DatePicker.types';

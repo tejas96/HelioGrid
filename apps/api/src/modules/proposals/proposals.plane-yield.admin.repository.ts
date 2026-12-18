@@ -1,6 +1,6 @@
-import { type Db, energyPlaneYield } from '@heliogrid/db';
-import type { Coordinate } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, energyPlaneYield } from '@raylinea/db';
+import type { Coordinate } from '@raylinea/domain';
 import { ADMIN_DB } from '../../common/db/admin.token';
 import type { KeptPlane } from './proposals.plane-yield.reference.repository';
 

@@ -1,4 +1,4 @@
-import { MESSAGE_DWELL_MS } from '@heliogrid/domain';
+import { MESSAGE_DWELL_MS } from '@raylinea/domain';
 import type { CSSProperties } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { classNames } from '../../primitives/class-names';

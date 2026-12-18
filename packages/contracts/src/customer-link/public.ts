@@ -1,4 +1,4 @@
-import { LINK_TEXT_LIMIT, PROPOSAL_ACT_REFUSALS } from '@heliogrid/domain';
+import { LINK_TEXT_LIMIT, PROPOSAL_ACT_REFUSALS } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { extensibleEnum, uuidSchema } from '../common';

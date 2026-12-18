@@ -1,12 +1,12 @@
-import { useProposalVersionsScreen } from '@heliogrid/data/react';
+import { useProposalVersionsScreen } from '@raylinea/data/react';
 import {
   proposalActFailureWords,
   proposalPageHeadWords,
   proposalScreenSaid,
   proposalVersionsWords,
   putInForceWords,
-} from '@heliogrid/i18n';
-import { ProposalVersions, PutInForceSheet } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { ProposalVersions, PutInForceSheet } from '@raylinea/ui';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

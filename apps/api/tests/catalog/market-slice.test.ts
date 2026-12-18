@@ -1,5 +1,5 @@
-import { DEFAULT_PAGE_LIMIT } from '@heliogrid/contracts';
 import { NotFoundException } from '@nestjs/common';
+import { DEFAULT_PAGE_LIMIT } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   aCompany,

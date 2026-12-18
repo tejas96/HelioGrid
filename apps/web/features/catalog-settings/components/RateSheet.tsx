@@ -1,8 +1,8 @@
 'use client';
-import type { PriceBookDraft } from '@heliogrid/data/react';
-import { catalogVersionWords, PRICE_BOOK, rateSheetActs, rateSheetWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { Button, CatalogRateEdit, EditorSurface } from '@heliogrid/ui';
+import type { PriceBookDraft } from '@raylinea/data/react';
+import { catalogVersionWords, PRICE_BOOK, rateSheetActs, rateSheetWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { Button, CatalogRateEdit, EditorSurface } from '@raylinea/ui';
 
 /**
  * The rate sheet over the new-version editor (owner ruling 2026-10-24): a modal at 1536, a sheet

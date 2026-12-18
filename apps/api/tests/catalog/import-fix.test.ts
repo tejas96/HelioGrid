@@ -4,10 +4,10 @@
  * move with it, and the verdicts stored are the ones a whole new pass would give. No platform item
  * changes. What a fix refuses is `import-fix-refusals.test.ts`.
  */
-import type { CatalogImportRowFixWrite, RoleSet } from '@heliogrid/contracts';
-import { catalogImportRow, catalogItem } from '@heliogrid/db';
-import { catalogSpecSchema, effectiveImportCells, importProductNames } from '@heliogrid/domain';
-import { matchImportRows } from '@heliogrid/domain/server';
+import type { CatalogImportRowFixWrite, RoleSet } from '@raylinea/contracts';
+import { catalogImportRow, catalogItem } from '@raylinea/db';
+import { catalogSpecSchema, effectiveImportCells, importProductNames } from '@raylinea/domain';
+import { matchImportRows } from '@raylinea/domain/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CatalogSliceRepository } from '../../src/modules/catalog/catalog.slice.repository';

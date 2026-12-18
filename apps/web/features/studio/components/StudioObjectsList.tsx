@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type ObjectsScreen, useObjectsListSearch } from '@heliogrid/data/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type ObjectsScreen, useObjectsListSearch } from '@raylinea/data/react';
 import {
   type MeasurementSystem,
   OBJECTS_MAX,
@@ -8,9 +8,9 @@ import {
   type ObjectGroup,
   type ObjectKind,
   type ObjectListed,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, SearchField, ShellGlyph, useFormat } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, SearchField, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type RefObject, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRadioPanel } from '../hooks/use-radio-panel';

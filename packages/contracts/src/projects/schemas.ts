@@ -10,7 +10,7 @@ import {
   PROJECT_STAGES,
   SIGNED_PROPOSAL_ACTS,
   TODO_KINDS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum, phoneE164Schema, uuidSchema } from '../common';
 import { leadFileSchema } from '../crm/lead-files';

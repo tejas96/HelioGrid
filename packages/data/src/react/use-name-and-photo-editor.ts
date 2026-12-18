@@ -7,7 +7,7 @@ import {
   firstRunProfileReducer,
   profileEditorStart,
   type SavedPhoto,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { queryKeys } from '../cache/keys';

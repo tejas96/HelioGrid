@@ -1,5 +1,5 @@
-import type { CatalogReleaseSnapshotEnvelope, CatalogSpec, Certification } from '@heliogrid/domain';
-import { RELEASE_CHANGE_KINDS } from '@heliogrid/domain';
+import type { CatalogReleaseSnapshotEnvelope, CatalogSpec, Certification } from '@raylinea/domain';
+import { RELEASE_CHANGE_KINDS } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

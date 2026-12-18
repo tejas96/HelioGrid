@@ -5,7 +5,7 @@ import {
   type WalkFault,
   type WalkId,
   type WalkSide,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The walkways' one line while the step rests (`T-M05-005`, `K05`, `K06`): every rail the market's rule

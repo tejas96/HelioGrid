@@ -1,7 +1,7 @@
-import { formatMoneyPlainly, formatMonthYear, formatNumber, minorUnits } from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
-import { monthlySummaryNotice } from '@heliogrid/i18n';
 import { Inject, Injectable } from '@nestjs/common';
+import { formatMoneyPlainly, formatMonthYear, formatNumber, minorUnits } from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
+import { monthlySummaryNotice } from '@raylinea/i18n';
 import { PinoLogger } from 'nestjs-pino';
 import {
   NotificationPushService,

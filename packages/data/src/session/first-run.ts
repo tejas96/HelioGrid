@@ -1,4 +1,4 @@
-import type { FirstRunCarry, SessionUser } from '@heliogrid/domain';
+import type { FirstRunCarry, SessionUser } from '@raylinea/domain';
 
 /**
  * The steps that follow a join, held in memory for this visit (`SCR-M01-09` ruling 17): a reload or

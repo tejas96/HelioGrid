@@ -1,14 +1,7 @@
-import type { Task, TaskKind } from '@heliogrid/contracts';
-import {
-  type DbTransaction,
-  lead,
-  type TenantPool,
-  task,
-  tenant,
-  userAccount,
-} from '@heliogrid/db';
-import { isClosed, localDate } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Task, TaskKind } from '@raylinea/contracts';
+import { type DbTransaction, lead, type TenantPool, task, tenant, userAccount } from '@raylinea/db';
+import { isClosed, localDate } from '@raylinea/domain';
 import { and, eq, or } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

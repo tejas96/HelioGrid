@@ -1,4 +1,4 @@
-import type { ObjectsStepEvent } from '@heliogrid/domain';
+import type { ObjectsStepEvent } from '@raylinea/domain';
 import type { ObjectShown, ObjectStands } from './objects-screen-view';
 
 /**

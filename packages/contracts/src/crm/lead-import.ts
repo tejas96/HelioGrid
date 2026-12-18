@@ -5,7 +5,7 @@ import {
   FILE_CONTENT_TYPES,
   IMPORT_DUPLICATE_CHOICES,
   LEAD_IMPORT_FIELDS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { catalogImportSheetSchema } from '../catalog-import';

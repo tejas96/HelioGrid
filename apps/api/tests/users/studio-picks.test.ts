@@ -1,5 +1,5 @@
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aStaffedCompany, openStudioWorld, preset, type StudioWorld } from '../studio/support';
 import { skipWithoutDatabase } from '../support/fixture';

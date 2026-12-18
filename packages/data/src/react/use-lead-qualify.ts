@@ -1,11 +1,11 @@
 'use client';
-import type { LeadDetail } from '@heliogrid/contracts';
+import type { LeadDetail } from '@raylinea/contracts';
 import {
   type LeadActFailure,
   type QualifyQuestion,
   type QualifySaves,
   qualifyEditOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useRef, useState } from 'react';
 import { useAction } from './action';
 import { useRepositories } from './context';

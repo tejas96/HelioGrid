@@ -1,6 +1,6 @@
 'use client';
-import { DEFAULT_PAGE_LIMIT, type Paginated } from '@heliogrid/contracts';
-import { mapRead } from '@heliogrid/domain';
+import { DEFAULT_PAGE_LIMIT, type Paginated } from '@raylinea/contracts';
+import { mapRead } from '@raylinea/domain';
 import { keepPreviousData, type QueryKey, useQuery } from '@tanstack/react-query';
 import { readOf } from './read';
 

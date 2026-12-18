@@ -1,6 +1,6 @@
-import type { MarkWon } from '@heliogrid/contracts';
-import { type ChecklistRow, checklistForDeal, formatDate, IN_PACK } from '@heliogrid/domain';
-import { projectPackWords } from '@heliogrid/i18n';
+import type { MarkWon } from '@raylinea/contracts';
+import { type ChecklistRow, checklistForDeal, formatDate, IN_PACK } from '@raylinea/domain';
+import { projectPackWords } from '@raylinea/i18n';
 
 /*
  * What every projects flow shares, web and phone: the India pack's own words for a stage, a

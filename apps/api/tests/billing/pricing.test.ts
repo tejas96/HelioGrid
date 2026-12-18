@@ -1,5 +1,5 @@
-import { publicPricingSchema, REQUEST_ID_HEADER } from '@heliogrid/contracts';
 import { HttpStatus } from '@nestjs/common';
+import { publicPricingSchema, REQUEST_ID_HEADER } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bootHttp, type Http, skipWithoutHarness } from '../support/http';
 

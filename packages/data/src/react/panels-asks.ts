@@ -11,13 +11,13 @@ import {
   roofShapeNow,
   roofSloped,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   holdOn,
   type RoofAsk,
   roofMaterialLike,
   roofMountingOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 
 /**
  * How each roof of a design is asked to be laid (`T-M05-004`): as a person chose on the card now, else

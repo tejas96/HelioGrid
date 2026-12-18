@@ -2,7 +2,7 @@
    in-flow switch marker, and the rhythm the turns sit on. One declaration each, so they never
    drift apart. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { colors } from '../../primitives/Color/colors';
 import { ShellGlyph } from '../AppShell/ShellGlyph.native';
 

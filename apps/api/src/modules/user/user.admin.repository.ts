@@ -1,6 +1,6 @@
-import { type Db, userAccount } from '@heliogrid/db';
-import type { MeasurementSystem, NumberEntry, StudioHelper, UiLanguage } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, userAccount } from '@raylinea/db';
+import type { MeasurementSystem, NumberEntry, StudioHelper, UiLanguage } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

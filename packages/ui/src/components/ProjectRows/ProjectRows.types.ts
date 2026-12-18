@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Ref } from 'react';
 import type { FocusAfter, FocusHandle } from '../../primitives/FocusAfter';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';

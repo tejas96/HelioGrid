@@ -1,4 +1,4 @@
-import { OTP_LENGTH } from '@heliogrid/domain';
+import { OTP_LENGTH } from '@raylinea/domain';
 import { type ReactNode, useRef } from 'react';
 import { type FocusAfter, type FocusHandle, useFocusAfter } from '../../primitives/FocusAfter';
 import { Text } from '../../primitives/Text/Text';

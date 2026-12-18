@@ -1,5 +1,5 @@
-import type { KnownActivity, TranslatedText } from '@heliogrid/contracts';
-import { type FormatPack, formatMoneyPlainly } from '@heliogrid/domain';
+import type { KnownActivity, TranslatedText } from '@raylinea/contracts';
+import { type FormatPack, formatMoneyPlainly } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 

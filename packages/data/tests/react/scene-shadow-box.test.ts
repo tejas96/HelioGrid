@@ -1,4 +1,4 @@
-import type { RoofScene } from '@heliogrid/domain';
+import type { RoofScene } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { sceneShadowBoxOf, sceneShadowMapOf } from '../../src/react/scene-shadow-box';
 

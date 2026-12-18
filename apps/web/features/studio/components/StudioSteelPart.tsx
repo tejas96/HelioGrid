@@ -4,8 +4,8 @@ import type {
   SteelLegActs,
   SteelPartView,
   SteelPullSaid,
-} from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+} from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import {
   Button,
   IconButton,
@@ -13,7 +13,7 @@ import {
   ShellGlyph,
   type ShellGlyphName,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type LegPullHeld, useLegHeld } from '../hooks/steel-leg-held';
 import { SteelSectionGlyph } from './StudioSteelArt';
 import { steelLookSaid } from './StudioSteelLook';

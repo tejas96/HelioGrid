@@ -7,8 +7,8 @@ import type {
   RowHand,
   RowStop,
   StudioDocument,
-} from '@heliogrid/domain';
-import type { HandDesign, HandSegment } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { HandDesign, HandSegment } from '@raylinea/domain/studio-kernel';
 import type { PanelRowShown } from './panel-row-shown';
 import type { PanelsCommit } from './panels-commit';
 import type { RowGrip } from './row-hand-view';

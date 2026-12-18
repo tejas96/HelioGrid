@@ -1,6 +1,6 @@
 'use client';
-import type { ObjectShown } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { ObjectShown } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 
 import { useFrame, useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo, useState } from 'react';

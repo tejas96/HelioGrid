@@ -1,13 +1,13 @@
-import type { EntitlementBlocked } from '@heliogrid/contracts';
+import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import type { EntitlementBlocked } from '@raylinea/contracts';
 import {
   billingPhaseAt,
   capabilityStanding,
   isAlwaysOn,
   pastDueHaltsAt,
   type SubscriptionClock,
-} from '@heliogrid/domain';
-import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
+} from '@raylinea/domain';
 import type { Request } from 'express';
 import { matchedRouteKey } from '../../common/auth/access';
 import { type BillingRow, ROUTE_BILLING } from '../../common/auth/route-billing';

@@ -1,4 +1,4 @@
-import { type createTranslator, settingsRowName } from '@heliogrid/i18n';
+import { type createTranslator, settingsRowName } from '@raylinea/i18n';
 
 /*
  * The settings list's rows in words for the phone flows (`mobile/settings.yaml` and each row's own

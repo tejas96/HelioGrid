@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { type CustomerLink, IDEMPOTENCY_KEY_HEADER } from '@heliogrid/contracts';
+import { type CustomerLink, IDEMPOTENCY_KEY_HEADER } from '@raylinea/contracts';
 import { afterEach } from 'vitest';
 import { send, writeBodyOf } from './origin-wire';
 import { LEAD } from './proposals-fixtures';

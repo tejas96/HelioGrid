@@ -4,14 +4,14 @@ import type {
   ContactRoleLabel,
   DedupeMatchWire,
   LeadDetail,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type LeadActFailure,
   mapRead,
   type Read,
   UI_LANGUAGES,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

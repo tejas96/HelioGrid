@@ -1,5 +1,5 @@
-import type { MyDay, MyDayItem, TranslatedText } from '@heliogrid/contracts';
-import { daysLateOf, type MyDayBand } from '@heliogrid/domain';
+import type { MyDay, MyDayItem, TranslatedText } from '@raylinea/contracts';
+import { daysLateOf, type MyDayBand } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { MarketFormat } from '../../utils/format';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';

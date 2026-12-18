@@ -1,5 +1,5 @@
-import type { ProposalFieldSetWire } from '@heliogrid/contracts';
-import { COVER_PICTURES, type CoverCount } from '@heliogrid/domain';
+import type { ProposalFieldSetWire } from '@raylinea/contracts';
+import { COVER_PICTURES, type CoverCount } from '@raylinea/domain';
 import { editDeal, editStep, type StepContext, saveOf, savesOf } from './proposal-builder-context';
 import type {
   BankStepModel,

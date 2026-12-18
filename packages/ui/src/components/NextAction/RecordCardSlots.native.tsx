@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import type { ViewStyle } from 'react-native';

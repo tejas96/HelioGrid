@@ -1,8 +1,8 @@
 'use client';
-import type { LeadDesignsSection } from '@heliogrid/data/react';
-import { leadDesignActFailure, leadDesignsWords, proposalMoments } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { type LeadDesignsPanel, leadDesignsPanelOf, useFormat } from '@heliogrid/ui';
+import type { LeadDesignsSection } from '@raylinea/data/react';
+import { leadDesignActFailure, leadDesignsWords, proposalMoments } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { type LeadDesignsPanel, leadDesignsPanelOf, useFormat } from '@raylinea/ui';
 
 /**
  * The Designs section as `LeadSections` draws it (`T-M05-001`): the lead's design cards and their

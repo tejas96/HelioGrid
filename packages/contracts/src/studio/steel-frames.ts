@@ -1,4 +1,4 @@
-import { STEEL_NAME_MAX, STEEL_SIGNER_NUMBER_MAX, type SteelFrame } from '@heliogrid/domain';
+import { STEEL_NAME_MAX, STEEL_SIGNER_NUMBER_MAX, type SteelFrame } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { createHeadersSchema, paginated, paginationQuerySchema, uuidSchema } from '../common';

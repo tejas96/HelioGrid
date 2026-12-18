@@ -1,3 +1,4 @@
+import { expect, test } from '@playwright/test';
 import {
   COMPANY_PROFILE,
   COMPANY_PROFILE_PART_TITLE,
@@ -6,8 +7,7 @@ import {
   SETUP_WHAT_YOU_SELL,
   SHELL,
   settingsWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

@@ -9,7 +9,7 @@ import {
   type PriceBookVersionHeadWire,
   type PriceBookVersionWire,
   priceBookRatesSplit,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { queryKeys } from '../cache/keys';

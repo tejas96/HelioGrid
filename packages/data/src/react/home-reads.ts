@@ -1,5 +1,5 @@
-import { MAX_PAGE_LIMIT } from '@heliogrid/contracts';
-import type { SetupFacts, UiLanguage } from '@heliogrid/domain';
+import { MAX_PAGE_LIMIT } from '@raylinea/contracts';
+import type { SetupFacts, UiLanguage } from '@raylinea/domain';
 import { queryKeys } from '../cache/keys';
 import type { Repositories } from '../data-layer';
 

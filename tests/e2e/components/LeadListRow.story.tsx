@@ -1,5 +1,5 @@
-import { createTranslator, leadsListWords } from '@heliogrid/i18n';
-import { CardRows, LeadListRow, listedLeadOf, useFormat } from '@heliogrid/ui';
+import { createTranslator, leadsListWords } from '@raylinea/i18n';
+import { CardRows, LeadListRow, listedLeadOf, useFormat } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 

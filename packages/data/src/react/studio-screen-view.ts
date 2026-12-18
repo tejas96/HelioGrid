@@ -1,4 +1,4 @@
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import type {
   CalendarDay,
   FocusParts,
@@ -25,7 +25,7 @@ import type {
   SunlightKey,
   SunShadeFar,
   SunShadeShown,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { LidarCuts, LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
 import type { MeasureDrawn, MeasureScreen } from './measure-view';

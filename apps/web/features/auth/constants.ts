@@ -1,4 +1,4 @@
-import type { SessionLanding } from '@heliogrid/domain';
+import type { SessionLanding } from '@raylinea/domain';
 
 /** The routes the doors send people between — `/login`, `/company-signup` and where a signed-in person belongs. */
 export const LOGIN_ROUTE = '/login';

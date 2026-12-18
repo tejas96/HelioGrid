@@ -1,4 +1,4 @@
-import type { MyDayItem } from '@heliogrid/contracts';
+import type { MyDayItem } from '@raylinea/contracts';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { MenuItem } from '../Menu/Menu.types';

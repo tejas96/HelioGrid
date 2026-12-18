@@ -3,7 +3,7 @@ import {
   PROPOSAL_LIMITS,
   TIMELINE_PHASE_LIMIT,
   termsFitTheirPages,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { catalogCertificationSchema } from '../catalog';
 import {

@@ -1,5 +1,5 @@
-import type { ProposalDetail, ProposalTracking, TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { ProposalDetail, ProposalTracking, TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { ProposalReaderDocument } from '../ProposalReader/ProposalReader.types';
@@ -30,7 +30,7 @@ export interface TrackNodeWords {
   readonly when: TranslatedText;
 }
 
-/** The track screen's words — `@heliogrid/i18n`'s `proposalTrackWords`, by shape. */
+/** The track screen's words — `@raylinea/i18n`'s `proposalTrackWords`, by shape. */
 export interface ProposalTrackWords {
   /** The hero's spoken name — "Proposal status". */
   readonly heroName: TranslatedText;

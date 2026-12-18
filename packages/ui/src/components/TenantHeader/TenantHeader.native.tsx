@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useState } from 'react';
 import type { ImageLoadEventData, NativeSyntheticEvent, StyleProp, ViewStyle } from 'react-native';
 import { Image, StyleSheet, View } from 'react-native';

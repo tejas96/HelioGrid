@@ -1,4 +1,4 @@
-# @heliogrid/env — the only package that may read a raw environment source
+# @raylinea/env — the only package that may read a raw environment source
 
 ## What lives here / what must never live here
 

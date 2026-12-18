@@ -1,6 +1,6 @@
 'use client';
-import { deletesPickedRoof, type StudioScreen, typesText } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
+import { deletesPickedRoof, type StudioScreen, typesText } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
 import {
   type PointerEvent,
   type RefObject,

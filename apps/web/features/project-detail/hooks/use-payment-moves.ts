@@ -1,5 +1,5 @@
 'use client';
-import { type PaymentsScreen, useShell } from '@heliogrid/data/react';
+import { type PaymentsScreen, useShell } from '@raylinea/data/react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { openExternal } from '../../../lib/open-external';

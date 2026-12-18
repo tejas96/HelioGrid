@@ -6,7 +6,7 @@ import {
   type ProvenanceTier,
   type QualifiedAmount,
   qualifyMinorUnits,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The sample deal's amounts, as the server holds them: whole minor units, and each figure a screen

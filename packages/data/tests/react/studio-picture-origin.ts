@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { DesignPictureWire, PlanLines } from '@heliogrid/contracts';
+import type { DesignPictureWire, PlanLines } from '@raylinea/contracts';
 import { afterEach } from 'vitest';
 import { send } from './origin-wire';
 

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type DayPart, firstNameOf, type SetupReadiness, type SetupStep } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type DayPart, firstNameOf, type SetupReadiness, type SetupStep } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { settingsRowName, settingsWords } from './settings';
 

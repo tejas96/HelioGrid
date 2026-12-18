@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The number step's words (`SCR-M01-01` `m-normal` and its answers; frame 1 of `SCR-M01-02`), chosen
  * by the facts both doors hold: what the field refuses, what the primary is doing, whether the door
  * offers Google, and which block stands above the number — and the switch decision that stands in
  * the step's place while another person's work is held (`m-switch-discards`).
  */
-import type { DoorNotice, PhoneDigitsMismatch, PhoneGoogle } from '@heliogrid/domain';
+import type { DoorNotice, PhoneDigitsMismatch, PhoneGoogle } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { phoneFieldWords } from './phone-field';
 import { SHELL } from './shell';

@@ -1,4 +1,4 @@
-import type { CustomerLink, CustomerLinks } from '@heliogrid/contracts';
+import type { CustomerLink, CustomerLinks } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { NewLinkSheetProps, ProposalLinkAct, ProposalLinksProps } from './ProposalLinks.types';
 

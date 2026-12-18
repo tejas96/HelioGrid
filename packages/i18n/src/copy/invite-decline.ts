@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The words of the invite landing's decline (`SCR-M01-08` declined-notifies-owner, `S1.wrong.2`):
  * the control on the live invite, the confirm that names both consequences and the way back, and
  * the after-state, which names them again (brief decision 6). A decline that did not go through
  * reads in the door's own words (brief ruling 19).
  */
-import { firstNameOf, type InviteFacts, type InviteLandingFrame } from '@heliogrid/domain';
+import { firstNameOf, type InviteFacts, type InviteLandingFrame } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { SIGN_IN } from './sign-in';
 

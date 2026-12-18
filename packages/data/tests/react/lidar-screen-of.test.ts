@@ -1,5 +1,5 @@
-import { IN_FORMATS, LIDAR_START, type Roof, type StudioDocument } from '@heliogrid/domain';
-import { buildingsOf } from '@heliogrid/domain/studio-kernel';
+import { IN_FORMATS, LIDAR_START, type Roof, type StudioDocument } from '@raylinea/domain';
+import { buildingsOf } from '@raylinea/domain/studio-kernel';
 import { describe, expect, it } from 'vitest';
 import { lidarPicksOf } from '../../src/react/lidar-picks';
 import { type LidarScreenFacts, lidarScreenOf } from '../../src/react/lidar-screen-of';

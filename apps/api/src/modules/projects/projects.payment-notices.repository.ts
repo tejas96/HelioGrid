@@ -1,6 +1,6 @@
-import type { DbTransaction } from '@heliogrid/db';
-import { minorUnits, type NotificationType, type UiLanguage } from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
+import type { DbTransaction } from '@raylinea/db';
+import { minorUnits, type NotificationType, type UiLanguage } from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 import {
   type NoticeWords,
   recipientsFor,

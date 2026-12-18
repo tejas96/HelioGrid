@@ -1,5 +1,5 @@
-import { createIdentityTokenReader, temporalTlsFrom } from '@heliogrid/env/server';
 import { Injectable } from '@nestjs/common';
+import { createIdentityTokenReader, temporalTlsFrom } from '@raylinea/env/server';
 import { Client, Connection } from '@temporalio/client';
 import { ENV } from '../../config/env';
 
@@ -7,7 +7,7 @@ import { ENV } from '../../config/env';
  * The ONE place this app connects to Temporal. Everything else takes the gateway by DI.
  *
  * Both halves of identity — the certificate that says who is calling and the signed token that
- * says what it may do — are read by `@heliogrid/env/server`, the one reader both this app and
+ * says what it may do — are read by `@raylinea/env/server`, the one reader both this app and
  * the worker use (ADR-0025).
  */
 export async function createTemporalClient(): Promise<Client> {

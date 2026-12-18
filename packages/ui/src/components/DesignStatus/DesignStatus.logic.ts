@@ -1,4 +1,4 @@
-import type { DesignStatus } from '@heliogrid/domain';
+import type { DesignStatus } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 
 /** Each status's own mark; a status domain adds fails to compile here until it has one. */

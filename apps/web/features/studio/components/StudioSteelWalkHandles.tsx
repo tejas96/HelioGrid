@@ -1,8 +1,8 @@
 'use client';
-import type { StudioScreen, WalksScreen } from '@heliogrid/data/react';
-import type { ModelPoint, ScreenProjector } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable } from '@heliogrid/ui';
+import type { StudioScreen, WalksScreen } from '@raylinea/data/react';
+import type { ModelPoint, ScreenProjector } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable } from '@raylinea/ui';
 import {
   type KeyboardEvent,
   type PointerEvent,

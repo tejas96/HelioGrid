@@ -1,7 +1,7 @@
 'use client';
-import { SHELL } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button } from '@heliogrid/ui';
+import { SHELL } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { HOME_ROUTE } from '../auth';
 import { EmptyShellPage } from './components/EmptyShellPage';

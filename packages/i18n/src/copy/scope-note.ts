@@ -2,7 +2,7 @@
  * `ScopeNote`'s first sentence (`packages/ui`'s `ScopeNoteWords`): whose act it is, composed from
  * the holder's name and the absent acts the caller names — in three languages (`F3-07`).
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 import { assembled, NO_WORDS } from './assembled';
 import { CATALOG_SETTINGS } from './catalog-settings';

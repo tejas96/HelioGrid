@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
  * The plan card's body (`SCR-M12-01` and `SCR-M12-03`, the redesign's shared object): the price

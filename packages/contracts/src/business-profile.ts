@@ -2,7 +2,7 @@ import {
   COMPANY_PROFILE_FIELD_CAP,
   columnHoldsTypicalSystemSize,
   isBankDetailsTyped,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { tenantSegmentSchema, uuidSchema } from './common';
 import { citySchema, companyNameSchema } from './tenant';

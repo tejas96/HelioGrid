@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { AllocationMeterWords } from '../AllocationMeter/AllocationMeter.types';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
@@ -14,7 +14,7 @@ import type { NumberFieldWords } from '../NumberField/NumberField.types';
  * list at 1536), the picker's place, the confirms and the leave ask.
  */
 
-/** Every word the page draws; `@heliogrid/i18n`'s `paymentTermsWords` writes them. */
+/** Every word the page draws; `@raylinea/i18n`'s `paymentTermsWords` writes them. */
 export interface PaymentTermsSettingsWords {
   readonly yourTerms: TranslatedText;
   readonly archivedTitle: TranslatedText;

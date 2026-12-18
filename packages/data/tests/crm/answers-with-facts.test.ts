@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { DedupeMatchWire, LeadDetail } from '@heliogrid/contracts';
+import type { DedupeMatchWire, LeadDetail } from '@raylinea/contracts';
 import { describe, expect, it } from 'vitest';
 import { createDataLayer } from '../../src/data-layer';
 import { ApiError } from '../../src/errors/errors';

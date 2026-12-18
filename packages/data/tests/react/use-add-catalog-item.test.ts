@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import type { CatalogItemWire } from '@heliogrid/contracts';
-import { NO_CATALOG_FILTER, type Read } from '@heliogrid/domain';
+import type { CatalogItemWire } from '@raylinea/contracts';
+import { NO_CATALOG_FILTER, type Read } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useAddCatalogItem } from '../../src/react/use-add-catalog-item';

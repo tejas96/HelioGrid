@@ -1,5 +1,5 @@
-import type { ProjectBoardView } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { ProjectBoardView } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { type RefObject, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { FocusHandle } from '../../primitives/FocusAfter';

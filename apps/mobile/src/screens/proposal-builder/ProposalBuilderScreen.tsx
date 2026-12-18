@@ -1,16 +1,16 @@
 import {
   type ProposalBuilderScreen as Builder,
   useProposalBuilderScreen,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   builderSaidFormatOf,
   proposalBuilderLabels,
   proposalBuilderLeaveWords,
   proposalBuilderViewSaid,
   proposalStepWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   BrandBloom,
   type FocusHandle,
@@ -18,7 +18,7 @@ import {
   ProposalBuilderView,
   ProposalStep,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { type RefObject, useRef } from 'react';
 import { useWindowDimensions, View } from 'react-native';

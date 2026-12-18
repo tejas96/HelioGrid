@@ -1,4 +1,4 @@
-import { PROPOSAL_STEPS } from '@heliogrid/domain';
+import { PROPOSAL_STEPS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { apiContract } from '../src/index';
 import { editProposalSchema } from '../src/proposals/acts';

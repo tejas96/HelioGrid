@@ -1,4 +1,4 @@
-import type { MergePreview } from '@heliogrid/contracts';
+import type { MergePreview } from '@raylinea/contracts';
 import {
   activity,
   contact,
@@ -9,8 +9,8 @@ import {
   leadVisitBooking,
   referral,
   task,
-} from '@heliogrid/db';
-import type { MergeCustomer } from '@heliogrid/domain';
+} from '@raylinea/db';
+import type { MergeCustomer } from '@raylinea/domain';
 import { and, asc, count, eq, inArray, or, type SQL } from 'drizzle-orm';
 import { customerIdsOf, customerInScope, lockCustomers } from './crm.customers.repository';
 import { leadOwner, memberNameOf } from './crm.lead-columns.repository';

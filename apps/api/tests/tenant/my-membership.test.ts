@@ -1,6 +1,6 @@
-import { tenantMembership } from '@heliogrid/db';
-import { FIRST_RUN_COACH_MARKS, FOUNDER_ROLE, ROLE_PRESETS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { tenantMembership } from '@raylinea/db';
+import { FIRST_RUN_COACH_MARKS, FOUNDER_ROLE, ROLE_PRESETS } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TenantService } from '../../src/modules/tenant/tenant.service';

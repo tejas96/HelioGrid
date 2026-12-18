@@ -5,7 +5,7 @@ import {
   type KnownActivity,
   knownActivitySchema,
   type LeadDetail,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   can,
   type LeadActDays,
@@ -14,7 +14,7 @@ import {
   leadActDaysOf,
   leadDetailViewOf,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';

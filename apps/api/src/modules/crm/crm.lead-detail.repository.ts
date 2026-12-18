@@ -1,4 +1,4 @@
-import type { LeadDetail, Task } from '@heliogrid/contracts';
+import type { LeadDetail, Task } from '@raylinea/contracts';
 import {
   customer,
   type DbTransaction,
@@ -8,8 +8,8 @@ import {
   referral,
   task,
   userAccount,
-} from '@heliogrid/db';
-import { isClosedState, type LeadLifecycleState } from '@heliogrid/domain';
+} from '@raylinea/db';
+import { isClosedState, type LeadLifecycleState } from '@raylinea/domain';
 import { and, asc, count, eq, max } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { customerRecordOf } from './crm.customer-record.repository';

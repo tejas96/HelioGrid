@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { ACTIVITY_ACTORS } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { ACTIVITY_ACTORS } from '@raylinea/domain';
 import type { ActorClassName } from '../ActorClass';
 import type { FilterOption } from '../FilterBar';
 import { kindOf } from './ActivityStream.kinds';

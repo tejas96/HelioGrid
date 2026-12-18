@@ -1,4 +1,4 @@
-import { DOOR_SEGMENT } from '@heliogrid/domain';
+import { DOOR_SEGMENT } from '@raylinea/domain';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import type { StaticParamList } from '@react-navigation/native';
 import { LeadsListScreen } from '../../screens/leads-list';

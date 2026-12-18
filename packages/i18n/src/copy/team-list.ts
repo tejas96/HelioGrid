@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type FormatPack,
   formatClockAt,
@@ -10,7 +10,7 @@ import {
   type TeamRow,
   type TeamStatusFilter,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { presetName } from './shell';
 import { SIGN_IN } from './sign-in';

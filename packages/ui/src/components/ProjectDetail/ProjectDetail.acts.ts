@@ -1,5 +1,5 @@
-import type { ProjectFile, TranslatedText } from '@heliogrid/contracts';
-import type { NextStep } from '@heliogrid/domain';
+import type { ProjectFile, TranslatedText } from '@raylinea/contracts';
+import type { NextStep } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import {
   type ProjectSheetAct,

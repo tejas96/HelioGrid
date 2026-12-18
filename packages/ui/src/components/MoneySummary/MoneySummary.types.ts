@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PayableLine, ResolvedPayable } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PayableLine, ResolvedPayable } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { ProvenanceProps, ProvenanceTierSpec } from '../Provenance';
 
@@ -33,7 +33,7 @@ export interface MoneyDisagreement {
 }
 
 /**
- * Every word the summary says itself, in the reader's language — `@heliogrid/i18n`'s
+ * Every word the summary says itself, in the reader's language — `@raylinea/i18n`'s
  * `moneySummaryWords(t)`. The figures in them arrive formatted by the market's pack.
  */
 export interface MoneySummaryWords {

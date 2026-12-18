@@ -1,6 +1,6 @@
-import { type Db, marketPack, marketPackVersion } from '@heliogrid/db';
-import type { PackEnvelope } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, marketPack, marketPackVersion } from '@raylinea/db';
+import type { PackEnvelope } from '@raylinea/domain';
 import { desc, eq, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

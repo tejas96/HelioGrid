@@ -1,8 +1,8 @@
 'use client';
-import { useMoneyDue, useOwnerDashboard } from '@heliogrid/data/react';
-import { moneyDueWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { MoneyDue } from '@heliogrid/ui';
+import { useMoneyDue, useOwnerDashboard } from '@raylinea/data/react';
+import { moneyDueWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { MoneyDue } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { projectPaymentsPath } from '../constants';

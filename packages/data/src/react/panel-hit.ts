@@ -1,5 +1,5 @@
-import type { GroundPoint, ModelPoint, SightAt } from '@heliogrid/domain';
-import { insideRings } from '@heliogrid/domain/studio-kernel';
+import type { GroundPoint, ModelPoint, SightAt } from '@raylinea/domain';
+import { insideRings } from '@raylinea/domain/studio-kernel';
 import type { PanelRowShown } from './panel-row-shown';
 
 /** Finds the panel under a finger by the maths (`T-M05-004`), in the top view and in 3D alike. */

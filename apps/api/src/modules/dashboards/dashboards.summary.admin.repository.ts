@@ -1,6 +1,6 @@
-import { type Db, monthlySummary, tenant } from '@heliogrid/db';
-import { clockTimeHhmm } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, monthlySummary, tenant } from '@raylinea/db';
+import { clockTimeHhmm } from '@raylinea/domain';
 import { and, asc, eq, notExists, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 import { SUMMARY_TIME } from './internal/clock';

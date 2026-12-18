@@ -1,7 +1,7 @@
-import { ROLE_PRESETS, roleHolders, type UiLanguage } from '@heliogrid/domain';
-import { createTranslator, rolesReferenceWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import { ROLE_PRESETS, roleHolders, type UiLanguage } from '@raylinea/domain';
+import { createTranslator, rolesReferenceWords } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll, expectNothingClipped, settledBox } from '../support/layout';
 import { animationsSettled } from '../support/motion';

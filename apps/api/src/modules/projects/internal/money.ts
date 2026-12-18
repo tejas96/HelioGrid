@@ -1,12 +1,12 @@
-import type { ProjectMoneyGlance, ProjectPart } from '@heliogrid/contracts';
+import type { ProjectMoneyGlance, ProjectPart } from '@raylinea/contracts';
 import {
   basisPointsToPercent,
   type FormatPack,
   localDate,
   minorUnits,
   type TrancheStanding,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal, projectMoneyOf, trancheStandingOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal, projectMoneyOf, trancheStandingOf } from '@raylinea/domain/server';
 import type { PartFacts } from '../projects.money.repository';
 
 /*

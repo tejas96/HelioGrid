@@ -1,6 +1,6 @@
-import { file, project, projectFile, projectPayment, type TenantPool } from '@heliogrid/db';
-import { can, moneyScopeOf, projectScopeOf, seesOnlyTheJob } from '@heliogrid/domain';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { file, project, projectFile, projectPayment, type TenantPool } from '@raylinea/db';
+import { can, moneyScopeOf, projectScopeOf, seesOnlyTheJob } from '@raylinea/domain';
 import { and, eq, isNotNull, like, type SQL } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { FileSubjectRegistry, type SubjectPerson } from '../file/file.public';

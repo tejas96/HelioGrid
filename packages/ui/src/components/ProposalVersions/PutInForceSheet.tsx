@@ -1,4 +1,4 @@
-import type { VersionInForcePreview } from '@heliogrid/contracts';
+import type { VersionInForcePreview } from '@raylinea/contracts';
 import { Text } from '../../primitives/Text';
 import { Button } from '../Button';
 import { EditorSurface } from '../EditorSurface';

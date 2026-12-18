@@ -1,6 +1,6 @@
 'use client';
-import type { RoofFacts, StudioDocument } from '@heliogrid/domain';
-import { rowsKeepWay } from '@heliogrid/domain/studio-kernel';
+import type { RoofFacts, StudioDocument } from '@raylinea/domain';
+import { rowsKeepWay } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 
 /**

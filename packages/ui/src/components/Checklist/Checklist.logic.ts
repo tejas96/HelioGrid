@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { ChecklistGroup, ChecklistModel } from './Checklist.groups';
 import type { ChecklistItem, ChecklistWords } from './Checklist.types';

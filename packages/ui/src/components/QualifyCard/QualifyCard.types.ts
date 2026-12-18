@@ -1,12 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type {
-  QualifyChoiceQuestion,
-  QualifyQuestion,
-  QualifyQuestionView,
-} from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { QualifyChoiceQuestion, QualifyQuestion, QualifyQuestionView } from '@raylinea/domain';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 
-/** Every word the card says, built in `@heliogrid/i18n` (`qualifyCardWords`). */
+/** Every word the card says, built in `@raylinea/i18n` (`qualifyCardWords`). */
 export interface QualifyCardWords {
   /** The card's overline — "Qualify". */
   readonly title: TranslatedText;

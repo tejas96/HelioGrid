@@ -7,8 +7,8 @@ import {
   type SteelFloor,
   type SteelTap,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { type SteelTapLines, steelTapLinesOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { type SteelTapLines, steelTapLinesOf } from '@raylinea/domain/studio-kernel';
 import type { SteelTapsDrawn } from './steel-drawn';
 import { floorUpAt } from './steel-walks-site-of';
 

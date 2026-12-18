@@ -5,7 +5,7 @@ import {
   PRINT_READY_ATTRIBUTE,
   PRINT_REFUSED_ATTRIBUTE,
   type PrintedDocument,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import { type APIRequestContext, type Browser, type BrowserContext, chromium } from 'playwright';
 
 /**

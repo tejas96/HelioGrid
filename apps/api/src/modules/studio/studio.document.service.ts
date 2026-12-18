@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   DESIGN_EDIT_TURN_HELD,
   DESIGN_SAVED_FIRST,
@@ -10,9 +11,8 @@ import {
   type SkyPictureQuery,
   type SkyPictureWire,
   studioDocumentSchema,
-} from '@heliogrid/contracts';
-import { EMPTY_STUDIO_DOCUMENT, type GroundPoint } from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { EMPTY_STUDIO_DOCUMENT, type GroundPoint } from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import type { Act } from '../../common/auth/session-context';
 import { refusalWithFacts } from '../../common/errors/contract-exception';

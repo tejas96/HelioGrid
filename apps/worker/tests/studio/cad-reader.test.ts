@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
-import type { CadPlanRead } from '@heliogrid/contracts/workflows';
+import type { CadPlanRead } from '@raylinea/contracts/workflows';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cadPlanActivities } from '../../src/modules/studio/studio.activities';
 

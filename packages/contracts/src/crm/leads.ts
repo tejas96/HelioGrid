@@ -4,7 +4,7 @@ import {
   PROPOSAL_STANDINGS,
   SUPPLY_PHASES,
   TASK_KINDS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

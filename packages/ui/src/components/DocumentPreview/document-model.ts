@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { compliantShades, type MinorUnits, normaliseHexColour } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { compliantShades, type MinorUnits, normaliseHexColour } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import { isValidElement } from 'react';
 import { asWordOnPaper, bestTextOn, NEAR_BLACK, WHITE } from '../../utils/color-contrast';

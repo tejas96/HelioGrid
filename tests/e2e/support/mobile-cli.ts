@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { IDEMPOTENCY_KEY_HEADER } from '@heliogrid/contracts';
-import { IN_FORMATS, OTP_LENGTH } from '@heliogrid/domain';
+import { IDEMPOTENCY_KEY_HEADER } from '@raylinea/contracts';
+import { IN_FORMATS, OTP_LENGTH } from '@raylinea/domain';
 import {
   BILLING_HOME,
   BILLING_STATE_WORD,
@@ -30,7 +30,7 @@ import {
   setupWhatYouSellWords,
   tierName,
   verbLabel,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import { API, codeSentTo } from './api-log.ts';
 import { customerMergeFlowWords, mergeFromLine } from './customer-merge-flow.ts';
 import { assertEveryFlowWordKnown } from './flow-words.ts';

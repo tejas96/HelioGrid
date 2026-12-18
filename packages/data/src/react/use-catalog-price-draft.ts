@@ -1,6 +1,6 @@
 'use client';
-import type { ResolvedCatalogItemWire } from '@heliogrid/contracts';
-import { percentWireOf } from '@heliogrid/domain';
+import type { ResolvedCatalogItemWire } from '@raylinea/contracts';
+import { percentWireOf } from '@raylinea/domain';
 import { useState } from 'react';
 import { useAction } from './action';
 import type { CatalogActs, CatalogPrice } from './use-catalog-acts';

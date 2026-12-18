@@ -1,4 +1,5 @@
-import { PROPOSAL_LIMITS } from '@heliogrid/domain';
+import { expect, test } from '@playwright/experimental-ct-react';
+import { PROPOSAL_LIMITS } from '@raylinea/domain';
 import {
   createTranslator,
   proposalCheckWords,
@@ -8,8 +9,7 @@ import {
   proposalPaymentPartWords,
   proposalReadyWords,
   proposalStartWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { FIRST_NAME } from '../support/proposal-builder-sample';
 import { NUMBER } from '../support/proposal-document-sample';

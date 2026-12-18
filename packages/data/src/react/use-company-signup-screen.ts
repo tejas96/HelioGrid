@@ -1,12 +1,12 @@
 'use client';
-import type { RequestedCompany } from '@heliogrid/contracts';
+import type { RequestedCompany } from '@raylinea/contracts';
 import {
   type FormatPack,
   homeOf,
   type RolePreset,
   type SessionUser,
   signupView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SessionApi } from '../session/types';
 import { type CompanySignup, useCompanySignup } from './use-company-signup';
 import { useSession } from './use-session';

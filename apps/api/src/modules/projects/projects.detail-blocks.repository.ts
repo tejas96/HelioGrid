@@ -8,7 +8,7 @@ import {
   projectInstallStep,
   projectStageTransition,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { leadFilesOf, memberNameOf } from '../crm/crm.public';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
  * Why a sheet's send sleeps (`F7-23`): the first field it still needs, said with its label, or

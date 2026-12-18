@@ -1,4 +1,4 @@
-import type { BillingHome, BillingStanding, TranslatedText } from '@heliogrid/contracts';
+import type { BillingHome, BillingStanding, TranslatedText } from '@raylinea/contracts';
 import type {
   BillingNeedRow,
   BillingNeedsView,

@@ -1,12 +1,12 @@
-import { IN_PACK, inLanguage } from '@heliogrid/domain';
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Locator } from '@playwright/test';
+import { IN_PACK, inLanguage } from '@raylinea/domain';
 import {
   COMPANY_PROFILE,
   COMPANY_PROFILE_PART_TITLE,
   COMPANY_PROFILE_STANDING_WORD,
   createTranslator,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Locator } from '@playwright/test';
+} from '@raylinea/i18n';
 import {
   bottomOf,
   expectNoSidewaysScroll,

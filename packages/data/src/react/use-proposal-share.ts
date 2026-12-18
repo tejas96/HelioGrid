@@ -1,6 +1,6 @@
 'use client';
-import type { ComposedMessage } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { ComposedMessage } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

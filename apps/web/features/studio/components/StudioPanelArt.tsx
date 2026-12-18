@@ -1,4 +1,4 @@
-import type { PanelOffered } from '@heliogrid/data/react';
+import type { PanelOffered } from '@raylinea/data/react';
 
 /** A panel's cells across its short side and along its long one, as most are made today. */
 const CELLS_ACROSS = 6;

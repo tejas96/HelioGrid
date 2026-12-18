@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { type Ref, useRef } from 'react';
 import type { AccessibilityRole, StyleProp, View, ViewStyle } from 'react-native';
 import { Animated, Easing, Pressable as RNPressable, StyleSheet } from 'react-native';

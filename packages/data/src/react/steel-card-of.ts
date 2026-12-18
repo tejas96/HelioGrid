@@ -12,7 +12,7 @@ import {
   type SteelTiedWhy,
   type StudioDocument,
   steelFramesPast,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   FEWER,
   linePickOf,

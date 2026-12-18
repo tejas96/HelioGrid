@@ -7,9 +7,9 @@ import {
   proposalShare,
   proposalVersion,
   userAccount,
-} from '@heliogrid/db';
-import { type DeviceClass, type LinkSection } from '@heliogrid/domain';
-import { versionSnapshotOf } from '@heliogrid/domain/server';
+} from '@raylinea/db';
+import { type DeviceClass, type LinkSection } from '@raylinea/domain';
+import { versionSnapshotOf } from '@raylinea/domain/server';
 import { and, asc, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { memberNameOf } from '../crm/crm.public';
 

@@ -1,4 +1,4 @@
-import { PERSON_NAME_CAP, phoneDigitsMismatch } from '@heliogrid/domain';
+import { PERSON_NAME_CAP, phoneDigitsMismatch } from '@raylinea/domain';
 import { useEffect, useState } from 'react';
 import { Button } from '../Button';
 import { Input } from '../Input';

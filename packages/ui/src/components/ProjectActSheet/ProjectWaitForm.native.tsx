@@ -1,5 +1,5 @@
-import { BLOCKER_PARTIES, type BlockerParty, type BlockerReason } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { BLOCKER_PARTIES, type BlockerParty, type BlockerReason } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useGround } from '../../primitives/Ground/Ground.native';

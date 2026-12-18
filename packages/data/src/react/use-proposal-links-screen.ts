@@ -1,6 +1,6 @@
 'use client';
-import type { CustomerLinks } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { CustomerLinks } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import type { ProposalActFailure } from './proposal-cache';
 import { useCustomerLinks } from './use-customer-links';

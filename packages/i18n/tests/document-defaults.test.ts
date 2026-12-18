@@ -4,7 +4,7 @@
  * (days from the proposal's date, from `packages/domain`), and the eight phases of `M08-08`'s
  * chain, each named and explained.
  */
-import { PROPOSAL_VALIDITY_DAYS, UI_LANGUAGES } from '@heliogrid/domain';
+import { PROPOSAL_VALIDITY_DAYS, UI_LANGUAGES } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { documentDefaults } from '../src/copy/document-defaults';
 import { createTranslator } from '../src/runtime';

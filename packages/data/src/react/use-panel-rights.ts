@@ -1,5 +1,5 @@
 'use client';
-import { can, holdsOutright } from '@heliogrid/domain';
+import { can, holdsOutright } from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { PanelsScreen } from './panels-screen-view';
 import { useSession } from './use-session';

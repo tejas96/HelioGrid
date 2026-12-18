@@ -1,5 +1,5 @@
-import type { ProjectDetail } from '@heliogrid/contracts';
-import { FILE_SUBJECT_RULES, judgeFileDeclaration } from '@heliogrid/domain';
+import type { ProjectDetail } from '@raylinea/contracts';
+import { FILE_SUBJECT_RULES, judgeFileDeclaration } from '@raylinea/domain';
 import { useRef, useState } from 'react';
 import type { ProjectToast } from '../projects/project-act-send';
 import { useRepositories } from './context';

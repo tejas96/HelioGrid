@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type ComponentLine, PROPOSAL_LIMITS } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type ComponentLine, PROPOSAL_LIMITS } from '@raylinea/domain';
 import type { InputProps } from '../Input/Input.types';
 import type { NumberFieldProps } from '../NumberField/NumberField.types';
 import type { SelectProps } from '../Select/Select.types';

@@ -4,8 +4,8 @@ import {
   tenant,
   tenantMembership,
   userAccount,
-} from '@heliogrid/db';
-import { type InvitationStatus, invitationStatus, type UiLanguage } from '@heliogrid/domain';
+} from '@raylinea/db';
+import { type InvitationStatus, invitationStatus, type UiLanguage } from '@raylinea/domain';
 import { and, count, eq, gt, lte } from 'drizzle-orm';
 
 /**

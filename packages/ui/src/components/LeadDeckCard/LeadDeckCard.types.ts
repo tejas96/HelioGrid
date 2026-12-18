@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { InboxActReturn, InboxActState, LeadSource, ProvenanceTier } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { InboxActReturn, InboxActState, LeadSource, ProvenanceTier } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { LeadAgeWords } from '../LeadAge/LeadAge.types';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';
@@ -31,7 +31,7 @@ export interface WaitingLeadWords {
   age: LeadAgeWords;
 }
 
-/** Every word the card says, built in `@heliogrid/i18n` (`leadInboxWords`). */
+/** Every word the card says, built in `@raylinea/i18n` (`leadInboxWords`). */
 export interface LeadDeckCardWords extends WaitingLeadWords {
   /** The card's name for a screen reader: the lead's name as typed, or "No name yet". */
   region: (name: string | null) => TranslatedText;
@@ -103,7 +103,7 @@ export interface LeadDeckCardProps {
   words: LeadDeckCardWords;
 }
 
-/** The words an inbox act's line says, built in `@heliogrid/i18n` (`inboxActWords`). */
+/** The words an inbox act's line says, built in `@raylinea/i18n` (`inboxActWords`). */
 export interface InboxActLineWords {
   /** "Assigning to Rajesh Jadhav…", "Binning as junk…". */
   out: (act: InboxActState) => TranslatedText;

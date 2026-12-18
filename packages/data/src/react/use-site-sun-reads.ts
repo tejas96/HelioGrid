@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import type {
   CalendarDay,
   Coordinate,
@@ -10,8 +10,8 @@ import type {
   SkylineAngles,
   StudioDocument,
   SunChart,
-} from '@heliogrid/domain';
-import type { SiteGrids, SunBlockers } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SiteGrids, SunBlockers } from '@raylinea/domain/studio-kernel';
 import { useCallback, useMemo } from 'react';
 import { blockersAt, roofShadeFor, roofSkylinesFor, sunChartFor, sunRoofsAt } from './site-surface';
 import type { SunRoofs } from './use-site-sunlight';

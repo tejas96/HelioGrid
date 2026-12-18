@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LengthEntry, MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Input } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LengthEntry, MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Input } from '@raylinea/ui';
 
 /**
  * The boxes a length or a height is typed in (`T-M05-002`, *Values*): metres, or feet and inches,

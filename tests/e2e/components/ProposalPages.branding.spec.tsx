@@ -1,5 +1,5 @@
-import type { ProposalPage } from '@heliogrid/domain';
 import { expect, test } from '@playwright/experimental-ct-react';
+import type { ProposalPage } from '@raylinea/domain';
 import { SNAPSHOT } from '../support/proposal-document-sample';
 import { PageAsPrinted } from './ProposalPages.story';
 

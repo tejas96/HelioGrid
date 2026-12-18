@@ -1,6 +1,6 @@
-import { COMPANY_SIGNUP, companyFieldRefusal, createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { Accordion } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { COMPANY_SIGNUP, companyFieldRefusal, createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { Accordion } from '@raylinea/ui';
 import { bottomOf, expectNoSidewaysScroll, rightOf, settledBox } from '../support/layout';
 import { resolvedColour, resolvedLength } from '../support/token';
 

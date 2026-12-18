@@ -1,4 +1,4 @@
-import type { ComposedMessage } from '@heliogrid/contracts';
+import type { ComposedMessage } from '@raylinea/contracts';
 
 /** The two hand-offs a composed message can take: its chat, or the clipboard. */
 export interface MessageHandOff {

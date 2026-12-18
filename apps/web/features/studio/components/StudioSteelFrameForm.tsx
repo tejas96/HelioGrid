@@ -1,8 +1,8 @@
 'use client';
-import type { FramesScreen, FrameTyped } from '@heliogrid/data/react';
-import { type MeasurementSystem, STEEL_NAME_MAX, type SteelLimits } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Input, ShellGlyph } from '@heliogrid/ui';
+import type { FramesScreen, FrameTyped } from '@raylinea/data/react';
+import { type MeasurementSystem, STEEL_NAME_MAX, type SteelLimits } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Input, ShellGlyph } from '@raylinea/ui';
 import { type Ref, useRef, useState } from 'react';
 import { FrameField, NUMBER_LIMITS, type Typing } from './StudioSteelFrameField';
 import { LimitFields, SignerFields } from './StudioSteelFrameFields';

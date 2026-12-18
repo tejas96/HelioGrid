@@ -1,4 +1,4 @@
-import type { NextStep, ProjectFileSlot } from '@heliogrid/domain';
+import type { NextStep, ProjectFileSlot } from '@raylinea/domain';
 import type { ProjectActSend } from '../projects/project-act-send';
 
 /** The sheet open over the project. */

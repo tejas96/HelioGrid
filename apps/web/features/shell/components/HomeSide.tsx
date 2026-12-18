@@ -1,7 +1,7 @@
 'use client';
-import { BLOCK, homeGlanceWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { GlanceStrip, HomeBlocks } from '@heliogrid/ui';
+import { BLOCK, homeGlanceWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { GlanceStrip, HomeBlocks } from '@raylinea/ui';
 import type { ComponentProps } from 'react';
 
 type BlocksProps = ComponentProps<typeof HomeBlocks>;

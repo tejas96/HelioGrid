@@ -1,4 +1,4 @@
-import type { QualifyQuestionView, QualifyQuestion as Question } from '@heliogrid/domain';
+import type { QualifyQuestionView, QualifyQuestion as Question } from '@raylinea/domain';
 import { type RefObject, useRef } from 'react';
 import { useFocusAfter } from '../../primitives/FocusAfter';
 import { Pressable } from '../../primitives/Pressable';

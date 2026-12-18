@@ -1,14 +1,14 @@
 'use client';
-import type { LeadDetail } from '@heliogrid/contracts';
-import type { LeadProposalsSection } from '@heliogrid/data/react';
+import type { LeadDetail } from '@raylinea/contracts';
+import type { LeadProposalsSection } from '@raylinea/data/react';
 import {
   leadProposalsWords,
   proposalActFailureWords,
   proposalMoments,
   proposalStartSheetSaid,
   proposalWithdrawWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   type FocusAfter,
   type LeadProposalsPanel,
@@ -16,7 +16,7 @@ import {
   ProposalWithdrawSheet,
   proposalStartSheetPropsOf,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 /** What the lead's proposals print the tenant's facts with. */
 function useFormats() {

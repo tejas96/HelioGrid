@@ -4,7 +4,7 @@
   "tags": ["app-invariants"],
   "tasks": {
     "test": {
-      "dependsOn": ["^build", "@heliogrid/i18n#build", "@heliogrid/theme#build"]
+      "dependsOn": ["^build", "@raylinea/i18n#build", "@raylinea/theme#build"]
     }
   }
 }

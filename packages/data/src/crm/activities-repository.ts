@@ -1,4 +1,4 @@
-import type { ActivityPage, PaginationQuery } from '@heliogrid/contracts';
+import type { ActivityPage, PaginationQuery } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt } from '../errors/errors';
 

@@ -1,6 +1,6 @@
-import type { UiLanguage } from '@heliogrid/domain';
-import { createTranslator, setupLanguageWords } from '@heliogrid/i18n';
-import { SetupLanguage } from '@heliogrid/ui';
+import type { UiLanguage } from '@raylinea/domain';
+import { createTranslator, setupLanguageWords } from '@raylinea/i18n';
+import { SetupLanguage } from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

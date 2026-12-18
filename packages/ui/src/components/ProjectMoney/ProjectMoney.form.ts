@@ -1,5 +1,5 @@
-import type { PayRequest, ProjectPayments, TranslatedText } from '@heliogrid/contracts';
-import type { ReferenceStanding } from '@heliogrid/domain';
+import type { PayRequest, ProjectPayments, TranslatedText } from '@raylinea/contracts';
+import type { ReferenceStanding } from '@raylinea/domain';
 import type {
   MoneyPhoto,
   MoneyQrFullProps,

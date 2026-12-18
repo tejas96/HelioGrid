@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { IN_FORMATS, richTextParagraphs } from '@heliogrid/domain';
+import { IN_FORMATS, richTextParagraphs } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';

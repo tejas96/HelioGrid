@@ -1,5 +1,5 @@
-import { phoneFieldE164Of } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { phoneFieldE164Of } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useImperativeHandle, useRef, useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, TextInput, View } from 'react-native';

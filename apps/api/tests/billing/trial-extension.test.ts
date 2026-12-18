@@ -1,5 +1,5 @@
-import { subscription } from '@heliogrid/db';
-import { extendedTrialEndsAt, MS_PER_DAY } from '@heliogrid/domain';
+import { subscription } from '@raylinea/db';
+import { extendedTrialEndsAt, MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

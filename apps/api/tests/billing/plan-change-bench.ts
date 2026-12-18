@@ -1,12 +1,12 @@
+import { HttpStatus } from '@nestjs/common';
 import type {
   BillingHome,
   PlanChangeOutcome,
   PlanChangePreview,
   PlanPick,
-} from '@heliogrid/contracts';
-import { entitlement, storageGaugeSnapshot, subscriptionPlanChange } from '@heliogrid/db';
-import { BYTES_PER_GB, MS_PER_DAY } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { entitlement, storageGaugeSnapshot, subscriptionPlanChange } from '@raylinea/db';
+import { BYTES_PER_GB, MS_PER_DAY } from '@raylinea/domain';
 import { and, asc, eq } from 'drizzle-orm';
 import { BillingHomeRepository } from '../../src/modules/billing/billing-home.repository';
 import { PlanChangeAdminRepository } from '../../src/modules/billing/plan-change.admin.repository';

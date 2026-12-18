@@ -3,7 +3,7 @@
  * `M02-63`): the compare's counter, the fields the two agree on, the picks still waiting, what moves
  * and what the other record becomes, and why a confirmed merge did not run.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   MergeField,
   MergeMove,
@@ -11,8 +11,8 @@ import type {
   MergeRecord,
   MergeRefusal,
   MergeView,
-} from '@heliogrid/domain';
-import { MERGE_MOVES } from '@heliogrid/domain';
+} from '@raylinea/domain';
+import { MERGE_MOVES } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { type AttemptFailureLike, attemptFailureMessageId, INTERNAL_ERROR } from './api-error';
 import {

@@ -5,7 +5,7 @@ import {
   type SunPick,
   sunNextHour,
   sunPlayedTo,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /** One frame of play moves the sun at most this long: a frame over it is a pause, not a leap. */

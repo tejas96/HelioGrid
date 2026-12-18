@@ -1,7 +1,7 @@
 'use client';
-import type { FocusParts } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { FocusParts } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 
 /** A tool of the left bar: its glyph over its word. */
 function Tool({

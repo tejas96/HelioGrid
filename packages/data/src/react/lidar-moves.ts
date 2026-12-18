@@ -15,14 +15,14 @@ import {
   type StudioDocument,
   truePlacesGivenBack,
   truePlacesMoved,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type BuildingScanFit,
   type DrawnBuilding,
   draggedOntoScan,
   roofsMoved,
   type ScanTapped,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { LidarMoves } from './lidar-view';
 
 /**

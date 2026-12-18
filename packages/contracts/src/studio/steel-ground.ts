@@ -45,7 +45,7 @@ import {
   WALK_UPS,
   YES_NO,
   YES_NO_UNKNOWN,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
 import { listed } from './panels';

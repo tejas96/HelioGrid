@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { STEEL_CLASH_SAID, type SteelFault } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { STEEL_CLASH_SAID, type SteelFault } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { FEET_THING } from './studio-steel-kits';
 import { SAID_LINE, SAID_ROWS } from './studio-steel-said';

@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { createTranslator, phoneFieldWords } from '@heliogrid/i18n';
-import { PhoneField } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { createTranslator, phoneFieldWords } from '@raylinea/i18n';
+import { PhoneField } from '@raylinea/ui';
 import { useState } from 'react';
 
 /* The spoken number is a function the field calls while it renders, so it is bound here, in the

@@ -1,7 +1,7 @@
-import { useLeadInboxScreen } from '@heliogrid/data/react';
-import { leadInboxSummary, leadInboxWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { LeadInbox, useFormat } from '@heliogrid/ui';
+import { useLeadInboxScreen } from '@raylinea/data/react';
+import { leadInboxSummary, leadInboxWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { LeadInbox, useFormat } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { View } from 'react-native';

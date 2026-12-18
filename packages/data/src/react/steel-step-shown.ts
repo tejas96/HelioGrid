@@ -9,8 +9,8 @@ import {
   steelNoteKeyOf,
   steelNoteSetOf,
   tableByEngineer,
-} from '@heliogrid/domain';
-import { STEEL_SPOT_KINDS, type SteelSpotKind } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { STEEL_SPOT_KINDS, type SteelSpotKind } from '@raylinea/domain/studio-kernel';
 import { PICKED, STANDING, type SteelKey } from './steel-card-keys';
 import { type CardGiven, steelCardOf } from './steel-card-of';
 import { cardSizedOf } from './steel-card-tiles';

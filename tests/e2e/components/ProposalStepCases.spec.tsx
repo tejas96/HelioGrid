@@ -1,4 +1,5 @@
-import { PROPOSAL_LIMITS } from '@heliogrid/domain';
+import { expect, test } from '@playwright/experimental-ct-react';
+import { PROPOSAL_LIMITS } from '@raylinea/domain';
 import {
   createTranslator,
   proposalBankStepWords,
@@ -10,8 +11,7 @@ import {
   proposalTimelineStepWords,
   proposalTrackRecordStepWords,
   tierLabel,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
 import { DEFAULT_FAILED, MARK } from '../support/proposal-step-cases';
 import { StepCaseStory } from './ProposalStepCases.story';
 

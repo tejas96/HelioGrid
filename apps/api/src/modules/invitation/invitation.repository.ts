@@ -1,5 +1,6 @@
-import { inviteMessageWorkflow } from '@heliogrid/contracts/workflows';
-import { invitation, invitationRole, type TenantPool, type TenantScopedDb } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import { inviteMessageWorkflow } from '@raylinea/contracts/workflows';
+import { invitation, invitationRole, type TenantPool, type TenantScopedDb } from '@raylinea/db';
 import {
   type InvitationStatus,
   inMatrixOrder,
@@ -7,8 +8,7 @@ import {
   invitationsSince,
   inviteCapReached,
   type RolePreset,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

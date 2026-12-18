@@ -1,4 +1,4 @@
-# @heliogrid/domain — pure isomorphic domain logic, the bottom layer
+# @raylinea/domain — pure isomorphic domain logic, the bottom layer
 
 ## What lives here / what must never live here
 

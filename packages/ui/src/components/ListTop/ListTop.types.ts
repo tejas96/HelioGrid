@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { FilterChipsProps } from '../FilterBar/FilterBar.types';
 import type {

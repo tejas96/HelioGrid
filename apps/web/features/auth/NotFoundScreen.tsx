@@ -1,8 +1,8 @@
 'use client';
-import { useSessionPhase } from '@heliogrid/data/react';
-import { SHELL } from '@heliogrid/i18n';
-import { useLanguageChoice, useTranslate } from '@heliogrid/i18n/react';
-import { Button, DoorFrame, DoorLanguage, DoorTitle } from '@heliogrid/ui';
+import { useSessionPhase } from '@raylinea/data/react';
+import { SHELL } from '@raylinea/i18n';
+import { useLanguageChoice, useTranslate } from '@raylinea/i18n/react';
+import { Button, DoorFrame, DoorLanguage, DoorTitle } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { HOME_ROUTE, LOGIN_ROUTE } from './constants';
 

@@ -1,5 +1,5 @@
 'use client';
-import type { PublicPricingRead } from '@heliogrid/contracts';
+import type { PublicPricingRead } from '@raylinea/contracts';
 import {
   againstOptionsOf,
   type BillingCycle,
@@ -7,7 +7,7 @@ import {
   type ScaledPower,
   scaledPower,
   type Tier,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useState } from 'react';
 import { usePricing } from './use-pricing';
 

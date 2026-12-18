@@ -10,7 +10,7 @@ import {
   type TeamList,
   type TeamRow,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { type AssignRolesEditor, type RolesRemovalNotes, useAssignRoles } from './use-assign-roles';
 import { type DeactivateReassign, useDeactivateReassign } from './use-deactivate-reassign';

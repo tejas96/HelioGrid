@@ -1,4 +1,4 @@
-import type { OwnerDashboard, SetTarget } from '@heliogrid/contracts';
+import type { OwnerDashboard, SetTarget } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt } from '../errors/errors';
 

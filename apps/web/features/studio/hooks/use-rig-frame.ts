@@ -1,5 +1,5 @@
 'use client';
-import type { GroundBox, ZoomEnds } from '@heliogrid/domain';
+import type { GroundBox, ZoomEnds } from '@raylinea/domain';
 import { useFrame, useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';
 import { type RefObject, useRef } from 'react';

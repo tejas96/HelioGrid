@@ -9,7 +9,7 @@ import type {
   ProposalVersionSummary,
   proposalsContract,
   StartProposal,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ClientInferRequest, ClientInferResponseBody } from '@ts-rest/core';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';

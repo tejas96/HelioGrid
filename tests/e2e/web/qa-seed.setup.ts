@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { type APIRequestContext, expect, test } from '@playwright/test';
 import type {
   Invitation,
   Member,
   OnboardingProgress,
   SessionProjection,
-} from '@heliogrid/contracts';
-import { ONBOARDING_STEPS } from '@heliogrid/domain';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+} from '@raylinea/contracts';
+import { ONBOARDING_STEPS } from '@raylinea/domain';
 import { API_LOG } from '../support/api-log';
 import { QA_COMPANIES, type QaCompany, type QaPerson } from '../support/qa-accounts';
 

@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   IDENTITY_PROVIDERS,
   type IdentityProviders,
@@ -5,7 +6,7 @@ import {
   type LoginRefusal,
   type ProviderSignIn,
   type SessionProjection,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   loginBindingRoad,
   type PlatformKind,
@@ -14,8 +15,7 @@ import {
   refreshVerdict,
   sessionExpiresAt,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
 import { hashSecret, randomSecret } from '../../common/auth/secrets';
 import { ContractException } from '../../common/errors/contract-exception';
 import { OtpUsageService } from '../billing/billing.public';

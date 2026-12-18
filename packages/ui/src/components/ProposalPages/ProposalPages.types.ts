@@ -1,9 +1,9 @@
-import type { ProvenanceTier, TranslatedText } from '@heliogrid/contracts';
+import type { ProvenanceTier, TranslatedText } from '@raylinea/contracts';
 import type {
   ProposalDraftValueSet,
   ProposalPage,
   ProposalVersionSnapshot,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type {
   ProposalBankWords,
   ProposalEmiWords,

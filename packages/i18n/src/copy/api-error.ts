@@ -4,8 +4,8 @@ import type {
   InvitationErrorCode,
   TenantErrorCode,
   TenantSettingsErrorCode,
-} from '@heliogrid/contracts';
-import type { TransportFailure } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { TransportFailure } from '@raylinea/domain';
 
 /**
  * The ONE definition of base error-code copy (foundation-dx spec §3.2), swept by the
@@ -127,7 +127,7 @@ export function apiErrorRef(error: ApiErrorLike): string | undefined {
     : undefined;
 }
 
-/** A failed attempt as `@heliogrid/data`'s `DataError` describes it. */
+/** A failed attempt as `@raylinea/data`'s `DataError` describes it. */
 export interface AttemptFailureLike {
   /** Set only by the client; `null` when the server answered with its own envelope. */
   failure: TransportFailure | null;

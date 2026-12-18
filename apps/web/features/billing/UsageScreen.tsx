@@ -1,8 +1,8 @@
 'use client';
-import { useUsageScreen } from '@heliogrid/data/react';
-import { settingsRowName, usagePageWords, usageViewWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+import { useUsageScreen } from '@raylinea/data/react';
+import { settingsRowName, usagePageWords, usageViewWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   LargeTitle,
   UsagePage,
@@ -11,7 +11,7 @@ import {
   usageWaitingView,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useUsageAdapter } from './hooks/use-usage-adapter';
 
 /**

@@ -3,9 +3,9 @@ import {
   SITE_MAP_BRIDGE_VERSION,
   type SiteMapShow,
   siteMapSaidSchema,
-} from '@heliogrid/contracts';
-import type { SiteDetailsScreen } from '@heliogrid/data/react';
-import type { Coordinate } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { SiteDetailsScreen } from '@raylinea/data/react';
+import type { Coordinate } from '@raylinea/domain';
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';

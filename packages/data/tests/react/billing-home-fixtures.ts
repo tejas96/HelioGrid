@@ -1,4 +1,4 @@
-import type { BillingDocumentRow, BillingHome } from '@heliogrid/contracts';
+import type { BillingDocumentRow, BillingHome } from '@raylinea/contracts';
 
 /**
  * The billing origin's records (`billing-origin.ts`): a home in any state, the needs a test adds

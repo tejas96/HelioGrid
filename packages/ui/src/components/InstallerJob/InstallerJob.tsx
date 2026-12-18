@@ -1,4 +1,4 @@
-import type { ProjectJob } from '@heliogrid/contracts';
+import type { ProjectJob } from '@raylinea/contracts';
 import { type RefObject, useRef } from 'react';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button';

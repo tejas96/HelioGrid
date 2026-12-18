@@ -1,17 +1,17 @@
-import type { ProposalPhase } from '@heliogrid/domain';
+import type { ProposalPhase } from '@raylinea/domain';
 import {
   createTranslator,
   proposalBankStepWords,
   proposalStepWords,
   provenanceWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   type FieldMarks,
   type FocusHandle,
   ProposalStep,
   type ProposalStepView,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type RefObject, useRef, useState } from 'react';
 import { stepView } from '../support/proposal-builder-sample';
 import { OVER_LONG_TERMS } from '../support/proposal-long-terms';

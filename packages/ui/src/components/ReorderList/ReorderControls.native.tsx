@@ -8,8 +8,8 @@
    stops the press. The 44px floor is kept by reading MIN_TOUCH_TARGET from that same primitive, so
    there is still one number for the whole system. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import type { Ref } from 'react';
 import type { PressableStateCallbackType, View } from 'react-native';
 import { Pressable as RNPressable, StyleSheet } from 'react-native';

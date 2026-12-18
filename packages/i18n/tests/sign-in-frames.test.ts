@@ -4,7 +4,7 @@ import {
   type LoginState,
   loginFrame,
   OTP_LENGTH,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { explainerPagerWords } from '../src/copy/explainer';
 import { SIGN_IN } from '../src/copy/sign-in';

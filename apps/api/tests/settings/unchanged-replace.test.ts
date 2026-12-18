@@ -11,8 +11,8 @@ import {
   timelineTemplate,
   trancheTemplate,
   trancheTemplateLine,
-} from '@heliogrid/db';
-import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+} from '@raylinea/db';
+import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { eq, type SQL, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-import type { ModelPoint } from '@heliogrid/domain';
+import type { ModelPoint } from '@raylinea/domain';
 import { Vector3 } from 'three';
 
 /**

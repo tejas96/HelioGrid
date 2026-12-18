@@ -1,5 +1,5 @@
-import type { BillingUsage } from '@heliogrid/contracts';
-import type { BillingStripFact } from '@heliogrid/domain';
+import type { BillingUsage } from '@raylinea/contracts';
+import type { BillingStripFact } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import {
   actOf,

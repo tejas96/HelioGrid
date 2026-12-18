@@ -5,8 +5,8 @@ import type {
   LeadFiles,
   PickedFile,
   ProjectScreen,
-} from '@heliogrid/data/react';
-import { FILE_SUBJECT_RULES } from '@heliogrid/domain';
+} from '@raylinea/data/react';
+import { FILE_SUBJECT_RULES } from '@raylinea/domain';
 
 /** A photo's longest side once shrunk (`F8-36`): readable, and light on a slow network. */
 const PHOTO_SIDE_PX = 2048;

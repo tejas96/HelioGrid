@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { InboxLead, InboxView, LeadSource, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { InboxLead, InboxView, LeadSource, Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { AssignPickerPerson, AssignPickerWords } from '../AssignPicker/AssignPicker.types';
 import type { InboxTeachingWords } from '../InboxTeaching/InboxTeaching.types';
@@ -51,7 +51,7 @@ export interface InboxScreenFacts {
   pick(userId: string): void;
 }
 
-/** Every word the inbox draws, built in `@heliogrid/i18n` (`leadInboxWords`). */
+/** Every word the inbox draws, built in `@raylinea/i18n` (`leadInboxWords`). */
 export interface LeadInboxWords {
   deck: LeadDeckCardWords;
   dock: TeamDockWords;

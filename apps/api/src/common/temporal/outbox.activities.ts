@@ -1,9 +1,9 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   OUTBOX_SWEEP_SCHEDULE_ID,
   type OutboxActivities,
   outboxSweepWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import { OutboxDispatcher } from './outbox.dispatcher';
 import { TemporalActivityHost } from './temporal.activity-host';
 

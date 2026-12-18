@@ -1,12 +1,7 @@
-import type { Db, DbTransaction } from '@heliogrid/db';
-import { membershipRole, session, tenantMembership, userAccount } from '@heliogrid/db';
-import type {
-  AuditEventType,
-  MeasurementSystem,
-  PlatformKind,
-  UiLanguage,
-} from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Db, DbTransaction } from '@raylinea/db';
+import { membershipRole, session, tenantMembership, userAccount } from '@raylinea/db';
+import type { AuditEventType, MeasurementSystem, PlatformKind, UiLanguage } from '@raylinea/domain';
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { ADMIN_DB } from '../../../common/db/admin.token';
 import { memberAct, recordAuditEntry } from '../../audit/audit.public';

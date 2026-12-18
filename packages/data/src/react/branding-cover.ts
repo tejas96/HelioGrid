@@ -3,7 +3,7 @@ import {
   type BrandingEdit,
   type CompanyLetterhead,
   letterheadLinesOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The Branding page's pure answers from what `useBranding` holds: what the previews print and the

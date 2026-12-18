@@ -1,4 +1,4 @@
-import { COAST_LEVELS, type CoastLevel, type Coordinate, groundOf } from '@heliogrid/domain';
+import { COAST_LEVELS, type CoastLevel, type Coordinate, groundOf } from '@raylinea/domain';
 import { coastLines } from './coast-file';
 import { cellsAlong, coastToleranceM, encodeLine } from './weather-cells';
 

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { DedupeChoice, LeadStage } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { DedupeChoice, LeadStage } from '@raylinea/domain';
 import type { StageTrackWords } from '../StageTrack/StageTrack.types';
 
 /**
@@ -29,7 +29,7 @@ export interface DedupeChoiceWords {
   line: TranslatedText;
 }
 
-/** Every word the sheet says, built in `@heliogrid/i18n` (`dedupeSheetWords`) over its facts. */
+/** Every word the sheet says, built in `@raylinea/i18n` (`dedupeSheetWords`) over its facts. */
 export interface DedupeSheetWords {
   /** "This number is already here". */
   heading: TranslatedText;

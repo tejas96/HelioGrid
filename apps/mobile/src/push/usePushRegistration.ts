@@ -1,4 +1,4 @@
-import { useRepositories, useSession } from '@heliogrid/data/react';
+import { useRepositories, useSession } from '@raylinea/data/react';
 import { useEffect, useRef } from 'react';
 import { askToPush, onPushArrived, pushToken, thisPlatform } from './messaging';
 

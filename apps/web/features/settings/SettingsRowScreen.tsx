@@ -1,7 +1,7 @@
 'use client';
-import { useSettingsScreen } from '@heliogrid/data/react';
-import { isComingRow, onItsWayWords, SHELL, settingsRowName } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import { useSettingsScreen } from '@raylinea/data/react';
+import { isComingRow, onItsWayWords, SHELL, settingsRowName } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import { notFound } from 'next/navigation';
 import { ComingPage, EmptyShellPage } from '../shell';
 

@@ -1,7 +1,7 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 
-/** Every word the frame draws; `@heliogrid/i18n`'s `requestSentWords` writes them. */
+/** Every word the frame draws; `@raylinea/i18n`'s `requestSentWords` writes them. */
 export interface SignupRequestSentWords {
   title: TranslatedText;
   /** Whose owner holds the request, and how the answer arrives. */

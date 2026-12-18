@@ -4,9 +4,9 @@ import {
   firstRunProfileReducer,
   firstRunProfileStart,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { createTranslator, firstRunProfileWords } from '@heliogrid/i18n';
-import { FirstRunProfile } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { createTranslator, firstRunProfileWords } from '@raylinea/i18n';
+import { FirstRunProfile } from '@raylinea/ui';
 import { useReducer, useState } from 'react';
 
 const READERS = {

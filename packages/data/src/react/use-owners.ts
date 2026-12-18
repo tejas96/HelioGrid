@@ -1,5 +1,5 @@
 'use client';
-import type { TenantOwners } from '@heliogrid/contracts';
+import type { TenantOwners } from '@raylinea/contracts';
 import { queryKeys } from '../cache/keys';
 import type { Repositories } from '../data-layer';
 import { ApiError } from '../errors/errors';

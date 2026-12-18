@@ -1,16 +1,16 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PanelCard } from '@heliogrid/data/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PanelCard } from '@raylinea/data/react';
 import {
   type MeasurementSystem,
   MM_PER_M,
   PANEL_NUMBER_ENDS,
   PANEL_NUMBERS,
   type PanelNumber,
-} from '@heliogrid/domain';
-import { numberFieldWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, IconButton, NumberField, ShellGlyph, useFormat } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { numberFieldWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, IconButton, NumberField, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { panelName } from './panel-name';
 import { StudioPanelArt } from './StudioPanelArt';

@@ -1,6 +1,6 @@
 'use client';
-import type { EntitlementBlocked, GenerateVerdictWire } from '@heliogrid/contracts';
-import { PROPOSAL_STEPS, type ProposalStep } from '@heliogrid/domain';
+import type { EntitlementBlocked, GenerateVerdictWire } from '@raylinea/contracts';
+import { PROPOSAL_STEPS, type ProposalStep } from '@raylinea/domain';
 import { useRef, useState } from 'react';
 import { ProposalNotReadyError } from '../proposals/proposal-refusals';
 import { useAction } from './action';

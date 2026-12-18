@@ -1,6 +1,6 @@
-import { roleCard } from '@heliogrid/domain';
-import { COMPANY_SIGNUP, createTranslator, roleCardWords, SIGN_IN } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/test';
+import { roleCard } from '@raylinea/domain';
+import { COMPANY_SIGNUP, createTranslator, roleCardWords, SIGN_IN } from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { createCompany, requestCode, typeCode } from '../support/door';
 import { expectNoSidewaysScroll } from '../support/layout';

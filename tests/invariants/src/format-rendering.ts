@@ -12,7 +12,7 @@ import {
   packOnTenantTime,
   qualifiers,
   qualifyMoney,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { gitFiles } from './repo-files';
 import { REPO_ROOT } from './repo-root';
 

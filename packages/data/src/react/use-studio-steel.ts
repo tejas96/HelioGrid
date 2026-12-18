@@ -1,5 +1,5 @@
 'use client';
-import type { SiteWeatherWire } from '@heliogrid/contracts';
+import type { SiteWeatherWire } from '@raylinea/contracts';
 import type {
   Coordinate,
   FormatPack,
@@ -9,8 +9,8 @@ import type {
   StepInHand,
   StudioDocument,
   StudioView,
-} from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SteelAnswer } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import { type DesignChange, panelsCommitOf } from './panels-commit';
 import { useSameData } from './same-data';

@@ -1,7 +1,7 @@
-import type { Shell } from '@heliogrid/data/react';
-import { firstRunMarkLabels, firstRunMarkWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { CoachMark, firstRunMarkProps } from '@heliogrid/ui';
+import type { Shell } from '@raylinea/data/react';
+import { firstRunMarkLabels, firstRunMarkWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { CoachMark, firstRunMarkProps } from '@raylinea/ui';
 import type { RefObject } from 'react';
 import type { View } from 'react-native';
 

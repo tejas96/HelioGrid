@@ -1,4 +1,4 @@
-import type { MyDay, MyDayItem } from '@heliogrid/contracts';
+import type { MyDay, MyDayItem } from '@raylinea/contracts';
 import { useFocusAfter } from '../../primitives/FocusAfter';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';

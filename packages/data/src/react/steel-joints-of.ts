@@ -10,7 +10,7 @@ import {
   type SteelStepEvent,
   type StructureFoot,
   steelAskStartsOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   barCodeOf,
   FOOT_SPOT_KINDS,
@@ -20,7 +20,7 @@ import {
   type SteelSpotKind,
   spotCodeOf,
   spotKindOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { SPOT_JOINT } from './steel-joint-bolts';
 import { steelRowAt } from './steel-number-of';
 import { steelPartAt } from './steel-pick';

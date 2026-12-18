@@ -1,6 +1,6 @@
-import type { SessionProjection } from '@heliogrid/contracts';
-import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { SessionProjection } from '@raylinea/contracts';
+import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hashSecret, randomSecret } from '../../src/common/auth/secrets';
 import {

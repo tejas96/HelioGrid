@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { WalkSide, WalkSplitRefusal } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { WalkSide, WalkSplitRefusal } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];

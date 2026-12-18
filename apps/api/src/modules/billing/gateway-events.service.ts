@@ -1,5 +1,5 @@
-import { BILLING_GATEWAY, type BillingGateway, type GatewayEvent } from '@heliogrid/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import { BILLING_GATEWAY, type BillingGateway, type GatewayEvent } from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 import { ChargeService } from './charge.service';
 import { GatewayEventAdminRepository } from './gateway-event.admin.repository';

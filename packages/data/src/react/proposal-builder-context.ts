@@ -1,10 +1,10 @@
-import type { ProposalDetail, ProposalFieldSetWire } from '@heliogrid/contracts';
+import type { ProposalDetail, ProposalFieldSetWire } from '@raylinea/contracts';
 import {
   AMOUNT_TOO_LARGE,
   amountFitsWire,
   type ComponentCategory,
   type FormatPack,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { BuilderFieldSave } from './proposal-builder-model';
 import type { ProposalActFailure } from './proposal-cache';
 import type { DraftChange, DraftFieldState, ProposalDealEdit } from './proposal-draft-queue';

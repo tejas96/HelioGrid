@@ -5,7 +5,7 @@
 
       DayNight: the app follows the device's scheme, or the one picked in Profile & preferences
       (React Native's Appearance sets AppCompat's night mode). Every colour is `hg_<token>` from
-      @heliogrid/theme's generated values and values-night, which build.gradle adds as a resource
+      @raylinea/theme's generated values and values-night, which build.gradle adds as a resource
       folder.
 
       `windowBackground` IS the splash on API 24–30. From API 31 the system owns the splash

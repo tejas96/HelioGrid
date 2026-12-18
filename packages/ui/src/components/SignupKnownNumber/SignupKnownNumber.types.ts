@@ -1,9 +1,9 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { ExplainerProps } from '../Explainer/Explainer.types';
 import type { TintedBlockProps } from '../TintedBlock/TintedBlock.types';
 
-/** Every word the frame draws; `@heliogrid/i18n`'s `knownNumberWords` writes them. */
+/** Every word the frame draws; `@raylinea/i18n`'s `knownNumberWords` writes them. */
 export interface SignupKnownNumberWords {
   title: TranslatedText;
   /** The rule behind the finding — one number, one account — beside the title. */

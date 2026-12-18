@@ -6,7 +6,7 @@ import {
   type FileContentType,
   HEADER_ROW_SCAN,
   type ImportSheet,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import ExcelJS, { type CellValue, type Worksheet } from 'exceljs';
 
 /**

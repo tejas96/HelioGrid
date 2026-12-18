@@ -1,6 +1,6 @@
 'use client';
-import type { MoreRoomTile, MoreRoomView } from '@heliogrid/data/react';
-import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { MoreRoomTile, MoreRoomView } from '@raylinea/data/react';
+import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { useRef } from 'react';
 import { usePickedInView } from '../hooks/use-picked-in-view';
 import type { CardFacts } from './panels-card-facts';

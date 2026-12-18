@@ -1,4 +1,4 @@
-import { SITE_NAME_MAX, SUPPLY_PHASES } from '@heliogrid/domain';
+import { SITE_NAME_MAX, SUPPLY_PHASES } from '@raylinea/domain';
 import { z } from 'zod';
 import { areaRefSchema, capturedAtSchema, extensibleEnum, geoPointSchema } from '../common';
 import { designMountSchema } from './vocabulary';

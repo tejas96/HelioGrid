@@ -1,10 +1,10 @@
 'use client';
-import type { LeadListRow as LeadListRowWire } from '@heliogrid/contracts';
-import type { LeadsListScreen } from '@heliogrid/data/react';
-import type { LeadsListRow, LeadsListSort, LeadsListView } from '@heliogrid/domain';
-import { DATA_TABLE, dataTableWords, type LeadsListWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+import type { LeadListRow as LeadListRowWire } from '@raylinea/contracts';
+import type { LeadsListScreen } from '@raylinea/data/react';
+import type { LeadsListRow, LeadsListSort, LeadsListView } from '@raylinea/domain';
+import { DATA_TABLE, dataTableWords, type LeadsListWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   Avatar,
   DataTable,
@@ -19,7 +19,7 @@ import {
   ShellGlyph,
   StatusMark,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 type Row = LeadsListRow<LeadListRowWire>;
 

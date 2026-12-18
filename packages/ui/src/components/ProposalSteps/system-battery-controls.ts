@@ -1,4 +1,4 @@
-import { AMOUNT_WHOLE_DIGITS_MAX, BATTERY_CHEMISTRIES, PROPOSAL_LIMITS } from '@heliogrid/domain';
+import { AMOUNT_WHOLE_DIGITS_MAX, BATTERY_CHEMISTRIES, PROPOSAL_LIMITS } from '@raylinea/domain';
 import type { SystemStepView } from './ProposalSteps.types';
 import type { ProposalStepWords } from './ProposalSteps.words.types';
 import { memberOf, present, type StepControl, savedNumber } from './step-controls';

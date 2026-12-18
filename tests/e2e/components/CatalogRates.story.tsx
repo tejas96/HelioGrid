@@ -1,4 +1,4 @@
-import type { PriceBookRateBasis, UiLanguage } from '@heliogrid/domain';
+import type { PriceBookRateBasis, UiLanguage } from '@raylinea/domain';
 import {
   catalogAttributionWords,
   catalogRatesWords,
@@ -8,7 +8,7 @@ import {
   priceBookStripWords,
   rateSheetWords,
   versionRowWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   CatalogAttribution,
   type CatalogAttributionRow,
@@ -17,7 +17,7 @@ import {
   CatalogRates,
   CatalogVersion,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

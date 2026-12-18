@@ -1,13 +1,13 @@
-import type { CollectionsSettings, ProjectPayments } from '@heliogrid/contracts';
-import { formatMoney } from '@heliogrid/domain';
+import type { Page } from '@playwright/test';
+import type { CollectionsSettings, ProjectPayments } from '@raylinea/contracts';
+import { formatMoney } from '@raylinea/domain';
 import {
   collectionsSettingsWords,
   type createTranslator,
   moneySheetWords,
   paymentsPageWords,
   projectMoneyWords,
-} from '@heliogrid/i18n';
-import type { Page } from '@playwright/test';
+} from '@raylinea/i18n';
 import { API } from './api-log.ts';
 import { PACK } from './project-facts.ts';
 

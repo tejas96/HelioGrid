@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ResolvedStep } from './resolve-steps';
 import { stepLabel } from './resolve-steps';
 import type { StepperDensity, StepperStep, StepperWords } from './Stepper.types';

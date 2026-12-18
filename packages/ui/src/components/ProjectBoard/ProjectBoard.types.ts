@@ -1,4 +1,4 @@
-import type { ProjectCard, TranslatedText } from '@heliogrid/contracts';
+import type { ProjectCard, TranslatedText } from '@raylinea/contracts';
 import type {
   ProjectBoardSort,
   ProjectBoardView,
@@ -6,7 +6,7 @@ import type {
   StageStop,
   TodoKind,
   TodoRow,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { FilterPanelWords } from '../FilterPanel/FilterPanel.types';
@@ -16,7 +16,7 @@ type LineFacts = Pick<
   'stage' | 'place' | 'steps' | 'expectedInstallOn' | 'installedOn'
 >;
 
-/** The board's words — `@heliogrid/i18n`'s `projectBoardWords`, by shape. */
+/** The board's words — `@raylinea/i18n`'s `projectBoardWords`, by shape. */
 export interface ProjectBoardWords {
   readonly today: (date: string) => TranslatedText;
   readonly waiting: TranslatedText;
@@ -82,7 +82,7 @@ export interface ProjectBoardWords {
   readonly close: TranslatedText;
 }
 
-/** The list top's own words on the board — `@heliogrid/i18n`'s `projectBoardTopWords`, by shape. */
+/** The list top's own words on the board — `@raylinea/i18n`'s `projectBoardTopWords`, by shape. */
 export interface ProjectBoardTopWords {
   readonly name: TranslatedText;
   readonly live: TranslatedText;

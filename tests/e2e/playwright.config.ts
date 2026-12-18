@@ -5,7 +5,7 @@ import { API, API_LOG } from './support/api-log';
 
 const WEB = 'http://localhost:3002';
 
-/* A flow's support file reads a constant from `@heliogrid/ui`, whose barrel reaches the proposal
+/* A flow's support file reads a constant from `@raylinea/ui`, whose barrel reaches the proposal
    pictures. A bundler turns a picture import into its address; this runner would read the file as
    code and stop every spec at load. Here a picture import is its own address, which no flow draws.
    The runner loads every file through its module hooks, so the rule is a hook registered after
@@ -106,7 +106,7 @@ export default defineConfig({
      so it mints Temporal's token first, as the `api` launch configuration does. */
   webServer: [
     {
-      command: `bash -c 'mkdir -p "$(dirname "${API_LOG}")"; ${SEEDING ? 'pnpm -w infra:token && ' : ''}exec pnpm --filter @heliogrid/api start >> "${API_LOG}" 2>&1'`,
+      command: `bash -c 'mkdir -p "$(dirname "${API_LOG}")"; ${SEEDING ? 'pnpm -w infra:token && ' : ''}exec pnpm --filter @raylinea/api start >> "${API_LOG}" 2>&1'`,
       url: `${API}/health/ready`,
       reuseExistingServer: ON_CI,
       timeout: 60_000,
@@ -115,7 +115,7 @@ export default defineConfig({
       ? []
       : [
           {
-            command: 'pnpm --filter @heliogrid/web start',
+            command: 'pnpm --filter @raylinea/web start',
             url: WEB,
             reuseExistingServer: ON_CI,
             timeout: 60_000,

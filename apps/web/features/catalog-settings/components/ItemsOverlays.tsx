@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type CatalogFacts, type CatalogOverlays, useReleasePreview } from '@heliogrid/data/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type CatalogFacts, type CatalogOverlays, useReleasePreview } from '@raylinea/data/react';
 import {
   CATALOG_EDITOR,
   CATALOG_SETTINGS,
@@ -8,8 +8,8 @@ import {
   catalogPriceEditorWords,
   catalogPublishView,
   catalogReleaseWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   Button,
   type CatalogEditorOwnActs,
@@ -20,7 +20,7 @@ import {
   Modal,
   Text,
   useCatalogFormats,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { ReleasesSurface } from './ReleasesSurface';
 

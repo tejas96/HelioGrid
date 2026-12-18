@@ -1,5 +1,5 @@
 'use client';
-import { type ObjectGroup, type ObjectListed, objectGroupsMatching } from '@heliogrid/domain';
+import { type ObjectGroup, type ObjectListed, objectGroupsMatching } from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 
 /**

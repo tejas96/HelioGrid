@@ -1,5 +1,5 @@
-import { theme } from '@heliogrid/theme';
-import { colors } from '@heliogrid/ui';
+import { theme } from '@raylinea/theme';
+import { colors } from '@raylinea/ui';
 import { StyleSheet } from 'react-native';
 
 /** The builder's own layout on the phone; the frame, the steps and the sheets are `packages/ui`'s. */

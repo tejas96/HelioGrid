@@ -3,8 +3,8 @@
  * Snooze, Disqualify, Mark lost, Junk, a call-back, the message to copy and a contact, with the field words
  * every form shares and how a send that came back undone says why.
  */
-import type { ContactRoleLabel, TranslatedText } from '@heliogrid/contracts';
-import type { LeadActFailure, LeadStage, LostReason } from '@heliogrid/domain';
+import type { ContactRoleLabel, TranslatedText } from '@raylinea/contracts';
+import type { LeadActFailure, LeadStage, LostReason } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import {
   CALL_OUTCOME_WORD,

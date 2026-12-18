@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/web",
+  "name": "@raylinea/web",
   "version": "0.0.1",
   "private": true,
   "sideEffects": [
@@ -12,14 +12,14 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@heliogrid/contracts": "workspace:*",
-    "@heliogrid/data": "workspace:*",
-    "@heliogrid/domain": "workspace:*",
-    "@heliogrid/env": "workspace:*",
-    "@heliogrid/forms": "workspace:*",
-    "@heliogrid/i18n": "workspace:*",
-    "@heliogrid/theme": "workspace:*",
-    "@heliogrid/ui": "workspace:*",
+    "@raylinea/contracts": "workspace:*",
+    "@raylinea/data": "workspace:*",
+    "@raylinea/domain": "workspace:*",
+    "@raylinea/env": "workspace:*",
+    "@raylinea/forms": "workspace:*",
+    "@raylinea/i18n": "workspace:*",
+    "@raylinea/theme": "workspace:*",
+    "@raylinea/ui": "workspace:*",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "@tanstack/react-query": "5.101.4",
@@ -33,7 +33,7 @@
     "three": "0.187.0"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
+    "@raylinea/config": "workspace:*",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "22.20.1",
     "@types/react": "19.2.17",

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { isPromisableInstallDate, minorUnitsOfDecimal, type Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { isPromisableInstallDate, minorUnitsOfDecimal, type Read } from '@raylinea/domain';
 import type { SelectProps } from '../Select/Select.types';
 import type {
   MarkWonManager,

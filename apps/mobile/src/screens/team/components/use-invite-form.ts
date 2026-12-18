@@ -1,9 +1,9 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Invite } from '@heliogrid/data/react';
-import { fieldBinder, useZodForm } from '@heliogrid/forms';
-import { inviteFieldWords, inviteWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { type FocusHandle, type InviteEditorProps, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Invite } from '@raylinea/data/react';
+import { fieldBinder, useZodForm } from '@raylinea/forms';
+import { inviteFieldWords, inviteWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { type FocusHandle, type InviteEditorProps, useFormat } from '@raylinea/ui';
 import { type RefObject, useRef } from 'react';
 
 /** The form's half of an invite host — the editor over Team and the setup step take the same. */

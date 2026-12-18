@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { ComplianceFloorSpec } from '../ComplianceFloor';
 
@@ -6,7 +6,7 @@ export type ReorderListControls = 'stack' | 'row' | 'foot';
 export type ReorderListDensity = 'expressive' | 'functional';
 
 /**
- * Every sentence the list says, in the reader's language — `@heliogrid/i18n`'s `reorderListWords`.
+ * Every sentence the list says, in the reader's language — `@raylinea/i18n`'s `reorderListWords`.
  * The row's name is in each, because "moved down" alone is useless to someone who cannot see which
  * row moved. Positions are 1-based.
  */

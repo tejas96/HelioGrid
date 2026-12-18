@@ -6,7 +6,7 @@ import {
   type RoofStepEvent,
   type RoofStepState,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import {
   historyStep,

@@ -1,4 +1,4 @@
-import { type GroundPoint, type SteelWalkFloor, steelWalkFloorAt } from '@heliogrid/domain';
+import { type GroundPoint, type SteelWalkFloor, steelWalkFloorAt } from '@raylinea/domain';
 import {
   barCodeOf,
   floorAt,
@@ -8,7 +8,7 @@ import {
   type SteelRoofSite,
   type SteelRowMade,
   steelLowestEndsOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { askOf, legFeetOf, plus, pointOn, type SteelGround } from './steel-ground-of';
 import type { SteelCamera, SteelUp } from './steel-views-view';
 import { steelWalkTo } from './steel-walk-floor';

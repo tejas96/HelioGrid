@@ -1,12 +1,12 @@
+import { expect, test } from '@playwright/experimental-ct-react';
+import type { Page } from '@playwright/test';
 import {
   CATALOG_EDITOR,
   catalogPriceEditorWords,
   catalogReleaseWords,
   createTranslator,
   releaseChangeWord,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
-import type { Page } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { PriceEditorAsRead, ReleaseAsRead } from './CatalogEditors.story';
 

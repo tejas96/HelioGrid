@@ -1,6 +1,6 @@
-import { type BoardCard, IN_FORMATS, projectBoardViewOf } from '@heliogrid/domain';
-import { createTranslator, projectBoardTopWords, projectBoardWords } from '@heliogrid/i18n';
-import { ProjectBoard } from '@heliogrid/ui';
+import { type BoardCard, IN_FORMATS, projectBoardViewOf } from '@raylinea/domain';
+import { createTranslator, projectBoardTopWords, projectBoardWords } from '@raylinea/i18n';
+import { ProjectBoard } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 

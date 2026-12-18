@@ -1,5 +1,5 @@
-import type { PlanChangePreview, TranslatedText } from '@heliogrid/contracts';
-import { BYTES_PER_GB, scaledPower, type TierLimit } from '@heliogrid/domain';
+import type { PlanChangePreview, TranslatedText } from '@raylinea/contracts';
+import { BYTES_PER_GB, scaledPower, type TierLimit } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import { figured, plain } from '../BillingHome/BillingHome.values';
 import type { PlanSelectionInput } from './PlanSelection.state';

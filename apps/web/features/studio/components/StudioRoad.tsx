@@ -1,8 +1,8 @@
 'use client';
-import type { RoadScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Pressable, ShellGlyph } from '@heliogrid/ui';
+import type { RoadScreen } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Pressable, ShellGlyph } from '@raylinea/ui';
 import { type Ref, useEffect, useRef, useState } from 'react';
 import { useRoadFocus } from '../hooks/use-road-focus';
 import type { StreetViewer } from '../hooks/use-street-viewer';

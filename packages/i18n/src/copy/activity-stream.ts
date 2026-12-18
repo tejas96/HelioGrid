@@ -4,7 +4,7 @@
  * authored once, in three languages (`F3-07`). `ACTIVITY_STREAM` holds the words
  * the stream said before a caller named its own.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { TEMPLATE } from './proposal-template';

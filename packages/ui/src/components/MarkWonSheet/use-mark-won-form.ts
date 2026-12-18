@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { useState } from 'react';
 import type { ButtonProps } from '../Button/Button.types';
 import type { DatePickerProps } from '../DatePicker/DatePicker.types';

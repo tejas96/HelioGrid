@@ -1,11 +1,11 @@
+import { HttpStatus, type INestApplication } from '@nestjs/common';
 import type {
   CreateTenant,
   OtpChallenge,
   SessionClaims,
   SessionProjection,
-} from '@heliogrid/contracts';
-import { IN_PACK } from '@heliogrid/domain';
-import { HttpStatus, type INestApplication } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { IN_PACK } from '@raylinea/domain';
 import { createApp } from '../../src/app';
 import { ENV } from '../../src/config/env';
 import { TokenService } from '../../src/modules/auth/internal/token.service';

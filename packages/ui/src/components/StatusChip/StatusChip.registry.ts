@@ -21,13 +21,13 @@
    F7-12 holds throughout: this chip is always label-plus-mark, never a colour on its own — which is
    why both halves render it through StatusMark rather than re-answering it. */
 
-import type { LeadStage } from '@heliogrid/domain';
+import type { LeadStage } from '@raylinea/domain';
 import type { StatusTone } from '../StatusMark';
 import type { SolarStatus } from './StatusChip.types';
 
 /* The leads funnel, read from domain's `LEAD_STAGES` — a stage domain adds fails to compile here
    until it has a tone. Same semantic palette, no new colours; the words are `M02-41`'s, from
-   `@heliogrid/i18n`'s `LEAD_STAGE_WORD`. */
+   `@raylinea/i18n`'s `LEAD_STAGE_WORD`. */
 export const LEAD_STAGE_TONE: Record<LeadStage, StatusTone> = {
   new: 'neutral',
   contacted: 'accent',

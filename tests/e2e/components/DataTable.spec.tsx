@@ -1,6 +1,6 @@
-import { createTranslator, SIGN_IN } from '@heliogrid/i18n';
-import { Card } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SIGN_IN } from '@raylinea/i18n';
+import { Card } from '@raylinea/ui';
 import {
   fillOf,
   resolvedBoxShadow,

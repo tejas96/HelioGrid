@@ -1,5 +1,5 @@
 'use client';
-import { subsidyPackOf, taxPackOf } from '@heliogrid/domain';
+import { subsidyPackOf, taxPackOf } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';

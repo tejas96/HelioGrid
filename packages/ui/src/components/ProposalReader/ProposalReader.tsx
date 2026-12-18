@@ -1,4 +1,4 @@
-import { proposalSheetsOf, sheetKey } from '@heliogrid/domain';
+import { proposalSheetsOf, sheetKey } from '@raylinea/domain';
 import { type UIEvent, useRef, useState } from 'react';
 import { Pressable } from '../../primitives/Pressable';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

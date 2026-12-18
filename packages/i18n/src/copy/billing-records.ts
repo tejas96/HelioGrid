@@ -1,11 +1,11 @@
-import type { TenantOwners, TranslatedText, UiLanguage } from '@heliogrid/contracts';
+import type { TenantOwners, TranslatedText, UiLanguage } from '@raylinea/contracts';
 import {
   BILLING_NOTICES,
   type BillingNotice,
   type CancellationReason,
   type PackLabel,
   type SubscriptionCause,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type MessageRef, packWords, type Translator } from '../runtime';
 import {
   BILLING_HOME,

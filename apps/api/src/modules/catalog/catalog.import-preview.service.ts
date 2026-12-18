@@ -1,14 +1,21 @@
+import {
+  ConflictException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type {
   CatalogImportFixedWire,
   CatalogImportRowsQuery,
   CatalogImportRowWire,
   Paginated,
   RoleSet,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type {
   CatalogImportStepInput,
   CatalogImportStepResult,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import {
   type CatalogImportMappedRow,
   type CatalogImportRowFix,
@@ -25,15 +32,8 @@ import {
   namesOneOf,
   takesImportFix,
   wroteImportRow,
-} from '@heliogrid/domain';
-import { matchImportRows } from '@heliogrid/domain/server';
-import {
-  ConflictException,
-  HttpStatus,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+} from '@raylinea/domain';
+import { matchImportRows } from '@raylinea/domain/server';
 import { ContractException } from '../../common/errors/contract-exception';
 import { stepCannotSucceed } from '../../common/temporal/temporal.activity-host';
 import { FileService, readSheetRows } from '../file/file.public';

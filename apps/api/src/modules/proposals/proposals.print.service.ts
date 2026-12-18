@@ -1,5 +1,5 @@
-import type { ProposalDocument } from '@heliogrid/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import type { ProposalDocument } from '@raylinea/contracts';
 import { ENV } from '../../config/env';
 import { SettingsService } from '../settings/settings.public';
 import { documentWire } from './internal/document-wire';

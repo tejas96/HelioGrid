@@ -1,4 +1,4 @@
-import type { PlanChangePreview } from '@heliogrid/contracts';
+import type { PlanChangePreview } from '@raylinea/contracts';
 import { at, GROWTH } from './billing-home';
 
 /**

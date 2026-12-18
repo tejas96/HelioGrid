@@ -1,5 +1,5 @@
-import type { SpotFamily, SteelPartsDrawn } from '@heliogrid/data/react';
-import { MM_PER_M } from '@heliogrid/domain';
+import type { SpotFamily, SteelPartsDrawn } from '@raylinea/data/react';
+import { MM_PER_M } from '@raylinea/domain';
 import { type BufferGeometry, type InstancedMesh, Matrix4 } from 'three';
 import { type RowCost, type RowLooks, showsAny, showsTrue } from './steel-detail';
 import {

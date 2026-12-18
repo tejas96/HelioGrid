@@ -4,7 +4,7 @@ import type {
   ProposalEntryDesign,
   ProposalList,
   WonBasisWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import { ID, RAHUL } from './proposal-after-sample';
 
 /**

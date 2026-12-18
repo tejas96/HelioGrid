@@ -1,5 +1,5 @@
 'use client';
-import type { ModelView } from '@heliogrid/domain';
+import type { ModelView } from '@raylinea/domain';
 import { type RefObject, useEffect, useRef } from 'react';
 import type { OwnView } from './use-own-view';
 

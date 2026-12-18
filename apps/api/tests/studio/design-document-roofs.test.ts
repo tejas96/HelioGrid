@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { designDocument } from '@heliogrid/db';
-import { EMPTY_STUDIO_DOCUMENT, FOUNDER_ROLE, GROUND_REACH_M } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { designDocument } from '@raylinea/db';
+import { EMPTY_STUDIO_DOCUMENT, FOUNDER_ROLE, GROUND_REACH_M } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadActFailure, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadActFailure, Read } from '@raylinea/domain';
 import type { AssignPickerPerson, AssignPickerWords } from '../AssignPicker/AssignPicker.types';
 
 /** How the last assign came back undone: someone assigned the lead first (`M02-67`), or it failed. */
@@ -29,7 +29,7 @@ export interface LeadAssignFacts {
   readonly returned: LeadAssignReturned | null;
 }
 
-/** Every word the picker says on a lead, built in `@heliogrid/i18n` (`leadAssignPickerWords`). */
+/** Every word the picker says on a lead, built in `@raylinea/i18n` (`leadAssignPickerWords`). */
 export interface LeadAssignPickerWords {
   /** The picker's own words, its subtitle naming this lead. */
   readonly picker: AssignPickerWords;

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { bandContactLine, coverLines } from './DocumentPreview.logic';
 import type { ResolvedDocument } from './document-model';
 

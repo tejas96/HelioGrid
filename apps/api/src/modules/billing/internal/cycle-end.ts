@@ -1,4 +1,4 @@
-import type { BillingCycle } from '@heliogrid/domain';
+import type { BillingCycle } from '@raylinea/domain';
 
 const MONTHS_IN: Record<BillingCycle, number> = { monthly: 1, yearly: 12 };
 const MONTHS_PER_YEAR = 12;

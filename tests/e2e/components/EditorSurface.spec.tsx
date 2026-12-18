@@ -1,6 +1,6 @@
-import { createTranslator, SHELL } from '@heliogrid/i18n';
-import { EditorSurface } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, SHELL } from '@raylinea/i18n';
+import { EditorSurface } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 

@@ -1,6 +1,6 @@
-import type { Translator } from '@heliogrid/i18n';
-import { CATALOG_EDITOR, createTranslator, QUICK_ADD, toastHostWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import type { Translator } from '@raylinea/i18n';
+import { CATALOG_EDITOR, createTranslator, QUICK_ADD, toastHostWords } from '@raylinea/i18n';
 import { ActToastStory, UndoToastStory } from './ToastHost.story';
 
 /** An undoable toast's words — an archived catalog item, as `SCR-M01-15`'s row act tells it. */

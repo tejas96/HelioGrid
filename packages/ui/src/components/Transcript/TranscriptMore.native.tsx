@@ -2,7 +2,7 @@
    has not shown, pressing it widens the window; once it has shown them all, it asks the caller for
    the next page. The word on it says which. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { Button } from '../Button/Button.native';
 import { moreLabelOf, morePressOf } from './Transcript.logic';

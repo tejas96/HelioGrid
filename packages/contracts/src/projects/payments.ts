@@ -5,7 +5,7 @@ import {
   PAYMENT_REFUSALS,
   SCHEDULE_SOURCES,
   TRANCHE_STATES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { payToSchema } from '../collections-settings';

@@ -3,7 +3,7 @@ import {
   CATALOG_PROVENANCE_LABELS,
   catalogSpecSchema,
   RELEASE_CHANGE_KINDS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

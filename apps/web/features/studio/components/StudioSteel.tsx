@@ -1,7 +1,7 @@
 'use client';
-import type { SteelDrawn, SteelPartsDrawn } from '@heliogrid/data/react';
-import { STEEL_DRAW } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { SteelDrawn, SteelPartsDrawn } from '@raylinea/data/react';
+import { STEEL_DRAW } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { type RootState, useFrame, useThree } from '@react-three/fiber';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {

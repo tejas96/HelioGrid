@@ -11,7 +11,7 @@ import {
   type Read,
   shellViewFor,
   type TodoRow,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,7 +1,7 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { FileChooser, type FileChooserHandle } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { FileChooser, type FileChooserHandle } from '@raylinea/ui';
 import { createContext, type ReactNode, useCallback, useContext, useRef } from 'react';
 import { pickedFileOf } from '../hooks/use-own-picture-file';
 

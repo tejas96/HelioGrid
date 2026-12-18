@@ -8,7 +8,7 @@ import {
   subscriptionInvoice,
   taxRegistration,
   tenant,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type ChargeSucceeded,
   formatMinorUnits,
@@ -18,8 +18,8 @@ import {
   minorUnits,
   successEffect,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { platformSaleTotal } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { platformSaleTotal } from '@raylinea/domain/server';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ChargeAdminRepository } from '../../src/modules/billing/charge.admin.repository';

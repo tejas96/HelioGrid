@@ -2,21 +2,21 @@ import type {
   PaymentTermsEditor,
   PaymentTermsPage,
   PaymentTermsScreen,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import {
   type PaymentTermsWords,
   paymentTermsEditorSaid,
   SHELL,
   type Translator,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   closeKeyboard,
   type PaymentTermsContext,
   type PaymentTermsLetterhead,
   type TermsEditorActs,
   termsEditorViewOf,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { TermsArchiveConfirm, TermsLeaveAsk } from './TermsAsks';
 import { TermsEditorSheet } from './TermsEditorSheet';
 import { TermsStageSheet } from './TermsStageSheet';

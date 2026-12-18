@@ -1,4 +1,4 @@
-import type { TranslatedText, UsageEventMeter } from '@heliogrid/contracts';
+import type { TranslatedText, UsageEventMeter } from '@raylinea/contracts';
 import { ShellGlyph } from '../AppShell';
 import type { BillingValue } from '../BillingHome/BillingHome.types';
 import { BillingChipMark } from '../BillingHome/BillingNeeds';

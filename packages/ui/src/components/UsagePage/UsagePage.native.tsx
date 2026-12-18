@@ -1,5 +1,5 @@
-import type { UsageEventMeter } from '@heliogrid/contracts';
-import { theme } from '@heliogrid/theme';
+import type { UsageEventMeter } from '@raylinea/contracts';
+import { theme } from '@raylinea/theme';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { landFocusOn } from '../../primitives/FocusAfter';

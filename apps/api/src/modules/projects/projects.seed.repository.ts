@@ -1,5 +1,5 @@
-import { type DbTransaction, projectDocument, projectInstallStep } from '@heliogrid/db';
-import { checklistForDeal, type MarketPack } from '@heliogrid/domain';
+import { type DbTransaction, projectDocument, projectInstallStep } from '@raylinea/db';
+import { checklistForDeal, type MarketPack } from '@raylinea/domain';
 
 /** The checklist and the install steps, seeded ONCE from the pack in force (`M08-05`). */
 export async function seed(

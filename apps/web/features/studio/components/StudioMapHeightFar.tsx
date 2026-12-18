@@ -1,8 +1,8 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { SunShadeFar } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { type FocusAfter, landFocusOn, useFormat } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { SunShadeFar } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { type FocusAfter, landFocusOn, useFormat } from '@raylinea/ui';
 import { StudioCheckLine } from './StudioCheckLine';
 
 /**

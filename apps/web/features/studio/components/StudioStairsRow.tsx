@@ -1,6 +1,6 @@
 'use client';
-import type { StairsRow } from '@heliogrid/domain';
-import { Pressable } from '@heliogrid/ui';
+import type { StairsRow } from '@raylinea/domain';
+import { Pressable } from '@raylinea/ui';
 import { type SheetFacts, SheetRow } from './StudioSheetRow';
 
 /**

@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 
 /**
  * The room from which the compare and its hero stand side by side — the page's own width once the

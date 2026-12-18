@@ -1,4 +1,4 @@
-import type { ProjectBoardView } from '@heliogrid/domain';
+import type { ProjectBoardView } from '@raylinea/domain';
 import { Text } from '../../primitives/Text/Text.native';
 import { useFormat } from '../MarketProvider';
 import { ProjectRowList } from '../ProjectRows/ProjectRows.native';

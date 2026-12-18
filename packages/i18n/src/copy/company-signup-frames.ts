@@ -4,8 +4,8 @@
  * (Law 11), the same shape as `signInWords`. Nothing here chooses a frame: the screen says which
  * facts hold, and each sentence is looked up by its key.
  */
-import type { CreateTenant, TranslatedText } from '@heliogrid/contracts';
-import type { WriteFailure } from '@heliogrid/domain';
+import type { CreateTenant, TranslatedText } from '@raylinea/contracts';
+import type { WriteFailure } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { COMPANY_SIGNUP, companyFieldRefusal } from './company-signup';
 import { SIGN_IN } from './sign-in';

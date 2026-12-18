@@ -1,6 +1,6 @@
-import type { ProposalTemplateScreen } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
-import { closeKeyboard } from '@heliogrid/ui';
+import type { ProposalTemplateScreen } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
+import { closeKeyboard } from '@raylinea/ui';
 import { StackActions, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { pickImage } from '../../../files/pick-image';
 

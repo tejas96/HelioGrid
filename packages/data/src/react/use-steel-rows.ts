@@ -1,5 +1,5 @@
 'use client';
-import type { SiteWeatherWire } from '@heliogrid/contracts';
+import type { SiteWeatherWire } from '@raylinea/contracts';
 import type {
   CardLine,
   History,
@@ -8,7 +8,7 @@ import type {
   SteelStepState,
   SteelTiedWhy,
   StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData } from './same-data';

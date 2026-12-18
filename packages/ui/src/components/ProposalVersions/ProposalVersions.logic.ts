@@ -1,4 +1,4 @@
-import type { ProposalVersionSummary, VersionInForcePreview } from '@heliogrid/contracts';
+import type { ProposalVersionSummary, VersionInForcePreview } from '@raylinea/contracts';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { ProposalVersionsProps, PutInForceSheetProps } from './ProposalVersions.types';
 

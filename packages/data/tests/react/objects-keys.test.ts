@@ -1,4 +1,4 @@
-import { OBJECTS_STEP_START, type ObjectsStepState } from '@heliogrid/domain';
+import { OBJECTS_STEP_START, type ObjectsStepState } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { objectsEnterOf } from '../../src/react/objects-keys';
 import type { ObjectPicked, ObjectsMoves } from '../../src/react/objects-screen-view';

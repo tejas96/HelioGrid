@@ -1,4 +1,4 @@
-import type { CustomerLink } from '@heliogrid/contracts';
+import type { CustomerLink } from '@raylinea/contracts';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 

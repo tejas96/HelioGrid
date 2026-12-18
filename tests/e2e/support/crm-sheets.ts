@@ -1,4 +1,4 @@
-import type { AssignPickerPerson } from '@heliogrid/ui';
+import type { AssignPickerPerson } from '@raylinea/ui';
 
 /*
  * The facts the CRM sheets' stories mount and their specs assert, kept apart from the stories:

@@ -1,5 +1,5 @@
-import { useHomeToday, useMyDay, useShellScreen } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT, type SettingsRow, type StandingDestination } from '@heliogrid/domain';
+import { useHomeToday, useMyDay, useShellScreen } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT, type SettingsRow, type StandingDestination } from '@raylinea/domain';
 import {
   accessRemovedWords,
   BLOCK,
@@ -10,8 +10,8 @@ import {
   myDaySummary,
   todayLine,
   verbLabel,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   AccessRemoved,
   Button,
@@ -20,7 +20,7 @@ import {
   NoConnection,
   ShellGlyph,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import {
   type ParamListBase,

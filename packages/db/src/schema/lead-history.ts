@@ -1,4 +1,4 @@
-import { LEAD_MOVE_KINDS, TRANSITION_CAUSES } from '@heliogrid/domain';
+import { LEAD_MOVE_KINDS, TRANSITION_CAUSES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import { check, index, integer, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { uuidv7 } from '../uuid';

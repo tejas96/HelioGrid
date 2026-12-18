@@ -9,8 +9,8 @@ import type {
   StudioDocument,
   WalkDraft,
   WalkSite,
-} from '@heliogrid/domain';
-import { pointInside, walkNearestOn } from '@heliogrid/domain';
+} from '@raylinea/domain';
+import { pointInside, walkNearestOn } from '@raylinea/domain';
 import type { PanelsCommit } from './panels-commit';
 import type { WalksLine } from './steel-walks-line';
 import { floorUpAt } from './steel-walks-site-of';

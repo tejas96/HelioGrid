@@ -1,9 +1,4 @@
 import {
-  customerLinkPublicContract,
-  SESSION_RESOLVER,
-  type SessionResolver,
-} from '@heliogrid/contracts';
-import {
   Controller,
   HttpException,
   HttpStatus,
@@ -11,6 +6,11 @@ import {
   NotFoundException,
   Req,
 } from '@nestjs/common';
+import {
+  customerLinkPublicContract,
+  SESSION_RESOLVER,
+  type SessionResolver,
+} from '@raylinea/contracts';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import type { Request } from 'express';
 import { RouteAccessMap } from '../../common/auth/access';

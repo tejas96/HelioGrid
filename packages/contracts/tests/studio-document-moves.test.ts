@@ -11,7 +11,7 @@ import {
   roofStepAfter,
   roofTurned,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { studioDocumentSchema } from '../src';
 

@@ -1,7 +1,7 @@
-import type { MoneyDue, RecordedPayment } from '@heliogrid/contracts';
-import { lead, subscription } from '@heliogrid/db';
-import { daysFrom, FOUNDER_ROLE, localDate, localInstant, MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { MoneyDue, RecordedPayment } from '@raylinea/contracts';
+import { lead, subscription } from '@raylinea/db';
+import { daysFrom, FOUNDER_ROLE, localDate, localInstant, MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aTrial } from '../billing/support';

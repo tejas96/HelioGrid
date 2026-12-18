@@ -1,5 +1,5 @@
-import { createTranslator, provenanceWords } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { createTranslator, provenanceWords } from '@raylinea/i18n';
 import { ProjectionAsDrawn } from './ProposalAfterSheets.story';
 
 /**

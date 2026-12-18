@@ -1,5 +1,5 @@
-import { COMPARE_GRID, compareGridWords, createTranslator } from '@heliogrid/i18n';
-import { CompareGrid, type CompareGridProps } from '@heliogrid/ui';
+import { COMPARE_GRID, compareGridWords, createTranslator } from '@raylinea/i18n';
+import { CompareGrid, type CompareGridProps } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const words = compareGridWords(en.t);

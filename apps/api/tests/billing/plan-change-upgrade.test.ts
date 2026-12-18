@@ -1,7 +1,7 @@
-import { invoiceLine, subscription } from '@heliogrid/db';
-import { IN_PACK, MS_PER_DAY, minorUnits } from '@heliogrid/domain';
-import { platformSaleTotal } from '@heliogrid/domain/server';
 import { HttpStatus } from '@nestjs/common';
+import { invoiceLine, subscription } from '@raylinea/db';
+import { IN_PACK, MS_PER_DAY, minorUnits } from '@raylinea/domain';
+import { platformSaleTotal } from '@raylinea/domain/server';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

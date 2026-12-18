@@ -3,7 +3,7 @@
  * real catalogs. No board frame draws them in Hindi or Marathi: every Hindi and Marathi line below
  * is a draft for the native review.
  */
-import { COMPANY_LOGO_LIMITS, type CompanyLogoRefusal } from '@heliogrid/domain';
+import { COMPANY_LOGO_LIMITS, type CompanyLogoRefusal } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { companyLogoCapture, companyLogoWords } from '../src/copy/company-logo';
 import { companyProfileWords } from '../src/copy/company-profile-words';

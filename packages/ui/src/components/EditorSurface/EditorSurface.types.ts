@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { DetailPanelProps, DetailPanelSide } from '../DetailPanel/DetailPanel.types';
 import type { ModalProps } from '../Modal/Modal.types';

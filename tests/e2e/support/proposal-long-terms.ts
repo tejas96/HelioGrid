@@ -1,4 +1,4 @@
-import type { RichTextValue } from '@heliogrid/domain';
+import type { RichTextValue } from '@raylinea/domain';
 
 const CLAUSE =
   'Work at each stage starts when its part of the payment is received, and the site is ready for it.';

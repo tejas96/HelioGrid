@@ -1,7 +1,7 @@
-import { AMOUNT_WHOLE_DIGITS_MAX } from '@heliogrid/domain';
-import { createTranslator, SETUP_LANGUAGE } from '@heliogrid/i18n';
-import { theme } from '@heliogrid/theme';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { AMOUNT_WHOLE_DIGITS_MAX } from '@raylinea/domain';
+import { createTranslator, SETUP_LANGUAGE } from '@raylinea/i18n';
+import { theme } from '@raylinea/theme';
 import { settledBox } from '../support/layout';
 import { HeldNumberField } from './NumberField.story';
 

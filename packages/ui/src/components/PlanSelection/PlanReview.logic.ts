@@ -1,4 +1,4 @@
-import { minorUnits } from '@heliogrid/domain';
+import { minorUnits } from '@raylinea/domain';
 import type { ResolvedMoney } from '../MoneySummary/MoneySummary.types';
 import type { PlanReviewSection } from './PlanSelection.types';
 

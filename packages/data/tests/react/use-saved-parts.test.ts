@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { SavedPart } from '@heliogrid/contracts';
+import type { SavedPart } from '@raylinea/contracts';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';

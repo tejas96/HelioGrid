@@ -1,6 +1,6 @@
-import { backToSettings, createTranslator, SHELL, settingsRowName } from '@heliogrid/i18n';
-import { Avatar, IconButton, MobileTopBar, ShellAction, ShellGlyph } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
+import { backToSettings, createTranslator, SHELL, settingsRowName } from '@raylinea/i18n';
+import { Avatar, IconButton, MobileTopBar, ShellAction, ShellGlyph } from '@raylinea/ui';
 import { settledBox } from '../support/layout';
 import { resolvedColour, resolvedLength } from '../support/token';
 import { MIN_TOUCH_TARGET } from '../support/touch-target';

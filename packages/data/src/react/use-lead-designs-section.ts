@@ -1,6 +1,6 @@
 'use client';
-import type { DesignWire, LeadDetail } from '@heliogrid/contracts';
-import { can, isClosedState, type Read } from '@heliogrid/domain';
+import type { DesignWire, LeadDetail } from '@raylinea/contracts';
+import { can, isClosedState, type Read } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,6 +1,6 @@
-import { monthlyTarget, type TenantPool } from '@heliogrid/db';
-import type { MinorUnits } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { monthlyTarget, type TenantPool } from '@raylinea/db';
+import type { MinorUnits } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

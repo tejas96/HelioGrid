@@ -1,11 +1,11 @@
+import { expect, test } from '@playwright/experimental-ct-react';
 import {
   accountMenuWords,
   createTranslator,
   firstRunMarkLabels,
   firstRunMarkWords,
-} from '@heliogrid/i18n';
-import { AccountMenu, CoachMark } from '@heliogrid/ui';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
+import { AccountMenu, CoachMark } from '@raylinea/ui';
 
 const en = await createTranslator('en');
 const menu = accountMenuWords(en.t, 'Amit Rane');

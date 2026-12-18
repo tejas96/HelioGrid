@@ -1,4 +1,4 @@
-import type { ReferenceRow, ReferenceScope } from '@heliogrid/domain';
+import type { ReferenceRow, ReferenceScope } from '@raylinea/domain';
 
 /**
  * Each matrix row in the person's words, F2 §F2.5's own phrase up to its first qualifier

@@ -1,5 +1,5 @@
 'use client';
-import type { StudioDocument, StudioSteel } from '@heliogrid/domain';
+import type { StudioDocument, StudioSteel } from '@raylinea/domain';
 import { useMemo } from 'react';
 import { PICKED, type SteelKey } from './steel-card-keys';
 import { useSettled } from './use-settled';

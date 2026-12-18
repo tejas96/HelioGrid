@@ -1,5 +1,5 @@
-import type { BuilderIntents } from '@heliogrid/data/react';
-import { PROPOSAL_STEPS, type ProposalStep, SETTINGS_SEGMENT } from '@heliogrid/domain';
+import type { BuilderIntents } from '@raylinea/data/react';
+import { PROPOSAL_STEPS, type ProposalStep, SETTINGS_SEGMENT } from '@raylinea/domain';
 import { CommonActions, StackActions, useNavigation } from '@react-navigation/native';
 import { openOutside } from '../../shared/open-outside';
 

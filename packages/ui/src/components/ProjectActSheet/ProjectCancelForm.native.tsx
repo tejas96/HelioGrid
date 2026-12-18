@@ -1,5 +1,5 @@
-import { CANCEL_REASONS, type CancelReason } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { CANCEL_REASONS, type CancelReason } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button } from '../Button/Button.native';

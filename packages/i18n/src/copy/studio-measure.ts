@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { FIGURE_SLOT, type MeasureHint } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { FIGURE_SLOT, type MeasureHint } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];

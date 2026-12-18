@@ -5,8 +5,8 @@ import type {
   BillingUsageSignals,
   TenantOwners,
   UsageEventMeter,
-} from '@heliogrid/contracts';
-import { can, mapRead, type Read } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { can, mapRead, type Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

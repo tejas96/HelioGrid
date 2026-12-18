@@ -1,7 +1,7 @@
 /* The turns themselves (native), oldest first — and the in-flow language-switch marker, so a reader
    scrolling the conversation meets the change where it happened rather than only in the header. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';

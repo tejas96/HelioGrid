@@ -1,9 +1,9 @@
 'use client';
-import type { ProposalDocument } from '@heliogrid/contracts';
-import { useProposalMarketNames, useProposalReaderDocument } from '@heliogrid/data/react';
-import { proposalDocumentReadWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { type ProposalReaderDocument, useFormat } from '@heliogrid/ui';
+import type { ProposalDocument } from '@raylinea/contracts';
+import { useProposalMarketNames, useProposalReaderDocument } from '@raylinea/data/react';
+import { proposalDocumentReadWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { type ProposalReaderDocument, useFormat } from '@raylinea/ui';
 
 /**
  * A document as the page parts draw it, in the reader's language: `useProposalReaderDocument`

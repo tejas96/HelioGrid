@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useImperativeHandle, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { focusScreenReaderOn } from '../../primitives/screen-reader-focus.native';

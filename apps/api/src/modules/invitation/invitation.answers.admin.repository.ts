@@ -1,6 +1,6 @@
-import { type Db, invitation } from '@heliogrid/db';
-import { invitationStatus, type UiLanguage } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, invitation } from '@raylinea/db';
+import { invitationStatus, type UiLanguage } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 import {

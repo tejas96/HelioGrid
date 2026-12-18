@@ -1,4 +1,4 @@
-import type { PlanChangePreview, PublicPricingRead } from '@heliogrid/contracts';
+import type { PlanChangePreview, PublicPricingRead } from '@raylinea/contracts';
 
 /**
  * The plans' records (`SCR-M12-03`) for `billing-origin.ts`: the India price list as the public

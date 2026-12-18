@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Button, Text } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Button, Text } from '@raylinea/ui';
 import { View } from 'react-native';
 import { styles } from '../styles';
 

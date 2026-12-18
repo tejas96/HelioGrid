@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PricingPlan, PricingSet } from '@heliogrid/data/react';
-import { COMPARE_GRID, compareGridWords, planWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { CompareGrid, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PricingPlan, PricingSet } from '@raylinea/data/react';
+import { COMPARE_GRID, compareGridWords, planWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { CompareGrid, useFormat } from '@raylinea/ui';
 import { compareAttributes, compareOption } from '../compare-values';
 
 interface PlanGridProps {

@@ -1,6 +1,6 @@
 'use client';
-import { type BrandingScreen as Branding, useBrandingScreen } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT } from '@heliogrid/domain';
+import { type BrandingScreen as Branding, useBrandingScreen } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT } from '@raylinea/domain';
 import {
   brandingPageWords,
   brandingWords,
@@ -8,8 +8,8 @@ import {
   settingsRowName,
   settingsSavedToast,
   toastHostWords,
-} from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   BrandingSettings,
   brandingDocumentOf,
@@ -18,7 +18,7 @@ import {
   useFormat,
   useSavedMoment,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { notFound, useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { useGuardedMove, useLeaveGuard } from '../../lib/leave-guard';

@@ -1,4 +1,5 @@
-import type { SaveDocument } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { SaveDocument } from '@raylinea/contracts';
 import {
   type DbTransaction,
   design,
@@ -6,7 +7,7 @@ import {
   lead,
   type TenantPool,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type DesignActRefusal,
   EMPTY_STUDIO_DOCUMENT,
@@ -14,8 +15,7 @@ import {
   editTurnUntil,
   isClosed,
   STUDIO_DOCUMENT_SCHEMA,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Act } from '../../common/auth/session-context';

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { MergeField, MergeMove } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { MergeField, MergeMove } from '@raylinea/domain';
 
 /** One of the two customers, as the compare draws it: facts the caller formatted. */
 export interface MergeCompareRecord {
@@ -37,7 +37,7 @@ export interface MergeCompareField {
   readonly note: TranslatedText | null;
 }
 
-/** Every word the compare says, built in `@heliogrid/i18n` (`customerMergeWords`). */
+/** Every word the compare says, built in `@raylinea/i18n` (`customerMergeWords`). */
 export interface MergeCompareWords {
   /** "Which record stays?" */
   whichStays: TranslatedText;
@@ -99,7 +99,7 @@ export interface MergeMovesProps {
   none: TranslatedText;
 }
 
-/** Every word the done says, built in `@heliogrid/i18n` (`customerMergeDoneWords`). */
+/** Every word the done says, built in `@raylinea/i18n` (`customerMergeDoneWords`). */
 export interface MergeDoneWords {
   /** "Merged." */
   title: TranslatedText;

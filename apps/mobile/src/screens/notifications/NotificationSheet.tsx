@@ -1,4 +1,4 @@
-import { useNotificationCentre } from '@heliogrid/data/react';
+import { useNotificationCentre } from '@raylinea/data/react';
 import {
   CARD,
   centreActToast,
@@ -10,8 +10,8 @@ import {
   SHELL,
   showOlderLabel,
   toastHostWords,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Button,
   NotificationFilterBar,
@@ -21,7 +21,7 @@ import {
   ToastHost,
   useFormat,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useRef } from 'react';
 import { Linking, View } from 'react-native';
 import { linkingOptions } from '../../navigation/linking';

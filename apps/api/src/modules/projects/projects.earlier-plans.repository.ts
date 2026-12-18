@@ -1,5 +1,5 @@
-import { type DbTransaction, projectTranche, proposalVersion, userAccount } from '@heliogrid/db';
-import type { ProjectStage } from '@heliogrid/domain';
+import { type DbTransaction, projectTranche, proposalVersion, userAccount } from '@raylinea/db';
+import type { ProjectStage } from '@raylinea/domain';
 import { and, asc, desc, eq, isNotNull } from 'drizzle-orm';
 import { memberNameOf } from '../crm/crm.public';
 

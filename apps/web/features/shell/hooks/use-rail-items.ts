@@ -1,15 +1,15 @@
 'use client';
-import type { SettingsScreen, Shell, Sidebar } from '@heliogrid/data/react';
-import { SETTINGS_SEGMENT, type StandingDestination } from '@heliogrid/domain';
-import { destinationLabel, SIDEBAR, settingsWords, sidebarGroupLabel } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { SettingsScreen, Shell, Sidebar } from '@raylinea/data/react';
+import { SETTINGS_SEGMENT, type StandingDestination } from '@raylinea/domain';
+import { destinationLabel, SIDEBAR, settingsWords, sidebarGroupLabel } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   DESTINATION_GLYPH,
   type RailGroup,
   type RailItem,
   ShellGlyph,
   type ShellGlyphSize,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { createElement } from 'react';
 import { usePrefetch, useShownPath } from '../../../lib/instant-move';
 import { HOME_ROUTE } from '../../auth';

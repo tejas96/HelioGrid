@@ -1,6 +1,6 @@
 'use client';
-import type { OpenGoogle } from '@heliogrid/data/react';
-import type { GoogleSheetResult } from '@heliogrid/domain';
+import type { OpenGoogle } from '@raylinea/data/react';
+import type { GoogleSheetResult } from '@raylinea/domain';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 import { GOOGLE_WEB_CLIENT_ID } from '../../../lib/env';
 import { GOOGLE_RETURN_ROUTE } from '../constants';

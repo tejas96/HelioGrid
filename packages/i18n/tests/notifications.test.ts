@@ -2,7 +2,7 @@ import {
   type CentreNotification,
   centreView,
   NOTIFICATION_CENTRE_HORIZON_DAYS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { centreActToast, centreFilterWords, centreHeadWords } from '../src/copy/notification-head';
 import { centreListWords } from '../src/copy/notification-list';

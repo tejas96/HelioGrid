@@ -25,8 +25,8 @@ import {
   type SightAt,
   type SiteObject,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { bestSpotOf, objectShadeOf, sunTakenMostOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { bestSpotOf, objectShadeOf, sunTakenMostOf } from '@raylinea/domain/studio-kernel';
 import { useDeferredValue, useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 import type { ObjectShadeCut } from './site-layer';

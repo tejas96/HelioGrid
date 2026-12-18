@@ -1,4 +1,4 @@
-import type { Contact, ContactRoleSeed, Customer } from '@heliogrid/contracts';
+import type { Contact, ContactRoleSeed, Customer } from '@raylinea/contracts';
 import {
   contact,
   contactRoleLabel,
@@ -7,7 +7,7 @@ import {
   duplicateLink,
   lead,
   referral,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { leadScopeWhere } from './crm.scope.repository';

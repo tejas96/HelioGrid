@@ -3,7 +3,7 @@ import type {
   ProposalDetail,
   ProposalFieldSetWire,
   ProposalFieldsEdit,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import { ApiError } from '../errors/errors';
 import type { FillEnergy, ResetStep } from '../proposals/proposals-repository';
 import { type MovedTo, type ProposalActFailure, proposalActFailureOf } from './proposal-cache';

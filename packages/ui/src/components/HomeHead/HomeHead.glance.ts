@@ -1,9 +1,9 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SettingsRow } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SettingsRow } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { GlanceFact } from '../GlanceStrip/GlanceStrip.types';
 
-/** Home's glance facts, each read where its own page reads it (`HomeGlance` in `@heliogrid/data`). */
+/** Home's glance facts, each read where its own page reads it (`HomeGlance` in `@raylinea/data`). */
 export interface HomeGlanceFacts {
   readonly trialDaysLeft: number | null;
   readonly catalogItems: number | null;
@@ -11,7 +11,7 @@ export interface HomeGlanceFacts {
   readonly voice: { readonly used: number; readonly included: number | null } | null;
 }
 
-/** The glance's words — `@heliogrid/i18n`'s `homeGlanceWords`. */
+/** The glance's words — `@raylinea/i18n`'s `homeGlanceWords`. */
 export interface HomeGlanceWords {
   readonly trial: TranslatedText;
   readonly daysLeft: (days: number) => TranslatedText;

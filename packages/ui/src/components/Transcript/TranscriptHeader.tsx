@@ -1,7 +1,7 @@
 /* The header of one transcript (web) — its name, the call's identity line, THE ONE LANGUAGE LABEL,
    why the words are here without the audio, and the count line. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { NamedGap } from '../NamedGap';
 import { GlobeGlyph } from './TranscriptChrome';
 

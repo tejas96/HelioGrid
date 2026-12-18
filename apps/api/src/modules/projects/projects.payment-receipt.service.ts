@@ -1,14 +1,14 @@
-import type { PaymentReceipt, ReceiptPdf } from '@heliogrid/contracts';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { PaymentReceipt, ReceiptPdf } from '@raylinea/contracts';
 import {
   type PaymentReceiptPage,
   type PaymentReceiptStepInput,
   type PaymentReceiptStepResult,
   paymentReceiptWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { packLabel, type UiLanguage } from '@heliogrid/domain';
-import { receiptNumberOf } from '@heliogrid/domain/server';
-import { createTranslator } from '@heliogrid/i18n';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
+import { packLabel, type UiLanguage } from '@raylinea/domain';
+import { receiptNumberOf } from '@raylinea/domain/server';
+import { createTranslator } from '@raylinea/i18n';
 import { PinoLogger } from 'nestjs-pino';
 import { TemporalGateway } from '../../common/temporal/temporal.gateway';
 import { FileDocumentService, pdfBytesOf } from '../file/file.public';

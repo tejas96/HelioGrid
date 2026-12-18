@@ -1,8 +1,8 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   type PaymentReceiptActivities,
   paymentReceiptWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { ProjectsPaymentReceiptService } from './projects.payment-receipt.service';
 

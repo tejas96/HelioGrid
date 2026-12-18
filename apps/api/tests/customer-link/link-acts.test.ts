@@ -1,6 +1,6 @@
-import { acceptanceRecord, lead, project, proposal, task } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { acceptanceRecord, lead, project, proposal, task } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { noticesOf, timelineOf } from '../crm/support';

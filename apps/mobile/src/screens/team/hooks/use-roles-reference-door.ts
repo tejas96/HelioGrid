@@ -1,5 +1,5 @@
-import type { AssignRolesEditor } from '@heliogrid/data/react';
-import { OPENED_FROM_ASSIGN_ROLES, SETTINGS_SEGMENT } from '@heliogrid/domain';
+import type { AssignRolesEditor } from '@raylinea/data/react';
+import { OPENED_FROM_ASSIGN_ROLES, SETTINGS_SEGMENT } from '@raylinea/domain';
 import { StackActions, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback } from 'react';
 

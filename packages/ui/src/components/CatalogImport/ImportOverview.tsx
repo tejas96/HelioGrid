@@ -1,4 +1,4 @@
-import type { CatalogImportWire } from '@heliogrid/contracts';
+import type { CatalogImportWire } from '@raylinea/contracts';
 import { Text } from '../../primitives/Text/Text';
 import { importFileOf } from '../Import/Import.logic';
 import type { ImportFormats } from '../Import/Import.types';

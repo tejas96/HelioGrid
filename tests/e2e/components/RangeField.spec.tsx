@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { createTranslator, SETUP_LANGUAGE } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
+import type { TranslatedText } from '@raylinea/contracts';
+import { createTranslator, SETUP_LANGUAGE } from '@raylinea/i18n';
 import { resolvedColour, resolvedFont } from '../support/token';
 import { HeldRangeField } from './RangeField.story';
 

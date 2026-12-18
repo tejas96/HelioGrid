@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { EmptyState, Text } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { EmptyState, Text } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 /**

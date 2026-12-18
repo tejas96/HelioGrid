@@ -11,7 +11,7 @@ import {
   teamActNote,
   teamActOutcome,
   teamRowAct,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useCallback, useState } from 'react';
 import { answerOf } from '../errors/errors';
 import { useAction } from './action';

@@ -3,8 +3,8 @@ import type {
   ProposalVersionSummary,
   TranslatedText,
   VersionInForcePreview,
-} from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { AfterSummaryRow } from '../ProposalAfterParts/ProposalAfterParts.types';
 
@@ -18,7 +18,7 @@ export interface VersionChangeWords {
   readonly to: string;
 }
 
-/** The versions screen's words — `@heliogrid/i18n`'s `proposalVersionsWords`, by shape. */
+/** The versions screen's words — `@raylinea/i18n`'s `proposalVersionsWords`, by shape. */
 export interface ProposalVersionsWords {
   /** "What changed in version 2". */
   readonly changedTitle: (version: number) => TranslatedText;

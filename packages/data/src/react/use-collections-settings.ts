@@ -1,6 +1,6 @@
 'use client';
-import type { CollectionsSettings, CollectionsSettingsWrite } from '@heliogrid/contracts';
-import { opensSettingsRow, type Read, type SettingsStanding, standingOf } from '@heliogrid/domain';
+import type { CollectionsSettings, CollectionsSettingsWrite } from '@raylinea/contracts';
+import { opensSettingsRow, type Read, type SettingsStanding, standingOf } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queryKeys } from '../cache/keys';

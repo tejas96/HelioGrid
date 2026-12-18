@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/env",
+  "name": "@raylinea/env",
   "version": "0.0.1",
   "private": true,
   "description": "The only package permitted to read a raw environment source \u2014 schemas describe, parse validates, entries read",
@@ -31,7 +31,7 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
+    "@raylinea/config": "workspace:*",
     "@types/node": "22.20.1",
     "typescript": "5.8.3"
   }

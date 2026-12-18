@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ShellGlyphSize } from '../AppShell/AppShell.types';
 import type { ImageGlyphName, ImageMissingSpec } from './Image.missing';
 import {

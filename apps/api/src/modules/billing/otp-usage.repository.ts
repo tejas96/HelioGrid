@@ -1,5 +1,5 @@
-import type { TenantPool } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import type { TenantPool } from '@raylinea/db';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { meterUsage } from './usage-meter.repository';
 

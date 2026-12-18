@@ -1,10 +1,10 @@
+import { expect, test } from '@playwright/experimental-ct-react';
 import {
   createTranslator,
   destinationLabel,
   proposalPageHeadWords,
   studioCanvasWords,
-} from '@heliogrid/i18n';
-import { expect, test } from '@playwright/experimental-ct-react';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import { expectNoSidewaysScroll } from '../support/layout';
 import { TrailWithTwinNames } from './PageTrail.story';

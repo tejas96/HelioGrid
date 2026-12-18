@@ -1,5 +1,5 @@
-import type { CrmMessageTemplateKey, DedupeMatchWire } from '@heliogrid/contracts';
-import { CRM_WAKE_TIME, clockTimeHhmm } from '@heliogrid/domain';
+import type { CrmMessageTemplateKey, DedupeMatchWire } from '@raylinea/contracts';
+import { CRM_WAKE_TIME, clockTimeHhmm } from '@raylinea/domain';
 import type {
   LeadActForm,
   LeadActSheetProps,

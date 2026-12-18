@@ -4,10 +4,10 @@ import {
   type SteadyStudio,
   type StudioEditing,
   usePassingMessage,
-} from '@heliogrid/data/react';
-import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { useFormat } from '@raylinea/ui';
 import { memo, type Ref, useEffect, useRef } from 'react';
 import { focusFor, useKeyLast } from '../hooks/use-key-last';
 import type { BarView } from './bar-view';

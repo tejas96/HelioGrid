@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   BlockerParty,
   BoardCard,
@@ -8,8 +8,8 @@ import type {
   TodoKind,
   TodoRow,
   WaitGroup,
-} from '@heliogrid/domain';
-import { daysFrom } from '@heliogrid/domain';
+} from '@raylinea/domain';
+import { daysFrom } from '@raylinea/domain';
 import type { RefObject } from 'react';
 import type { FocusHandle } from '../../primitives/FocusAfter';
 import type { MarketFormat } from '../../utils/format';

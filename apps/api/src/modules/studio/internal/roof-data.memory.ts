@@ -1,6 +1,6 @@
-import type { Billed, BuildingAnswer, HeightMapAnswer, RoofDataPort } from '@heliogrid/contracts';
-import { type Coordinate, coordinateOf, type GroundPoint } from '@heliogrid/domain';
-import { utmOf } from '@heliogrid/domain/studio-kernel';
+import type { Billed, BuildingAnswer, HeightMapAnswer, RoofDataPort } from '@raylinea/contracts';
+import { type Coordinate, coordinateOf, type GroundPoint } from '@raylinea/domain';
+import { utmOf } from '@raylinea/domain/studio-kernel';
 import { writeArrayBuffer } from 'geotiff';
 import { uncoveredLatitude } from './sky-picture-source.memory';
 

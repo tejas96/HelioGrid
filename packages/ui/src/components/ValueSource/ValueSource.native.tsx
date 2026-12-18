@@ -4,7 +4,7 @@
 
    The override action goes through the Pressable primitive, which owns the 44px target. */
 
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import type { ReactNode } from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';

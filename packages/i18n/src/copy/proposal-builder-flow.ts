@@ -1,5 +1,5 @@
-import type { MissingCompanyFact, TranslatedText } from '@heliogrid/contracts';
-import { customerShortNameOf, type DealSegment, FIGURE_SLOT, type Read } from '@heliogrid/domain';
+import type { MissingCompanyFact, TranslatedText } from '@raylinea/contracts';
+import { customerShortNameOf, type DealSegment, FIGURE_SLOT, type Read } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { designPreviewWord } from './lead-designs';

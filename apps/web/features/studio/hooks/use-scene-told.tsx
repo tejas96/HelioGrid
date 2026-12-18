@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ZoomEnds } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ZoomEnds } from '@raylinea/domain';
 import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import type { StudioCompassHandle } from '../components/StudioCompass';
 import { useFocusKept } from './use-focus-kept';

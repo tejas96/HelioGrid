@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { FIGURE_SLOT } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { FIGURE_SLOT } from '@raylinea/domain';
 import { reasonPage } from '../ActionReason/ActionReason.logic';
 import type { ActionReasonSentence } from '../ActionReason/ActionReason.types';
 import type { ButtonTone, ButtonVariant } from './Button.types';

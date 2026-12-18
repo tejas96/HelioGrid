@@ -5,7 +5,7 @@ import {
   SITE_MAP_BRIDGE_VERSION,
   type SiteMapSaid,
   siteMapShowSchema,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import { useEffect, useSyncExternalStore } from 'react';
 
 /** What a phone's web view gives the page it shows: the way to send its app one line of text. */

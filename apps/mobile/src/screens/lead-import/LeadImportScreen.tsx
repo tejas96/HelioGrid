@@ -1,7 +1,7 @@
-import { useLeadImportScreen } from '@heliogrid/data/react';
-import { catalogImportNotes, leadImportWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { IMPORT_FILE_ACCEPT, IMPORT_FILE_MAX_MB, LeadImport, UnavailableNote } from '@heliogrid/ui';
+import { useLeadImportScreen } from '@raylinea/data/react';
+import { catalogImportNotes, leadImportWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { IMPORT_FILE_ACCEPT, IMPORT_FILE_MAX_MB, LeadImport, UnavailableNote } from '@raylinea/ui';
 import { type StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
 import { View } from 'react-native';

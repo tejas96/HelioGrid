@@ -1,7 +1,7 @@
 'use client';
-import type { CustomerMergeFind } from '@heliogrid/data/react';
-import { customerMergeWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { CustomerMergeFind } from '@raylinea/data/react';
+import { customerMergeWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Card,
   ListRow,
@@ -10,7 +10,7 @@ import {
   SearchField,
   ShellGlyph,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 
 /**
  * The find step: the family's other record by name, phone or city — only customers the person may

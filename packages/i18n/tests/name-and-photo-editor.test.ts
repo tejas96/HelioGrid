@@ -3,7 +3,7 @@ import {
   firstRunProfileFrame,
   firstRunProfileReducer,
   profileEditorStart,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   type NameAndPhotoEditorWords,

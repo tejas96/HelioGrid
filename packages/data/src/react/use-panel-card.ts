@@ -12,8 +12,8 @@ import {
   type RowDraft,
   rowsOffered,
   wantStanding,
-} from '@heliogrid/domain';
-import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { holdsFor, roofMountingOf } from '@raylinea/domain/studio-kernel';
 import { besideOf, type Counted, figuresIn } from './panel-card-figures';
 import type { CardInput } from './panel-card-input';
 import {

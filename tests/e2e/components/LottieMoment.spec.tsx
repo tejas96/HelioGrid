@@ -1,6 +1,6 @@
-import { LottieMoment, type LottieMomentName } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Locator } from '@playwright/test';
+import { LottieMoment, type LottieMomentName } from '@raylinea/ui';
 
 const ONCE: readonly LottieMomentName[] = [
   'success',

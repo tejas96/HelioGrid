@@ -1,7 +1,7 @@
-import type { ShellScreen } from '@heliogrid/data/react';
-import { accountMenuWords, NOTIFICATION_CENTRE, SHELL } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { AccountMenu, MobileTopBar } from '@heliogrid/ui';
+import type { ShellScreen } from '@raylinea/data/react';
+import { accountMenuWords, NOTIFICATION_CENTRE, SHELL } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { AccountMenu, MobileTopBar } from '@raylinea/ui';
 import { useNavigation } from '@react-navigation/native';
 import { NotificationSheet } from '../../notifications';
 import { tabRoute } from '../doors';

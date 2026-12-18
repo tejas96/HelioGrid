@@ -1,5 +1,5 @@
-import { type DbTransaction, lead, leadAssignment, leadVisitBooking } from '@heliogrid/db';
-import { type LeadReach, type LeadScope, leadScopeOf } from '@heliogrid/domain';
+import { type DbTransaction, lead, leadAssignment, leadVisitBooking } from '@raylinea/db';
+import { type LeadReach, type LeadScope, leadScopeOf } from '@raylinea/domain';
 import { and, eq, isNull, ne, type SQL, sql } from 'drizzle-orm';
 import type { MayRead } from '../notification/notification.public';
 

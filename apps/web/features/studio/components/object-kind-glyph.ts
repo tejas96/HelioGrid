@@ -1,5 +1,5 @@
-import type { ObjectKind } from '@heliogrid/domain';
-import type { ShellGlyphName } from '@heliogrid/ui';
+import type { ObjectKind } from '@raylinea/domain';
+import type { ShellGlyphName } from '@raylinea/ui';
 
 /**
  * The small picture of what a thing is, on its tag in the top view (`T-M05-003`; owner

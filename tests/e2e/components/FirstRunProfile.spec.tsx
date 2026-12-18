@@ -1,7 +1,7 @@
-import type { FirstRunProfileEvent } from '@heliogrid/domain';
-import { createTranslator, FIRST_RUN_PROFILE } from '@heliogrid/i18n';
 import { expect, test } from '@playwright/experimental-ct-react';
 import type { Page } from '@playwright/test';
+import type { FirstRunProfileEvent } from '@raylinea/domain';
+import { createTranslator, FIRST_RUN_PROFILE } from '@raylinea/i18n';
 import { settledBox } from '../support/layout';
 import { FirstRunProfileAt } from './FirstRunProfile.story';
 

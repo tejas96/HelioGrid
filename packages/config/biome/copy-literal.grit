@@ -12,7 +12,7 @@ or {
       includes "placeholder"
     },
     $attr <: r"(?s)^(?:aria-label|accessibilityLabel|accessibilityHint|title|placeholder)\s*=\s*(?:[\x22\x27]|\{\s*[\x22\x27\x60]).*",
-    register_diagnostic(span=$attr, message="Words typed into a component reach a Hindi or Marathi reader in English — take them as a TranslatedText prop from @heliogrid/i18n.")
+    register_diagnostic(span=$attr, message="Words typed into a component reach a Hindi or Marathi reader in English — take them as a TranslatedText prop from @raylinea/i18n.")
   },
   JsxExpressionChild() as $child where {
     $child <: or {
@@ -22,6 +22,6 @@ or {
       contains JsTemplateChunkElement() as $chunk where { $chunk <: r"(?s).*[A-Za-z].*" }
     },
     $child <: r"(?s)^\{\s*[\x22\x27\x60].*",
-    register_diagnostic(span=$child, message="Words typed into a component reach a Hindi or Marathi reader in English — take them as a TranslatedText prop from @heliogrid/i18n.")
+    register_diagnostic(span=$child, message="Words typed into a component reach a Hindi or Marathi reader in English — take them as a TranslatedText prop from @raylinea/i18n.")
   }
 }

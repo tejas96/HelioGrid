@@ -3,7 +3,7 @@ import {
   type CatalogSpec,
   NO_CATALOG_FILTER,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   CATALOG_EDITOR,
   CATALOG_SETTINGS,
@@ -15,14 +15,14 @@ import {
   catalogViewOnly,
   createTranslator,
   provenanceWords,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import {
   CatalogItems,
   type CatalogRow,
   type CatalogRowStatus,
   ProvenanceWordsProvider,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 
 const READERS = {

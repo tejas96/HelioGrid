@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { createTranslator, sliderWords } from '@heliogrid/i18n';
-import { Slider } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { createTranslator, sliderWords } from '@raylinea/i18n';
+import { Slider } from '@raylinea/ui';
 import { useState } from 'react';
 
 const en = await createTranslator('en');

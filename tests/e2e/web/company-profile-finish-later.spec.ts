@@ -1,4 +1,5 @@
-import { TENANT_SEGMENTS } from '@heliogrid/domain';
+import { expect, type Page, test } from '@playwright/test';
+import { TENANT_SEGMENTS } from '@raylinea/domain';
 import {
   COMPANY_PROFILE,
   COMPANY_PROFILE_PART_TITLE,
@@ -6,8 +7,7 @@ import {
   createTranslator,
   SETUP_WHAT_YOU_SELL,
   SHELL,
-} from '@heliogrid/i18n';
-import { expect, type Page, test } from '@playwright/test';
+} from '@raylinea/i18n';
 import { expectNoSeriousViolations } from '../support/axe';
 import {
   abortWrites,

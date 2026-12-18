@@ -1,4 +1,4 @@
-import { BRANDING_PARTS, COMPANY_LOGO_LIMITS } from '@heliogrid/domain';
+import { BRANDING_PARTS, COMPANY_LOGO_LIMITS } from '@raylinea/domain';
 import { useRef } from 'react';
 import { type FocusAfter, useFocusAfter } from '../../primitives/FocusAfter';
 import { focusAfterWithin } from '../../primitives/FocusAfter/focus-after-within';

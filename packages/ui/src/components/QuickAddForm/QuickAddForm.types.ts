@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { DealSegment, NumberCheck, QuickAddDraft } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { DealSegment, NumberCheck, QuickAddDraft } from '@raylinea/domain';
 import type { PhoneFieldWords } from '../PhoneField/PhoneField.types';
 
-/** Every word the form draws, built in `@heliogrid/i18n` (`quickAddWords(t, facts).form`). */
+/** Every word the form draws, built in `@raylinea/i18n` (`quickAddWords(t, facts).form`). */
 export interface QuickAddFormWords {
   phone: TranslatedText;
   phoneField: PhoneFieldWords;
@@ -98,7 +98,7 @@ export interface QuickAddScreenFacts {
   readonly leave: { readonly asking: boolean; stay(): void; leave(): void };
 }
 
-/** The capture's words for this moment, built in `@heliogrid/i18n` (`quickAddWords`). */
+/** The capture's words for this moment, built in `@raylinea/i18n` (`quickAddWords`). */
 export interface QuickAddScreenWords
   extends Pick<QuickAddFormProps, 'check' | 'phoneRefusal' | 'cameFrom' | 'returned'> {
   readonly title: TranslatedText;

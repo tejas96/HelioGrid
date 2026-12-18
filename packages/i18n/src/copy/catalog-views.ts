@@ -2,7 +2,7 @@ import type {
   CatalogReleaseLineWire,
   ResolvedCatalogItemWire,
   TranslatedText,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type CatalogItemsListed,
   type CatalogRowAct,
@@ -11,7 +11,7 @@ import {
   type ReleaseChangeKind,
   type ReleaseFieldChange,
   releaseFieldChanges,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { CATALOG_EDITOR, releaseChangeWord } from './catalog-editor';
 import {

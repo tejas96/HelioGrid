@@ -1,5 +1,5 @@
-import type { StudioDocumentWire } from '@heliogrid/contracts';
-import { IN_FORMATS } from '@heliogrid/domain';
+import type { StudioDocumentWire } from '@raylinea/contracts';
+import { IN_FORMATS } from '@raylinea/domain';
 import { act, waitFor } from '@testing-library/react';
 import { expect } from 'vitest';
 import { useStudioScreen } from '../../src/react/use-studio-screen';

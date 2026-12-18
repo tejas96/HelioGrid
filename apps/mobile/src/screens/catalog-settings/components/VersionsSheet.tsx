@@ -1,6 +1,6 @@
-import type { PriceBookBrowse } from '@heliogrid/data/react';
-import { catalogVersionWords, PRICE_BOOK, versionRatesOf, versionSummaryOf } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
+import type { PriceBookBrowse } from '@raylinea/data/react';
+import { catalogVersionWords, PRICE_BOOK, versionRatesOf, versionSummaryOf } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
 import {
   CatalogVersion,
   Chip,
@@ -8,7 +8,7 @@ import {
   IconButton,
   ShellGlyph,
   useCatalogFormats,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 

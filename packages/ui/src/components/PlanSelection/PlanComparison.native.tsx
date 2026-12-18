@@ -1,5 +1,5 @@
-import type { Tier } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { Tier } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { StyleSheet, View } from 'react-native';
 import { tileSurface } from '../../primitives/Ground/Ground.native';
 import { Text } from '../../primitives/Text/Text.native';

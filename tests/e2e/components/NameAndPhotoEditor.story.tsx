@@ -4,9 +4,9 @@ import {
   firstRunProfileReducer,
   profileEditorStart,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { createTranslator, nameAndPhotoEditorWords } from '@heliogrid/i18n';
-import { NameAndPhotoEditor } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { createTranslator, nameAndPhotoEditorWords } from '@raylinea/i18n';
+import { NameAndPhotoEditor } from '@raylinea/ui';
 import { useReducer, useState } from 'react';
 
 const READERS = {

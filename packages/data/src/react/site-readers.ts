@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import type {
   DeviceHints,
   EmptyPlace,
@@ -14,7 +14,7 @@ import type {
   SiteLineUp,
   WalkAsk,
   WalkOffers,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type BuildingScanFit,
   type EmptyAsk,
@@ -46,7 +46,7 @@ import {
   streetSunlightOf,
   walkOffersOf,
   yearSunSamples,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { createContext } from 'react';
 import type { LidarMesh } from './lidar-view';
 import type { GroundSpan } from './site-layer';

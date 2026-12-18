@@ -5,7 +5,7 @@ import {
   pauseNoticeOf,
   UI_LANGUAGES,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { billingCapabilityName, billingNoticeWords } from '../src/copy/billing-notices';
 import { createTranslator } from '../src/runtime';

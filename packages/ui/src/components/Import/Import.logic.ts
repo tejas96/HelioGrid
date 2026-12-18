@@ -1,5 +1,5 @@
-import type { ImportColumnView } from '@heliogrid/domain';
-import { FILE_MAX_BYTES, SPREADSHEET_CONTENT_TYPES } from '@heliogrid/domain';
+import type { ImportColumnView } from '@raylinea/domain';
+import { FILE_MAX_BYTES, SPREADSHEET_CONTENT_TYPES } from '@raylinea/domain';
 import type {
   ImportColumnsProps,
   ImportColumnsWords,

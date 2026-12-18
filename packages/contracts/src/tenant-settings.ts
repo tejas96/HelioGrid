@@ -1,4 +1,4 @@
-import { CLOCK_TIME_PATTERN, SETTING_SOURCES } from '@heliogrid/domain';
+import { CLOCK_TIME_PATTERN, SETTING_SOURCES } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

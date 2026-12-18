@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ProvenanceProps } from '../Provenance/Provenance.types';
 import type { CellParts } from './DataTable.logic';
 import type { DataTableProps, DataTableSort, DataTableWords } from './DataTable.types';

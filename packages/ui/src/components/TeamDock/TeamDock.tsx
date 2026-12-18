@@ -1,4 +1,4 @@
-import { firstNameOf } from '@heliogrid/domain';
+import { firstNameOf } from '@raylinea/domain';
 import type { CSSProperties } from 'react';
 import { colors } from '../../primitives/Color/colors';
 import { classNames } from '../../primitives/class-names';

@@ -1,4 +1,4 @@
-import type { PlanSelectionAdapter } from '@heliogrid/data/react';
+import type { PlanSelectionAdapter } from '@raylinea/data/react';
 import { useNavigation } from '@react-navigation/native';
 import { Linking } from 'react-native';
 

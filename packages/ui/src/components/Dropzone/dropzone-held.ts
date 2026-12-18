@@ -12,7 +12,7 @@
    or reject to say it failed, `retryTimeout` stops a flush that never answers, and any other
    outcome says nothing — a success is never claimed unobserved. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { takesImages } from './Dropzone.logic';

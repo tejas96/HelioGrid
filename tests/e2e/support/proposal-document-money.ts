@@ -4,7 +4,7 @@ import {
   minorUnits,
   type ProposalMoney,
   type TrancheLine,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   figure,
   MARGIN,

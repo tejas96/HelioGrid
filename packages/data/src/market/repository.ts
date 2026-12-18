@@ -1,4 +1,4 @@
-import type { MarketPackRead } from '@heliogrid/contracts';
+import type { MarketPackRead } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { normalizeClientError, toApiError } from '../errors/errors';
 

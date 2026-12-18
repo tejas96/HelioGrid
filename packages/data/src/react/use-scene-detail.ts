@@ -7,7 +7,7 @@ import {
   type SceneDetailLook,
   sceneDetailHeard,
   sceneDetailStart,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useRef, useState } from 'react';
 
 /** How much detail the 3D view draws now, and how it hears each frame it draws. */

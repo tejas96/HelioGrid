@@ -6,7 +6,7 @@ import {
   type StudioDocument,
   steelBraceSet,
   steelSplitAtJoint,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import type { PanelsCommit } from './panels-commit';
 import { partTargetOf } from './steel-acts-of';

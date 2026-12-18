@@ -1,11 +1,11 @@
-import type { SearchRead } from '@heliogrid/domain';
+import type { SearchRead } from '@raylinea/domain';
 import {
   proposalQuickAddWords,
   proposalReaderWords,
   quickAddWords,
   searchWords,
-} from '@heliogrid/i18n';
-import { ProposalReader, QuickAddForm, SearchResults } from '@heliogrid/ui';
+} from '@raylinea/i18n';
+import { ProposalReader, QuickAddForm, SearchResults } from '@raylinea/ui';
 import { useRef, useState } from 'react';
 import { ID } from '../support/proposal-after-sample';
 import { DATE_TEXT, NUMBER, SNAPSHOT } from '../support/proposal-document-sample';

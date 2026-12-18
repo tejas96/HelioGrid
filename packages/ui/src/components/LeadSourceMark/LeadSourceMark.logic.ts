@@ -1,4 +1,4 @@
-import { LEAD_SOURCES, type LeadSource } from '@heliogrid/domain';
+import { LEAD_SOURCES, type LeadSource } from '@raylinea/domain';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 
 const SOURCE_GLYPH: Record<LeadSource, ShellGlyphName> = {

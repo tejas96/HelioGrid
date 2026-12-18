@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { storageGaugeSnapshot } from '@heliogrid/db';
-import { BYTES_PER_GB, type Tier } from '@heliogrid/domain';
+import { storageGaugeSnapshot } from '@raylinea/db';
+import { BYTES_PER_GB, type Tier } from '@raylinea/domain';
 import { recomputeEntitlements } from '../../src/modules/billing/entitlement.admin.repository';
 import { EntitlementService } from '../../src/modules/billing/entitlement.service';
 import { UsageService } from '../../src/modules/billing/usage.service';
