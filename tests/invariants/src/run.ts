@@ -54,10 +54,14 @@ async function main() {
     console.warn('SKIP invariants: DATABASE_URL/DATABASE_ADMIN_URL not set (local run only)');
     return;
   }
-  // The database checks write seed rows, so the owner's development data is never their target.
-  if ([env.DATABASE_ADMIN_URL, env.DATABASE_URL].some((each) => each?.includes('/heliogrid_dev'))) {
+  // The database checks write seed rows, so the owner's development data is never their target —
+  // under its name before the rename too, until no machine holds it.
+  const development = ['/raylinea_dev', '/heliogrid_dev'].find((name) =>
+    [env.DATABASE_ADMIN_URL, env.DATABASE_URL].some((each) => each?.includes(name)),
+  );
+  if (development !== undefined) {
     throw new Error(
-      'INVARIANTS NOT RUN: a database URL names heliogrid_dev. Put the test-database prefix (infra/README.md) in front.',
+      `INVARIANTS NOT RUN: a database URL names ${development.slice(1)}. Put the test-database prefix (infra/README.md) in front.`,
     );
   }
   const { tables, tenantTables, hasRlsSubjectRole } = await inspectDatabase(url);

@@ -1,5 +1,5 @@
 # The image carries Chromium + Noto fonts for Playwright PDF rendering with correct
-# Devanagari shaping — the renderer on the `heliogrid-documents` queue.
+# Devanagari shaping — the renderer on the `raylinea-documents` queue.
 # Base stays node:22-slim + pnpm deploy pruning.
 #
 # This image runs the TEMPORAL worker. It carries the pre-built workflow bundle and

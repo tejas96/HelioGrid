@@ -41,13 +41,15 @@ try {
 }
 
 /* The api tests sign companies up through the api and remove none, so they run only against a
-   database that is theirs: `heliogrid_test` locally (infra/postgres/init/03-test-database.sql),
-   `heliogrid_ci` in CI. Off CI they are collected only when BOTH database URLs name the test
-   database; whenever they are collected and either URL names `heliogrid_dev`, the run refuses
-   here, before collection — a loud stop, never a test run against the owner's development data.
-   Off CI with any other pair of names they are skipped, and the warning below says so. */
-const TEST_DATABASE = 'heliogrid_test';
-const DEVELOPMENT_DATABASE = 'heliogrid_dev';
+   database that is theirs: `raylinea_test` locally (infra/postgres/init/03-test-database.sql),
+   `raylinea_ci` in CI. Off CI they are collected only when BOTH database URLs name the test
+   database; whenever they are collected and either URL names a development database, the run
+   refuses here, before collection — a loud stop, never a test run against the owner's
+   development data. Off CI with any other pair of names they are skipped, and the warning below
+   says so. */
+const TEST_DATABASE = 'raylinea_test';
+/* The development database's name before the rename stays refused until no machine holds it. */
+const DEVELOPMENT_DATABASES = ['raylinea_dev', 'heliogrid_dev'];
 /* A missing or malformed URL reads as "no name": the api tests are then skipped with the warning,
    and the api's own env loader reports the bad value with its variable name. */
 const databaseNameOf = (url: string | undefined) => {
@@ -63,9 +65,12 @@ const databaseNames = [process.env.DATABASE_URL, process.env.DATABASE_ADMIN_URL]
 );
 const bothNameTheTestDatabase = databaseNames.every((name) => name === TEST_DATABASE);
 const runApiTests = process.env.CI !== undefined || bothNameTheTestDatabase;
-if (runApiTests && databaseNames.includes(DEVELOPMENT_DATABASE)) {
+const developmentNamed = databaseNames.find(
+  (name) => name !== undefined && DEVELOPMENT_DATABASES.includes(name),
+);
+if (runApiTests && developmentNamed !== undefined) {
   throw new Error(
-    `apps/api/tests refuse ${DEVELOPMENT_DATABASE}: point DATABASE_URL and DATABASE_ADMIN_URL at ` +
+    `apps/api/tests refuse ${developmentNamed}: point DATABASE_URL and DATABASE_ADMIN_URL at ` +
       `${TEST_DATABASE} in .env.local (vitest.config.mts)`,
   );
 }

@@ -22,33 +22,33 @@ pnpm infra:reset   # down -v — destroys the volume
 ```
 
 **One Postgres container, four databases** (owner ruling 2026-08-27; the fourth 2026-10-05).
-`heliogrid-pg-local` on port `5544` holds `heliogrid_dev` (the owner's development data) and
-`heliogrid_test` (live QA, the local api tests and the invariants — disposable), both on the
+`raylinea-pg-local` on port `5544` holds `raylinea_dev` (the owner's development data) and
+`raylinea_test` (live QA, the local api tests and the invariants — disposable), both on the
 Drizzle migrations, plus `temporal` and `temporal_visibility` (owned by `temporal-sql-tool`). Two
 migration tools, separate databases, so neither can reach the other's tables — and the tenancy
 invariant scans the one database its URL names, because `pg_class` is per-database.
 
-**The test-database prefix.** The invariants and QA run on `heliogrid_test`, never the owner's
-`heliogrid_dev`. Put this in front of the command; it stops when it cannot point both URLs there:
+**The test-database prefix.** The invariants and QA run on `raylinea_test`, never the owner's
+`raylinea_dev`. Put this in front of the command; it stops when it cannot point both URLs there:
 
 ```bash
-export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.local | sed 's/heliogrid_dev/heliogrid_test/')" DATABASE_ADMIN_URL="$(sed -n 's/^DATABASE_ADMIN_URL=//p' .env.local | sed 's/heliogrid_dev/heliogrid_test/')" && [[ "$DATABASE_URL $DATABASE_ADMIN_URL" == *heliogrid_test*heliogrid_test* ]] &&
+export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.local | sed 's/raylinea_dev/raylinea_test/')" DATABASE_ADMIN_URL="$(sed -n 's/^DATABASE_ADMIN_URL=//p' .env.local | sed 's/raylinea_dev/raylinea_test/')" && [[ "$DATABASE_URL $DATABASE_ADMIN_URL" == *raylinea_test*raylinea_test* ]] &&
 ```
 
-A branch's first build rebuilds `heliogrid_test` empty, so no other branch's migration is left in
-it (`pnpm infra:up` first when `docker ps` does not list `heliogrid-pg-local`), then migrates it
+A branch's first build rebuilds `raylinea_test` empty, so no other branch's migration is left in
+it (`pnpm infra:up` first when `docker ps` does not list `raylinea-pg-local`), then migrates it
 with the test-database prefix:
 
 ```bash
-docker exec heliogrid-pg-local psql -U heliogrid -d heliogrid_dev -v ON_ERROR_STOP=1 -c 'DROP DATABASE IF EXISTS heliogrid_test WITH (FORCE)' && docker exec -i heliogrid-pg-local psql -U heliogrid -d heliogrid_dev -v ON_ERROR_STOP=1 -f - < infra/postgres/init/03-test-database.sql
+docker exec raylinea-pg-local psql -U raylinea -d raylinea_dev -v ON_ERROR_STOP=1 -c 'DROP DATABASE IF EXISTS raylinea_test WITH (FORCE)' && docker exec -i raylinea-pg-local psql -U raylinea -d raylinea_dev -v ON_ERROR_STOP=1 -f - < infra/postgres/init/03-test-database.sql
 ```
 
 Roles and databases are provisioned by `infra/postgres/init/*.sql`, which Postgres runs once on
 an empty volume. Nothing is created by hand any more. Put these in `.env.local`:
 
 ```
-DATABASE_URL=postgres://app_runtime:app_runtime@localhost:5544/heliogrid_dev
-DATABASE_ADMIN_URL=postgres://app_admin:app_admin@localhost:5544/heliogrid_dev
+DATABASE_URL=postgres://app_runtime:app_runtime@localhost:5544/raylinea_dev
+DATABASE_ADMIN_URL=postgres://app_admin:app_admin@localhost:5544/raylinea_dev
 ```
 
 Switching to the test database is the database name in both lines, then `pnpm db:migrate` with
@@ -56,12 +56,12 @@ the file exported (`set -a; . ./.env.local; set +a` — the command reads the sh
 and a restart of the api alone; web keeps talking to the api. A fresh test
 database holds no market pack, so before the first sign-in there run
 `pnpm --filter @raylinea/api pack:publish` (it reads `.env.local` itself). `vitest.config.mts`
-collects `apps/api/tests` locally only while both lines name `heliogrid_test`, skips them with a
-warning otherwise, and throws when a collected run names `heliogrid_dev`. A volume created before
+collects `apps/api/tests` locally only while both lines name `raylinea_test`, skips them with a
+warning otherwise, and throws when a collected run names `raylinea_dev`. A volume created before
 `03-test-database.sql` existed receives the database once:
 
 ```
-docker exec -i heliogrid-pg-local psql -U heliogrid -d heliogrid_dev -v ON_ERROR_STOP=1 -f - < infra/postgres/init/03-test-database.sql
+docker exec -i raylinea-pg-local psql -U raylinea -d raylinea_dev -v ON_ERROR_STOP=1 -f - < infra/postgres/init/03-test-database.sql
 ```
 
 The four `TEMPORAL_TLS_*`/`TEMPORAL_AUTH_TOKEN_FILE` values ship as `/ABSOLUTE/PATH/TO/…`
@@ -73,20 +73,20 @@ root and it fills them for you:
 sed -i '' "s|/ABSOLUTE/PATH/TO|$PWD|g" .env.local   # GNU sed: drop the ''
 ```
 
-**One object store** (`T-FPLAT-035`). `heliogrid-object-store-local` is RustFS on loopback port
+**One object store** (`T-FPLAT-035`). `raylinea-object-store-local` is RustFS on loopback port
 `9000`, speaking the S3 API the api's one storage adapter speaks; `object-store-bucket` creates the
-`heliogrid-files-local` bucket and exits. `.env.example`'s `OBJECT_STORE_*` block holds the matching
+`raylinea-files-local` bucket and exits. `.env.example`'s `OBJECT_STORE_*` block holds the matching
 local values. Without them the api keeps files in memory and no client can upload one.
 
 Redis is not started. `REDIS_URL` is declared in `.env.example` but no service reads it
 (`packages/env/src/schema/api.ts` does not list it) — it returns with its module.
 
-**Migrating from the old `heliogrid-temporal` compose project?** Its leftover Docker network
+**Migrating from the old `raylinea-temporal` compose project?** Its leftover Docker network
 still holds subnet `172.29.0.0/24`, and `pnpm infra:up` fails with a pool-overlap error until
 it's removed — a one-time step, not an ongoing one:
 
 ```bash
-docker network rm heliogrid-temporal_default
+docker network rm raylinea-temporal_default
 ```
 
 ### QA read-only role
@@ -111,16 +111,16 @@ SET LOCAL app.tenant_id = '<uuid>';   -- inside a transaction; without it, fail-
 
 ## Running the app for QA
 
-The session runs the app on `heliogrid_test` this way.
+The session runs the app on `raylinea_test` this way.
 
 1. Stop an `api`, `web` or `worker` started from `.claude/launch.json` by its preview id. A worker
-   on `heliogrid_dev` — a `pgrep -f 'src/main.ts|dist/main.js'` pid whose
+   on `raylinea_dev` — a `pgrep -f 'src/main.ts|dist/main.js'` pid whose
    `lsof -a -p <pid> -d cwd -Fn` cwd is `apps/worker`, as the `worker` launch configuration
    checks; it has no port — would take QA's workflow work into the owner's data; one started
    outside the preview tool is the owner's: ask them to stop it.
 2. With 3002 and 8084 free — an `api` in watch mode reloads `.env.local` — point `.env.local` at the
    test database once, never over an existing copy:
-   `[ -e .qa/env.local.dev ] || { cp .env.local .qa/env.local.dev && sed -i '' '/^DATABASE_/s/heliogrid_dev/heliogrid_test/' .env.local; }`,
+   `[ -e .qa/env.local.dev ] || { cp .env.local .qa/env.local.dev && sed -i '' '/^DATABASE_/s/raylinea_dev/raylinea_test/' .env.local; }`,
    then `<prefix> pnpm db:migrate > .qa/migrate.log 2>&1 && pnpm --filter @raylinea/api pack:publish > .qa/pack.log 2>&1`
    (`<prefix>`: the test-database prefix above).
 3. Start `worker`, then `api`, then `web`. No seed makes QA companies any more: a fresh test
