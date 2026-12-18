@@ -1,8 +1,9 @@
 'use client';
 import { type FootHolder, type StudioScreen, useRoadSight } from '@heliogrid/data/react';
+import type { CameraAsk } from '@heliogrid/domain';
 import { type RefObject, useEffect, useMemo } from 'react';
 import type { GroundBox, SceneFit } from '../components/camera-poses';
-import type { Reveal } from '../components/camera-reveal';
+import type { CameraAsked, CameraFrame, FrameKept } from '../components/camera-reveal';
 import { panelFrames } from '../components/canvas-foot';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { useCardKept } from './use-card-kept';
@@ -10,9 +11,10 @@ import { REST, useCardRoom } from './use-card-room';
 import type { ChromeRoom } from './use-chrome-room';
 import { useFacesFrame } from './use-faces-frame';
 import { useNewestFrame, useSheetFraming } from './use-newest-frame';
+import type { OwnView } from './use-own-view';
 import { usePanelsFrame } from './use-panels-frame';
 import { useRoofTops } from './use-roof-tops';
-import { useRowFrame } from './use-row-frame';
+import { type RowFrame, useCloseRowKept, useRowFrame } from './use-row-frame';
 import { useSteelCardBack, useSteelChangeStood, useSteelViewKept } from './use-steel-card-back';
 import { steelKeepsOne, useSteelFrames } from './use-steel-frames';
 import { useSteelPartReveal } from './use-steel-part-reveal';
@@ -27,7 +29,8 @@ import { useWayUpReveal } from './use-way-up-reveal';
  * roof's sheet, Roofs or the picker frames the roofs above it; the size card frames its rectangle
  * once; a landing frames its own box; the road view in 3D frames the house with the photo's
  * camera, and Check one by one each thing it goes to, for the camera alone (`rigFit`): the sun's
- * path and the roofs' picture keep the roofs' own `fit`. The newest ask wins.
+ * path and the roofs' picture keep the roofs' own `fit`. The newest ask wins. Each says what it is
+ * (`CameraAsk`): once the view is the person's own, one that only makes room never changes its zoom.
  */
 export function useCanvasFrame(
   studio: StudioScreen,
@@ -35,6 +38,7 @@ export function useCanvasFrame(
   room: ChromeRoom,
   frame: RefObject<HTMLElement | null>,
   drive: RefObject<StudioDrive | null>,
+  ownView: OwnView,
 ) {
   const { roofStep } = studio;
   const card = cardAt(studio, footHolder);
@@ -56,36 +60,39 @@ export function useCanvasFrame(
   const facesFrame = useFacesFrame(roofStep, free);
   const sight = useRoadSight(studio.road, studio.view);
   const check = useCheckFrame(studio);
-  const rowClose = useRowFrame(studio, drive, free, frame);
+  const rowClose = useRowFrame(studio, drive, free, ownView);
+  // A row the camera came close to gives the view back as it is let go.
+  const rowKept = useCloseRowKept(rowClose, ownView);
   const thing = useThingReveal(studio, frame, free.bottom);
   const steelPart = useSteelPartReveal(studio, frame, free);
   const steelFrames = useSteelFrames(studio);
   const changeStood = useSteelChangeStood(studio);
-  const cardBack = useSteelCardBack(studio, frame, changeStood);
-  const steelKept = useSteelViewKept(studio, frame, changeStood);
+  const cardBack = useSteelCardBack(studio, ownView, changeStood);
+  const steelKept = useSteelViewKept(studio, ownView, changeStood);
   const { inPanels, inSteel, inRows } = rowsStepOf(studio.step);
   const panelsOpen = footHolder === 'panels';
   const onOne = keepsOne(studio);
   const aimM = aimHeightOf(studio, later, inRows);
   const wayUp = useWayUpReveal(studio.panels, aimM, free.bottom);
   const pages = card === REST ? null : card;
-  const panels = usePanelsFrame(inRows, panelsOpen, pages, onOne, free, frame, {
+  const panels = usePanelsFrame(inRows, panelsOpen, pages, onOne, free, ownView, {
     givesBack: steelKept.keep !== null,
   });
-  const frameOn = useNewestFrame([
-    sheetFraming,
-    typingFrame,
+  const asks = [
+    askOf('room', sheetFraming),
+    askOf('goes', typingFrame),
     panels,
     facesFrame,
-    closed,
-    studio.own.landed,
-    sight?.ask ?? null,
-    check?.ask ?? null,
-    rowClose?.ask ?? null,
-    ...[thing, wayUp, steelPart].map(askOf),
-    ...steelFrames.boxes.map(askOfFrame),
-    cardBack,
-  ]);
+    askOf('room', closed),
+    askOf('goes', studio.own.landed),
+    ...[sight, check].map((one) => askOf('goes', one?.ask)),
+    askOf(rowKindOf(rowClose), rowClose?.ask),
+    ...[thing, wayUp, steelPart].map((one) => askOf('room', one?.on)),
+    ...steelFrames.goes.map((one) => askOf('goes', one?.ask)),
+    ...steelFrames.rooms.map((one) => askOf('room', one?.ask)),
+    askOf('room', cardBack),
+  ];
+  const frameOn = useNewestFrame(asks.map((ask) => ask?.on ?? null));
   // A later frame ends the landing, so the camera never flies back to it when that frame clears.
   const { landed } = studio.own;
   const { landingDone } = studio.ownMoves;
@@ -105,7 +112,8 @@ export function useCanvasFrame(
     steelPart === null || !steelInHand(studio)
       ? null
       : { ask: steelPart.on, box: steelPart.box, upM: null };
-  const own = [sightBox, check, rowClose, steelBox, ...steelFrames.boxes].find(
+  const steelBoxes = [...steelFrames.goes, ...steelFrames.rooms];
+  const own = [sightBox, check, rowClose, steelBox, ...steelBoxes].find(
     (each) => each !== null && frameOn === each.ask,
   );
   const box = own?.box ?? null;
@@ -113,19 +121,43 @@ export function useCanvasFrame(
   const upM = own?.upM ?? aimM;
   const dropM = dropOf(studio);
   const tops = useRoofTops(studio, inRows);
-  const rigFit = useMemo(
-    () => rigFitOf(box, fit, { upM, dropM, tops, near: later, close: inRows, steel: inSteel }),
-    [box, fit, upM, dropM, tops, later, inRows, inSteel],
+  const how = useMemo(
+    () => ({ dropM, tops, near: later, close: inRows, steel: inSteel }),
+    [dropM, tops, later, inRows, inSteel],
   );
+  const rigFit = useMemo(() => rigFitOf(box, fit, { upM, ...how }), [box, fit, upM, how]);
+  const house = useMemo(() => rigFitOf(null, fit, { upM: aimM, ...how }), [fit, aimM, how]);
   const heldView = heldViewOf(studio, inPanels && onOne, steelFrames.tap);
-  const kept = inSteel ? steelKept : sizeKept;
-  return { fit, rigFit, reveal, frameOn, kept, free, heldView };
+  const kept = keptIn(studio.step, { steel: steelKept, row: rowKept, size: sizeKept });
+  const kind = kindOfAsk(asks, frameOn);
+  const asked = useMemo(
+    (): CameraFrame => ({
+      ...{ on: frameOn, kind, reveal, kept, house },
+      // A thing with a box of its own slides into the room by it, where it has no slide of its own.
+      slide: reveal ?? (box === null || frameOn === null ? null : { on: frameOn, box, upM }),
+    }),
+    [frameOn, kind, reveal, box, upM, kept, house],
+  );
+  return { fit, rigFit, asked, free, heldView };
 }
 
-/** A reveal's ask, `null` with none. */
-const askOf = (reveal: Reveal | null): object | null => reveal?.on ?? null;
-/** A frame's own ask — the taps', a slab joint's, a walkway rail line's —, `null` with none. */
-const askOfFrame = (frame: { readonly ask: object } | null): object | null => frame?.ask ?? null;
+/** An ask of a kind, where it stands. */
+const askOf = (kind: CameraAsk, on: object | null | undefined): CameraAsked | null =>
+  on == null ? null : { on, kind };
+
+/** What the newest ask is. */
+const kindOfAsk = (asks: readonly (CameraAsked | null)[], on: object | null): CameraAsk =>
+  asks.find((ask) => ask !== null && ask.on === on)?.kind ?? 'room';
+
+/** The part that gives the view back in this step: the steel's card, a row come close to, the size card. */
+const keptIn = (
+  step: StudioScreen['step'],
+  { steel, row, size }: Readonly<Record<'steel' | 'row' | 'size', FrameKept>>,
+): FrameKept => (step === 'structure' ? steel : step === 'panels' ? row : size);
+
+/** A row too thin for a finger, or one whose panels are changed, is gone to; any other only comes into the room. */
+const rowKindOf = (row: RowFrame | null): CameraAsk =>
+  row !== null && row.reveal === null ? 'goes' : 'room';
 
 /**
  * The steps that frame the panels: the Panels step, and the Structure step, which frames its steel as
@@ -243,7 +275,7 @@ const CHECK_ROOM_M = 6;
  * Check one by one goes to each thing (`T-M05-003`, frame 3): a new ask for each thing in hand,
  * its box with room round it, looked at its middle height, so a tree on the ground stands in the
  * middle of the view; `null` while nothing is checked. Once checking ends, the look glides back
- * to the roofs' top.
+ * to the roofs' top, unless the view is the person's own.
  */
 function useCheckFrame(studio: StudioScreen): { ask: object; box: GroundBox; upM: number } | null {
   const { note, picked } = studio.objects;

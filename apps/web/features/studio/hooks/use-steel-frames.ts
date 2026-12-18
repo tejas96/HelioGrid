@@ -27,7 +27,9 @@ import { useWalkLineFrame } from './use-walk-line-frame';
 export function useSteelFrames(studio: StudioScreen): {
   /** The taps' frame, which also holds the view firm while the roof is tapped. */
   readonly tap: SteelTapFrame | null;
-  readonly boxes: readonly (SteelSplitFrame | null)[];
+  /** The boxes the person asked to see, and those that only need room on the screen (`CameraAsk`). */
+  readonly goes: readonly (SteelSplitFrame | null)[];
+  readonly rooms: readonly (SteelSplitFrame | null)[];
   /** The roofs' tops over a list, brought into the room by the smallest move where they fit. */
   readonly reveals: readonly (Reveal | null)[];
 } {
@@ -43,7 +45,8 @@ export function useSteelFrames(studio: StudioScreen): {
   const engineer = useSteelEngineerFrame(studio);
   return {
     tap,
-    boxes: [tap, split, walkLine, feet, rod, row, build, list.frame, rain.frame, engineer],
+    goes: [tap, split, row, build?.again === true ? null : build, rain.frame, engineer],
+    rooms: [walkLine, feet, rod, build?.again === true ? build : null, list.frame],
     // Rain's floors are framed close, as the arrows and a tap for a drain need: never only revealed.
     reveals: [list.reveal],
   };

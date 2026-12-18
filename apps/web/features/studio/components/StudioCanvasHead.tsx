@@ -79,12 +79,15 @@ function HeadEnd({
   words,
   onBack,
   compass,
+  onWhole,
 }: {
   studio: SteadyStudio;
   parts: FocusParts;
   words: StudioCanvasWords;
   onBack: () => void;
   compass: Ref<StudioCompassHandle>;
+  /** Every roof in view again; `null` while another camera stands in the studio's place. */
+  onWhole: (() => void) | null;
 }) {
   const { editing, saving, moves } = studio;
   const marked = parts.stepSwitcher !== 'hidden';
@@ -109,7 +112,12 @@ function HeadEnd({
           onLeave={onBack}
         />
       </div>
-      <StudioCompass handle={compass} words={words} off={parts.compass === 'hidden'} />
+      <StudioCompass
+        handle={compass}
+        words={words}
+        off={parts.compass === 'hidden'}
+        onWhole={onWhole}
+      />
     </div>
   );
 }
@@ -123,6 +131,7 @@ function HeadEnd({
 export const StudioCanvasHead = memo(function StudioCanvasHead({
   headRef,
   compass,
+  onWhole,
   studio,
   parts,
   words,
@@ -134,6 +143,8 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
   headRef: Ref<HTMLDivElement>;
   /** The compass in the head's right corner, which the camera turns. */
   compass: Ref<StudioCompassHandle>;
+  /** Every roof in view again; `null` while another camera stands in the studio's place. */
+  onWhole: (() => void) | null;
   studio: SteadyStudio;
   parts: FocusParts;
   words: StudioCanvasWords;
@@ -176,7 +187,7 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
           onSite={onSite}
           phone={phone}
         />
-        <HeadEnd studio={studio} parts={parts} words={words} onBack={onBack} compass={compass} />
+        <HeadEnd studio={studio} parts={parts} words={words} {...{ onBack, compass, onWhole }} />
         <DrawHint studio={studio} words={words} />
         {/* Under the head, laid out together so none covers another: the hint in the middle, where
             the sun stands and LiDAR's card stacked at the end — on a phone, under the hint. */}

@@ -13,8 +13,8 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 };
 
 /**
- * The map's keys while it has the focus, as a map's: the arrows move it, and plus and minus zoom.
- * In LiDAR, with a roof's sheet open for a person who may edit, the arrows move its building
+ * The map's keys while it has the focus, as a map's: the arrows move it, plus and minus zoom, and 0
+ * shows every roof again. In LiDAR, with a roof's sheet open for a person who may edit, the arrows move its building
  * 10 cm the way they point on the screen, as the sheet's own arrows do; with a row of panels in hand
  * they move that row as far, and with Shift a centimetre (`T-M05-004`, G18); a picked leg of the steel
  * goes 5 cm, 1 cm with Shift, along its row or its foot up its rafter, a picked purlin or join as far up
@@ -46,7 +46,8 @@ export function useMapKeys(
     const arrow = ARROWS[event.key];
     if (arrow !== undefined) {
       arrowed(arrow, event.key, event.shiftKey, controls);
-    } else if (event.key === '+' || event.key === '=') controls.zoomIn();
+    } else if (event.key === '0') controls.whole();
+    else if (event.key === '+' || event.key === '=') controls.zoomIn();
     else if (event.key === '-' || event.key === '_') controls.zoomOut();
     else return;
     event.preventDefault();

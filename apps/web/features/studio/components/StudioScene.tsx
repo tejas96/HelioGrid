@@ -6,15 +6,17 @@ import {
   type StudioScreen,
   useSceneDetail,
 } from '@heliogrid/data/react';
+import type { StudioPointing } from '@heliogrid/data/react/studio';
 import type { GroundPoint, RoofScene, SceneMotion, StudioView, ZoomEnds } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Canvas } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useRef, useState } from 'react';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { deviceHintsNow } from '../hooks/use-device-hints';
+import type { OwnView } from '../hooks/use-own-view';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
-import type { FrameKept, Reveal } from './camera-reveal';
+import type { CameraFrame } from './camera-reveal';
 import { GroundTint } from './ground-tint';
 import type { MeasureInScene } from './measure-in-scene';
 import type { ObjectsInScene } from './objects-bar-note';
@@ -88,12 +90,11 @@ export interface StudioSceneProps {
   fit: SceneFit | null;
   /** What the camera frames: the roofs' `fit`, or the road view's frame of the house with its camera. */
   rigFit: SceneFit | null;
-  /** A roof closed: the camera frames the roofs once for each new value. */
-  frameOn: object | null;
-  /** The size card's frame, and the camera given back as it is left (`camera-reveal.ts`). */
-  kept: FrameKept;
-  /** A roof just closed, kept in view by the smallest move (`camera-reveal.ts`). */
-  reveal: Reveal | null;
+  /** The ask the camera answers now (`camera-reveal.ts`). */
+  asked: CameraFrame;
+  /** Whether the view is the person's own (`use-own-view.ts`). */
+  ownView: OwnView;
+  pointing: StudioPointing;
   /** The height the roofs stand at now, shared with the page's marks. */
   rise: RoofRise;
   /** The page's marks on the roofs, told each frame where the model lands. */
@@ -157,9 +158,9 @@ export function StudioScene({
   pictureScale: readScale,
   fit,
   rigFit,
-  frameOn,
-  kept,
-  reveal,
+  asked,
+  ownView,
+  pointing,
   rise,
   roofMarks,
   plan,
@@ -333,9 +334,7 @@ export function StudioScene({
             onTurn={onTurn}
             onZoomEnds={onZoomEnds}
             fit={rigFit}
-            frameOn={frameOn}
-            kept={kept}
-            reveal={reveal}
+            {...{ asked, ownView, pointing }}
             lidar={lidar.on}
             sun={sunPath.frame}
           />

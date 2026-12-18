@@ -124,3 +124,15 @@ export function objectFootAt(scene: RoofScene, roof: number | null, at: GroundPo
   }
   return up ?? scene.levels[roof]?.topM ?? 0;
 }
+
+/**
+ * How high our own house stands over a place of the ground: its highest top there, a parapet's too;
+ * 0 beside it. A house is solid from its top to the ground, so a camera over this is never in it.
+ */
+export function houseTopAt(scene: RoofScene, at: GroundPoint): number {
+  const stands = objectSpotAt(scene, () => at)?.upM ?? 0;
+  const parapets = scene.prisms.filter(
+    ({ part, outer, holes }) => part === 'parapet' && insideWithout(at, outer, holes),
+  );
+  return Math.max(stands, ...parapets.map((parapet) => parapet.topM));
+}

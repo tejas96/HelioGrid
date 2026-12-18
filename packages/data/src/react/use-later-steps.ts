@@ -7,6 +7,7 @@ import { objectsHolderOf } from './size-card';
 import { roofStepLeft } from './studio-undo-back';
 import { measureClears } from './studio-views';
 import { useObjectsFeet } from './use-objects-feet';
+import { usePointing } from './use-pointing';
 import { type StepsInHand, stepTaken } from './use-step-in-hand';
 import { useStudioMeasure } from './use-studio-measure';
 import { useStudioObjects } from './use-studio-objects';
@@ -69,6 +70,11 @@ export function useLaterSteps(
       measureClears({ ...roofStep(), here: steps.step, objects: objects.screen.moves });
     },
   });
+  const pointing = usePointing({
+    ...{ document: input.shown, scene: input.scene, step: steps.step, view: input.view },
+    ...{ things: objects.drawn.shown, panels: panels.drawn, steel: steel.drawn.made },
+    scan: { on: input.lidarOn, grids: site.grids, lineUp: site.lineUp },
+  });
   const take = stepTaken(
     steps,
     {
@@ -117,7 +123,7 @@ export function useLaterSteps(
     return steps.rail.map((place) => ({ ...place, toCheck: toCheck[place.step] ?? 0 }));
   }, [steps.rail, steps.step, cutCount, roofsWaiting, steelCheck]);
   return {
-    ...{ objects, panels, steel, measure, toStep, rail },
+    ...{ objects, panels, steel, measure, pointing, toStep, rail },
     /** The legs a thing put in the Objects step now stands under; `null` with none to say. */
     objectsFeet: feet.view,
     /** The step's own part stands at the foot: the Panels step's, or the Structure step's. */

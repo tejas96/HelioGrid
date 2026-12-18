@@ -1,12 +1,13 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
-import { type Reveal, revealRoomPx } from '../components/camera-reveal';
+import { type FrameKept, type Reveal, revealRoomPx } from '../components/camera-reveal';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
+import { useCardKept } from './use-card-kept';
 import type { ChromeRoom } from './use-chrome-room';
-import { useMapMoved } from './use-map-moved';
+import { type OwnView, useMovedSince } from './use-own-view';
 
 /** The ground past the row's ends the camera frames, in metres. */
 const ROOM_M = 1;
@@ -146,7 +147,7 @@ function frameOf(
   return scale === null ? null : broughtIn(at, room, scale, flat);
 }
 
-/** The row let go: a map that came close to it goes back to the roofs, any other stays where it is. */
+/** The row let go: the view from before a map that came close to it comes back (`useCloseRowKept`), any other stays. */
 function letGo(was: RowFrame | null): RowFrame | null {
   if (was === null || was.box === null) return was;
   return was.close ? null : { ...was, box: null, reveal: null };
@@ -156,14 +157,14 @@ function letGo(was: RowFrame | null): RowFrame | null {
  * The camera keeps the row in hand in view (`T-M05-004`, S23, S24), whole, with its arrows and its degrees,
  * whatever stood open before: it comes close to a row thinner than a finger and to one whose panels are
  * taken out and put in, and moves as little as it must for any other. It asks as the row is picked, as its
- * numbers open and as the foot under it changes, never once a hand has dragged it or moved the map. Let go, the roofs are
- * whole in view again where the camera had come close; else the map stays.
+ * numbers open and as the foot under it changes, never once a hand has dragged it or moved the map. Let
+ * go, the view from before comes back where the camera had come close; else the map stays.
  */
 export function useRowFrame(
   studio: StudioScreen,
   drive: RefObject<StudioDrive | null>,
   room: ChromeRoom,
-  map: RefObject<HTMLElement | null>,
+  ownView: OwnView,
 ): RowFrame | null {
   const { row, picking } = studio.panels;
   // Several rows are picked on the whole roofs.
@@ -186,7 +187,7 @@ export function useRowFrame(
       return;
     }
     const before = asked.current?.key === key ? asked.current : null;
-    if (before !== null && (before.dragged || moved.current)) return;
+    if (before !== null && (before.dragged || moved())) return;
     if (before?.close === true) {
       // The foot has another height and the camera may still fly: the same frame, in the room there is.
       setFrame((was) => (was === null ? was : { ...was, ask: {} }));
@@ -198,6 +199,17 @@ export function useRowFrame(
     setFrame((was) => ({ ...next, close: next.close || was?.close === true }));
   }, [key, drive, room.bottom, room.start]);
   // After the ask above: a row newly in hand, or its numbers opened, forgets the person's own move.
-  const moved = useMapMoved(map, key !== null, key);
+  const moved = useMovedSince(ownView, key);
   return frame;
+}
+
+/**
+ * The view from before the camera came close to a row in hand, given back as the row is let go; a
+ * person who moved the view meanwhile keeps the newer one (`FrameKept`).
+ */
+export function useCloseRowKept(row: RowFrame | null, ownView: OwnView): FrameKept {
+  const close = row?.close === true;
+  const part = useMemo(() => (close ? {} : null), [close]);
+  const moved = useMovedSince(ownView, close);
+  return useCardKept(part, moved());
 }

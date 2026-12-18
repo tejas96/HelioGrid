@@ -43,20 +43,19 @@ export function sceneRoomOf(reachAcross: number | null): SceneRoom {
   };
 }
 
-/** The camera's far plane, a share of how far it stands off, as its near plane is. */
+/** The camera's far plane, a share of how far it stands off. */
 const FAR_SHARE = 4;
 
 /**
- * The camera's near and far planes for how far it stands off: the near one a share of it, the far
- * one too, never nearer than the scene's own room — so a ground design's far land is never cut off.
+ * The camera's near and far planes: the near one as given, the far one a share of how far it stands
+ * off, never nearer than the scene's own room — so a ground design's far land is never cut off.
  */
 export function keepPlanes(
   camera: PerspectiveCamera,
   room: SceneRoom,
   distance: number,
-  nearShare: number,
+  near: number,
 ): void {
-  const near = distance * nearShare;
   const far = Math.max(room.farLeast, distance * FAR_SHARE);
   if (camera.near === near && camera.far === far) return;
   camera.near = near;

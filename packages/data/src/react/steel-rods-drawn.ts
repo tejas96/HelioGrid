@@ -6,8 +6,9 @@ import {
 } from '@heliogrid/domain';
 import type { V3 } from '@heliogrid/domain/studio-kernel';
 import type { SteelRodDrawn } from './steel-drawn';
-import { pxFromLine, STEEL_FINGER_PX, type SteelScreenOf } from './steel-pick';
+import { pxFromLine, STEEL_FINGER_PX } from './steel-pick';
 import { floorUpAt } from './steel-walks-site-of';
+import type { SteelScreenOf } from './studio-pointing';
 
 /**
  * The lightning rods as the Structure step draws them (`T-M05-005`, `E24`): each on its own foot on the

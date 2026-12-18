@@ -1,9 +1,9 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FrameKept } from '../components/camera-reveal';
 import { useCardKept } from './use-card-kept';
-import { useMapMoved } from './use-map-moved';
+import { type OwnView, useMovedSince } from './use-own-view';
 
 /**
  * Whether the card that changes the steel (`M18`) stood and the card has held the step's foot since:
@@ -25,11 +25,11 @@ export function useSteelChangeStood(studio: StudioScreen): boolean {
  * the taps they open (`R11`), or the first card taking the place of the card that changes the steel after
  * *No steel*: the house is framed again over the card, so the card never covers what a tap went close to,
  * and the whole house stands over the first card, never under the step's name. A person who moved the
- * view themselves since the card opened keeps their view. `null` until the card comes back.
+ * view themselves keeps their view. `null` until the card comes back.
  */
 export function useSteelCardBack(
   studio: StudioScreen,
-  frame: RefObject<HTMLElement | null>,
+  ownView: OwnView,
   /** The card that changes the steel stood, and the card has held the foot since (`useSteelChangeStood`). */
   changeStood: boolean,
 ): object | null {
@@ -43,12 +43,12 @@ export function useSteelCardBack(
   useEffect(() => {
     const back = was.current.held === 'roofs' && held === 'card';
     const comes = first && !was.current.first;
-    if ((back || comes) && !moved.current) setAsk({});
+    if ((back || comes) && !moved()) setAsk({});
     else if (held !== 'card' && held !== 'roofs') setAsk(null);
     was.current = { held, first };
   }, [held, first]);
   // After the ask above, which reads the move: the card and its sheets are one stretch of moves.
-  const moved = useMapMoved(frame, here, held === 'card' || held === 'roofs');
+  const moved = useMovedSince(ownView, held === 'card' || held === 'roofs');
   return ask;
 }
 
@@ -64,14 +64,14 @@ export function useSteelCardBack(
  */
 export function useSteelViewKept(
   studio: StudioScreen,
-  frame: RefObject<HTMLElement | null>,
+  ownView: OwnView,
   changeStood: boolean,
 ): FrameKept {
   const here = studio.step === 'structure';
   const weather = here && studio.steel.weather !== null;
   const which = changeStood ? 'change' : weather ? 'weather' : null;
   const part = useMemo(() => (which === null ? null : { which }), [which]);
-  const moved = useMapMoved(frame, here, which);
+  const moved = useMovedSince(ownView, which);
   // Read as the part goes, before the move is forgotten: another step takes the camera on to its own view.
-  return useCardKept(part, !here || moved.current);
+  return useCardKept(part, !here || moved());
 }

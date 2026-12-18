@@ -1,13 +1,17 @@
 import type { GroundPoint } from '@heliogrid/domain';
 import type CameraControlsImpl from 'camera-controls';
-import { type PerspectiveCamera, Plane, Raycaster, Spherical, Vector2, Vector3 } from 'three';
+import { type PerspectiveCamera, Spherical } from 'three';
 import { type CameraEnd, cameraEnd } from './camera-fade';
+import type { CameraGrip } from './camera-grip';
 import { groundPerPixel } from './camera-limits';
+import { onLevel } from './camera-point';
 
-/** What the page's own controls ask of the camera: the zoom buttons and the arrow keys. */
+/** What the page's own controls ask of the camera: the zoom buttons, the compass and the keys. */
 export interface StudioDrive {
   zoomIn(): void;
   zoomOut(): void;
+  /** Every roof in view again, as the view opened. */
+  whole(): void;
   /** One arrow key's move: `east` and `north` are each -1, 0 or 1. */
   nudge(east: number, north: number): void;
   /**
@@ -39,15 +43,18 @@ const ARROW_SHARE = 0.15;
 /** What the page's controls move: the rig, its camera and canvas, and the rig's own acts. */
 interface DriveParts {
   readonly rig: () => CameraControlsImpl | null;
+  readonly grip: CameraGrip;
   readonly camera: PerspectiveCamera;
   readonly map: HTMLCanvasElement;
   readonly size: { readonly width: number; readonly height: number };
   readonly still: boolean;
+  readonly invalidate: () => void;
   /** Under Reduce Motion a move that jumped the view fades it in (`camera-fade.ts`). */
   readonly fadeIfMoved: (rig: CameraControlsImpl, before: CameraEnd) => void;
   /** Each of these is the person's own move: loading leaves the view where it takes it. */
   readonly touched: () => void;
   readonly hold: (holding: boolean) => void;
+  readonly whole: () => void;
   /** The loupe's picture of the scene round a square of the canvas, in its pixels. */
   readonly drawRound: (
     square: { readonly left: number; readonly top: number; readonly side: number },
@@ -59,12 +66,7 @@ interface DriveParts {
 
 /** The page's own controls on the camera: each moves it as a gesture would, inside its limits. */
 export function driveOf(parts: DriveParts): StudioDrive {
-  const { camera, map, size, still, fadeIfMoved, touched } = parts;
-  // The pointer's line cast onto a level, worked in these each time.
-  const caster = new Raycaster();
-  const pointer = new Vector2();
-  const level = new Plane(new Vector3(0, 1, 0), 0);
-  const landed = new Vector3();
+  const { grip, camera, map, size, still, fadeIfMoved, touched } = parts;
   const going = new Spherical();
   const zoomBy = (factor: number) => {
     const rig = parts.rig();
@@ -72,7 +74,7 @@ export function driveOf(parts: DriveParts): StudioDrive {
     touched();
     const before = cameraEnd(rig);
     // Each press counts from where the last one is taking the camera: quick presses add up.
-    void rig.dollyTo(rig.getSpherical(going, true).radius * factor, !still);
+    if (grip.zoomMiddle(factor)) parts.invalidate();
     fadeIfMoved(rig, before);
   };
   return {
@@ -84,23 +86,17 @@ export function driveOf(parts: DriveParts): StudioDrive {
       if (rig === null) return;
       touched();
       const across = groundPerPixel(rig.distance, size.height) * size.width * ARROW_SHARE;
-      // The library's `truck` takes y as screen-down: north is its negative.
       const before = cameraEnd(rig);
-      void rig.truck(east * across, -north * across, !still);
+      grip.moveBy(east * across, north * across);
+      parts.invalidate();
       fadeIfMoved(rig, before);
     },
     groundAt: (clientX, clientY, height) => {
-      const box = map.getBoundingClientRect();
-      pointer.set(
-        ((clientX - box.left) / box.width) * 2 - 1,
-        -((clientY - box.top) / box.height) * 2 + 1,
-      );
-      caster.setFromCamera(pointer, camera);
-      level.constant = -height;
-      const hit = caster.ray.intersectPlane(level, landed);
-      return hit === null ? null : { east: hit.x, north: -hit.z };
+      const at = onLevel({ camera, map }, clientX, clientY, height);
+      return at === null ? null : { east: at.east, north: at.north };
     },
     hold: parts.hold,
+    whole: parts.whole,
     middle: () => {
       const box = map.getBoundingClientRect();
       return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -109,6 +105,7 @@ export function driveOf(parts: DriveParts): StudioDrive {
       const rig = parts.rig();
       if (rig === null) return;
       touched();
+      grip.letGo();
       const before = cameraEnd(rig);
       void rig.moveTo(at.east, at.height, -at.north, !still);
       void rig.dollyTo(rig.getSpherical(going, true).radius / (ZOOM_STEP * ZOOM_STEP), !still);

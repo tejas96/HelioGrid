@@ -1,6 +1,7 @@
 import type { GroundPoint } from './ground';
 import { farFromRing, insideRings } from './panel-quads';
 import { cellPoint, type RowLay, type RowSide, type Way } from './panel-rows';
+import { dotOf } from './view-pin';
 
 /**
  * What one row takes of the sun of the panels behind it (`T-M05-004`): for each place of a panel's
@@ -14,7 +15,6 @@ const UP_AT = [-0.45, -0.25, 0, 0.25, 0.45] as const;
 /** How many places of a panel's glass are read. */
 export const GLASS_PLACES = ACROSS_AT.length * UP_AT.length;
 
-export const dotOf = (a: Way, b: Way) => a.east * b.east + a.north * b.north + a.up * b.up;
 export const addedTo = (a: Way, b: Way): Way => ({
   east: a.east + b.east,
   north: a.north + b.north,

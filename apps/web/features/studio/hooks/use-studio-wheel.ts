@@ -2,17 +2,15 @@
 import type { WheelReading, WheelUnit } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone reads its own wheel; the phone opens the studio in its web view
 import { wheelReading, wheelZoomFactor } from '@heliogrid/domain';
-import CameraControlsImpl from 'camera-controls';
-import { type RefObject, useEffect, useRef } from 'react';
-import type { StudioDrive } from '../components/camera-drive';
-import { zoomRigAbout } from '../components/camera-moves';
-
-const { ACTION } = CameraControlsImpl;
+import type CameraControlsImpl from 'camera-controls';
+import { type RefObject, useEffect } from 'react';
+import type { CameraGrip } from '../components/camera-grip';
+import { groundPerPixel } from '../components/camera-limits';
 
 /** Wheel events closer together than this belong to one gesture, which keeps its first reading. */
 const GESTURE_GAP_MS = 200;
 
-/** WebKit's pinch, which zooms the page unless held: the map's own pinch runs on touch events. */
+/** WebKit's pinch, which zooms the page unless held: the map's own pinch runs on pointer events (`use-camera-grip.ts`). */
 const WEBKIT_PINCH = ['gesturestart', 'gesturechange', 'gestureend'] as const;
 
 /**
@@ -42,25 +40,12 @@ const UNIT_OF: Readonly<Record<number, WheelUnit>> = {
 export function useStudioWheel(
   rig: RefObject<CameraControlsImpl | null>,
   map: HTMLElement | null,
-  /** The page's own reads of the camera: the ground under a point of the page. */
-  drive: RefObject<StudioDrive | null>,
-  /** Reduce Motion: a zoom is set at once. */
-  still: boolean,
+  /** What the wheel points at is held at its place on the screen while the map zooms. */
+  grip: CameraGrip,
   invalidate: () => void,
   /** The person moved the view: loading leaves it where they put it. */
   touched: () => void,
 ): void {
-  /** Zooms the map about a point of the page: `factor` times as far, over 1 out, under 1 in. */
-  const zoomAt = (clientX: number, clientY: number, factor: number) => {
-    const controls = rig.current;
-    const under = (upM: number) => drive.current?.groundAt(clientX, clientY, upM) ?? null;
-    if (controls !== null && zoomRigAbout(controls, under, factor, !still)) invalidate();
-  };
-  // The newest zoom, read by the listener the effect set once.
-  const zoom = useRef(zoomAt);
-  useEffect(() => {
-    zoom.current = zoomAt;
-  });
   useEffect(() => {
     // The whole studio, its bars and buttons over the map included: a pinch there is the map's.
     const host = map?.closest<HTMLElement>('.hg-studio');
@@ -81,17 +66,23 @@ export function useStudioWheel(
       event.stopPropagation();
       const unit = UNIT_OF[event.deltaMode] ?? 'pixel';
       touched();
-      zoom.current(event.clientX, event.clientY, wheelZoomFactor(event.deltaY, unit));
+      const factor = wheelZoomFactor(event.deltaY, unit);
+      if (grip.zoomAt(event.clientX, event.clientY, factor)) invalidate();
     };
     /** A pinch zooms the map; on a zoomed page it is the browser's, and the camera never hears it. */
     const pinched = (event: WheelEvent) => {
       if (pageZoomed()) event.stopPropagation();
       else zoomBy(event);
     };
-    /** The library moves the map by a sideways swipe, inside the same limits: over the map only. */
+    /** A sideways swipe moves the map along the ground, inside the same limits: over the map only. */
     const panned = (event: WheelEvent, controls: CameraControlsImpl) => {
-      if (event.target === map) touched();
-      controls.mouseButtons.wheel = ACTION.TRUCK;
+      if (event.target !== map) return;
+      event.preventDefault();
+      event.stopPropagation();
+      touched();
+      const metres = groundPerPixel(controls.distance, map.clientHeight);
+      grip.moveBy(event.deltaX * metres, -event.deltaY * metres);
+      invalidate();
     };
     const heard = (event: WheelEvent) => {
       const controls = rig.current;
@@ -111,5 +102,5 @@ export function useStudioWheel(
       host.removeEventListener('wheel', heard, { capture: true });
       for (const kind of WEBKIT_PINCH) host.removeEventListener(kind, held);
     };
-  }, [rig, map, touched]);
+  }, [rig, map, grip, invalidate, touched]);
 }

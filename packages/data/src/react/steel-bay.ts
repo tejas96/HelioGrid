@@ -2,7 +2,7 @@ import type { ScreenPoint } from '@heliogrid/domain';
 import { barCodeOf, dot3, flat3, minus3, pointOf, type V3 } from '@heliogrid/domain/studio-kernel';
 import type { SteelPartsDrawn } from './steel-drawn';
 import { legsOf, type MarkedLeg } from './steel-legs-of';
-import type { SteelScreenOf } from './steel-pick';
+import type { SteelScreenOf } from './studio-pointing';
 
 /**
  * A finger on an empty bay of the steel (`T-M05-005`): the space between two lines of legs along

@@ -1,6 +1,7 @@
 'use client';
+import type { StudioView } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone works out its reach; the phone opens the studio in its web view
-import { edgeDepthAhead, groundReachPerMetre, type StudioView } from '@heliogrid/domain';
+import { edgeDepthAhead, groundReachPerMetre, VIEW_TILT_LOWEST } from '@heliogrid/domain';
 import { Box3, MathUtils, Vector3 } from 'three';
 import { groundSideLeast } from './scene-room';
 
@@ -22,7 +23,7 @@ export function fieldOfView(): number {
 const DISTANCE_MAX = 600;
 /** A floor under every other bound, so the camera never stands in the ground. */
 const DISTANCE_MIN = 4;
-/** In the Objects step the camera comes this much nearer than the picture's sharpness allows. */
+/** In 3D, and past the Roof step in the top view, the camera comes this much nearer than the picture's sharpness allows. */
 const NEAR_SHARE = 0.3;
 /**
  * In the Structure step the camera comes this near, whatever the picture's sharpness: a person looks
@@ -57,8 +58,10 @@ const HAZE_TO = 2.4;
 const HAZE_TO_LEAST = 1.15;
 /** With the whole ground in view, the room round it, as a share of its size. */
 const WHOLE_ROOM = 1.2;
-/** A view tilted nearer level than this counts the ground behind the point looked at no farther. */
-const LOWEST_COS = 0.1;
+/** The lowest tilt's cosine: the ground is counted along the line the camera looks, whatever it looks at. */
+const LOWEST_COS = Math.cos(VIEW_TILT_LOWEST);
+/** The camera may look at any height: the person holds a roof's top, a thing or the ground. */
+const ANY_HEIGHT_M = 1_000;
 
 const NO_PICTURE_GROUND = {
   west: -groundSideLeast() / 2,
@@ -164,27 +167,23 @@ function closestOver(
 /**
  * Where the camera may look at from this far off, at this tilt: the picture less what the view
  * shows round the point it looks at, so no edge of the picture comes into view — once the view is
- * wider than the picture, its middle alone. Scene x runs east, y up and z south: it looks within a
- * metre of `upM` above the ground — the ground, or the top of the roof whose sheet is open.
+ * wider than the picture, its middle alone. Scene x runs east, y up and z south: any height.
  */
 export function lookRoom(
-  clear: ClearGround & { readonly upM: number },
+  clear: ClearGround,
   seen: ReturnType<typeof seenPerMetre>,
   distance: number,
   tilt: number,
   hold: CameraHold,
-  near = false,
 ): Box3 {
-  const { upM } = clear;
   const shown = shownPerMetre(seen, tilt);
   // Held `anywhere`, the edge may show: the camera looks anywhere on the ground.
   const keep = hold === 'anywhere' ? 0 : 1;
   const across = keep * Math.min(shown.across * distance, (clear.east - clear.west) / 2);
   const along = keep * Math.min(shown.along * distance, (clear.north - clear.south) / 2);
   return new Box3(
-    // Near (the Objects step), the aim may sink to the ground or rise to the roof's top.
-    new Vector3(clear.west + across, near ? 0 : upM - 1, -(clear.north - along)),
-    new Vector3(clear.east - across, upM + 1, -(clear.south + along)),
+    new Vector3(clear.west + across, -ANY_HEIGHT_M, -(clear.north - along)),
+    new Vector3(clear.east - across, ANY_HEIGHT_M, -(clear.south + along)),
   );
 }
 
@@ -302,7 +301,7 @@ export function hazeOf(
   // roof put the ground in the haze and the picture went dark.
   // Never past the picture's edge, which the haze is there to hide (a low camera over a tall roof).
   const ground = Math.min(
-    distance + Math.max(0, looked.y) / Math.max(Math.cos(tilt), LOWEST_COS),
+    distance + looked.y / Math.max(Math.cos(tilt), LOWEST_COS),
     edge ?? Number.POSITIVE_INFINITY,
   );
   const far = Math.max(ground * HAZE_TO_LEAST, edge ?? Number.POSITIVE_INFINITY);

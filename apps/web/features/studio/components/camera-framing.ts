@@ -1,9 +1,11 @@
 'use client';
+import type { GroundPoint, ModelPoint, StudioView, ViewPin } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone keeps its own limits; the phone opens the studio in its web view
-import { frameHoldsAt, type StudioView } from '@heliogrid/domain';
+import { farthestRound, frameHoldsAt, pinnedView } from '@heliogrid/domain';
 import type CameraControlsImpl from 'camera-controls';
-import { type Box3, Spherical, type Vector3 } from 'three';
+import { type Box3, Spherical, Vector3 } from 'three';
 import { type ClearGround, cameraHoldOf, lookRoom, reachOf, seenPerMetre } from './camera-limits';
+import { worldPointAt } from './scene-point';
 
 /** A tilt changed by less than this, in radians, keeps the camera's limits as they are. */
 const TILT_STEP = 0.005;
@@ -14,7 +16,6 @@ export interface FramingInputs {
   readonly clear: ClearGround | null;
   readonly metresPerPixel: number | null;
   readonly size: { readonly width: number; readonly height: number };
-  readonly free: { readonly top: number; readonly bottom: number };
   readonly still: boolean;
   /**
    * The view, LiDAR and whether the ground plan's square holds the camera, which say how the
@@ -26,10 +27,10 @@ export interface FramingInputs {
   readonly lidar: boolean;
   /** The ground plan's square holds the camera: only the ground plan opens on its wide picture. */
   readonly square: boolean;
-  /** The Objects step: the camera comes nearer, and the aim rises to a thing on the roof. */
-  readonly near?: boolean;
+  /** Past the Roof step the camera comes nearer, in the top view too. */
+  readonly near: boolean;
   /** The Structure step: the camera comes to a bar of steel, whatever the picture's sharpness. */
-  readonly steel?: boolean;
+  readonly steel: boolean;
 }
 
 /** Where a frame flies the camera to. */
@@ -60,9 +61,20 @@ const onGround = (clear: ClearGround, point: Vector3) =>
  */
 export class CameraFraming {
   inputs: FramingInputs;
+  /**
+   * The bars' room the limits count on. While the view is the person's own it stays as it was at
+   * their last press or move, or the last frame flown: a card that opens or closes never pulls the camera in or pushes it aside.
+   */
+  free: { readonly top: number; readonly bottom: number } = { top: 0, bottom: 0 };
   /** The height the camera last framed at: closing a sheet keeps the view where it is. */
   readonly lookUp = { current: 0 };
+  /** The point the person holds: a zoom's limits count to it, and no edge cuts the turn round it. */
+  pinned: () => ViewPin | null = () => null;
+  /** The view is the person's own: where they stand is never pulled in or pushed off at rest. */
+  own: () => boolean = () => false;
   private room: Box3 | null = null;
+  /** The room was opened for a held point: once it is let go, the view eases back onto the picture. */
+  private opened = false;
   /** The tilt the limits were last set for; `null` asks for them again. */
   private limitedAt: number | null = null;
   private framed = 0;
@@ -81,17 +93,46 @@ export class CameraFraming {
     return rig.getSpherical(this.heading, true).phi;
   }
 
-  /** The camera's limits for this tilt: a new limit eases it in or out, never a snap of the view. */
-  limitFor(rig: CameraControlsImpl, tilt: number): void {
-    const { clear, metresPerPixel, size, free, still, view, lidar, square, near } = this.inputs;
-    this.limitedAt = tilt;
+  /** How near and how far the camera may stand at a tilt, counted to the level it was framed at. */
+  private reachAt(tilt: number): { readonly nearest: number; readonly farthest: number } {
+    const { clear, metresPerPixel, size, view, lidar, square, near, steel } = this.inputs;
     const hold = cameraHoldOf(view, lidar, square);
-    const reach = reachOf(clear, metresPerPixel, size, free, tilt, hold, near, this.inputs.steel);
+    // In 3D every step comes as near: a roof's edge and a thing on it are looked at, not the picture.
+    const close = near || view !== 'top';
+    const reach = reachOf(clear, metresPerPixel, size, this.free, tilt, hold, close, steel);
     // A frame it was flown to holds while the view looks no lower than it did (`frameHoldsAt`).
     const framed = frameHoldsAt(tilt, this.framedTilt) ? this.framed : 0;
-    rig.maxDistance = Math.max(reach.farthest, framed);
-    rig.minDistance = Math.min(reach.nearest, rig.maxDistance);
-    const going = rig.getSpherical(this.heading, true).radius;
+    return { nearest: reach.nearest, farthest: Math.max(reach.farthest, framed) };
+  }
+
+  /** The limits for where the camera is going, as the person's next zoom meets them. */
+  limit(rig: CameraControlsImpl): void {
+    this.limitFor(rig, this.tiltOf(rig));
+  }
+
+  /**
+   * The camera's limits for this tilt: a new limit eases it in or out, never a snap of the view. The
+   * nearest counts to the point held, or to what the camera looks at; the farthest to the level the
+   * view was framed at, whatever the camera looks at now.
+   */
+  private limitFor(rig: CameraControlsImpl, tilt: number): void {
+    this.limitedAt = tilt;
+    const { nearest, farthest } = this.reachAt(tilt);
+    const { radius: going, theta: turn } = rig.getSpherical(this.heading, true);
+    const pin = this.pinned();
+    const to = { distance: going, tilt, turn };
+    const target = worldPointAt(rig.getTarget(new Vector3(), true));
+    const view = pin === null ? { ...to, target } : pinnedView(pin, to);
+    const level = { farthest, levelM: this.lookUp.current };
+    const most = farthestRound(view, pin?.point ?? target, level) ?? Math.max(going, farthest);
+    const least = pin === null ? nearest : nearest / pin.ahead;
+    // At rest the person's own place stands, however near or far it is.
+    const stays = pin === null && this.own();
+    rig.maxDistance = stays ? Math.max(most, going) : most;
+    // A press on something nearer than that never throws the camera back: it only comes no nearer.
+    const near = stays || pin !== null ? Math.min(least, going) : least;
+    rig.minDistance = Math.min(near, rig.maxDistance);
+    const { still } = this.inputs;
     if (going > rig.maxDistance) void rig.dollyTo(rig.maxDistance, !still);
     if (going < rig.minDistance) void rig.dollyTo(rig.minDistance, !still);
   }
@@ -109,11 +150,11 @@ export class CameraFraming {
    * still shows it, and at the farthest the view stands still in the ground's middle.
    */
   private roomFor(going: number, tilt: number): Box3 | null {
-    const { clear, size, free, view, lidar, square, near } = this.inputs;
+    const { clear, size, view, lidar, square } = this.inputs;
+    const { free } = this;
     if (clear === null) return null;
     const hold = cameraHoldOf(view, lidar, square);
-    const at = { ...clear, upM: this.lookUp.current };
-    const next = lookRoom(at, seenPerMetre(size, free), going, tilt, hold, near);
+    const next = lookRoom(clear, seenPerMetre(size, free), going, tilt, hold);
     const posed = this.posedAt;
     if (posed === null || (hold === 'whole' && onGround(clear, posed))) return next;
     return next.expandByPoint(posed);
@@ -121,16 +162,59 @@ export class CameraFraming {
 
   /**
    * The limits and the room for where the camera is going: while it flies in, the point it flies
-   * to stays inside, though the room it leaves was too small to hold it.
+   * to stays inside, though the room it leaves was too small to hold it. While a point is held the
+   * room is open, so the turn goes round it; let go, a view past the picture's edge eases back.
    */
   keepIn(rig: CameraControlsImpl): void {
     const tilt = this.tiltOf(rig);
+    if (this.pinned() !== null) {
+      this.limitFor(rig, tilt);
+      this.open(rig);
+      return;
+    }
     if (this.limitedAt === null || Math.abs(this.limitedAt - tilt) > TILT_STEP)
       this.limitFor(rig, tilt);
     const next = this.roomFor(rig.getSpherical(this.heading, true).radius, tilt);
     if (next === null || this.room?.equals(next)) return;
     this.room = next;
     rig.setBoundary(next);
+    if (!this.opened) return;
+    this.opened = false;
+    const target = rig.getTarget(new Vector3(), true);
+    if (next.containsPoint(target)) return;
+    next.clampPoint(target, target);
+    void rig.moveTo(target.x, target.y, target.z, !this.inputs.still);
+  }
+
+  private open(rig: CameraControlsImpl): void {
+    if (this.opened) return;
+    this.opened = true;
+    this.room = null;
+    rig.setBoundary();
+  }
+
+  /**
+   * A move of the place looked at, as far as the window stays on the picture. One already past it is
+   * never pulled back by the hand, only stopped from going farther: at rest it eases back (`keepIn`).
+   * `from` null: kept on the picture at once, as the top view's zoom is.
+   */
+  onMap(rig: CameraControlsImpl, from: GroundPoint | null, to: GroundPoint): GroundPoint {
+    const { radius, phi } = rig.getSpherical(this.heading, true);
+    const room = this.roomFor(radius, phi);
+    if (room === null) return to;
+    if (from !== null) room.expandByPoint(new Vector3(from.east, 0, -from.north));
+    const on = room.clampPoint(new Vector3(to.east, 0, -to.north), new Vector3());
+    return { east: on.x, north: -on.z };
+  }
+
+  /** The camera looks at a point on the line it looks along, `far` off: nothing moves on the screen. */
+  seat(rig: CameraControlsImpl, at: ModelPoint, far: number): void {
+    this.open(rig);
+    rig.minDistance = Math.min(rig.minDistance, far);
+    rig.maxDistance = Math.max(rig.maxDistance, far);
+    void rig.dollyTo(far, false);
+    void rig.moveTo(at.east, at.up, -at.north, false);
+    this.limitedAt = null;
   }
 
   /** Flies the camera to a frame, its limits and room set first, or the point is cut off. */
@@ -139,7 +223,11 @@ export class CameraFraming {
     this.framedTilt = to.tilt;
     this.posedAt = to.at;
     this.lookUp.current = to.at.y;
-    this.limitFor(rig, to.tilt);
+    const { nearest, farthest } = this.reachAt(to.tilt);
+    this.limitedAt = to.tilt;
+    this.opened = false;
+    rig.maxDistance = farthest;
+    rig.minDistance = Math.min(nearest, farthest);
     const going = Math.min(Math.max(to.going, rig.minDistance), rig.maxDistance);
     this.room = this.roomFor(going, to.tilt);
     if (this.room !== null) rig.setBoundary(this.room);

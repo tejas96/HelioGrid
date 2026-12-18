@@ -25,12 +25,12 @@ export {
 export { type SteelBay, steelBayTapped } from './steel-bay';
 export {
   STEEL_FINGER_PX,
-  type SteelScreenOf,
   steelBarsNear,
   steelPartsNear,
   steelPartTapped,
 } from './steel-pick';
 export { steelRodTapped } from './steel-rods-drawn';
+export type { PointingLine, SteelScreenOf, StudioPointing } from './studio-pointing';
 export { useRoofDresses } from './use-roof-dresses';
 export type { SiteSunlightReader } from './use-site-sunlight';
 export { useStudioScreen } from './use-studio-screen';
