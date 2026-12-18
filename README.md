@@ -161,7 +161,7 @@ var from the wrong place; lint fails naming exactly where.
 
 **To add or change a variable:**
 1. Edit the relevant schema in `packages/env/src/schema/` (`api.ts`, `web.ts`, `worker.ts`,
-   `mobile.ts`, `invariants.ts`, or a shared fragment in `fragments.ts`). Non-secret defaults live **in the
+   `invariants.ts`, or a shared fragment in `fragments.ts`). Non-secret defaults live **in the
    schema** (`.default(...)`) — never as a `??` fallback at the call site. Secrets never carry
    a default (a missing secret must fail loudly at startup, not silently ship a dev key).
 2. Add it to `.env.example` with a comment.
