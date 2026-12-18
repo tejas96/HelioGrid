@@ -1,10 +1,10 @@
-import type { GroundPoint } from './ground';
 import type { ScreenPoint } from './screen-shapes';
+
+export * from './view-pin';
 
 /**
  * The studio camera's own moves (`T-M05-002`): what a wheel asks of it, how far one wheel step
- * takes it, where it looks after a zoom at the pointer, and the view it has when the time strip
- * closes. Pure numbers: the screen's camera carries them out.
+ * takes it, how it meets a view, and how it answers an ask. Pure numbers: the screen's camera carries them out.
  */
 
 /**
@@ -84,47 +84,6 @@ export function wheelZoomFactor(deltaY: number, unit: WheelUnit = 'pixel'): numb
   return share === 0 ? 1 : WHEEL_STEP ** share;
 }
 
-/** Where the camera looks, and how far it stands from there. */
-export interface ViewStand {
-  readonly target: GroundPoint;
-  readonly distance: number;
-}
-
-/**
- * A pointer on ground farther from the point looked at than this many camera distances is on the
- * horizon of a tilted view: a zoom about it would throw the view across the site.
- */
-const ABOUT_REACH = 2;
-
-/**
- * The view after a zoom by `factor` about a point of the ground — the point under the pointer,
- * which stays under it: the camera stands `factor` times as far, inside its limits, and the point
- * it looks at moves toward or away from `about` by the same share. With no ground under the
- * pointer (`null`: the sky), or ground at the horizon, it zooms about the point looked at. At a
- * limit already, the same view.
- */
-export function zoomAbout<View extends ViewStand>(
-  view: View,
-  about: GroundPoint | null,
-  factor: number,
-  limits: { readonly nearest: number; readonly farthest: number },
-): View {
-  const distance = Math.min(limits.farthest, Math.max(limits.nearest, view.distance * factor));
-  const share = distance / view.distance;
-  if (share === 1) return view;
-  const reach =
-    about === null ? 0 : Math.hypot(about.east - view.target.east, about.north - view.target.north);
-  const at = about !== null && reach <= ABOUT_REACH * view.distance ? about : view.target;
-  return {
-    ...view,
-    distance,
-    target: {
-      east: at.east + (view.target.east - at.east) * share,
-      north: at.north + (view.target.north - at.north) * share,
-    },
-  };
-}
-
 /** Which end of its zoom the camera stands at: there, that way's button goes grey. */
 export interface ZoomEnds {
   readonly nearest: boolean;
@@ -146,34 +105,8 @@ export function zoomEndsOf(
   };
 }
 
-/** A whole view of the camera: where it looks, from how far, at what tilt and turn (radians). */
-export interface ViewPose extends ViewStand {
-  readonly tilt: number;
-  readonly turn: number;
-}
-
-/** A view within this share of its distance, and this angle, of another is the same view settled. */
+/** A camera within this share of a limit stands at it. */
 const SAME_SHARE = 0.01;
-const SAME_ANGLE = 0.01;
-
-function sameView(a: ViewPose, b: ViewPose): boolean {
-  const room = SAME_SHARE * Math.max(a.distance, b.distance);
-  return (
-    Math.abs(a.distance - b.distance) <= room &&
-    Math.hypot(a.target.east - b.target.east, a.target.north - b.target.north) <= room &&
-    Math.abs(a.tilt - b.tilt) <= SAME_ANGLE &&
-    Math.abs(a.turn - b.turn) <= SAME_ANGLE
-  );
-}
-
-/**
- * The view the camera has when the time strip closes. Opening the bar flew it to the sun's view
- * (`sun`): where the person left that view alone, they get back the view they had (`before`);
- * where they turned, moved or zoomed it, the view stays theirs, as it is (`now`).
- */
-export function viewAfterSun(before: ViewPose | null, sun: ViewPose, now: ViewPose): ViewPose {
-  return before !== null && sameView(sun, now) ? before : now;
-}
 
 /** What the studio knows of a view as it loads: which view, the bars measured, the picture in. */
 export interface ViewLoad<View> {
@@ -239,4 +172,25 @@ export function twoFingerReading(start: TwoFingers, now: TwoFingers): TwoFingerR
  */
 export function twoFingerTilt(dy: number, height: number): number {
   return height > 0 ? (-dy / height) * (Math.PI / 2) : 0;
+}
+
+/**
+ * What an ask for the camera is: `opens`, an opening view (Panels or Structure taken in
+ * hand); `goes`, to a thing the person asked to see; `room`, a card, a sheet or a part that only
+ * needs room on the screen.
+ */
+export type CameraAsk = 'opens' | 'goes' | 'room';
+
+/** How the camera answers: it flies to the frame, only slides at its own zoom and turn, or stays. */
+export type CameraAnswer = 'fly' | 'slide' | 'stay';
+
+/**
+ * How the camera answers an ask. Once the person has moved the view it is their own: a card that
+ * needs room never changes its zoom or its turn, and an ask answered before, standing again as a
+ * newer one clears, moves nothing. A view nobody has moved is framed for every ask.
+ */
+export function cameraAnswer(ask: CameraAsk, own: boolean, answered: boolean): CameraAnswer {
+  if (!own) return 'fly';
+  if (answered) return 'stay';
+  return ask === 'room' ? 'slide' : 'fly';
 }

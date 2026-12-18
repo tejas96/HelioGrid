@@ -21561,7 +21561,6 @@ msgid "north"
 msgstr "north"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:98
 #: src/copy/studio-picture.ts:32
 msgid "North"
 msgstr "North"
@@ -28939,6 +28938,11 @@ msgstr "Show all {count}"
 #: src/copy/filter-panel.ts:11
 msgid "Show all {count} {noun}"
 msgstr "Show all {count} {noun}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-canvas.ts:98
+msgid "Show all the roofs"
+msgstr "Show all the roofs"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-system.ts:77
@@ -39431,8 +39435,8 @@ msgstr "Zoom out — level {level}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-canvas.ts:100
-msgid "Zoomed in as far as the picture stays sharp"
-msgstr "Zoomed in as far as the picture stays sharp"
+msgid "Zoomed in as far as it goes"
+msgstr "Zoomed in as far as it goes"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-canvas.ts:102

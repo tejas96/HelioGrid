@@ -4,6 +4,7 @@ import { theme } from '@heliogrid/theme';
 import type CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect, useRef } from 'react';
 import { type PerspectiveCamera, Vector3 } from 'three';
+import type { CameraFraming } from '../components/camera-framing';
 import { fieldOfView } from '../components/camera-limits';
 import type { MiddleShift } from '../components/camera-reveal';
 import { eased } from '../components/StudioRoofMotion';
@@ -59,7 +60,7 @@ export function useGlidingMiddle(
     readonly flying: () => boolean;
   },
   invalidate: () => void,
-): { readonly settle: () => void; readonly ahead: () => MiddleShift } {
+): { readonly settle: () => void; readonly ahead: () => MiddleShift; readonly stop: () => void } {
   const middle = useRef<MiddleShift | null>(null);
   /** Where the middle is gliding to; where it stands while it holds. */
   const goal = useRef<MiddleShift | null>(null);
@@ -133,20 +134,26 @@ export function useGlidingMiddle(
     if (now === null || to === null) return { across: 0, down: 0 };
     return { across: to.across - now.across, down: to.down - now.down };
   };
-  return { settle, ahead };
+  /** A hand on the map: the middle stays where the glide had come to. */
+  const stop = () => {
+    cancelAnimationFrame(gliding.current);
+    goal.current = middle.current;
+  };
+  return { settle, ahead, stop };
 }
 
 /**
  * A roof's height arriving from the map after it closed raises where the camera looks, keeping
- * the person's own turn and zoom: a tower's top comes into the frame, out from under the head.
+ * the turn and the zoom: a tower's top comes into the frame, out from under the head. A view the person
+ * moved stays.
  * The web's half: the camera rig's controls, moved once for each whole metre the look point moves.
  */
 export function useLookHeight(
   controls: RefObject<CameraControlsImpl | null>,
   /** The view the rig has posed, `null` before its first pose. */
   posed: RefObject<object | null>,
-  /** How high the camera looks now, which the rig's room is kept round. */
-  lookUp: { current: number },
+  /** How high the camera looks now, and whether the view is the person's own: a late height never moves it. */
+  { lookUp, own }: Pick<CameraFraming, 'lookUp' | 'own'>,
   upM: number,
   still: boolean,
   invalidate: () => void,
@@ -155,7 +162,7 @@ export function useLookHeight(
   // biome-ignore lint/correctness/useExhaustiveDependencies: each whole metre the look point moves asks once
   useEffect(() => {
     const rig = controls.current;
-    if (rig === null || posed.current === null) return;
+    if (rig === null || posed.current === null || own()) return;
     if (Math.round(lookUp.current) === metres) return;
     lookUp.current = upM;
     const target = rig.getTarget(new Vector3());

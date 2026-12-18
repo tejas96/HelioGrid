@@ -93,7 +93,7 @@ export {
   handFaceSlopeSet,
   handFacesCleared,
 } from './studio/roof-hand-face-set';
-export { roofHitOf } from './studio/roof-hit';
+export { roofHitOf, roofPointOn } from './studio/roof-hit';
 export { type HoleMeets, holeFitOf, holeMeets } from './studio/roof-hole-fit';
 export {
   LEVEL_M,

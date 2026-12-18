@@ -71,6 +71,7 @@ export function useStudioSlices(
   );
   const zoomIn = useCallback(() => drive.current?.zoomIn(), [drive]);
   const zoomOut = useCallback(() => drive.current?.zoomOut(), [drive]);
+  const whole = useCallback(() => drive.current?.whole(), [drive]);
   // Where a finger on the map stands on the ground at a height, and a finger's width beside it.
   const besideAt = useCallback(
     (x: number, y: number, heightM: number) =>
@@ -96,6 +97,7 @@ export function useStudioSlices(
     noWall: noWallOf(studio),
     zoomIn,
     zoomOut,
+    whole,
     fingerAt,
     besideAt,
   };

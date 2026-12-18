@@ -15,6 +15,7 @@ import { useLidarPress, withLidarPress } from '../hooks/use-lidar-press';
 import { useLineUpPress } from '../hooks/use-line-up-press';
 import { useMapKeys } from '../hooks/use-map-keys';
 import { useMapTap } from '../hooks/use-map-tap';
+import { useOwnView } from '../hooks/use-own-view';
 import { useRoadMark } from '../hooks/use-road-mark';
 import { useSceneTold } from '../hooks/use-scene-told';
 import { useStreetViewer } from '../hooks/use-street-viewer';
@@ -106,7 +107,7 @@ export function StudioCanvas({
   const editable = editing.kind === 'editor';
   const drawing = roofStep.kind === 'drawing';
   const roofs = studio.shown?.roofs ?? [];
-  const { parts, tools, steady, sunless, noWall, zoomIn, zoomOut, fingerAt, besideAt } =
+  const { parts, tools, steady, sunless, noWall, zoomIn, zoomOut, whole, fingerAt, besideAt } =
     useStudioSlices(studio, phoneFoot, drive);
   // One node while the steady studio stays: the memoised rail re-renders only for it.
   const lidarRows = useMemo(
@@ -122,8 +123,9 @@ export function StudioCanvas({
     drive,
     walkTaps(studio, drive, panelsScene.sizes, useMapTap(studio, drive, besideAt, roofMarks)),
   );
-  const framed = useCanvasFrame(studio, footHolder, room, frame, drive);
-  const { fit, rigFit, reveal, frameOn, kept, free, heldView } = framed;
+  const ownView = useOwnView();
+  const framed = useCanvasFrame(studio, footHolder, room, frame, drive, ownView);
+  const { fit, rigFit, asked, free, heldView } = framed;
   const google = useGoogleCredit(studio, words, aim, drive);
   const footSlot = useFootSlot(phoneFoot);
 
@@ -170,9 +172,9 @@ export function StudioCanvas({
             pictureScale={studio.shown?.pictureScale ?? null}
             fit={fit}
             rigFit={rigFit}
-            frameOn={frameOn}
-            kept={kept}
-            reveal={reveal}
+            asked={asked}
+            ownView={ownView}
+            pointing={studio.pointing}
             rise={rise}
             roofMarks={roofMarks}
             screen={studio.screenProjector}
@@ -226,6 +228,7 @@ export function StudioCanvas({
         <StudioCanvasHead
           headRef={top}
           compass={told.compass}
+          onWhole={panelsScene.views.view?.camera == null ? whole : null}
           studio={steady}
           parts={parts}
           words={words}

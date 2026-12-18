@@ -21,7 +21,7 @@ const fingersOf = (touches: TouchList): TwoFingers | null => {
 /**
  * The 3D view's other hands (A3), as on every map: on a desktop, Space held makes a left drag move
  * the map, as the right drag does; on a touch screen, two fingers up or down together tilt it
- * (`twoFingerReading`), while the library keeps the two fingers' pinch, twist and move. The top
+ * (`twoFingerReading`); their pinch and move are the grip's (`use-camera-grip.ts`). The top
  * view keeps its own hands: a drag moves it and nothing tilts.
  */
 export function useCameraHands(
@@ -51,16 +51,16 @@ export function useCameraHands(
       if (event.code === 'Space') space(false);
     };
     const letGo = () => space(false);
-    // Two fingers: read once past a jitter; a tilt takes the gesture from the library.
+    // Two fingers: read once past a jitter; a tilt takes the gesture from the grip's move.
     let start: TwoFingers | null = null;
     let reading: TwoFingerReading = 'undecided';
     let lastY = 0;
-    let libraryTwo: CameraControlsImpl['touches']['two'] | null = null;
+    let twoBefore: CameraControlsImpl['touches']['two'] | null = null;
     const middleY = (fingers: TwoFingers) => (fingers.a.y + fingers.b.y) / 2;
     const handBack = () => {
       const controls = rig.current;
-      if (controls !== null && libraryTwo !== null) controls.touches.two = libraryTwo;
-      libraryTwo = null;
+      if (controls !== null && twoBefore !== null) controls.touches.two = twoBefore;
+      twoBefore = null;
       start = null;
       reading = 'undecided';
     };
@@ -76,7 +76,7 @@ export function useCameraHands(
       if (reading === 'undecided') {
         reading = twoFingerReading(start, now);
         if (reading !== 'tilt') return;
-        libraryTwo = controls.touches.two;
+        twoBefore = controls.touches.two;
         controls.touches.two = ACTION.NONE;
         lastY = middleY(now);
       }

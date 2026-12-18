@@ -45,6 +45,7 @@ import type { SteelScreen } from './steel-screen-view';
 import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
+import type { StudioPointing } from './studio-pointing';
 import type { StudioSaveState } from './studio-save-queue';
 import type { SceneLightView } from './sun-sky-view';
 import type { DesignRead } from './use-design-screen';
@@ -194,6 +195,8 @@ export interface StudioScreen
   readonly measure: MeasureScreen;
   /** What the scene draws of Measure: its points, and the point a mouse aims at. */
   readonly measureDrawn: MeasureDrawn;
+  /** What a person points at in 3D, and where our house stands, for the camera. */
+  readonly pointing: StudioPointing;
   /** LiDAR in the 3D view (`T-M05-002g`). */
   readonly lidar: LidarScreen;
   /** Where LiDAR's scan is pressed flat: by the same cut the shade numbers make. */

@@ -95,9 +95,9 @@ const CANVAS = {
   undo: /*i18n*/ { id: 'Undo' },
   redo: /*i18n*/ { id: 'Redo' },
   pin: /*i18n*/ { id: 'Pin' },
-  north: /*i18n*/ { id: 'North' },
-  /** Why Zoom in is grey: the camera is as near as the picture stays sharp. */
-  zoomInEnd: /*i18n*/ { id: 'Zoomed in as far as the picture stays sharp' },
+  wholeView: /*i18n*/ { id: 'Show all the roofs' },
+  /** Why Zoom in is grey: the camera is as near as it comes. */
+  zoomInEnd: /*i18n*/ { id: 'Zoomed in as far as it goes' },
   /** Why Zoom out is grey: the camera is as far out as it goes. */
   zoomOutEnd: /*i18n*/ { id: 'Zoomed out as far as it goes' },
   mapKeys: /*i18n*/ { id: 'Map. Arrow keys move it, and plus and minus zoom.' },
@@ -198,7 +198,7 @@ export function studioCanvasWords(t: T) {
     zoomOut: t(MAP_SURFACE.zoomOut),
     zoomInEnd: t(CANVAS.zoomInEnd),
     zoomOutEnd: t(CANVAS.zoomOutEnd),
-    north: t(CANVAS.north),
+    wholeView: t(CANVAS.wholeView),
     /** The map's own name for a screen reader, with the keys that move it. */
     mapKeys: t(CANVAS.mapKeys),
     drawRoof: t(CANVAS.drawRoof),

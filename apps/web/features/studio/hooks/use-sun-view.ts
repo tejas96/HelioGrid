@@ -1,7 +1,7 @@
 'use client';
-import type CameraControlsImpl from 'camera-controls';
+import type { ModelView } from '@heliogrid/domain';
 import { type RefObject, useEffect, useRef } from 'react';
-import { type RigView, rigView, type SunViews, viewAsSunCloses } from '../components/camera-moves';
+import type { OwnView } from './use-own-view';
 
 /**
  * The camera as the time strip opens and closes (`T-M05-002`): opening flies it to the sun's view
@@ -10,29 +10,33 @@ import { type RigView, rigView, type SunViews, viewAsSunCloses } from '../compon
  * posed afresh.
  */
 export function useSunView(
-  controls: RefObject<CameraControlsImpl | null>,
+  /** The view the camera is going to; `null` before there is a camera. */
+  going: () => ModelView | null,
+  ownView: OwnView,
   /** Nothing moves before the first view is posed. */
   posed: RefObject<object | null>,
   sunShown: boolean,
   open: () => void,
-  close: (to: RigView | null) => void,
+  close: (to: ModelView | null) => void,
 ): void {
   const was = useRef(false);
-  const views = useRef<SunViews | null>(null);
+  /** The view before the strip opened, and the person's moves by then. */
+  const kept = useRef<{ readonly before: ModelView; readonly moves: number } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the sun's view opening or closing is what moves it
   useEffect(() => {
     const shown = was.current;
     was.current = sunShown;
-    const rig = controls.current;
-    if (posed.current === null || shown === sunShown || rig === null) return;
+    const now = going();
+    if (posed.current === null || shown === sunShown || now === null) return;
     if (sunShown) {
-      const before = rigView(rig);
+      kept.current = { before: now, moves: ownView.count() };
       open();
-      views.current = { before, sun: rigView(rig) };
       return;
     }
-    const kept = views.current;
-    views.current = null;
-    close(kept === null ? null : viewAsSunCloses(rig, kept));
+    const left = kept.current;
+    kept.current = null;
+    // Moved meanwhile, the sun's view is the person's own: it stays.
+    const same = left !== null && left.moves === ownView.count();
+    close(left === null ? null : same ? left.before : now);
   }, [sunShown]);
 }

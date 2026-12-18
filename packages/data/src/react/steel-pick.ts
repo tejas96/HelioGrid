@@ -1,6 +1,7 @@
 import type { ScreenPoint, SteelPick } from '@heliogrid/domain';
 import { legEndCode, legEndOf, NO_LINE, spotCodeOf } from '@heliogrid/domain/studio-kernel';
 import type { SteelPartsDrawn, WholeList } from './steel-drawn';
+import type { SteelScreenOf } from './studio-pointing';
 
 /**
  * A finger on the steel (`T-M05-005`): a bar is thinner than a finger, so the nearest part — a bar or
@@ -11,9 +12,6 @@ import type { SteelPartsDrawn, WholeList } from './steel-drawn';
 
 /** Half a finger and more, in CSS pixels: a bar this near a tap is under it. */
 export const STEEL_FINGER_PX = 22;
-
-/** Where a world point (east, north, up) falls on the screen; `null` behind the eye. */
-export type SteelScreenOf = (east: number, north: number, up: number) => ScreenPoint | null;
 
 interface Listed {
   readonly kind: WholeList;

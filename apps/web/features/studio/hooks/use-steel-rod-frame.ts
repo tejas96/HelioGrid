@@ -18,7 +18,7 @@ export const steelRodOpen = ({ step, steel }: StudioScreen): string | null =>
 /**
  * A lightning rod picked (`T-M05-005`, `E24`) is seen close: the camera goes to it, its foot and its
  * whole mast in view, each time it opens and for another rod. The frame stays after it closes, so an
- * older frame never flies the view back; it goes with the step.
+ * older frame never flies the view back; it goes with the step. A view of the person's own only slides.
  */
 export function useSteelRodFrame(studio: StudioScreen): SteelSplitFrame | null {
   const here = studio.step === 'structure';

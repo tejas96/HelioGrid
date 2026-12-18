@@ -1,5 +1,6 @@
 import type { RoofStepState } from '@heliogrid/domain';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import type { CameraAsked } from '../components/camera-reveal';
 
 /**
  * Drawing a roof's faces by hand asks the camera to frame that roof (`T-M05-002`, part e, board
@@ -9,8 +10,17 @@ import { useMemo } from 'react';
 export function useFacesFrame(
   step: RoofStepState,
   room: { readonly bottom: number },
-): object | null {
+): CameraAsked | null {
   const roof = step.kind === 'drawing' ? (step.faces ?? null) : null;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the measured room is what asks for a new frame
-  return useMemo(() => (roof === null ? null : {}), [roof, room.bottom]);
+  const framed = useRef<typeof roof>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each new room asks again
+  const ask = useMemo((): CameraAsked | null => {
+    if (roof === null) return null;
+    // The drawing begins at its roof; each room measured after it only makes room.
+    return { on: {}, kind: framed.current === roof ? 'room' : 'goes' };
+  }, [roof, room.bottom]);
+  useEffect(() => {
+    framed.current = roof;
+  }, [roof]);
+  return ask;
 }

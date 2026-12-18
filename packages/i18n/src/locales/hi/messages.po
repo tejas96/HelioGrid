@@ -21561,7 +21561,6 @@ msgid "north"
 msgstr "उत्तर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:98
 #: src/copy/studio-picture.ts:32
 msgid "North"
 msgstr "उत्तर"
@@ -28939,6 +28938,11 @@ msgstr "सभी {count} दिखाएँ"
 #: src/copy/filter-panel.ts:11
 msgid "Show all {count} {noun}"
 msgstr "सभी {count} {noun} दिखाएँ"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-canvas.ts:98
+msgid "Show all the roofs"
+msgstr "सभी छतें दिखाएँ"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-system.ts:77
@@ -39431,8 +39435,8 @@ msgstr "ज़ूम आउट करें — स्तर {level}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-canvas.ts:100
-msgid "Zoomed in as far as the picture stays sharp"
-msgstr "तस्वीर जितनी साफ़ रहती है, उतना ज़ूम इन हो चुका है"
+msgid "Zoomed in as far as it goes"
+msgstr "जितना हो सकता है, उतना ज़ूम इन हो चुका है"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-canvas.ts:102

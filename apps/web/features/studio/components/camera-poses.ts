@@ -24,7 +24,7 @@ export type { GroundBox };
 /** What the camera frames: a ground box, looked at `upM` above the ground (the open roof's top). */
 export interface SceneFit extends GroundBox {
   readonly upM?: number;
-  /** The Objects step: the camera comes nearer, the aim up to the roof's top (`T-M05-003`). */
+  /** Past the Roof step the camera comes nearer, the aim up to the roof's top (`T-M05-003`). */
   readonly near?: boolean;
   /** The Structure step: the camera comes as near as a bar of steel (`T-M05-005`). */
   readonly steel?: boolean;
@@ -56,6 +56,9 @@ export function fitMiddle(fit: SceneFit | null) {
   if (fit === null) return { east: 0, north: 0, upM: 0 };
   return { east: (fit.west + fit.east) / 2, north: (fit.south + fit.north) / 2, upM: fit.upM ?? 0 };
 }
+
+/** How high a frame looks: half way down to the lowest roof, so all of them stand in the middle of the room. */
+export const aimOf = (fit: SceneFit | null): number => (fit?.upM ?? 0) - (fit?.dropM ?? 0) / 2;
 
 /** The room round the framed roofs, as a share of their size. */
 const FIT_ROOM = 2;
@@ -90,18 +93,21 @@ const POSE: Record<StudioView, { readonly tilt: number; readonly turn: number }>
  * drag turns and tilts the camera; on a phone two fingers pinch to zoom and drag to move the
  * view, as on every map — a view that only three fingers could move was one a person could not
  * move (`T-M05-002`). Two fingers up or down together tilt it, and Space + drag moves it on a
- * desktop (`use-camera-hands.ts`).
+ * desktop (`use-camera-hands.ts`). The library turns and tilts; a move and a pinch are the grip's own
+ * (`camera-grip.ts`), which holds what is under the fingers.
  */
 export function bindHands(rig: CameraControlsImpl, top: boolean): void {
   rig.mouseButtons.left = top ? ACTION.TRUCK : ACTION.ROTATE;
   rig.mouseButtons.right = ACTION.TRUCK;
   rig.mouseButtons.wheel = ACTION.DOLLY;
   rig.touches.one = top ? ACTION.TOUCH_TRUCK : ACTION.TOUCH_ROTATE;
-  rig.touches.two = top ? ACTION.TOUCH_DOLLY_ROTATE : ACTION.TOUCH_DOLLY_TRUCK;
+  rig.touches.two = ACTION.TOUCH_TRUCK;
   rig.touches.three = ACTION.TOUCH_TRUCK;
   rig.minPolarAngle = 0;
   rig.maxPolarAngle = top ? 0 : VIEW_TILT_LOWEST;
   rig.azimuthRotateSpeed = top ? 0 : 1;
+  // The library knows the press for a move and moves nothing itself.
+  rig.truckSpeed = 0;
 }
 
 /** How far the camera stands to frame `radius` metres of ground in the room between the bars. */

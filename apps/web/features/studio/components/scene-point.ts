@@ -1,3 +1,4 @@
+import type { ModelPoint } from '@heliogrid/domain';
 import { Vector3 } from 'three';
 
 /**
@@ -13,3 +14,6 @@ export const sceneAt = (east: number, north: number, up: number): ScenePoint => 
 /** The same point as a vector, for a camera or a matrix. */
 export const sceneVectorAt = (east: number, north: number, up: number): Vector3 =>
   new Vector3(east, up, -north);
+
+/** A point of the scene as the world holds it. */
+export const worldPointAt = ({ x, y, z }: Vector3): ModelPoint => ({ east: x, north: -z, up: y });

@@ -13,7 +13,6 @@ import {
 import {
   addedTo,
   type Caster,
-  dotOf,
   GLASS_PLACES,
   glassPlaces,
   highestHidden,
@@ -26,6 +25,7 @@ import type { Eye } from './site-skyline';
 import { sunPassOf } from './site-skyline';
 import type { SunBlockers } from './site-sun-blockers';
 import { type SunSample, seenFrom, skyViewOf } from './site-sunlight';
+import { dotOf } from './view-pin';
 
 /**
  * The sun each panel keeps over the year (`T-M05-004`). What stands round it is read from the
