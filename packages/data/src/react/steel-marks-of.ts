@@ -54,7 +54,10 @@ const middleOf = (points: readonly V3[]): V3 =>
     1 / Math.max(1, points.length),
   );
 
-/** How far the bars run past the first and the last leg line, along the row, at the legs' tops. */
+/**
+ * How far side 0's bars run past the first and the last leg line, along the row, at the legs' tops: a
+ * tent's side 1 stands on the same lines.
+ */
 function endsOf(made: SteelMade, row: SteelRowMade, front: readonly MarkedLeg[]) {
   const first = front[0];
   const last = front.at(-1);
@@ -65,7 +68,7 @@ function endsOf(made: SteelMade, row: SteelRowMade, front: readonly MarkedLeg[])
   let most = -Infinity;
   const { bars } = made;
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
-    if (bars.kind[i] !== PURLIN) continue;
+    if (bars.kind[i] !== PURLIN || bars.tentSide[i] !== 0) continue;
     for (const point of [pointOf(bars.from, i), pointOf(bars.to, i)]) {
       const along = dot3(minus3(point, first.top), way);
       least = Math.min(least, along);
@@ -100,14 +103,22 @@ function rowsSaidOf(document: StudioDocument | null): RowsSaid {
   };
 }
 
+/** A leg's line, end and side of a tent, as one key. */
+const legKey = (line: number, end: number, side: number) => `${line}|${end}|${side}`;
+
 /** The legs a note says have no free place: their marks are orange. */
 const stuckOf = (row: SteelRowMade): ReadonlySet<string> =>
-  new Set(row.notes.flatMap((note) => (note.kind === 'stuck' ? [`${note.line}|${note.end}`] : [])));
+  new Set(
+    row.notes.flatMap((note) =>
+      note.kind === 'stuck' ? [legKey(note.line, note.end, note.side ?? 0)] : [],
+    ),
+  );
 
-/** The rafter of a line's middle, where the tilt is said. */
+/** The rafter of a line's middle on side 0, where the tilt is said. */
 function rafterMiddle(made: SteelMade, row: SteelRowMade, line: number): V3 | null {
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
-    if (made.bars.kind[i] === RAFTER && made.bars.line[i] === line)
+    const own = made.bars.line[i] === line && made.bars.tentSide[i] === 0;
+    if (made.bars.kind[i] === RAFTER && own)
       return times3(plus3(pointOf(made.bars.from, i), pointOf(made.bars.to, i)), 1 / 2);
   }
   return null;
@@ -193,7 +204,7 @@ function tableMarks(answer: SteelAnswer, t: number, { tilts, roofs }: RowsSaid) 
     });
   const stuck = stuckOf(row);
   for (const leg of legs) {
-    const look = stuck.has(`${leg.line}|${leg.end}`);
+    const look = stuck.has(legKey(leg.line, leg.end, leg.side));
     const m = made.bars.long[leg.bar] as number;
     marks.push({
       id: `h${leg.bar}`,

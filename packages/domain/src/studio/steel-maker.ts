@@ -56,6 +56,7 @@ export {
   OPENING_BARS,
   OVERHEAD_BARS,
   PLATE_SPOT_KINDS,
+  placeKeyOf,
   ROOF_RAIL_BARS,
   SPOT_HALF_M,
   SPOT_LENGTHS,
@@ -148,13 +149,15 @@ export interface SteelRowMade {
   readonly frame: SteelFrameId;
   readonly bars: readonly [number, number];
   readonly spots: readonly [number, number];
-  /** Each leg line, metres along the row from its first panel edge, in order; on a tent, side 0's. */
+  /** Each leg line, metres along the row from its first panel edge, in order; a tent's two sides share them. */
   readonly lines: readonly number[];
   /** The hand's id of each line, where a hand wrote them down. */
   readonly ids: readonly (PartId | null)[];
   /** Distances between neighbouring lines of one run. */
   readonly spans: readonly number[];
   readonly legs: number;
+  /** Whether a hand's leg lines place its legs: a tilted frame's; a pergola's or a weights frame's never. */
+  readonly handLines: boolean;
   /** The lowest steel over the floor under it, m; `null` with no steel. */
   readonly lowestM: number | null;
   readonly notes: readonly SteelNote[];
@@ -179,6 +182,8 @@ export interface SteelBars {
   readonly row: Uint32Array;
   readonly line: Uint16Array;
   readonly end: Uint8Array;
+  /** The side of a tent it stands on: 1 for the second side; 0 for the first and for any other table. */
+  readonly tentSide: Uint8Array;
 }
 
 /** Every small part. */
@@ -208,6 +213,8 @@ export interface SteelSpots {
   readonly row: Uint32Array;
   readonly line: Uint16Array;
   readonly end: Uint8Array;
+  /** The side of a tent it stands on, as a bar's. */
+  readonly tentSide: Uint8Array;
 }
 
 /** All the steel of the rows asked. */
@@ -261,6 +268,8 @@ type SpotMoreOf<Kind extends SteelSpotKind> = [Kind] extends [BoltSpot]
  */
 export interface SteelPieces {
   row(index: number): void;
+  /** The side of a tent the next parts stand on (`tentSide`); a new table starts on side 0. */
+  tentSide(side: number): void;
   bar(
     kind: SteelBarKind,
     size: SteelSize | null,

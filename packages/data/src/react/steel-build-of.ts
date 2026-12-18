@@ -160,6 +160,7 @@ export function partsKept(made: SteelPartsDrawn, bar: Kept, spot: Kept): SteelPa
       row: cut(b.row, bars.at),
       line: cut(b.line, bars.at),
       end: cut(b.end, bars.at),
+      tentSide: cut(b.tentSide, bars.at),
     },
     spots: {
       count: spots.at.length,
@@ -172,6 +173,7 @@ export function partsKept(made: SteelPartsDrawn, bar: Kept, spot: Kept): SteelPa
       row: cut(s.row, spots.at),
       line: cut(s.line, spots.at),
       end: cut(s.end, spots.at),
+      tentSide: cut(s.tentSide, spots.at),
     },
     rows: made.rows.map((_, k) => ({
       bars: bars.rows[k] ?? [0, 0],

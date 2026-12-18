@@ -17,15 +17,25 @@ const LONG: ReadonlySet<number> = new Set(
 );
 const LEG = barCodeOf('leg');
 
+/** A leg's place in a table: its line, its end, and its side of a tent (absent: both sides). */
+interface LegPlace {
+  readonly line: number;
+  readonly end: number;
+  readonly side?: number;
+}
+
 /** The parts of a leg's place in a table: its leg bars and every small part there. */
-function legPlace(made: Made, table: number, line: number, end: number, out: Marked) {
+function legPlace(made: Made, table: number, at: LegPlace, out: Marked) {
   const row = made.rows[table];
   if (row === undefined) return;
   const { bars, spots } = made;
+  const here = (list: Made['bars'] | Made['spots'], i: number) =>
+    list.line[i] === at.line &&
+    list.end[i] === at.end &&
+    (at.side === undefined || list.tentSide[i] === at.side);
   for (let i = row.bars[0]; i < row.bars[1]; i++)
-    if (bars.kind[i] === LEG && bars.line[i] === line && bars.end[i] === end) out.bars.add(i);
-  for (let i = row.spots[0]; i < row.spots[1]; i++)
-    if (spots.line[i] === line && spots.end[i] === end) out.spots.add(i);
+    if (bars.kind[i] === LEG && here(bars, i)) out.bars.add(i);
+  for (let i = row.spots[0]; i < row.spots[1]; i++) if (here(spots, i)) out.spots.add(i);
 }
 
 /** A line's bars of a table, at both ends: its legs, its rafter. */
@@ -69,7 +79,7 @@ function faultPlace(made: Made, fault: SteelFault, out: Marked) {
   switch (fault.kind) {
     case 'foot':
     case 'anchor_edge':
-      return legPlace(made, fault.row, fault.line, fault.end, out);
+      return legPlace(made, fault.row, fault, out);
     case 'anchor_deep':
       return feetPlace(made, fault.row, out);
     case 'end_hang':
@@ -104,7 +114,8 @@ export function steelStuckMarked(answer: SteelAnswer): SteelMarkedDrawn {
   const out: Marked = { bars: new Set(), spots: new Set() };
   answer.made.rows.forEach((row, table) => {
     for (const note of row.notes)
-      if (note.kind === 'stuck') legPlace(answer.made, table, note.line, note.end, out);
+      if (note.kind === 'stuck')
+        legPlace(answer.made, table, { ...note, side: note.side ?? 0 }, out);
   });
   return listed(out);
 }

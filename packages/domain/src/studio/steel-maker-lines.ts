@@ -205,7 +205,7 @@ function stuckNote(
   line: RunLine,
   clash: NonNullable<ReturnType<typeof lineClash>>,
   at: number,
-): SteelNote {
+): Extract<SteelNote, { kind: 'stuck' }> {
   const { why, thing } = clash;
   const legs = feetClashing(run, line);
   const end = legEndCode(clash.end, clash.mid);
@@ -293,6 +293,23 @@ export function linesOf(run: FrameRun, notes: SteelNote[], first: number): RunLi
     out.push(at);
   }
   return out;
+}
+
+/**
+ * The feet of a tent's second side that meet something: its lines stand where the first side's do, so
+ * each such leg is marked where it stands, with its side (`numbers`: the table's number of each line).
+ */
+export function sideClashes(
+  run: FrameRun,
+  lines: readonly RunLine[],
+  numbers: readonly number[],
+  notes: SteelNote[],
+) {
+  lines.forEach((line, i) => {
+    const clash = lineClash(run, line);
+    if (clash !== null)
+      notes.push({ ...stuckNote(run, line, clash, numbers[i] ?? i), side: run.side });
+  });
 }
 
 /** A tent's second side stands on the first side's lines, seen from its own end of the row. */

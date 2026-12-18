@@ -66,6 +66,8 @@ const pullSaidOf =
   };
 
 const ALL_ACTS: SteelLegActs = { copy: true, shape: true, height: true, foot: true, out: true };
+/** A post a hand's leg lines do not place (a pergola's, a weights frame's): no copy and no take out. */
+const POST_ACTS: SteelLegActs = { ...ALL_ACTS, copy: false, out: false };
 
 /** The picked leg's table on the ground, the pull it may take, and the acts its pill holds. */
 function useLegPicked(
@@ -86,10 +88,13 @@ function useLegPicked(
     sagRodM: at?.frame.rules.sagRodM ?? 0,
   };
   const picked = foot?.kind === 'part' && made !== null && pick !== null;
+  // A pergola's and a weights frame's posts stand on their own: no pull moves them.
+  const lined = picked && made.rows[pick.row]?.handLines === true;
   const pull = useSameData(
-    editable && picked && axis !== null ? legPullOf(made, axis, pick, rules) : null,
+    editable && picked && lined && axis !== null ? legPullOf(made, axis, pick, rules) : null,
   );
-  const acts = editable && picked && pickedLeg(made, pick) !== null ? ALL_ACTS : null;
+  const leg = editable && picked && pickedLeg(made, pick) !== null;
+  const acts = leg ? (lined ? ALL_ACTS : POST_ACTS) : null;
   return { pick, axis, pull, acts };
 }
 
@@ -195,8 +200,9 @@ export function useSteelLegs(input: LegsInput): SteelLegsScreen {
   const copying = foot?.kind === 'place' && editable ? foot.pick !== null : null;
   const placing = useMemo(() => (copying === null ? null : { copy: copying }), [copying]);
   const pullSaid = useMemo(() => pullSaidOf(pull), [pull]);
-  // Legs are added to a frame of lines of legs: a rail frame or a maker's system has none.
-  const lined = made?.rows.some((row) => row.lines.length > 0) === true;
+  // Legs are added to a frame a hand's lines place: a rail frame, a maker's system, a pergola and a
+  // weights frame take none.
+  const lined = made?.rows.some((row) => row.handLines) === true;
   const add = here && editable && lined ? moves.add : null;
   // A leg's sheet, legs being placed, or a leg taken out holds the foot over the bar.
   const open = shape !== null || height !== null || placing !== null || foot?.kind === 'leg_out';

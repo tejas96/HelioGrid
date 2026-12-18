@@ -37,6 +37,8 @@ export type SteelNote =
       readonly why: SteelClash;
       readonly legs: number;
       readonly thing?: string;
+      /** The side of a tent the leg stands on (`tentSide`); absent: side 0. */
+      readonly side?: number;
     }
   /** A run of bars past `runM`: offered as two rows split at `at`, metres along the row. */
   | { readonly kind: 'run_long'; readonly at: number }

@@ -29,6 +29,8 @@ export interface SteelBarsDrawn {
   readonly row: WholeList;
   readonly line: WholeList;
   readonly end: WholeList;
+  /** The side of a tent it stands on: a tent's two sides share their lines' numbers and ends. */
+  readonly tentSide: WholeList;
 }
 
 /** The small parts. */
@@ -45,6 +47,7 @@ export interface SteelSpotsDrawn {
   readonly row: WholeList;
   readonly line: WholeList;
   readonly end: WholeList;
+  readonly tentSide: WholeList;
 }
 
 export interface SteelPartsDrawn {

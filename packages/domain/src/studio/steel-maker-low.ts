@@ -140,7 +140,7 @@ function matPlace(
   low: Low,
   rail: readonly [V3, V3],
   t: number,
-  at: { line: number; end: number },
+  at: { line: number; end: number; side: number },
 ): V3 {
   const own = lerp(rail[0], rail[1], t);
   const { roof, mat } = low;
@@ -158,7 +158,7 @@ function joint(
   low: Low,
   table: SteelTable,
   band: SteelBand,
-  at: { readonly x: number; readonly j: number; readonly line: number },
+  at: { readonly x: number; readonly j: number; readonly line: number; readonly side: number },
 ) {
   const { roof, sizes } = low;
   const h = sizeH(sizes.rail);
@@ -193,7 +193,8 @@ function joint(
   ] as const;
   pieces.bar('rafter', sizes.up, rail[0], rail[1], table.n, line);
   MATS_AT.forEach((t, k) => {
-    const place = onFloor(matPlace(low, [a, b], t, { line, end: ends[k] as number }), MAT_UP_M);
+    const where = { line, end: ends[k] as number, side: at.side };
+    const place = onFloor(matPlace(low, [a, b], t, where), MAT_UP_M);
     const key = low.mat === null ? {} : { key: low.mat.key };
     pieces.spot('mat', place, UP, away, { line, end: ends[k], ...key });
   });
@@ -292,10 +293,15 @@ export function lowSteel(pieces: SteelPieces, site: SteelMakerSite, ask: SteelRo
   joints.forEach((one, i) => {
     const table = ask.sides[one.side]?.table;
     if (table === undefined) return;
-    joint(pieces, low, table, one.band, { x: one.x, j: one.j, line: lineOf.get(one) ?? 0 });
+    pieces.tentSide(one.side);
+    const at = { x: one.x, j: one.j, line: lineOf.get(one) ?? 0, side: one.side };
+    joint(pieces, low, table, one.band, at);
     const prev = joints[i - 1];
     if (one.side === 0 && prev?.run === one.run && prev.band === one.band)
       spans.push(one.x - prev.x);
   });
-  return { lines, ids: lines.map(() => null), spans, legs: 2 * joints.length, notes };
+  pieces.tentSide(0);
+  // Its posts stand on the panels' joints: a hand's leg lines move none of them.
+  const legs = 2 * joints.length;
+  return { lines, ids: lines.map(() => null), spans, legs, handLines: false, notes };
 }

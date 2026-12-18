@@ -6,6 +6,7 @@ import {
   dot3,
   length3,
   minus3,
+  placeKeyOf,
   plus3,
   pointOf,
   raised3,
@@ -132,9 +133,10 @@ function smallNames({ made, row, leg, table }: Joint, id: string): SteelSizeMark
   let bolts: number | null = null;
   let count = 0;
   let clamp: { readonly i: number; readonly far: number } | null = null;
+  const place = placeKeyOf(made.bars, leg.bar);
   for (let i = row.spots[0]; i < row.spots[1]; i++) {
     const kind = made.spots.kind[i];
-    const mine = made.spots.line[i] === leg.line && made.spots.end[i] === leg.end;
+    const mine = placeKeyOf(made.spots, i) === place;
     if (kind === BOLT && mine) {
       bolts ??= i;
       count += 1;

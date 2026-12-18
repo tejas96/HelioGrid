@@ -54,12 +54,17 @@ export interface TableAxis {
   readonly along: V3;
   readonly up: V3;
   readonly flat: number;
+  /** The way up each side's tilt: a tent's side 1 runs up its own slope; `ups[0]` is `up`. */
+  readonly ups: readonly V3[];
   /** How deep the table stands across, front to back, over the floor. */
   readonly deep: number;
   /** Each run's two ends along the row, as its bars reach. */
   readonly runs: readonly (readonly [number, number])[];
   readonly legs: readonly MarkedLeg[];
 }
+
+/** How far a metre up a tilt goes over the floor. */
+const flatOf = (up: V3): number => length3([up[0], up[1], 0]) || 1;
 
 /** A point's place along the row. */
 export const alongOf = (axis: TableAxis, at: V3): number =>
@@ -83,18 +88,28 @@ function runsOf(made: SteelMade, row: SteelRowMade, place: (at: V3) => number) {
   return runs;
 }
 
-/** The way up a line's tilt: from its front leg's top to its back leg's; else along its rafter. */
-function upOf(made: SteelMade, row: SteelRowMade, legs: readonly MarkedLeg[], along: V3): V3 {
+/**
+ * The way up one side's tilt: from a line's front leg's top to its back leg's; else along its rafter;
+ * `null` for a side with neither.
+ */
+function sideUpOf(
+  made: SteelMade,
+  row: SteelRowMade,
+  legs: readonly MarkedLeg[],
+  side: number,
+): V3 | null {
   for (const front of legs) {
-    if (front.end !== FRONT) continue;
-    const back = legs.find((leg) => leg.line === front.line && leg.end === BACK);
+    if (front.end !== FRONT || front.side !== side) continue;
+    const back = legs.find(
+      (leg) => leg.line === front.line && leg.end === BACK && leg.side === side,
+    );
     if (back !== undefined) return unit3(minus3(back.top, front.top));
   }
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
-    if (made.bars.kind[i] === RAFTER)
+    if (made.bars.kind[i] === RAFTER && made.bars.tentSide[i] === side)
       return unit3(minus3(pointOf(made.bars.to, i), pointOf(made.bars.from, i)));
   }
-  return flat3([-along[1], along[0], 0]);
+  return null;
 }
 
 /** A table's lines and the way they stand on the ground; `null` for a table with no legs on lines. */
@@ -112,7 +127,11 @@ export function tableAxisOf(made: SteelMade, table: number): TableAxis | null {
   const run = flat3(minus3(last.base, first.base));
   // A table of one line has no way along of its own to read: east stands in.
   const along: V3 = lastAt - firstAt > 1e-3 && length3(run) > 0 ? run : [1, 0, 0];
-  const up = upOf(made, row, legs, along);
+  const up = sideUpOf(made, row, legs, 0) ?? flat3([-along[1], along[0], 0]);
+  const ups = [
+    up,
+    ...(legs.some((leg) => leg.side === 1) ? [sideUpOf(made, row, legs, 1) ?? up] : []),
+  ];
   const origin = minus3(first.base, times3(along, firstAt));
   const across = flat3(up);
   const deep = Math.max(0, ...legs.map((leg) => dot3(minus3(leg.base, origin), across)));
@@ -122,7 +141,8 @@ export function tableAxisOf(made: SteelMade, table: number): TableAxis | null {
     origin,
     along,
     up,
-    flat: length3([up[0], up[1], 0]) || 1,
+    flat: flatOf(up),
+    ups,
     deep,
     runs: [] as (readonly [number, number])[],
     legs,
@@ -145,29 +165,66 @@ export function pickedLeg(made: SteelMade, pick: SteelPick) {
   if (pick.part !== 'bar' || pick.kind !== LEG || pick.line === null || pick.end === null)
     return null;
   const bar = steelPartAt(made, pick);
-  return bar === null ? null : { bar, line: pick.line, end: pick.end, mid: pick.mid };
+  if (bar === null) return null;
+  const side = made.bars.tentSide[bar] ?? 0;
+  return { bar, line: pick.line, end: pick.end, mid: pick.mid, side };
 }
 
-/** How far a foot may slide along its rafter: inside it, and short of the line's other feet. */
-function slideRange(made: SteelMade, axis: TableAxis, line: number, top: V3, end: LegEnd) {
-  const row = made.rows[axis.table];
-  let rafter: { from: V3; to: V3 } | null = null;
+/**
+ * How far a line's rafter on one side reaches, as `place` measures a point: from the lowest to the
+ * highest end of its pieces (a rafter longer than a bar is cut into several); `null` with none.
+ */
+export function rafterReach(
+  made: SteelMade,
+  table: number,
+  at: { readonly line: number; readonly side: number },
+  place: (point: V3) => number,
+): readonly [number, number] | null {
+  const row = made.rows[table];
+  let reach: [number, number] | null = null;
   for (let i = row?.bars[0] ?? 0; i < (row?.bars[1] ?? 0); i++) {
-    if (made.bars.kind[i] === RAFTER && made.bars.line[i] === line)
-      rafter = { from: pointOf(made.bars.from, i), to: pointOf(made.bars.to, i) };
+    const mine = made.bars.line[i] === at.line && made.bars.tentSide[i] === at.side;
+    if (made.bars.kind[i] !== RAFTER || !mine) continue;
+    for (const end of [place(pointOf(made.bars.from, i)), place(pointOf(made.bars.to, i))])
+      reach = reach === null ? [end, end] : [Math.min(reach[0], end), Math.max(reach[1], end)];
   }
-  if (rafter === null) return { min: -SLIDE_FREE_M, max: SLIDE_FREE_M };
-  const s = dot3(minus3(top, rafter.from), axis.up);
-  const long = dot3(minus3(rafter.to, rafter.from), axis.up);
+  return reach;
+}
+
+/**
+ * How far a foot may slide along its own side's rafter (`up`, that side's way up it): inside it, and
+ * short of the other feet of its line on that side.
+ */
+function slideRange(
+  made: SteelMade,
+  axis: TableAxis,
+  leg: { readonly line: number; readonly end: LegEnd; readonly side: number },
+  top: V3,
+  up: V3,
+) {
+  const { line, side } = leg;
+  const reach = rafterReach(made, axis.table, leg, (point) => dot3(point, up));
+  if (reach === null) return { min: -SLIDE_FREE_M, max: SLIDE_FREE_M };
+  const s = dot3(top, up) - reach[0];
+  const long = reach[1] - reach[0];
   let [min, max] = [KEEP_IN_M - s, long - KEEP_IN_M - s];
-  const own = legEndCode(end);
-  for (const leg of axis.legs) {
-    if (leg.line !== line || leg.end === own) continue;
-    const other = dot3(minus3(leg.top, top), axis.up);
-    if (other > 0) max = Math.min(max, other - LINE_GAP_LEAST_M);
-    else min = Math.max(min, other + LINE_GAP_LEAST_M);
+  const own = legEndCode(leg.end);
+  for (const other of axis.legs) {
+    if (other.line !== line || other.side !== side || other.end === own) continue;
+    const apart = dot3(minus3(other.top, top), up);
+    if (apart > 0) max = Math.min(max, apart - LINE_GAP_LEAST_M);
+    else min = Math.max(min, apart + LINE_GAP_LEAST_M);
   }
   return { min: Math.min(0, min), max: Math.max(0, max) };
+}
+
+/** The bars of a line, a tent's two sides both: a line pulled along the row moves them all. */
+function lineBarsOf(made: SteelMade, table: number, line: number): number[] {
+  const row = made.rows[table];
+  const out: number[] = [];
+  for (let i = row?.bars[0] ?? 0; i < (row?.bars[1] ?? 0); i++)
+    if (made.bars.line[i] === line) out.push(i);
+  return out;
 }
 
 /** What a pull of a picked leg reads: the ways it may go, how far, and the spacing it is told against. */
@@ -188,21 +245,19 @@ export function legPullOf(
   const next = own[index + 1] ?? null;
   const top = pointOf(made.bars.to, leg.bar);
   const base = pointOf(made.bars.from, leg.bar);
-  const row = made.rows[axis.table];
-  const lineBars: number[] = [];
-  for (let i = row?.bars[0] ?? 0; i < (row?.bars[1] ?? 0); i++)
-    if (made.bars.line[i] === leg.line) lineBars.push(i);
-  const slide = slideRange(made, axis, leg.line, top, leg.end);
+  // A tent's side 1 slides up its own slope: the hand's slide is up the tilt, on either side.
+  const up = axis.ups[leg.side] ?? axis.up;
+  const slide = slideRange(made, axis, leg, top, up);
   const low = Math.max(run[0] + KEEP_IN_M, (prev ?? -Infinity) + LINE_GAP_LEAST_M);
   const high = Math.min(run[1] - KEEP_IN_M, (next ?? Infinity) - LINE_GAP_LEAST_M);
   return {
     ...{ table: axis.table, line: leg.line, end: leg.end, mid: leg.mid },
     along: axis.along,
-    up: axis.up,
-    flat: axis.flat,
+    up,
+    flat: flatOf(up),
     base,
     top,
-    lineBars,
+    lineBars: lineBarsOf(made, axis.table, leg.line),
     legBar: leg.bar,
     ...{ at, prev, next },
     alongMin: Math.min(0, low - at),

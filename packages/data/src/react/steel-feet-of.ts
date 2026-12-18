@@ -42,7 +42,7 @@ function lookOf(
   document: StudioDocument | null,
 ): { look: SteelThingsStuck['look']; named: ObjectKind | null } {
   const leg = legsOf(answer.made, table).find(
-    (one) => one.line === note.line && one.end === note.end,
+    (one) => one.line === note.line && one.end === note.end && one.side === (note.side ?? 0),
   );
   const thing =
     note.thing === undefined || document === null

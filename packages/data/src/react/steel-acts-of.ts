@@ -16,6 +16,7 @@ import {
   flat3,
   type JoinDrop,
   joinDropOf,
+  legEndOf,
   minus3,
   plus3,
   pointOf,
@@ -51,13 +52,16 @@ const JOIN_ON_M = 0.1;
 const middleOf = (made: SteelMade, i: number): V3 =>
   times3(plus3(pointOf(made.bars.from, i), pointOf(made.bars.to, i)), 1 / 2);
 
-/** A table's ways: up its rafters, and along its front legs, with where a point stands along the row. */
-function waysOf(made: SteelMade, table: number) {
+/**
+ * A table's ways: up one side's rafters, and along side 0's front legs, with where a point stands along
+ * the row as the table's lines measure it. A tent's side 1 runs up its own slope, on the same lines.
+ */
+function waysOf(made: SteelMade, table: number, side = 0) {
   const row = made.rows[table];
   if (row === undefined) return null;
   let up: { readonly from: V3; readonly u: V3 } | null = null;
   for (let i = row.bars[0]; i < row.bars[1] && up === null; i++) {
-    if (made.bars.kind[i] !== RAFTER) continue;
+    if (made.bars.kind[i] !== RAFTER || made.bars.tentSide[i] !== side) continue;
     const from = pointOf(made.bars.from, i);
     up = { from, u: unit3(minus3(pointOf(made.bars.to, i), from)) };
   }
@@ -72,14 +76,14 @@ function waysOf(made: SteelMade, table: number) {
   return { row, up, way, alongOf };
 }
 
-/** A table's purlins, each place up its rafters and its pieces in the maker's list, lowest first. */
-function purlinGroupsOf(made: SteelMade, table: number) {
-  const ways = waysOf(made, table);
+/** One side's purlins, each place up its rafters and its pieces in the maker's list, lowest first. */
+function purlinGroupsOf(made: SteelMade, table: number, side: number) {
+  const ways = waysOf(made, table, side);
   if (ways?.up === null || ways === null) return null;
   const { up } = ways;
   const groups: { readonly d: number; readonly bars: number[] }[] = [];
   for (let i = ways.row.bars[0]; i < ways.row.bars[1]; i++) {
-    if (made.bars.kind[i] !== PURLIN) continue;
+    if (made.bars.kind[i] !== PURLIN || made.bars.tentSide[i] !== side) continue;
     const d = dot3(minus3(middleOf(made, i), up.from), up.u);
     const near = groups.find((group) => Math.abs(group.d - d) < SAME_M);
     if (near === undefined) groups.push({ d, bars: [i] });
@@ -154,10 +158,14 @@ interface Picked {
 const upOf = (up: { readonly from: V3; readonly u: V3 } | null, point: V3) =>
   up === null ? 0 : dot3(minus3(point, up.from), up.u);
 
-/** A purlin, or a long bar's join on one: the purlin's place among the row's, and its joins. */
+/**
+ * A purlin, or a long bar's join on one: the purlin's place among its side's, and its joins. A tent's
+ * two sides lay their purlins at the same places up their own slopes.
+ */
 function purlinTarget(picked: Picked, join: boolean): PartTarget | null {
   const { made, pick, at, row, frame, hand } = picked;
-  const found = purlinGroupsOf(made, pick.row);
+  const side = (join ? made.spots.tentSide[at] : made.bars.tentSide[at]) ?? 0;
+  const found = purlinGroupsOf(made, pick.row, side);
   const places = purlinsOfRow(picked.source, row, frame, hand?.purlins);
   if (found === null || places === null || places.length !== found.groups.length) return null;
   const { ways, groups } = found;
@@ -198,10 +206,11 @@ function joinTarget(
   const { ways, bars } = on;
   const table = made.rows[pick.row];
   const joins: number[] = [];
+  const side = made.spots.tentSide[at];
   for (let i = table?.spots[0] ?? 0; i < (table?.spots[1] ?? 0); i++) {
+    if (made.spots.kind[i] !== SPLICE || made.spots.tentSide[i] !== side) continue;
     const spot = pointOf(made.spots.at, i);
-    const onIt = Math.abs(upOf(ways.up, spot) - on.d) < JOIN_ON_M;
-    if (made.spots.kind[i] === SPLICE && onIt) joins.push(ways.alongOf(spot));
+    if (Math.abs(upOf(ways.up, spot) - on.d) < JOIN_ON_M) joins.push(ways.alongOf(spot));
   }
   joins.sort((p, q) => p - q);
   const here = ways.alongOf(on.point);
@@ -238,14 +247,41 @@ function braceTarget(picked: Picked, kind: 'cross' | 'brace' | 'knee'): PartTarg
   return { kind: 'brace', at: place, way, bays: Math.max(0, lines.length - 1) };
 }
 
-/** A beam: the hand's beam it is, by its place among the beams of the row. */
-function beamTarget(picked: Picked): PartTarget | null {
-  const table = picked.made.rows[picked.pick.row];
-  const ids = (table?.ids ?? []).filter((id) => id !== null);
-  const beams = (picked.hand?.beams ?? []).filter(
-    (one) => ids.includes(one.from) && ids.includes(one.to),
+/** The line of a table nearest a place along the row. */
+const lineNear = (lines: readonly number[], x: number): number =>
+  lines.reduce(
+    (best, one, i) => (Math.abs(one - x) < Math.abs((lines[best] ?? 0) - x) ? i : best),
+    0,
   );
-  const beam = beams[picked.pick.nth ?? 0];
+
+/**
+ * A beam: the hand's beam it is, by the two lines its ends stand at and the leg end it hangs from, on
+ * its own side — a tent's two sides each carry a hand's beam, so a count of the row's beams names none.
+ */
+function beamTarget(picked: Picked): PartTarget | null {
+  const { made, pick, at } = picked;
+  const table = made.rows[pick.row];
+  const ways = waysOf(made, pick.row);
+  if (table === undefined || ways === null) return null;
+  const from = pointOf(made.bars.from, at);
+  const [a, b] = [from, pointOf(made.bars.to, at)].map((p) =>
+    lineNear(table.lines, ways.alongOf(p)),
+  );
+  const far = (p: V3) => Math.hypot(p[0] - from[0], p[1] - from[1]);
+  const leg = legsOf(made, table)
+    .filter((one) => one.line === a && one.side === made.bars.tentSide[at])
+    .sort((p, q) => far(p.top) - far(q.top))[0];
+  const end = leg === undefined ? null : legEndOf(leg.end);
+  const pair = [a, b].map((line) => (line === undefined ? null : table.ids[line]));
+  const beam = (picked.hand?.beams ?? []).find(
+    (one) =>
+      one.from !== one.to &&
+      pair.includes(one.from) &&
+      pair.includes(one.to) &&
+      one.end === end?.end &&
+      (one.end !== 'middle' || (one.mid ?? 0) === end.mid),
+  );
+  const ids = table.ids.filter((id) => id !== null);
   return beam === undefined ? null : { kind: 'beam', row: picked.row.id, beam, ids };
 }
 

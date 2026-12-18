@@ -15,10 +15,9 @@ import {
 import {
   BOLT_IN_LEG,
   boltFor,
-  legEndCode,
   length3,
   minus3,
-  NO_LINE,
+  placeKeyOf,
   placeOf,
   plateAt,
   pointOf,
@@ -94,9 +93,9 @@ function boltsAt(made: SteelMade, pick: SteelPick) {
   const { spots } = made;
   const own = jointOfSpot(spots.kind[at] as number);
   const top = own !== undefined && LEG_TOP.has(own);
-  const line = pick.line ?? NO_LINE;
-  const end = legEndCode(pick.end, pick.mid);
-  const mine = (i: number) => spots.line[i] === line && spots.end[i] === end;
+  // At the picked part's own place: a tent's two sides share their lines' numbers and ends.
+  const place = placeKeyOf(spots, at);
+  const mine = (i: number) => placeKeyOf(spots, i) === place;
   const found = new Map<string, SteelBoltLine>();
   const add = (i: number, joint: SteelJoint) => {
     const bolt = made.bolts[spots.bolt[i] as number];

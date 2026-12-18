@@ -18,7 +18,7 @@ import {
   topBolt,
 } from './steel-maker-fasten';
 import { boltFor, sizeFor } from './steel-maker-hand';
-import { bandDeepOf, pitchOf, type SteelBand, tierLowOf } from './steel-maker-input';
+import { bandDeepOf, pitchOf, type SteelBand, sideWideOf, tierLowOf } from './steel-maker-input';
 import { barCuts, joinSpots, joinsKept } from './steel-maker-joins';
 import type { RunLine } from './steel-maker-leg-place';
 import { BAR_PAST_M, type ClampLine, type FrameRun, placeOf } from './steel-maker-run';
@@ -57,9 +57,17 @@ function barRun(
   }
 }
 
-/** The hand's joins of a purlin, by its id. */
-const joinsOf = (run: FrameRun, id: PartId | null): number[] =>
-  id === null ? [] : (run.ask.hand?.joins ?? []).filter((j) => j.purlin === id).map((j) => j.at);
+/**
+ * The hand's joins of a purlin, by its id, in the run's own ways: a hand says where along the row as
+ * side 0 measures it, and a tent's second side measures from its own end.
+ */
+function joinsOf(run: FrameRun, id: PartId | null): number[] {
+  if (id === null) return [];
+  const wide = run.side === 0 ? null : sideWideOf(run.ask.sides[0]?.bands ?? []);
+  return (run.ask.hand?.joins ?? [])
+    .filter((j) => j.purlin === id)
+    .map((j) => (wide === null ? j.at : wide - j.at));
+}
 
 /** A band's columns that stand in the run. */
 function columnsIn(run: FrameRun, band: SteelBand): [number, number] {
@@ -149,7 +157,8 @@ function purlins(
     const [from, to] = [bar.x0 - BAR_PAST_M, bar.x1 + BAR_PAST_M];
     const forced = joinsOf(run, bar.id);
     const kept = joinsKept(from, to, forced, run.least);
-    if (bar.id !== null)
+    // A join one side cannot take, the other cannot either: said once, as side 0 measures it.
+    if (bar.id !== null && run.side === 0)
       for (const at of forced.filter((x) => !kept.includes(x)))
         notes.push({ kind: 'join_off', purlin: bar.id, at });
     const cuts = barCuts(from, to, spots, run.barM, used, kept, run.least);

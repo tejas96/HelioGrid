@@ -237,16 +237,20 @@ function kneeEnd(run: FrameRun, leg: LegMade): { readonly s: number; readonly h:
   return { s: bar?.s ?? leg.s, h: -sizeH(run.sizes.purlin) };
 }
 
-/** Along the row in one bay of a walk-under frame: a knee from each leg to the purlin over it. */
+/**
+ * Along the row in one bay of a walk-under frame: a knee from each leg to the purlin over it, each on
+ * the bay's first line in the table's order (`lead`).
+ */
 function bayKnees(
   pieces: SteelPieces,
   run: FrameRun,
   lines: readonly [LineMade, LineMade],
+  lead: LineMade,
   notes: SteelNote[],
 ) {
   const { rules } = run.ask.frame;
   const beside = legOffsetOf(run, run.sizes);
-  const size = sizeAt(run, lines[0].id);
+  const size = sizeAt(run, lead.id);
   for (const end of ['front', 'back', 'top'] as const) {
     lines.forEach((line, k) => {
       const leg = line.legs.find((one) => one.end === end);
@@ -256,7 +260,7 @@ function bayKnees(
       const to = plus3(placeOn(run.table, line.x + along, s, h), beside);
       const from = clearOn(leg, raised3(leg.frameTop, -kneeDrop(run, leg, size)));
       const on = { leg, deep: 'h' } as const;
-      const onPurlin = { ...lines[0], to: 'purlin', leg: on } as const;
+      const onPurlin = { ...lead, to: 'purlin', leg: on } as const;
       knee(pieces, run, size, [from, to], run.table.u, onPurlin, notes);
     });
   }
@@ -266,17 +270,22 @@ function bayKnees(
  * Along the row in one bay of a low frame: two braces crossed between the back legs, one on each of
  * their closed faces (a C leg turned web to web with its rafter shows its flanges along the row).
  */
-function bayCross(pieces: SteelPieces, run: FrameRun, lines: readonly [LineMade, LineMade]) {
+function bayCross(
+  pieces: SteelPieces,
+  run: FrameRun,
+  lines: readonly [LineMade, LineMade],
+  lead: LineMade,
+) {
   const [l, r] = [backOf(lines[0]), backOf(lines[1])];
   if (l === undefined || r === undefined) return;
-  const size = sizeAt(run, lines[0].id);
+  const size = sizeAt(run, lead.id);
   const face = times3(flat3(run.table.u), sizeH(run.sizes.leg) / 2 + sizeB(size) / 2);
   const low = (leg: LegMade) => raised3(leg.base, BRACE_LOW_M);
   const high = (leg: LegMade) => highOn(leg);
   // Each brace's `up` points away from the faces it stands on, so its flat leg lies on them.
   const part = (up: V3) => ({ kind: 'brace', size, up }) as const;
   const on = (leg: LegMade) => ({ leg, deep: 'h' }) as const;
-  const id = lines[0].id;
+  const { id } = lead;
   brace(pieces, run, part(run.table.u), [plus3(low(l), face), plus3(high(r), face)], {
     ends: [on(l), on(r)],
     id,
@@ -288,7 +297,11 @@ function bayCross(pieces: SteelPieces, run: FrameRun, lines: readonly [LineMade,
   });
 }
 
-/** Along the row: in the first bay and every `braceEvery` bays after it, once a back leg is tall enough. */
+/**
+ * Along the row: in the first bay and every `braceEvery` bays after it, once a back leg is tall enough.
+ * A bay is its first line in the table's order, and counted from the run's first: a tent's second side
+ * runs from its own end of the row, so both sides brace the same bays.
+ */
 export function bayBraces(
   pieces: SteelPieces,
   run: FrameRun,
@@ -299,11 +312,13 @@ export function bayBraces(
   const tallest = Math.max(0, ...lines.map((line) => topOver(backOf(line))));
   const row = run.tall || tallest > rules.braceFromM;
   const every = Math.max(1, Math.round(rules.braceEvery));
+  const first = Math.min(...lines.map((line) => line.index));
   for (let i = 0; i + 1 < lines.length; i++) {
     const pair = [lines[i], lines[i + 1]] as [LineMade, LineMade];
-    const auto = row && i % every === 0;
-    if (!braceStands(run.ask.hand, run.ask.frame, pair[0].id, 'along', auto)) continue;
-    if (run.tall) bayKnees(pieces, run, pair, notes);
-    else bayCross(pieces, run, pair);
+    const lead = pair[0].index <= pair[1].index ? pair[0] : pair[1];
+    const auto = row && (lead.index - first) % every === 0;
+    if (!braceStands(run.ask.hand, run.ask.frame, lead.id, 'along', auto)) continue;
+    if (run.tall) bayKnees(pieces, run, pair, lead, notes);
+    else bayCross(pieces, run, pair, lead);
   }
 }

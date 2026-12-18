@@ -14,6 +14,7 @@ import {
 import {
   barCodeOf,
   FOOT_SPOT_KINDS,
+  placeKeyOf,
   ROOF_RAIL_BARS,
   type SteelMade,
   type SteelSpotKind,
@@ -57,9 +58,9 @@ function footAt(made: SteelMade, pick: SteelPick): SteelFoot | null {
   const own = (i: number) => FOOT_SPOTS.has(spotKindOf(spots.kind[i] as number) ?? 'bolt');
   if (pick.part === 'spot') return own(at) ? (made.feet[spots.key[at] as number] ?? null) : null;
   if (made.bars.kind[at] !== LEG) return null;
+  const place = placeKeyOf(made.bars, at);
   for (let i = row.spots[0]; i < row.spots[1]; i++) {
-    if (own(i) && spots.line[i] === made.bars.line[at] && spots.end[i] === made.bars.end[at])
-      return made.feet[spots.key[i] as number] ?? null;
+    if (own(i) && placeKeyOf(spots, i) === place) return made.feet[spots.key[i] as number] ?? null;
   }
   return null;
 }
