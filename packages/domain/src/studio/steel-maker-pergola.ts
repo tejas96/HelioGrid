@@ -303,6 +303,8 @@ export function pergolaSteel(
     ids: stations.map(() => null),
     spans: stations.slice(1).map((x, i) => x - (stations[i] as number)),
     legs: 2 * stations.length,
+    // Its posts stand where the pergola's plan puts them: a hand's leg lines move none of them.
+    handLines: false,
     notes,
   };
 }

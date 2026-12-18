@@ -89,7 +89,18 @@ const push3 = (list: number[], a: V3) => list.push(a[0], a[1], a[2]);
 const listsOf = <Name extends string>(names: readonly Name[]): Record<Name, number[]> =>
   Object.fromEntries(names.map((name) => [name, []])) as unknown as Record<Name, number[]>;
 
-const BAR_LISTS = ['kind', 'size', 'from', 'to', 'up', 'long', 'row', 'line', 'end'] as const;
+const BAR_LISTS = [
+  'kind',
+  'size',
+  'from',
+  'to',
+  'up',
+  'long',
+  'row',
+  'line',
+  'end',
+  'tentSide',
+] as const;
 const SPOT_LISTS = [
   'kind',
   'key',
@@ -102,6 +113,7 @@ const SPOT_LISTS = [
   'row',
   'line',
   'end',
+  'tentSide',
 ] as const;
 /** How many numbers each list keeps for one part. */
 const WIDE: Readonly<Record<string, number>> = { from: 3, to: 3, up: 3, at: 3, along: 3 };
@@ -117,9 +129,14 @@ export function steelPiecesOf(): SteelPieces {
   const bar = listsOf(BAR_LISTS);
   const spot = listsOf(SPOT_LISTS);
   let row = 0;
+  let tentSide = 0;
   return {
     row: (index) => {
       row = index;
+      tentSide = 0;
+    },
+    tentSide: (side) => {
+      tentSide = side;
     },
     bar(kind, size, from, to, up, line = NO_LINE, end = 0) {
       bar.kind.push(barCodeOf(kind));
@@ -130,6 +147,7 @@ export function steelPiecesOf(): SteelPieces {
       bar.long.push(length3(minus3(to, from)));
       bar.row.push(row);
       bar.line.push(line);
+      bar.tentSide.push(tentSide);
       return bar.end.push(end) - 1;
     },
     spot(kind, at, up, along, ...given) {
@@ -146,6 +164,7 @@ export function steelPiecesOf(): SteelPieces {
       spot.bolt.push(more.bolt ?? NO_KEY);
       spot.row.push(row);
       spot.line.push(more.line ?? NO_LINE);
+      spot.tentSide.push(tentSide);
       return spot.end.push(more.end ?? 0) - 1;
     },
     footKey: (foot) => feet.key(foot),
@@ -177,6 +196,7 @@ export function steelPiecesOf(): SteelPieces {
         row: Uint32Array.from(bar.row),
         line: Uint16Array.from(bar.line),
         end: Uint8Array.from(bar.end),
+        tentSide: Uint8Array.from(bar.tentSide),
       },
       spots: {
         count: spot.kind.length,
@@ -191,6 +211,7 @@ export function steelPiecesOf(): SteelPieces {
         row: Uint32Array.from(spot.row),
         line: Uint16Array.from(spot.line),
         end: Uint8Array.from(spot.end),
+        tentSide: Uint8Array.from(spot.tentSide),
       },
       rows,
     }),

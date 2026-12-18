@@ -87,11 +87,14 @@ function nearestRun(axis: TableAxis, at: number): readonly [number, number] | nu
   return [...axis.runs].sort((a, b) => off(a) - off(b))[0] ?? null;
 }
 
-/** The table a finger points at, and where along it; `null` past every table. */
+/**
+ * The table a finger points at, and where along it; `null` past every table. Only a table a hand's leg
+ * lines place takes legs: a pergola's and a weights frame's posts stand on their own.
+ */
 function pointedAt(made: SteelMade, sight: (heightM: number) => GroundPoint | null) {
   let best: { axis: TableAxis; at: number; off: number } | null = null;
   for (let table = 0; table < made.rows.length; table++) {
-    const axis = tableAxisOf(made, table);
+    const axis = made.rows[table]?.handLines === true ? tableAxisOf(made, table) : null;
     const ground = axis === null ? null : sight(axis.origin[2]);
     if (axis === null || ground === null) continue;
     const move: V3 = minus3([ground.east, ground.north, axis.origin[2]], axis.origin);
@@ -151,7 +154,10 @@ export function legPlaceOf(input: {
   return null;
 }
 
-/** The leg of a new line to pick once it is placed: the copied leg's end, else the line's first leg. */
+/**
+ * The leg of a new line to pick once it is placed: the copied leg's end and side of a tent (its `nth`
+ * among the line's legs of that end), else the line's first leg.
+ */
 export function placedPick(
   axis: TableAxis,
   placed: SteelPlaced,
@@ -163,5 +169,7 @@ export function placedPick(
       ? axis.legs.find((one) => one.line === placed.line)?.end
       : legEndCode(from.end, from.mid);
   const leg = code === undefined ? null : legEndOf(code);
-  return leg === null ? null : { row: placed.table, line, ...leg, part: 'bar', kind: LEG };
+  if (leg === null) return null;
+  const nth = from?.nth === undefined ? {} : { nth: from.nth };
+  return { row: placed.table, line, ...leg, part: 'bar', kind: LEG, ...nth };
 }

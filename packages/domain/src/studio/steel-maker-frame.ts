@@ -21,7 +21,7 @@ import {
 } from './steel-maker-input';
 import type { RunLine } from './steel-maker-leg-place';
 import { type LineMade, lineSteel } from './steel-maker-legs';
-import { linesOf, mirrored } from './steel-maker-lines';
+import { linesOf, mirrored, sideClashes } from './steel-maker-lines';
 import {
   type FrameRun,
   frameRunOf,
@@ -43,11 +43,20 @@ export interface TableMade {
   readonly ids: readonly (PartId | null)[];
   readonly spans: readonly number[];
   readonly legs: number;
+  /** Whether a hand's leg lines place its legs (`SteelRowMade.handLines`). */
+  readonly handLines: boolean;
   readonly notes: readonly SteelNote[];
 }
 
 /** A table with no steel; a maker adds what it says. */
-export const NOTHING: TableMade = { lines: [], ids: [], spans: [], legs: 0, notes: [] };
+export const NOTHING: TableMade = {
+  lines: [],
+  ids: [],
+  spans: [],
+  legs: 0,
+  handLines: false,
+  notes: [],
+};
 
 /** A hand's beams of one run, each from the head of one leg to the head of the other, under the rafters. */
 function beams(pieces: SteelPieces, run: FrameRun, made: readonly LineMade[]) {
@@ -70,8 +79,16 @@ function beams(pieces: SteelPieces, run: FrameRun, made: readonly LineMade[]) {
   }
 }
 
-/** Sag rods: in every bay past the rule's span, and where a hand put one. */
-function rods(pieces: SteelPieces, run: FrameRun, lines: readonly RunLine[]) {
+/**
+ * Sag rods: in every bay past the rule's span, and where a hand put one — by the bay's first line in
+ * the table's order (`numbers`), which on a tent's second side is the bay's far line in its own order.
+ */
+function rods(
+  pieces: SteelPieces,
+  run: FrameRun,
+  lines: readonly RunLine[],
+  numbers: readonly number[],
+) {
   const first = run.bars[0];
   const last = run.bars.at(-1);
   if (run.sideways || first === undefined || last === undefined || first === last) return;
@@ -80,7 +97,8 @@ function rods(pieces: SteelPieces, run: FrameRun, lines: readonly RunLine[]) {
   lines.forEach((line, i) => {
     const next = lines[i + 1];
     if (next === undefined) return;
-    if (next.x - line.x <= rules.sagRodM + 1e-6 && !(line.id !== null && hand.has(line.id))) return;
+    const lead = (numbers[i] ?? i) <= (numbers[i + 1] ?? i + 1) ? line : next;
+    if (next.x - line.x <= rules.sagRodM + 1e-6 && !(lead.id !== null && hand.has(lead.id))) return;
     const x = (line.x + next.x) / 2;
     const h = -sizeH(run.sizes.purlin) / 2;
     pieces.bar(
@@ -117,6 +135,8 @@ function runSteel(
       lines.map((line) => line.id),
     ),
   );
+  pieces.tentSide(run.side);
+  if (run.side > 0) sideClashes(run, lines, numbers, notes);
   const made = lines.map((line, i) =>
     lineSteel(pieces, run, line, numbers[i] ?? i, notes, bare.get(i) ?? new Set()),
   );
@@ -125,7 +145,7 @@ function runSteel(
   bayBraces(pieces, run, made, notes);
   runBars(pieces, run, lines, numbers, notes);
   beams(pieces, run, made);
-  rods(pieces, run, lines);
+  rods(pieces, run, lines, numbers);
   shield(pieces, run);
   const long =
     run.side === 0 ? longRunOf(run.ask.frame, run.bands[0] as SteelBand, run.x0, run.x1) : null;
@@ -146,7 +166,10 @@ function frameNotes(site: SteelSite, ask: SteelRowAsk): SteelNote[] {
   return carry !== null && carry < least ? [{ kind: 'carry_short', m: carry }] : [];
 }
 
-/** The steel of a table's sides, run by run; a tent's second side stands on the first side's lines. */
+/**
+ * The steel of a table's sides, run by run; a tent's second side stands on the first side's lines, its
+ * parts marked as its own (`tentSide`) and its feet checked where they stand.
+ */
 function sidesSteel(
   pieces: SteelPieces,
   site: SteelMakerSite,
@@ -186,6 +209,7 @@ function sidesSteel(
       });
     });
   });
+  pieces.tentSide(0);
   earths(pieces, all);
   return out;
 }
@@ -206,5 +230,5 @@ export function frameSteel(pieces: SteelPieces, site: SteelMakerSite, ask: Steel
   const placed = new Set(out.ids);
   for (const line of ask.hand?.lines ?? [])
     if (!placed.has(line.id)) notes.push({ kind: 'line_off', id: line.id });
-  return { ...out, notes };
+  return { ...out, handLines: true, notes };
 }

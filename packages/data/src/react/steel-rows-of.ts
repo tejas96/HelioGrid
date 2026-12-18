@@ -19,7 +19,7 @@ import {
   tableRailsOf,
   tablesKgOf,
 } from '@heliogrid/domain/studio-kernel';
-import { frontOf, legsOf } from './steel-legs-of';
+import { legsOf } from './steel-legs-of';
 import { apartOf, rowEndsOf } from './steel-marks-of';
 import { steelLengthOf, steelRowAt } from './steel-number-of';
 import type { SteelBracesWay } from './steel-rows-moves-view';
@@ -200,9 +200,10 @@ function frontLegsOf(made: SteelMade, document: StudioDocument, roof: string) {
     (document.panels?.rows ?? []).filter((row) => row.on === roof).map((r) => r.id),
   );
   const front = legEndCode('front');
+  // Every front leg, a tent's two sides both: each stands on its own floor.
   const lengths = made.rows.flatMap((row) =>
     on.has(row.rows[0] ?? '')
-      ? frontOf(legsOf(made, row))
+      ? legsOf(made, row)
           .filter((leg) => leg.end === front)
           .map((leg) => leg.top[2] - leg.floor[2])
       : [],

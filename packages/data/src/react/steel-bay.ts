@@ -50,10 +50,16 @@ function braced(
   return false;
 }
 
-/** Each pair of neighbouring legs of a table, on its front, its back and each middle line of legs. */
+/**
+ * Each pair of neighbouring legs of a table, on its front, its back and each middle line of legs, of
+ * each side of a tent.
+ */
 function baysOf(made: SteelPartsDrawn, row: SteelPartsDrawn['rows'][number]) {
-  const byEnd = new Map<number, MarkedLeg[]>();
-  for (const leg of legsOf(made, row)) byEnd.set(leg.end, [...(byEnd.get(leg.end) ?? []), leg]);
+  const byEnd = new Map<string, MarkedLeg[]>();
+  for (const leg of legsOf(made, row)) {
+    const key = `${leg.end}|${leg.side}`;
+    byEnd.set(key, [...(byEnd.get(key) ?? []), leg]);
+  }
   return [...byEnd.values()].flatMap((legs) => {
     const sorted = [...legs].sort((p, q) => p.line - q.line);
     return sorted.slice(1).map((b, k) => [sorted[k] as MarkedLeg, b] as const);

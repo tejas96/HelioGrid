@@ -177,6 +177,7 @@ export function blocksJoined(made: SteelMade, fallOf: (row: number) => RowFall):
     row: kept(spots.row),
     line: kept(spots.line),
     end: kept(spots.end),
+    tentSide: kept(spots.tentSide),
   };
   const rows = made.rows.map(
     (row): SteelRowMade => ({ ...row, spots: [moved(row.spots[0]), moved(row.spots[1])] }),

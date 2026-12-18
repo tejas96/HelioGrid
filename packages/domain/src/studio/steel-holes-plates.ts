@@ -5,6 +5,7 @@ import { CAST_FEET } from './steel-list-feet';
 import {
   boltAt,
   footAt,
+  placeKeyOf,
   plateAt,
   type SteelMade,
   spotBoltKey,
@@ -23,10 +24,6 @@ import { baseHolesOf } from './steel-maker-joint-parts';
 
 const [PLATE, ANCHOR, LEG_CLEAT] = (['plate', 'anchor', 'leg_cleat'] as const).map(spotCodeOf);
 
-/** A foot's place: its table, line and end. */
-const placeKey = (made: SteelMade, i: number) =>
-  `${made.spots.row[i]}|${made.spots.line[i]}|${made.spots.end[i]}`;
-
 /** The anchors under each foot, by its place: how many, and their bolt. */
 function anchorsByPlace(made: SteelMade) {
   const by = new Map<string, { n: number; d: number }>();
@@ -34,7 +31,7 @@ function anchorsByPlace(made: SteelMade) {
     if (made.spots.kind[i] !== ANCHOR) continue;
     const bolt = boltAt(made, spotBoltKey(made.spots, i));
     if (bolt === undefined) continue;
-    const key = placeKey(made, i);
+    const key = placeKeyOf(made.spots, i);
     by.set(key, { n: (by.get(key)?.n ?? 0) + 1, d: bolt.d });
   }
   return by;
@@ -59,7 +56,7 @@ export function plateHolesOf(
       continue;
     }
     const foot = kind === PLATE ? footAt(made, spotFootKey(made.spots, i)) : undefined;
-    const under = anchors.get(placeKey(made, i));
+    const under = anchors.get(placeKeyOf(made.spots, i));
     if (foot === undefined || under === undefined) continue;
     const holeMm = CAST_FEET.includes(foot.kind) ? joints.castBolt.holeMm : holeMmOf(under);
     const holes = baseHolesOf(foot.plateMm, under.n, holeMm, joints).map(

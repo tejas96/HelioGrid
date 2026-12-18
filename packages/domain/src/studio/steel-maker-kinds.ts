@@ -152,3 +152,18 @@ export const OPENING_BARS: ReadonlySet<number> = new Set(
  * cable frame's anchor plate — beside the frame's clear gap (ours, confirm).
  */
 export const SPOT_HALF_M = 0.05;
+
+/** A part's lists as its place is read off them: the answer's own, or as a screen holds them. */
+interface PlaceLists {
+  readonly row: ArrayLike<number>;
+  readonly line: ArrayLike<number>;
+  readonly end: ArrayLike<number>;
+  readonly tentSide: ArrayLike<number>;
+}
+
+/**
+ * A part's place as one key: its table, its line, its end and its side of a tent. A tent's two sides
+ * share their lines' numbers and ends, so two parts are at one place only on one side.
+ */
+export const placeKeyOf = (list: PlaceLists, i: number): string =>
+  `${list.row[i]}|${list.line[i]}|${list.end[i]}|${list.tentSide[i]}`;

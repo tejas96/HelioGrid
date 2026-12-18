@@ -2,6 +2,7 @@ import { MM_PER_M } from '../format/measurement';
 import type { SteelFault } from './steel-faults-kinds';
 import {
   footAt,
+  placeKeyOf,
   pointOf,
   type SteelMade,
   type SteelRowMade,
@@ -23,33 +24,45 @@ import { anchorMostMmOf } from './steel-maker-leg-foot';
  * each figure (`anchorMostMmOf`, `toRing`), so its marks and the maker's notes never differ.
  */
 
-/** A table's bolted feet, by their place (`line|end`), each with its anchors' depth, mm. */
+/** A table's bolted feet, by their place (`placeKeyOf`), each with its anchors' depth, mm. */
 function boltedOf(made: SteelMade, row: SteelRowMade): Map<string, number> {
   const { spots } = made;
   const bolted = new Map<string, number>();
   for (let i = row.spots[0]; i < row.spots[1]; i++) {
     if (spotKindOf(spots.kind[i] as number) !== 'plate') continue;
     const foot = footAt(made, spotFootKey(spots, i));
-    if (foot?.kind === 'bolt') bolted.set(`${spots.line[i]}|${spots.end[i]}`, foot.anchorMm);
+    if (foot?.kind === 'bolt') bolted.set(placeKeyOf(spots, i), foot.anchorMm);
   }
   return bolted;
 }
 
-/** The nearest anchor of each bolted foot to the roof's outline, where nearer than `leastMm`. */
+/** A bolted foot's place, and how near its nearest anchor stands to the roof's outline, mm. */
+interface EdgeNear {
+  readonly line: number;
+  readonly end: number;
+  readonly mm: number;
+}
+
+/**
+ * The nearest anchor of each bolted foot to the roof's outline, where nearer than `leastMm`, by its
+ * line and end: a fault names no side of a tent, so the two feet of one place are said once, the nearer.
+ */
 function nearEdge(
   made: SteelMade,
   row: SteelRowMade,
   bolted: ReadonlyMap<string, number>,
   { ring, leastMm }: { readonly ring: SteelRoofSite['ring']; readonly leastMm: number },
-): Map<string, number> {
+): Map<string, EdgeNear> {
   const { spots } = made;
-  const near = new Map<string, number>();
+  const near = new Map<string, EdgeNear>();
   for (let i = row.spots[0]; i < row.spots[1]; i++) {
-    const key = `${spots.line[i]}|${spots.end[i]}`;
-    if (spotKindOf(spots.kind[i] as number) !== 'anchor' || !bolted.has(key)) continue;
+    if (spotKindOf(spots.kind[i] as number) !== 'anchor' || !bolted.has(placeKeyOf(spots, i)))
+      continue;
     const [e, n] = pointOf(spots.at, i);
     const mm = toRing(ring, e, n) * MM_PER_M;
-    if (mm < leastMm) near.set(key, Math.min(near.get(key) ?? mm, mm));
+    const [line, end] = [spots.line[i] as number, spots.end[i] as number];
+    const key = `${line}|${end}`;
+    if (mm < leastMm && mm < (near.get(key)?.mm ?? Infinity)) near.set(key, { line, end, mm });
   }
   return near;
 }
@@ -71,12 +84,6 @@ export function anchorFaults(
     out.push({ kind: 'anchor_deep', row: row.index, mm: deepest, mostMm });
   const leastMm = site.fixingSizes.anchorEdgeMm;
   const near = nearEdge(made, row, bolted, { ring: roof.ring, leastMm });
-  for (const [key, mm] of near) {
-    const [line, end] = key.split('|').map(Number);
-    out.push({
-      kind: 'anchor_edge',
-      ...{ row: row.index, line: line ?? 0, end: end ?? 0 },
-      ...{ mm: Math.round(mm), leastMm },
-    });
-  }
+  for (const { line, end, mm } of near.values())
+    out.push({ kind: 'anchor_edge', row: row.index, line, end, mm: Math.round(mm), leastMm });
 }

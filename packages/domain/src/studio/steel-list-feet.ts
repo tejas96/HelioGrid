@@ -5,6 +5,7 @@ import {
   boltAt,
   type FootKey,
   footAt,
+  placeKeyOf,
   type SteelMade,
   spotBoltKey,
   spotCodeOf,
@@ -57,9 +58,6 @@ export function tally<Thing>(): Tally<Thing> {
 /** A bolt as it is bought: by its joint, size, length and finish. */
 export const boltKey = (bolt: SteelBolt, joint: string) =>
   `${joint}|${bolt.d}|${bolt.long}|${bolt.finish}`;
-/** A foot's place: its table, line and end. */
-const placeKey = (made: SteelMade, i: number) =>
-  `${made.spots.row[i]}|${made.spots.line[i]}|${made.spots.end[i]}`;
 
 /**
  * One block's or one cap's concrete, bonding, shuttering and tie bars, added to the job's; a block is
@@ -117,11 +115,11 @@ export function castAnchorsOf(made: SteelMade): ReadonlySet<number> {
   for (let i = 0; i < made.spots.count; i++) {
     if (made.spots.kind[i] !== PLATE) continue;
     const foot = footAt(made, spotFootKey(made.spots, i));
-    if (foot !== undefined && CAST_FEET.includes(foot.kind)) castAt.add(placeKey(made, i));
+    if (foot !== undefined && CAST_FEET.includes(foot.kind)) castAt.add(placeKeyOf(made.spots, i));
   }
   const cast = new Set<number>();
   for (let i = 0; i < made.spots.count; i++)
-    if (made.spots.kind[i] === ANCHOR && castAt.has(placeKey(made, i))) cast.add(i);
+    if (made.spots.kind[i] === ANCHOR && castAt.has(placeKeyOf(made.spots, i))) cast.add(i);
   return cast;
 }
 

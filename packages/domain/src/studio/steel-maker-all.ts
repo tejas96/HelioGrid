@@ -198,6 +198,7 @@ export function steelMadeOf(
       ids: table.ids,
       spans: table.spans,
       legs: table.legs,
+      handLines: table.handLines,
       lowestM: null,
       notes: table.notes,
     });

@@ -11,6 +11,7 @@ import {
   dot3,
   flat3,
   minus3,
+  placeKeyOf,
   plus3,
   pointOf,
   type SteelMade,
@@ -86,10 +87,10 @@ function ventOf(made: SteelMade, row: SteelRowMade, i: number, joints: SteelJoin
   const size = sizeAt(made, barSizeKey(made.bars, i));
   const mm = size === undefined ? null : ventMmOf(size, joints);
   if (mm === null || barKindOf(made.bars.kind[i] as number) !== 'leg') return null;
-  const [line, end] = [made.bars.line[i], made.bars.end[i]];
+  const place = placeKeyOf(made.bars, i);
   for (let j = row.spots[0]; j < row.spots[1]; j++) {
     const plate = spotKindOf(made.spots.kind[j] as number) === 'plate';
-    if (plate && made.spots.line[j] === line && made.spots.end[j] === end) return mm;
+    if (plate && placeKeyOf(made.spots, j) === place) return mm;
   }
   return null;
 }
