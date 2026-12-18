@@ -4,8 +4,8 @@ import {
   type TenantScopedDb,
   tenantCatalogItem,
   tenantCatalogOverride,
-} from '@heliogrid/db';
-import type { AuditEventType, ComponentKind } from '@heliogrid/domain';
+} from '@raylinea/db';
+import type { AuditEventType, ComponentKind } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type AuditEntryToWrite, memberAct } from '../audit/audit.public';

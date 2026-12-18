@@ -1,12 +1,12 @@
-import type { SkyPictureWire } from '@heliogrid/contracts';
-import { type Coordinate, type GroundPoint, groundOf } from '@heliogrid/domain';
+import type { SkyPictureWire } from '@raylinea/contracts';
+import { type Coordinate, type GroundPoint, groundOf } from '@raylinea/domain';
 import {
   PLAIN_RADIUS_MAX_M,
   RADIUS_STEP_M,
   rasterOnGround,
   roofGroupsOf,
   snappedRadius,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { bandsOf } from './geotiff-read';
 import { pngOf } from './png-encode';
 import { siteShownOf } from './site-data-answer';

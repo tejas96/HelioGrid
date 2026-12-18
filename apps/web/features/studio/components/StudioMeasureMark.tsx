@@ -1,5 +1,5 @@
 'use client';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { ThemePalette } from '@raylinea/theme';
 import { Html, Line } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
 import { DoubleSide, MeshBasicMaterial, Shape, ShapeGeometry, Vector2 } from 'three';

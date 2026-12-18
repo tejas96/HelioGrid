@@ -1,9 +1,9 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   type CreditNoteDocumentActivities,
   type InvoiceDocumentActivities,
   invoiceDocumentWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { InvoiceDocumentService } from './invoice-document.service';
 

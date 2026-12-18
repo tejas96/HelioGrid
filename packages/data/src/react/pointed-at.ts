@@ -9,8 +9,8 @@ import {
   type SiteLineUp,
   type StudioDocument,
   sightAtHeight,
-} from '@heliogrid/domain';
-import { roofPointOn, type SiteGrids, scanPointAt } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { roofPointOn, type SiteGrids, scanPointAt } from '@raylinea/domain/studio-kernel';
 import { turned } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
 import type { PanelRowShown } from './panel-row-shown';

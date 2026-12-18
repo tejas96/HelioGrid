@@ -1,11 +1,5 @@
-import {
-  type DevicePart,
-  type DeviceRead,
-  dronePlan,
-  droneRgbaOf,
-  NO_FACTS,
-} from '@heliogrid/data';
-import { FILE_MAX_BYTES } from '@heliogrid/domain';
+import { type DevicePart, type DeviceRead, dronePlan, droneRgbaOf, NO_FACTS } from '@raylinea/data';
+import { FILE_MAX_BYTES } from '@raylinea/domain';
 import { fromBlob, type GeoTIFFImage } from 'geotiff';
 import { jpegOf } from './read-photo';
 

@@ -1,4 +1,5 @@
-import { acceptanceRecord, type DbTransaction, linkEvent, type TenantPool } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import { acceptanceRecord, type DbTransaction, linkEvent, type TenantPool } from '@raylinea/db';
 import {
   type DeviceClass,
   type LinkEventType,
@@ -7,8 +8,7 @@ import {
   PROPOSAL_TASK_PROVENANCES,
   type ProposalActResult,
   type ProposalAnswer,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { closeTasksRaisedBy, raiseTask, recordActivity } from '../crm/crm.public';
 import {

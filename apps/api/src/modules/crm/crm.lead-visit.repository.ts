@@ -1,6 +1,6 @@
-import type { Visit } from '@heliogrid/contracts';
-import { type DbTransaction, leadVisitBooking, tenant, userAccount } from '@heliogrid/db';
-import { clockTimeHhmm, clockTimeOfMinutes, localDate, localMinutes } from '@heliogrid/domain';
+import type { Visit } from '@raylinea/contracts';
+import { type DbTransaction, leadVisitBooking, tenant, userAccount } from '@raylinea/db';
+import { clockTimeHhmm, clockTimeOfMinutes, localDate, localMinutes } from '@raylinea/domain';
 import { and, desc, eq, notExists } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { memberNameOf } from './crm.lead-columns.repository';

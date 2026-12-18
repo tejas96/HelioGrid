@@ -9,7 +9,7 @@ import {
   type Roof,
   type RoofFacts,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * Where a thing on the ground shows on screen off its place in the design: by id, else by height;

@@ -1,7 +1,7 @@
 'use client';
-import type { SteelPartsDrawn, SteelPlaced } from '@heliogrid/data/react';
-import { pointOf } from '@heliogrid/domain/studio-kernel';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { SteelPartsDrawn, SteelPlaced } from '@raylinea/data/react';
+import { pointOf } from '@raylinea/domain/studio-kernel';
+import type { ThemePalette } from '@raylinea/theme';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Matrix4, MeshBasicMaterial, type PerspectiveCamera, Quaternion, Vector3 } from 'three';

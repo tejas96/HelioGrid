@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   type Db,
   type DbTransaction,
@@ -7,9 +8,8 @@ import {
   tenant,
   tenantMembership,
   userAccount,
-} from '@heliogrid/db';
-import { type InvitationStatus, invitationStatus, type RolePreset } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import { type InvitationStatus, invitationStatus, type RolePreset } from '@raylinea/domain';
 import { and, eq, isNull } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 import { memberAct, recordAuditEntry } from '../audit/audit.public';

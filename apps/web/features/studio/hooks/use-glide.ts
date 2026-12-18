@@ -1,6 +1,6 @@
 'use client';
-import type { GroundPoint } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { GroundPoint } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { type RefObject, useInsertionEffect, useLayoutEffect, useRef } from 'react';
 import { pointText } from '../components/roof-marks-place';
 import { eased } from '../components/StudioRoofMotion';

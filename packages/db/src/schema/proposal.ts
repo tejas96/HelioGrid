@@ -7,7 +7,7 @@ import {
   SHARE_CHANNELS,
   VERSION_TRIGGERS,
   type VersionSnapshotEnvelope,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
@@ -77,7 +77,7 @@ export const proposal = pgTable(
     status: proposalStatus('status').notNull(),
     quickMode: boolean('quick_mode').notNull(),
     revision: integer('revision').notNull(),
-    /** Read through `fieldSetOf`, written through `fieldSetEnvelopeOf` (`@heliogrid/domain/server`). */
+    /** Read through `fieldSetOf`, written through `fieldSetEnvelopeOf` (`@raylinea/domain/server`). */
     fieldSet: jsonb('field_set').$type<FieldSetEnvelope>().notNull(),
     payableMinor: bigint('payable_minor', { mode: 'number' }),
     latestVersion: integer('latest_version'),

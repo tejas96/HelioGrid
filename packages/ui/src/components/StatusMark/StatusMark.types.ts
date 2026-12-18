@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { Tone } from '../../primitives/Tone/tone.types';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';

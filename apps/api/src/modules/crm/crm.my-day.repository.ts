@@ -1,4 +1,5 @@
-import type { MyDay, MyDayItem } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { MyDay, MyDayItem } from '@raylinea/contracts';
 import {
   customer,
   type DbTransaction,
@@ -7,15 +8,14 @@ import {
   task,
   tenant,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   MY_DAY_ITEMS_MAX,
   type MyDayDay,
   myDayBandOf,
   myDayDayOf,
   nextUpOf,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, eq, gte, lt, type SQL, sql } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { leadCustomerJoin, leadOwner, leadSummaryColumns } from './crm.lead-columns.repository';

@@ -8,7 +8,7 @@ import {
   steelPartGroupOf,
   steelSectionName,
   tableByEngineer,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   CLEAT_M,
   JOIN_PLATE_M,
@@ -19,7 +19,7 @@ import {
   type SteelMade,
   type SteelSpotKind,
   spotKindOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { sleeveSize, washerSize } from './steel-joint-sizes';
 import type { SteelPartLine, SteelPartsGroup, SteelPartsView } from './steel-views-view';
 

@@ -1,4 +1,4 @@
-import type { GroundPoint, ScenePrism } from '@heliogrid/domain';
+import type { GroundPoint, ScenePrism } from '@raylinea/domain';
 import { BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2, Vector3 } from 'three';
 import { sceneVectorAt } from './scene-point';
 

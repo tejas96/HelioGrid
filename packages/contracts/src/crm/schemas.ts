@@ -3,7 +3,7 @@ import {
   LEAD_SOURCES,
   TASK_KINDS,
   TASK_PROVENANCES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import {
   amountSchema,

@@ -6,7 +6,7 @@ import {
   projectInstallStep,
   projectStageTransition,
   tenant,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type CalendarDate,
   type DocumentState,
@@ -14,7 +14,7 @@ import {
   localDate,
   type ProjectStage,
   type ProjectStanding,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { ProjectReader } from './internal/reader';

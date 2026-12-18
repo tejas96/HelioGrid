@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { RuledDisclosure } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { RuledDisclosure } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 
 /**
@@ -20,7 +20,7 @@ export type DisclosureKind = RuledDisclosure | 'custom';
  * so no caller has to remember not to close it — the difference between this and `Banner`, where
  * `dismissible` is opt-in and `NEVER_DISMISSIBLE` is a guard that `disclaimer` was never on.
  *
- * **The words are `@heliogrid/i18n`'s**, mounted through `DisclosureWordsProvider`. "Verbatim" is
+ * **The words are `@raylinea/i18n`'s**, mounted through `DisclosureWordsProvider`. "Verbatim" is
  * only true if one place owns the line, so `text` is ignored (with a console warning) for the four
  * ruled kinds and particulars go in `detail`.
  */
@@ -56,7 +56,7 @@ export interface DisclosureSetProps {
 
 /**
  * The words a disclosure prints, in the reader's language. The consumer builds them from
- * `@heliogrid/i18n`'s `disclosureLead` / `disclosureLine` and mounts them once with
+ * `@raylinea/i18n`'s `disclosureLead` / `disclosureLine` and mounts them once with
  * `DisclosureWordsProvider`; this package holds no line of its own (`F3-12`).
  */
 export interface DisclosureWords {

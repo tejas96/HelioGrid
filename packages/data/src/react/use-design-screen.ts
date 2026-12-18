@@ -1,6 +1,6 @@
 'use client';
-import type { DesignDetail } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { DesignDetail } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

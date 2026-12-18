@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   CompassWay,
   HeightFrom,
@@ -13,7 +13,7 @@ import type {
   SideWallWhy,
   SlopeWay,
   WayAt,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { roofKindWord, roofNameWord } from './studio-roof-kinds';
 

@@ -4,9 +4,9 @@
  * with the file's price beside the catalog's price today — and no platform item changes, whatever
  * the file says about it. The steps are called as the step host calls them.
  */
-import type { RoleSet } from '@heliogrid/contracts';
-import { catalogItem } from '@heliogrid/db';
-import { localDate } from '@heliogrid/domain';
+import type { RoleSet } from '@raylinea/contracts';
+import { catalogItem } from '@raylinea/db';
+import { localDate } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fileServiceOf } from '../files/support';

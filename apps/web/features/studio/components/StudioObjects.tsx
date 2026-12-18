@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ObjectShown } from '@heliogrid/data/react';
-import type { GuideSpan } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ObjectShown } from '@raylinea/data/react';
+import type { GuideSpan } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 
 import { memo, useEffect, useMemo } from 'react';
 import { type Material, MeshBasicMaterial, MeshStandardMaterial } from 'three';

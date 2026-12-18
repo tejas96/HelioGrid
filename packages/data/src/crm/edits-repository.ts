@@ -1,4 +1,4 @@
-import type { EditLead, LeadDetail } from '@heliogrid/contracts';
+import type { EditLead, LeadDetail } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt } from '../errors/errors';
 

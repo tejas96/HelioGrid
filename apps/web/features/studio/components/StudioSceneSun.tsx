@@ -1,5 +1,5 @@
 'use client';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { ThemePalette } from '@raylinea/theme';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { ClearGround } from './camera-limits';
 import { StudioShadeCatcher } from './StudioShadeCatcher';

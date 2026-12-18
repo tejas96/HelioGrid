@@ -1,11 +1,11 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CreateHeaders,
   LEAD_TRANSITION_REFUSED,
   leadTransitionRefusedEnvelope,
   type MarkWon,
   projectActsContract,
-} from '@heliogrid/contracts';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException, refusalWithFacts } from '../../common/errors/contract-exception';

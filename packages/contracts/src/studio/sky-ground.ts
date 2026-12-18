@@ -1,4 +1,4 @@
-import { SKY_PICTURE_GAPS, SKY_PICTURE_SOURCES, TILE_ADDRESS_SLOTS } from '@heliogrid/domain';
+import { SKY_PICTURE_GAPS, SKY_PICTURE_SOURCES, TILE_ADDRESS_SLOTS } from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum, geoPointSchema } from '../common';
 

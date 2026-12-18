@@ -1,7 +1,7 @@
 'use client';
-import type { SteelBarActs, SteelRowsMoves } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { SteelBarActs, SteelRowsMoves } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 import { useEffect } from 'react';
 import { keyForScene } from '../hooks/key-field';
 import { partDropped, partNudged } from '../hooks/steel-part-keys';

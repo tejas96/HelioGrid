@@ -5,14 +5,14 @@ import type {
   LeadImportRowWire,
   LeadImportVerdict,
   StoredFile,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   hasImportPreview,
   hasImportRun,
   type ImportMappingProblem,
   LEAD_IMPORT_COLUMNS,
   type LeadImportMapping,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { LeadImportJob } from '../crm.lead-import.repository';
 import type { LeadImportTallies, StoredLeadImportRow } from '../crm.lead-import-rows.repository';
 

@@ -1,7 +1,7 @@
-import type { RowInScene, RowMoves } from '@heliogrid/data/react';
-import type { MeasurementSystem, ModelPoint } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { RowInScene, RowMoves } from '@raylinea/data/react';
+import type { MeasurementSystem, ModelPoint } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import type { ThemePalette } from '@raylinea/theme';
 import type { RefObject } from 'react';
 import type { MarkBox } from './row-handle-place';
 

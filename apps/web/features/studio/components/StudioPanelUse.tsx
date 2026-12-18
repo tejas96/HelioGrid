@@ -1,8 +1,8 @@
 'use client';
-import type { PanelPicker, PanelsMoves } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button } from '@heliogrid/ui';
+import type { PanelPicker, PanelsMoves } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button } from '@raylinea/ui';
 
 /** What each part of the panel picker reads (`StudioPanelPicker.tsx`). */
 export interface PickerFacts {

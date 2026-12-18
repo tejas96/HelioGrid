@@ -1,4 +1,4 @@
-import { DEVICE_CLASSES, LINK_SECTIONS } from '@heliogrid/domain';
+import { DEVICE_CLASSES, LINK_SECTIONS } from '@raylinea/domain';
 import { z } from 'zod';
 import {
   amountSchema,

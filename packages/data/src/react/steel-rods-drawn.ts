@@ -3,8 +3,8 @@ import {
   type RoofScene,
   type ScreenPoint,
   type StudioDocument,
-} from '@heliogrid/domain';
-import type { V3 } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { V3 } from '@raylinea/domain/studio-kernel';
 import type { SteelRodDrawn } from './steel-drawn';
 import { pxFromLine, STEEL_FINGER_PX } from './steel-pick';
 import { floorUpAt } from './steel-walks-site-of';

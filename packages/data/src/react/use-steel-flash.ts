@@ -1,6 +1,6 @@
 'use client';
-import type { StudioDocument } from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import type { StudioDocument } from '@raylinea/domain';
+import type { SteelAnswer } from '@raylinea/domain/studio-kernel';
 import { useEffect, useRef, useState } from 'react';
 import type { SteelFlash } from './steel-screen-view';
 

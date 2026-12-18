@@ -1,5 +1,5 @@
-import { billingDocumentContract } from '@heliogrid/contracts';
 import { Controller, Inject, NotFoundException, Req } from '@nestjs/common';
+import { billingDocumentContract } from '@raylinea/contracts';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import type { Request } from 'express';
 import { RouteAccessMap } from '../../common/auth/access';

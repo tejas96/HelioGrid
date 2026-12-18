@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioChange, StudioStep } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { StudioChange, StudioStep } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { STEP_NAME } from './studio-step-names';
 

@@ -6,7 +6,7 @@ import {
   type StudioView,
   studioJobOf,
   type UndoSlots,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { StudioSaveState } from './studio-save-queue';
 

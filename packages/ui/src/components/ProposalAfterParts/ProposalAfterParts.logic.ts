@@ -1,4 +1,4 @@
-import { SHARE_LINK_SLOT, type TranslatedText } from '@heliogrid/contracts';
+import { SHARE_LINK_SLOT, type TranslatedText } from '@raylinea/contracts';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 
 /**

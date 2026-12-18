@@ -1,7 +1,7 @@
-import type { SearchResults } from '@heliogrid/contracts';
-import { customer, type DbTransaction, lead, proposal } from '@heliogrid/db';
-import { type SearchQuery as AskedQuery, proposalStandingOf } from '@heliogrid/domain';
-import { proposalNumberOf } from '@heliogrid/domain/server';
+import type { SearchResults } from '@raylinea/contracts';
+import { customer, type DbTransaction, lead, proposal } from '@raylinea/db';
+import { type SearchQuery as AskedQuery, proposalStandingOf } from '@raylinea/domain';
+import { proposalNumberOf } from '@raylinea/domain/server';
 import { and, count, desc, eq, inArray, or, type SQL, sql } from 'drizzle-orm';
 import { type LeadReader, leadCustomerJoin, leadScopeWhere } from '../crm/crm.public';
 import { dealWon } from '../proposals/proposals.public';

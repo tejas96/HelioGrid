@@ -1,4 +1,4 @@
-import { FOUNDER_ROLE } from '@heliogrid/domain';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { storedEntriesOf } from '../crm/support';
 import { skipWithoutDatabase } from '../support/fixture';

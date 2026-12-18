@@ -12,7 +12,7 @@ import {
   panelsOf,
   rowsInHand,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import { type CardKept, type KeptInput, NOTHING_KEPT, rowsInPanel } from './card-kept';
 import {

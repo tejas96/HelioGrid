@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ItemDraft, ItemDraftEvent, SchemeDraft } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ItemDraft, ItemDraftEvent, SchemeDraft } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { ShellGlyphName } from '../AppShell/ShellGlyph.icons';
 import type { CategoryHue } from '../Avatar/Avatar.types';

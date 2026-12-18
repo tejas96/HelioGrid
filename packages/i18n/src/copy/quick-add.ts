@@ -4,7 +4,7 @@
  * came back undone, the referral's chip, and the toast a finished capture leaves — each chosen by
  * the facts `packages/domain`'s quick-add view decides.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   DealSegment,
   DedupeChoice,
@@ -12,7 +12,7 @@ import type {
   PhoneRefusal,
   QuickAddDone,
   QuickAddDuplicate,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { type AttemptFailureLike, attemptFailureMessageId, INTERNAL_ERROR } from './api-error';
 import { CATALOG_SETTINGS } from './catalog-settings';

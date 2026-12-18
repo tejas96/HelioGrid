@@ -7,7 +7,7 @@ import type {
   SceneMotion,
   SideSheetRows,
   StairsShown,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** What the studio's kernel works out of the design drawn, for the screen to draw. */
 export interface RoofModelShown {

@@ -1,7 +1,7 @@
 'use client';
-import type { RowInScene } from '@heliogrid/data/react';
-import type { ModelPoint } from '@heliogrid/domain';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { RowInScene } from '@raylinea/data/react';
+import type { ModelPoint } from '@raylinea/domain';
+import { Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { Html, Line } from '@react-three/drei';
 import { memo, useMemo, useRef } from 'react';
 import { DoubleSide } from 'three';

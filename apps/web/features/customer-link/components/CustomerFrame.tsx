@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { useLanguageChoice } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+import type { TranslatedText } from '@raylinea/contracts';
+import { useLanguageChoice } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   Card,
   CardHeader,
@@ -9,7 +9,7 @@ import {
   DoorLanguage,
   TenantHeader,
   TintedBlock,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 
 /** The company as the page dresses itself (`F5-81`): its name, its mark and its colour. */

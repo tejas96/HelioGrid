@@ -1,8 +1,8 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { FocusParts, StudioView, ZoomEnds } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { FocusParts, StudioView, ZoomEnds } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph } from '@raylinea/ui';
 import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { useObjectsKeys } from '../hooks/objects-hover';
 import { useFocusBack } from '../hooks/use-focus-back';

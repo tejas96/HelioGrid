@@ -1,6 +1,6 @@
-import { studioDocumentSchema } from '@heliogrid/contracts';
-import { type DbTransaction, design, designDocument, lead } from '@heliogrid/db';
-import { type Coordinate, drawingsAfterPinMove } from '@heliogrid/domain';
+import { studioDocumentSchema } from '@raylinea/contracts';
+import { type DbTransaction, design, designDocument, lead } from '@raylinea/db';
+import { type Coordinate, drawingsAfterPinMove } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { sitePinOf } from '../crm/crm.public';

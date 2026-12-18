@@ -1,6 +1,6 @@
-import type { ResolvedSession, SessionResolver } from '@heliogrid/contracts';
-import { admit, isSessionLive } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { ResolvedSession, SessionResolver } from '@raylinea/contracts';
+import { admit, isSessionLive } from '@raylinea/domain';
 import type { Request } from 'express';
 import { bearerOrTokenCookie } from '../../../common/auth/cookies';
 import { AuthAdminRepository } from './auth.admin.repository';

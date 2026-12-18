@@ -1,4 +1,4 @@
-import { USAGE_STEPS } from '@heliogrid/domain';
+import { USAGE_STEPS } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { billingStandingSchema } from './billing-home';

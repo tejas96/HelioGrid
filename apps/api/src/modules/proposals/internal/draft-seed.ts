@@ -1,7 +1,7 @@
-import { type EditProposal } from '@heliogrid/contracts';
-import { type MarketPack, PROPOSAL_LIMITS, type ProposalFieldSet } from '@heliogrid/domain';
-import { newDraftFieldSet } from '@heliogrid/domain/server';
 import { HttpStatus } from '@nestjs/common';
+import { type EditProposal } from '@raylinea/contracts';
+import { type MarketPack, PROPOSAL_LIMITS, type ProposalFieldSet } from '@raylinea/domain';
+import { newDraftFieldSet } from '@raylinea/domain/server';
 import { ContractException } from '../../../common/errors/contract-exception';
 import { type AssemblyContext } from '../proposals.assembler.service';
 

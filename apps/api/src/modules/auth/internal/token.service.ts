@@ -1,6 +1,6 @@
-import { type SessionClaims, sessionClaimsSchema } from '@heliogrid/contracts';
-import { apiTokenExpiresAt } from '@heliogrid/domain';
 import { Injectable } from '@nestjs/common';
+import { type SessionClaims, sessionClaimsSchema } from '@raylinea/contracts';
+import { apiTokenExpiresAt } from '@raylinea/domain';
 import { jwtVerify, SignJWT } from 'jose';
 import { ENV } from '../../../config/env';
 

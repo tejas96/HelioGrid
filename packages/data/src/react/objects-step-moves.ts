@@ -7,7 +7,7 @@ import {
   type RoofScene,
   type SightAt,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { hitOf } from './objects-hits';
 import { outlineOfFound } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';

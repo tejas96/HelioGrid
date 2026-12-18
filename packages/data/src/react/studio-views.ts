@@ -17,7 +17,7 @@ import {
   type StudioDocument,
   type StudioView,
   type ViewPlace,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import type { DesignChange } from './panels-commit';
 import { type SteelGuard, useSteelHeld } from './steel-held';

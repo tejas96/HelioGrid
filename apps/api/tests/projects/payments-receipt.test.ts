@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import type { ProjectPayments, ReceiptPdf, ReferenceCheck } from '@heliogrid/contracts';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { ProjectPayments, ReceiptPdf, ReferenceCheck } from '@raylinea/contracts';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { PDFDocument } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ProjectsPaymentReceiptService } from '../../src/modules/projects/projects.payment-receipt.service';

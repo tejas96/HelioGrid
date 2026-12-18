@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { subscription, subscriptionPayment } from '@heliogrid/db';
-import { METERED_PAUSE_DAY, MS_PER_DAY, minorUnits, PAST_DUE_GRACE_DAYS } from '@heliogrid/domain';
+import { subscription, subscriptionPayment } from '@raylinea/db';
+import { METERED_PAUSE_DAY, MS_PER_DAY, minorUnits, PAST_DUE_GRACE_DAYS } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { companyNoticesLock } from '../../src/modules/billing/billing-notice.admin.repository';

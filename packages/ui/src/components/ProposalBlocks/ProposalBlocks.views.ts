@@ -1,4 +1,4 @@
-import type { ProvenanceTier, TranslatedText } from '@heliogrid/contracts';
+import type { ProvenanceTier, TranslatedText } from '@raylinea/contracts';
 import {
   allocationVerdict,
   bestMonth,
@@ -12,7 +12,7 @@ import {
   shareOfBasisPoints,
   shareTextOf,
   type TrancheLine,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type { ProposalSplitWords } from './ProposalBlocks.parts.types';
 import type { ProposalBlockMode, ProposalGenerationFacts } from './ProposalBlocks.types';

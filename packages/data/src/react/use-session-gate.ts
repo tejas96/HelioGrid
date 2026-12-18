@@ -1,5 +1,5 @@
 'use client';
-import { isSetupLanding, type SessionLanding, type SetupLanding } from '@heliogrid/domain';
+import { isSetupLanding, type SessionLanding, type SetupLanding } from '@raylinea/domain';
 import { useLanding } from './use-landing';
 import { useSession } from './use-session';
 import { useSessionPhase } from './use-session-phase';

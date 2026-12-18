@@ -1,5 +1,5 @@
-import { dueTimedCause, MS_PER_DAY, nextState, PAST_DUE_GRACE_DAYS } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { dueTimedCause, MS_PER_DAY, nextState, PAST_DUE_GRACE_DAYS } from '@raylinea/domain';
 import { BillingAdminRepository, type TimedSubscription } from './billing.admin.repository';
 import { EntitlementService } from './entitlement.service';
 import { PlanChangeBoundaryService } from './plan-change.boundary.service';

@@ -1,6 +1,6 @@
 'use client';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, ShellGlyph } from '@heliogrid/ui';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, ShellGlyph } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 
 /**

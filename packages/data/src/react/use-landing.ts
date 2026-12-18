@@ -1,5 +1,5 @@
 'use client';
-import type { OnboardingProgress } from '@heliogrid/contracts';
+import type { OnboardingProgress } from '@raylinea/contracts';
 import {
   landingFor,
   managesSetup,
@@ -8,7 +8,7 @@ import {
   type SessionLanding,
   type SessionPhase,
   setupStepOwed,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';

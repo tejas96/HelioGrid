@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { type DesignDocumentWire, OBJECT_STORE } from '@heliogrid/contracts';
-import { orchestrationOutbox } from '@heliogrid/db';
+import { HttpStatus } from '@nestjs/common';
+import { type DesignDocumentWire, OBJECT_STORE } from '@raylinea/contracts';
+import { orchestrationOutbox } from '@raylinea/db';
 import {
   CAD_PLAN_MAX_BYTES,
   EMPTY_STUDIO_DOCUMENT,
   FILE_MAX_BYTES,
   FOUNDER_ROLE,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

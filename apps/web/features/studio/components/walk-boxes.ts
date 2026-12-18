@@ -1,4 +1,4 @@
-import type { WalkDrawn } from '@heliogrid/data/react';
+import type { WalkDrawn } from '@raylinea/data/react';
 import { Quaternion, Vector3 } from 'three';
 import { sceneVectorAt } from './scene-point';
 

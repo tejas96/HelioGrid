@@ -1,5 +1,5 @@
 'use client';
-import type { DesignPictureWire } from '@heliogrid/contracts';
+import type { DesignPictureWire } from '@raylinea/contracts';
 import {
   type DesignPictureFileRole,
   type History,
@@ -11,7 +11,7 @@ import {
   planCentredOnPin,
   planLaid,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type MutableRefObject, useRef, useState } from 'react';
 import { DataError } from '../errors/errors';
 import type { DevicePart, DeviceRead, FirstLay } from '../studio/own-picture-read';

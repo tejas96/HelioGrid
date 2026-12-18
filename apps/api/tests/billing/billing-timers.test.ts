@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { subscription, subscriptionStateHistory, tenant } from '@heliogrid/db';
-import { MS_PER_DAY, PAST_DUE_GRACE_DAYS, TRIAL_DAYS } from '@heliogrid/domain';
+import { subscription, subscriptionStateHistory, tenant } from '@raylinea/db';
+import { MS_PER_DAY, PAST_DUE_GRACE_DAYS, TRIAL_DAYS } from '@raylinea/domain';
 import { asc, eq, inArray, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { BillingAdminRepository } from '../../src/modules/billing/billing.admin.repository';

@@ -1,8 +1,8 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { FocusParts, RoofBar, StepInHand } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
+import type { SteadyStudio } from '@raylinea/data/react';
+import type { FocusParts, RoofBar, StepInHand } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, ShellGlyph, Text, useFormat } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { roofWordsShown } from './roof-words-shown';
 import { objectsPillOf } from './StudioObjectPill';

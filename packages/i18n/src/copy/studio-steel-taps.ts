@@ -1,4 +1,4 @@
-import type { SteelTap, SteelTapRefusal } from '@heliogrid/domain';
+import type { SteelTap, SteelTapRefusal } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];

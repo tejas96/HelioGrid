@@ -12,7 +12,7 @@ import {
   PROJECT_STAGES,
   TASK_KINDS,
   TRANSITION_CAUSES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { extensibleEnum, paginated, paginationQuerySchema, uuidSchema } from '../common';

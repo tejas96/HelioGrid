@@ -1,8 +1,5 @@
-import {
-  type CatalogImportActivities,
-  catalogImportWorkflow,
-} from '@heliogrid/contracts/workflows';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { type CatalogImportActivities, catalogImportWorkflow } from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { CatalogImportService } from './catalog.import.service';
 import { CatalogImportPreviewService } from './catalog.import-preview.service';

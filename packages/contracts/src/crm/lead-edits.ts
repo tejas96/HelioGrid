@@ -1,4 +1,4 @@
-import { SITE_NAME_MAX, SUPPLY_PHASES } from '@heliogrid/domain';
+import { SITE_NAME_MAX, SUPPLY_PHASES } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { geoPointSchema } from '../common';

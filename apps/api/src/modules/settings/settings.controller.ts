@@ -1,6 +1,6 @@
-import { tenantSettingsContract } from '@heliogrid/contracts';
-import { uiLanguageOrSource } from '@heliogrid/domain';
 import { Controller, Inject, Req } from '@nestjs/common';
+import { tenantSettingsContract } from '@raylinea/contracts';
+import { uiLanguageOrSource } from '@raylinea/domain';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import type { Request } from 'express';
 import { RouteAccessMap } from '../../common/auth/access';

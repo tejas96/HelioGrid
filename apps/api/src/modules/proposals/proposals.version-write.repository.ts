@@ -1,10 +1,10 @@
-import { type DbTransaction, proposal, proposalVersion } from '@heliogrid/db';
-import type { InputPins, ProposalVersionSnapshot } from '@heliogrid/domain';
+import { type DbTransaction, proposal, proposalVersion } from '@raylinea/db';
+import type { InputPins, ProposalVersionSnapshot } from '@raylinea/domain';
 import {
   minorUnitsToDecimal,
   proposalNumberOf,
   versionSnapshotEnvelopeOf,
-} from '@heliogrid/domain/server';
+} from '@raylinea/domain/server';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';

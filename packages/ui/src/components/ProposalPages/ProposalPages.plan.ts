@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type PriceSheet,
   priceSheetsOf,
   requiredCategories,
   termsPagesOf,
   timelineSheetsOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type {
   ProposalBankBlockProps,
   ProposalEmiBlockProps,

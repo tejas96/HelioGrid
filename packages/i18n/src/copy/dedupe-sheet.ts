@@ -3,7 +3,7 @@
  * heading, the record and its three facts, and the three choices with one line each — chosen by
  * whether the person may open the record and whether it has an owner.
  */
-import type { LeadStage } from '@heliogrid/domain';
+import type { LeadStage } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { LEAD_STAGE_WORD } from './crm-vocabulary';
 import { lastContactWord, stageTrackWords } from './lead-marks';

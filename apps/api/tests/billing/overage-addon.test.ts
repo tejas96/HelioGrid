@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { subscription } from '@heliogrid/db';
-import { IN_PACK, MS_PER_DAY, minorUnits, successEffect } from '@heliogrid/domain';
-import { platformSaleTotal, sumMinorUnits } from '@heliogrid/domain/server';
+import { subscription } from '@raylinea/db';
+import { IN_PACK, MS_PER_DAY, minorUnits, successEffect } from '@raylinea/domain';
+import { platformSaleTotal, sumMinorUnits } from '@raylinea/domain/server';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ChargeAdminRepository } from '../../src/modules/billing/charge.admin.repository';

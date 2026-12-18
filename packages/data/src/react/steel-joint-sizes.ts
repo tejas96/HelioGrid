@@ -1,4 +1,4 @@
-import type { SteelList } from '@heliogrid/domain/studio-kernel';
+import type { SteelList } from '@raylinea/domain/studio-kernel';
 
 /**
  * What goes on the joints' bolts as it is bought (`T-M05-005`), written once for Parts and How it is

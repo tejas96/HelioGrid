@@ -1,7 +1,7 @@
 import {
   notificationHorizonPurgeWorkflow,
   notificationPushDrainWorkflow,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import type { TemporalWorkerRegistration } from '../../common/temporal/temporal.tokens';
 import * as bundledWorkflows from '../../worker.workflows';
 import * as notificationWorkflows from './notification.workflows';

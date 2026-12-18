@@ -1,4 +1,4 @@
-import type { ProjectCard } from '@heliogrid/contracts';
+import type { ProjectCard } from '@raylinea/contracts';
 import {
   type BlockerParty,
   type BlockerReason,
@@ -13,7 +13,7 @@ import {
   provenStages,
   type TodoKind,
   todoOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /*
  * What a project asks of a person, worked out once from what is on file (rulings 2026-11-10): the

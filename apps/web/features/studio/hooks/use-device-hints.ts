@@ -1,4 +1,4 @@
-import type { DeviceHints } from '@heliogrid/domain';
+import type { DeviceHints } from '@raylinea/domain';
 
 /** The browser's word on its device, where it gives one; `deviceMemory` is Chromium's alone. */
 type NavigatorHints = Navigator & { readonly deviceMemory?: number };

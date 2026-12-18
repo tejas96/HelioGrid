@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { BlockAnnouncement, BlockTone } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { BlockAnnouncement, BlockTone } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { ExplainerProps } from '../Explainer/Explainer.types';
 

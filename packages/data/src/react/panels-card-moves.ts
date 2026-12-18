@@ -1,5 +1,5 @@
-import { type PanelsStepEvent, pairedCount, type RoofChoice } from '@heliogrid/domain';
-import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
+import { type PanelsStepEvent, pairedCount, type RoofChoice } from '@raylinea/domain';
+import { holdsFor, roofMountingOf } from '@raylinea/domain/studio-kernel';
 import { sideKey } from './panel-card-tiles';
 import type { ChangeAt, PanelsMoves } from './panels-screen-view';
 import type { CardAsks } from './use-card-asks';

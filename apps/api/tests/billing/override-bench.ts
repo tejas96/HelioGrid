@@ -1,5 +1,5 @@
-import { auditLogEntry, billingCheckout, planPrice, subscription } from '@heliogrid/db';
-import { bookEntitlements, IN_PACK, MS_PER_DAY, TRIAL_DAYS } from '@heliogrid/domain';
+import { auditLogEntry, billingCheckout, planPrice, subscription } from '@raylinea/db';
+import { bookEntitlements, IN_PACK, MS_PER_DAY, TRIAL_DAYS } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { BillingAdminRepository } from '../../src/modules/billing/billing.admin.repository';
 import type { ChargeService } from '../../src/modules/billing/charge.service';

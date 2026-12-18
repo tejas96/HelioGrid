@@ -3,7 +3,7 @@ import {
   CATALOG_PROVENANCE_LABELS,
   type CatalogSpec,
   COMPONENT_KINDS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

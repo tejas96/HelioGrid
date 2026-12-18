@@ -1,4 +1,4 @@
-import { WEATHER_QUAKE_REACH_KM } from '@heliogrid/domain';
+import { WEATHER_QUAKE_REACH_KM } from '@raylinea/domain';
 import { z } from 'zod';
 import {
   askOf,

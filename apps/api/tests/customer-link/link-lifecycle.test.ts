@@ -1,6 +1,6 @@
-import { subscription } from '@heliogrid/db';
-import { BILLING_STATES, FOUNDER_ROLE, MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { subscription } from '@raylinea/db';
+import { BILLING_STATES, FOUNDER_ROLE, MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { linkTokenHash } from '../../src/modules/customer-link/internal/link-secret';

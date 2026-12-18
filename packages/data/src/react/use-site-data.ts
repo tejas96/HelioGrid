@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import {
   HEIGHT_DATA_QUALITIES,
   type HeightDataQuality,
@@ -7,8 +7,8 @@ import {
   type Roof,
   type SiteLineUp,
   type SiteReads,
-} from '@heliogrid/domain';
-import { roofGroupsOf, snappedRadius } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { roofGroupsOf, snappedRadius } from '@raylinea/domain/studio-kernel';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

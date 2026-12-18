@@ -1,4 +1,4 @@
-import { PRICE_BOOK_RATE_BASES, type PriceBookRateBasis } from '@heliogrid/domain';
+import { PRICE_BOOK_RATE_BASES, type PriceBookRateBasis } from '@raylinea/domain';
 import type { CategoryHue } from '../Avatar/Avatar.types';
 
 /** How a rate is charged, as the 1536 badge tints it — a kind, never a state (owner pick "Rates P1"). */

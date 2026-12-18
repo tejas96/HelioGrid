@@ -5,8 +5,8 @@ import {
   subscriptionPayment,
   subscriptionStateHistory,
   uuidv7,
-} from '@heliogrid/db';
-import type { ChargeSucceeded, MarketPack, MinorUnits } from '@heliogrid/domain';
+} from '@raylinea/db';
+import type { ChargeSucceeded, MarketPack, MinorUnits } from '@raylinea/domain';
 import { and, eq, isNull } from 'drizzle-orm';
 import { recordAuditEntry } from '../audit/audit.public';
 import { clearOpenNotices } from './billing-notice.admin.repository';

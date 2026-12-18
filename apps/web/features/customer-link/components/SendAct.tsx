@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Button, type FocusAfter, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Button, type FocusAfter, ShellGlyph } from '@raylinea/ui';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /**

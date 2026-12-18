@@ -1,6 +1,6 @@
-import type { GatewayPlanRequest } from '@heliogrid/contracts';
-import { BILLING_CYCLES, IN_PACK, listedPrice, TIERS } from '@heliogrid/domain';
-import { platformSaleTotal } from '@heliogrid/domain/server';
+import type { GatewayPlanRequest } from '@raylinea/contracts';
+import { BILLING_CYCLES, IN_PACK, listedPrice, TIERS } from '@raylinea/domain';
+import { platformSaleTotal } from '@raylinea/domain/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DevelopmentBillingGateway } from '../../src/modules/billing/internal/billing-gateway.development';
 import { PlanPriceAdminRepository } from '../../src/modules/billing/plan-price.admin.repository';

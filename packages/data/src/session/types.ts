@@ -1,4 +1,4 @@
-import type { CreateTenant, MeasurementSystem, OtpChannel, UiLanguage } from '@heliogrid/contracts';
+import type { CreateTenant, MeasurementSystem, OtpChannel, UiLanguage } from '@raylinea/contracts';
 import type {
   FirstRunCarry,
   GoogleResult,
@@ -12,7 +12,7 @@ import type {
   SessionSnapshot,
   SignInDoor,
   StudioHelper,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SessionSignals } from '../transport/transport';
 import type { JoinedInvite } from './invite-join';
 

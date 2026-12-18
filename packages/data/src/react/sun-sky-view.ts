@@ -9,7 +9,7 @@ import {
   sceneSkyOf,
   sunMorningOf,
   towardSunOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** A unit step toward the sun in the scene (x east, y up, z south). */
 export type TowardSun = readonly [number, number, number];

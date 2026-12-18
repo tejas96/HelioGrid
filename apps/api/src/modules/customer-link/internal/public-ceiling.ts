@@ -1,4 +1,4 @@
-import { LINK_CEILINGS } from '@heliogrid/domain';
+import { LINK_CEILINGS } from '@raylinea/domain';
 
 const MS_PER_MINUTE = 60_000;
 const MS_PER_SECOND = 1_000;

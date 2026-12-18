@@ -1,4 +1,4 @@
-import { LINK_TEXT_LIMIT } from '@heliogrid/domain';
+import { LINK_TEXT_LIMIT } from '@raylinea/domain';
 import { z } from 'zod';
 import { extensibleEnum, uuidSchema } from '../common';
 import { capturedAtSchema, memberRefSchema, monthlyBillWriteSchema } from '../crm/schemas';

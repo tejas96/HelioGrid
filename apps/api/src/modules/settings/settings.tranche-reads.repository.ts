@@ -3,13 +3,13 @@ import {
   trancheTemplate,
   trancheTemplateLine,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   basisPoints,
   isTrancheDueStage,
   type ProjectChainStage,
   type TrancheTemplate,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, asc, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { type LastSave, lastSaveOf } from './internal/wire';
 

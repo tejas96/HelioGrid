@@ -1,6 +1,6 @@
 'use client';
-import type { ChosenSpreadsheet } from '@heliogrid/data/react';
-import type { PickedFile } from '@heliogrid/ui';
+import type { ChosenSpreadsheet } from '@raylinea/data/react';
+import type { PickedFile } from '@raylinea/ui';
 
 /**
  * A spreadsheet chosen or dropped in the browser, as the import takes it: its name, the date the

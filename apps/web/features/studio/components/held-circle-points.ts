@@ -1,4 +1,4 @@
-import type { HeldCircle } from '@heliogrid/domain';
+import type { HeldCircle } from '@raylinea/domain';
 import { pointText } from './roof-marks-place';
 
 /** A held length's circle as a closed line of ground points, fine enough to read as round. */

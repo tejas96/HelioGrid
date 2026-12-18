@@ -1,6 +1,6 @@
-import { lead, proposal, proposalVersion, type TenantPool } from '@heliogrid/db';
-import type { UiLanguage } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { lead, proposal, proposalVersion, type TenantPool } from '@raylinea/db';
+import type { UiLanguage } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import {

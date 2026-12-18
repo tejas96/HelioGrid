@@ -4,14 +4,15 @@
  * completed run wrote, a role without the outright manage grant, and another company's job or a
  * row the sheet does not hold — each with nothing written.
  */
-import type { CatalogImportRowFixWrite, RoleSet } from '@heliogrid/contracts';
-import { catalogImportRow, catalogItem } from '@heliogrid/db';
+
 import {
   ConflictException,
   ForbiddenException,
   HttpStatus,
   NotFoundException,
 } from '@nestjs/common';
+import type { CatalogImportRowFixWrite, RoleSet } from '@raylinea/contracts';
+import { catalogImportRow, catalogItem } from '@raylinea/db';
 import { asc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ContractException } from '../../src/common/errors/contract-exception';

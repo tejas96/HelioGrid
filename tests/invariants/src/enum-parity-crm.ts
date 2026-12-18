@@ -18,8 +18,8 @@ import {
   taskProvenanceSchema,
   taskStatusSchema,
   transitionCauseSchema,
-} from '@heliogrid/contracts';
-import { LEAD_MOVE_KINDS } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { LEAD_MOVE_KINDS } from '@raylinea/domain';
 
 /** The CRM's pg enums (migrations 0051–0056) → the contract schema each must match, exactly. */
 export const CRM_ENUMS: Record<string, { options: readonly string[]; contract: string }> = {

@@ -1,4 +1,4 @@
-import type { RoleSet } from '@heliogrid/contracts';
+import type { RoleSet } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   aCompany,

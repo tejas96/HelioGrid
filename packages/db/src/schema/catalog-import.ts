@@ -12,7 +12,7 @@ import {
   type CatalogImportSheet,
   type ImportAttention,
   type ImportNamedItem,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

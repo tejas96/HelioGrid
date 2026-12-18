@@ -1,4 +1,5 @@
-import { type DbTransaction, proposal, proposalVersion, type TenantPool } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import { type DbTransaction, proposal, proposalVersion, type TenantPool } from '@raylinea/db';
 import {
   type FormatPack,
   type GenerateVerdict,
@@ -6,9 +7,8 @@ import {
   isClosed,
   type ProposalActRefusal,
   type ProposalFieldSet,
-} from '@heliogrid/domain';
-import { proposalNumberOf } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { proposalNumberOf } from '@raylinea/domain/server';
 import { and, count, eq, gte } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';

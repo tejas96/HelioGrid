@@ -1,4 +1,4 @@
-import { STEEL_DRAW } from '@heliogrid/domain';
+import { STEEL_DRAW } from '@raylinea/domain';
 import { MathUtils, type PerspectiveCamera, type Vector3 } from 'three';
 
 /**

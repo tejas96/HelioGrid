@@ -5,7 +5,7 @@ import {
   LINK_PHASES,
   QUESTION_STATES,
   TRANCHE_STATES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { payToSchema } from '../collections-settings';
 import {

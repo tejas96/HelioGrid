@@ -1,4 +1,4 @@
-import type { ModelPoint, SteelSize } from '@heliogrid/domain';
+import type { ModelPoint, SteelSize } from '@raylinea/domain';
 import { NO_WALKS_DRAWN, type WalksDrawn } from './steel-walks-view';
 import { NO_WEATHER_DRAWN, type WeatherDrawn } from './weather-view';
 

@@ -1,5 +1,5 @@
-import { MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { MS_PER_DAY } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BillingAlerts } from '../../src/modules/billing/internal/billing-alerts';
 import { skipWithoutDatabase } from '../support/fixture';

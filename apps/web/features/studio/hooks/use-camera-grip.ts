@@ -1,5 +1,5 @@
 'use client';
-import type { ScreenPoint } from '@heliogrid/domain';
+import type { ScreenPoint } from '@raylinea/domain';
 import CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect, useInsertionEffect, useState } from 'react';
 import { CameraGrip } from '../components/camera-grip';

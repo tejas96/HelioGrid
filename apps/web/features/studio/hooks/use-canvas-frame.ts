@@ -1,6 +1,6 @@
 'use client';
-import { type FootHolder, type StudioScreen, useRoadSight } from '@heliogrid/data/react';
-import type { CameraAsk } from '@heliogrid/domain';
+import { type FootHolder, type StudioScreen, useRoadSight } from '@raylinea/data/react';
+import type { CameraAsk } from '@raylinea/domain';
 import { type RefObject, useEffect, useMemo } from 'react';
 import type { GroundBox, SceneFit } from '../components/camera-poses';
 import type { CameraAsked, CameraFrame, FrameKept } from '../components/camera-reveal';

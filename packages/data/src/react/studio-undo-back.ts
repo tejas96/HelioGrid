@@ -19,7 +19,7 @@ import {
   type UndoSlots,
   undoRedoIn,
   undoSlotsOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import { type StudioOnTop, type StudioOpenFacts, studioOnTop } from './studio-on-top';
 import { allClosed } from './studio-views';

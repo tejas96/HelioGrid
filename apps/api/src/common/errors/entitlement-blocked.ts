@@ -1,5 +1,5 @@
-import { type EntitlementBlocked, httpStatusFor } from '@heliogrid/contracts';
 import { HttpException } from '@nestjs/common';
+import { type EntitlementBlocked, httpStatusFor } from '@raylinea/contracts';
 
 /**
  * The words every refusal carries (`F8-34`): true for a billing pause and a cap pause alike, naming

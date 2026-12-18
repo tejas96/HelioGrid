@@ -5,7 +5,7 @@ import {
   pointOf,
   spotCodeOf,
   type V3,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { SteelPartsDrawn } from './steel-drawn';
 
 /** The maker's lists as the legs are read off them: the answer's own, or as the 3D holds them. */

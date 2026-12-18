@@ -9,8 +9,8 @@ import type {
   GatewayPlanRequest,
   GatewayRefundRequest,
   OpenedCheckout,
-} from '@heliogrid/contracts';
-import { type CollectionKind, minorUnits } from '@heliogrid/domain';
+} from '@raylinea/contracts';
+import { type CollectionKind, minorUnits } from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import { z } from 'zod';
 import { messageOf, millis, seconds } from './gateway-message.razorpay';

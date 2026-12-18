@@ -11,7 +11,7 @@ import {
   ROLE_PRESETS,
   SUBJECT_KINDS,
   TENANT_SEGMENTS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 
 /** Shared conventions every feature contract builds on. */
@@ -141,12 +141,12 @@ export type MeasurementSystem = z.infer<typeof measurementSystemSchema>;
  * The TWELVE preset roles — F2-01. They supersede the retired six-value set, which must
  * not be restored.
  *
- * Built from `ROLE_PRESETS` in `@heliogrid/domain`, never restated: domain is the bottom
+ * Built from `ROLE_PRESETS` in `@raylinea/domain`, never restated: domain is the bottom
  * layer, so the list is written once and this enum is derived. `z.enum` needs a non-empty
  * literal tuple, which the `as const` tuple already is.
  *
  * OR across held roles (F2-11); widest visibility wins, per domain (F2-13/F2-14). Both live
- * in `@heliogrid/domain/authz` — they are policy, not wire shape.
+ * in `@raylinea/domain/authz` — they are policy, not wire shape.
  */
 export const rolePresetSchema = z.enum(ROLE_PRESETS);
 export type RolePreset = z.infer<typeof rolePresetSchema>;

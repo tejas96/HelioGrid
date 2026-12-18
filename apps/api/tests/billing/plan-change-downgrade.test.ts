@@ -1,5 +1,5 @@
-import { notification } from '@heliogrid/db';
 import { HttpStatus } from '@nestjs/common';
+import { notification } from '@raylinea/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

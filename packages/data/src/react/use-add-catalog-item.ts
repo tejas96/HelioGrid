@@ -1,5 +1,5 @@
 'use client';
-import type { CatalogItemWire } from '@heliogrid/contracts';
+import type { CatalogItemWire } from '@raylinea/contracts';
 import {
   blankItemDraft,
   type ComponentKind,
@@ -13,7 +13,7 @@ import {
   judgeItemDraft,
   type OwnItemCreateBody,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

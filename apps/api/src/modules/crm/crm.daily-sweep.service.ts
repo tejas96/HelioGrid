@@ -1,6 +1,6 @@
-import { formatPhone } from '@heliogrid/domain';
-import { leadUnassignedNotice } from '@heliogrid/i18n';
 import { Inject, Injectable } from '@nestjs/common';
+import { formatPhone } from '@raylinea/domain';
+import { leadUnassignedNotice } from '@raylinea/i18n';
 import { PinoLogger } from 'nestjs-pino';
 import {
   NotificationPushService,

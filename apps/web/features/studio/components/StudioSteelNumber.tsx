@@ -1,10 +1,10 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelLengthTyping, SteelLengthView } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteelLengthTyping, SteelLengthView } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import { type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { IconButton, ShellGlyph, Slider, useFormat } from '@raylinea/ui';
 import { useState } from 'react';
 import {
   LengthBox,

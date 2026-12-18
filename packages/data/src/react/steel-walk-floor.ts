@@ -1,5 +1,5 @@
-import type { GroundPoint } from '@heliogrid/domain';
-import { type SteelWalkFloor, steelWalkStep } from '@heliogrid/domain';
+import type { GroundPoint } from '@raylinea/domain';
+import { type SteelWalkFloor, steelWalkStep } from '@raylinea/domain';
 
 /**
  * Where a tap of the walk under the panels takes the eye (`T-M05-005`): as far towards it as a

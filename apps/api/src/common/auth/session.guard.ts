@@ -1,5 +1,3 @@
-import { httpStatusFor, SESSION_RESOLVER, type SessionResolver } from '@heliogrid/contracts';
-import { can } from '@heliogrid/domain';
 import {
   type CanActivate,
   type ExecutionContext,
@@ -9,6 +7,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { httpStatusFor, SESSION_RESOLVER, type SessionResolver } from '@raylinea/contracts';
+import { can } from '@raylinea/domain';
 import type { Request } from 'express';
 import { ContractException } from '../errors/contract-exception';
 import { accessOf, matchedRouteKey, ROUTE_ACCESS, type RouteAccess, routeKey } from './access';

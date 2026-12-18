@@ -1,4 +1,4 @@
-import { authIdentity, type Db } from '@heliogrid/db';
+import { authIdentity, type Db } from '@raylinea/db';
 
 /** A seeded person who may hold a linked Google login (`M01-02`). */
 interface MaybeLinked {

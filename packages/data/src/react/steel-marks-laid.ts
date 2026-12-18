@@ -4,7 +4,7 @@ import {
   marksPlacedOf,
   type ScreenBox,
   type ScreenPoint,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { lengthPx, type Seen, type SizeScreenOf, seenByTable, seenOf } from './steel-marks-seen';
 import type {
   SteelSizeKind,

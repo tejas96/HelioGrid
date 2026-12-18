@@ -3,7 +3,7 @@ import {
   NOTIFICATION_TYPE_GROUPS,
   NOTIFICATION_TYPES,
   PUSH_PLATFORMS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {
@@ -20,7 +20,7 @@ const c = initContract();
 
 /**
  * What the product is telling someone (`F6-05`). Built from `NOTIFICATION_TYPES` in
- * `@heliogrid/domain`, never restated: the migration mirrors the same tuple as a pgEnum (invariant
+ * `@raylinea/domain`, never restated: the migration mirrors the same tuple as a pgEnum (invariant
  * `enum-parity`), so a value on one side alone is a row the API can never return or a value the
  * database rejects. This closed form is the WRITE side and the mirror; the read below carries the
  * growing form.

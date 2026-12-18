@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { NoConnectionProps } from '../NoConnection/NoConnection.types';
 
@@ -147,7 +147,7 @@ export interface DropzoneProps {
   heldNounPlural?: TranslatedText;
   /**
    * **Native only, and the one prop this port adds.** React Native has no file input, and a picker
-   * needs a native module `@heliogrid/ui` must not depend on. The native half calls this when the
+   * needs a native module `@raylinea/ui` must not depend on. The native half calls this when the
    * capture surface is pressed; the app opens its own picker and hands the result back through
    * `onFiles`. The web half ignores it — its `<input type="file">` is already the picker.
    */

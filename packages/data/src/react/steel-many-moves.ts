@@ -3,7 +3,7 @@ import {
   type SteelStepState,
   steelHandsTakenBack,
   steelRemoved,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelsCommit } from './panels-commit';
 import { rowOpened, steelRailPickOf } from './steel-rails-of';
 import type { SteelRowsMoves } from './steel-rows-moves-view';

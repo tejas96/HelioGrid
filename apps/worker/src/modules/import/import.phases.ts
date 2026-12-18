@@ -1,7 +1,4 @@
-import type {
-  CATALOG_IMPORT_PHASES,
-  CatalogImportStepResult,
-} from '@heliogrid/contracts/workflows';
+import type { CATALOG_IMPORT_PHASES, CatalogImportStepResult } from '@raylinea/contracts/workflows';
 import { ActivityFailure } from '@temporalio/workflow';
 
 /**

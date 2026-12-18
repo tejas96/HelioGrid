@@ -1,5 +1,5 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
+import type { CustomerPage } from '@raylinea/contracts';
 import {
   type ComponentCategory,
   type FormatPack,
@@ -8,7 +8,7 @@ import {
   requiredCategories,
   type UiLanguage,
   uiLanguageOfTag,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useMemo, useState } from 'react';
 import type { LinkDeviceClass } from '../customer-link/public-repository';
 import { proposalSnapshotOf } from '../proposals/document-snapshot';

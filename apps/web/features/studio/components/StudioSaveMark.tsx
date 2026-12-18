@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type StudioEditing, type StudioSaveState, useSavedFlash } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, Menu, type MenuItem, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type StudioEditing, type StudioSaveState, useSavedFlash } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, Menu, type MenuItem, ShellGlyph } from '@raylinea/ui';
 import { useRef } from 'react';
 
 type Glyph = 'check' | 'cloud-off' | 'alert-circle' | 'eye' | 'clock';

@@ -1,4 +1,4 @@
-import type { ActivityKind } from '@heliogrid/domain';
+import type { ActivityKind } from '@raylinea/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
 import { activityActorSchema } from './vocabulary';

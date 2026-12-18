@@ -1,4 +1,4 @@
-import type { PanelRowShown } from '@heliogrid/data/react';
+import type { PanelRowShown } from '@raylinea/data/react';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 
 /**

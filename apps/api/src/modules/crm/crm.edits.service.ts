@@ -1,6 +1,6 @@
-import type { EditLead, LeadDetail } from '@heliogrid/contracts';
-import { minorUnitsOfDecimal } from '@heliogrid/domain';
 import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { EditLead, LeadDetail } from '@raylinea/contracts';
+import { minorUnitsOfDecimal } from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { ContractException } from '../../common/errors/contract-exception';
 import { SettingsService } from '../settings/settings.public';

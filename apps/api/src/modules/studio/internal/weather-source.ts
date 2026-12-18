@@ -1,4 +1,4 @@
-import { type Coordinate, WEATHER_ROSE_SIDES } from '@heliogrid/domain';
+import { type Coordinate, WEATHER_ROSE_SIDES } from '@raylinea/domain';
 import { Agent } from 'undici';
 import { z } from 'zod';
 

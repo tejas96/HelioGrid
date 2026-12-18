@@ -1,5 +1,5 @@
-import { type MinorUnits, minorUnitsOfDecimal } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { type MinorUnits, minorUnitsOfDecimal } from '@raylinea/domain';
 import { ContractException } from './contract-exception';
 
 /**

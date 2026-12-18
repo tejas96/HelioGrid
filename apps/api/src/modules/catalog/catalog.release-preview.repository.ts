@@ -1,6 +1,6 @@
-import type { TenantPool } from '@heliogrid/db';
-import { COMPONENT_KINDS, type ReleaseChangeKind } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { TenantPool } from '@raylinea/db';
+import { COMPONENT_KINDS, type ReleaseChangeKind } from '@raylinea/domain';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { type NamedItem, namedItems, type ReleaseLine } from './catalog.release-reads.repository';
 import {

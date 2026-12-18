@@ -5,7 +5,7 @@ import type {
   PencilDoes,
   PickerMode,
   RoofsPanel,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** Roofs and the material picker, as the screen draws them (`T-M05-002`, part e). */
 export interface RoofsPanelView {

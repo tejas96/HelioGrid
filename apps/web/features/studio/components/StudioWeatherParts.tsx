@@ -4,9 +4,9 @@ import {
   type WeatherChip,
   type WeatherScreen,
   type WindShown,
-} from '@heliogrid/data/react';
-import { type StudioWeatherWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/data/react';
+import { type StudioWeatherWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   IconButton,
   Pressable,
@@ -14,7 +14,7 @@ import {
   type ShellGlyphName,
   Slider,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { type FootUndo, StudioFootUndo } from './StudioFootUndo';
 import type { WeatherCaption } from './weather-said';

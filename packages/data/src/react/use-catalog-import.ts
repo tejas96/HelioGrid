@@ -1,5 +1,5 @@
 'use client';
-import type { CatalogImportWire } from '@heliogrid/contracts';
+import type { CatalogImportWire } from '@raylinea/contracts';
 import {
   CATALOG_IMPORT_COLUMNS,
   CATALOG_IMPORT_FIELDS,
@@ -9,7 +9,7 @@ import {
   type ImportContinueGate,
   type ImportWizardFrame,
   importContinueGate,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { queryKeys } from '../cache/keys';

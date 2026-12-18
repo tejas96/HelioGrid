@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FrameKept } from '../components/camera-reveal';
 import { useCardKept } from './use-card-kept';

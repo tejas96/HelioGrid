@@ -1,11 +1,11 @@
-import { notification, tenantMembership, userAccount } from '@heliogrid/db';
+import { HttpStatus } from '@nestjs/common';
+import { notification, tenantMembership, userAccount } from '@raylinea/db';
 import {
   FOUNDER_ROLE,
   INVITATION_EXPIRY_DAYS,
   ROLE_PRESETS,
   type RolePreset,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hashSecret } from '../../src/common/auth/secrets';

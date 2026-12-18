@@ -1,5 +1,5 @@
-import type { RecordPayment } from '@heliogrid/contracts';
-import { type DbTransaction, projectPayment } from '@heliogrid/db';
+import type { RecordPayment } from '@raylinea/contracts';
+import { type DbTransaction, projectPayment } from '@raylinea/db';
 import {
   localDate,
   type MinorUnits,
@@ -7,8 +7,8 @@ import {
   type PaymentRefusal,
   referenceKeyOf,
   refusalToRecord,
-} from '@heliogrid/domain';
-import { receiptNumberOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { receiptNumberOf } from '@raylinea/domain/server';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';

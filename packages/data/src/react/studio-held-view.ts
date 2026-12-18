@@ -1,4 +1,4 @@
-import type { GroundBox, ObjectsStepState, RoofStepState, RoofsPanel } from '@heliogrid/domain';
+import type { GroundBox, ObjectsStepState, RoofStepState, RoofsPanel } from '@raylinea/domain';
 import { useMemo } from 'react';
 import { useSameData } from './same-data';
 

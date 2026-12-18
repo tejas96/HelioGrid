@@ -1,6 +1,6 @@
-import { notification, type TenantPool } from '@heliogrid/db';
-import type { UiLanguage } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { notification, type TenantPool } from '@raylinea/db';
+import type { UiLanguage } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import {

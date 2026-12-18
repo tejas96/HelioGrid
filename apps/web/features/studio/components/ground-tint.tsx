@@ -1,6 +1,6 @@
 'use client';
-import type { SceneLightView } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { SceneLightView } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import { useThree } from '@react-three/fiber';
 import {
   createContext,

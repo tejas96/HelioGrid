@@ -1,10 +1,10 @@
-import { MESSAGE_DELIVERY, type MessageDelivery } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import { MESSAGE_DELIVERY, type MessageDelivery } from '@raylinea/contracts';
 import type {
   InviteMessageStepInput,
   InviteMessageStepResult,
-} from '@heliogrid/contracts/workflows';
-import { inviteLandingPath, platformMessage } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
+import { inviteLandingPath, platformMessage } from '@raylinea/domain';
 import { PinoLogger } from 'nestjs-pino';
 import { keyedSecret } from '../../common/auth/secrets';
 import { ENV } from '../../config/env';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type CABLE_ANCHORS,
   compassOf,
@@ -7,7 +7,7 @@ import {
   type MakerPartPer,
   type PergolaRain,
   type TAKES_WEIGHTS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { compassFacing } from './studio-panels-row';
 import { studioSteelKitsWords } from './studio-steel-kits';

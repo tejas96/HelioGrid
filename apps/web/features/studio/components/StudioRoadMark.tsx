@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { GroundPoint } from '@heliogrid/domain';
-import { Pressable } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { GroundPoint } from '@raylinea/domain';
+import { Pressable } from '@raylinea/ui';
 import { Html } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef } from 'react';

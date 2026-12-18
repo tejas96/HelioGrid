@@ -5,7 +5,7 @@ import {
   projectTranche,
   proposal,
   proposalVersion,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   isClosedStage,
   type KeptPart,
@@ -17,8 +17,8 @@ import {
   type ScheduleInForce,
   type VersionInForceRefusal,
   versionInForceRefusal,
-} from '@heliogrid/domain';
-import { scheduleInForce, versionSnapshotOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { scheduleInForce, versionSnapshotOf } from '@raylinea/domain/server';
 import { and, desc, eq, max } from 'drizzle-orm';
 import { stoodPartsOf } from './internal/money';
 import { partFactsOf } from './projects.money.repository';

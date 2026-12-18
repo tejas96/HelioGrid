@@ -1,13 +1,13 @@
 'use client';
-import type { SteelRoofMoves, SteelScreen } from '@heliogrid/data/react';
+import type { SteelRoofMoves, SteelScreen } from '@raylinea/data/react';
 import type {
   MeasurementSystem,
   SteelCardNote,
   SteelNoteAnswer,
   SteelNoteKind,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { Working } from './StudioSteelTile';
 import { useNoteLine } from './steel-note-line';

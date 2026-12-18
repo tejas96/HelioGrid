@@ -5,8 +5,8 @@ import type {
   SteelStepEvent,
   SteelStepState,
   StudioDocument,
-} from '@heliogrid/domain';
-import { pointOf, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { pointOf, type SteelAnswer } from '@raylinea/domain/studio-kernel';
 import { useCallback, useMemo } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData } from './same-data';

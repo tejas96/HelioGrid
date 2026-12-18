@@ -1,5 +1,5 @@
 'use client';
-import { opensSettingsRow, type TrancheCard, type TrancheTemplateDefault } from '@heliogrid/domain';
+import { opensSettingsRow, type TrancheCard, type TrancheTemplateDefault } from '@raylinea/domain';
 import { useState } from 'react';
 import { useSession } from './use-session';
 import { type PaymentTermsPage, useTrancheTemplates } from './use-tranche-templates';

@@ -1,8 +1,8 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
-import { customerBusyWords, customerOffWords, customerProposalWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, EmptyScene, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
+import type { CustomerPage } from '@raylinea/contracts';
+import { customerBusyWords, customerOffWords, customerProposalWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, EmptyScene, ShellGlyph, Text, useFormat } from '@raylinea/ui';
 import { CustomerFrame } from './CustomerFrame';
 import { PersonCard } from './PersonCard';
 

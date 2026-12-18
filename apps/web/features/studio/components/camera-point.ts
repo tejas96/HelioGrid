@@ -1,8 +1,8 @@
 'use client';
-import type { PointingLine, StudioPointing } from '@heliogrid/data/react/studio';
-import type { ModelPoint, ModelView, ScreenPoint } from '@heliogrid/domain';
+import type { PointingLine, StudioPointing } from '@raylinea/data/react/studio';
+import type { ModelPoint, ModelView, ScreenPoint } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone reads what it points at; the phone opens the studio in its web view
-import { atHorizon, dotOf, eyeOf, movedAlong, sightAtHeight } from '@heliogrid/domain';
+import { atHorizon, dotOf, eyeOf, movedAlong, sightAtHeight } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three';
 import type { CameraFraming } from './camera-framing';

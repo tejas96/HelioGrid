@@ -1,11 +1,11 @@
 'use client';
-import type { ProposalDocument } from '@heliogrid/contracts';
+import type { ProposalDocument } from '@raylinea/contracts';
 import {
   type FormatPack,
   type ProposalVersionSnapshot,
   type UiLanguage,
   uiLanguageOfTag,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import {
   type ProposalPageFactsRead,

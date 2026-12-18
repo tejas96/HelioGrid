@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { TeamRow, TeamRowStatus } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { TeamRow, TeamRowStatus } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { NO_WORDS } from './assembled';
 

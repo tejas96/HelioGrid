@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { MessageTone } from '@heliogrid/domain';
-import { Button, IconButton, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { MessageTone } from '@raylinea/domain';
+import { Button, IconButton, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 
 const TONE_GLYPH: Readonly<Record<MessageTone, ShellGlyphName>> = {

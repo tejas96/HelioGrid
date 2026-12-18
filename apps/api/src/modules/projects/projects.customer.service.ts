@@ -1,9 +1,10 @@
+import { Inject, Injectable } from '@nestjs/common';
 import type {
   FileDownload,
   InstallationFacts,
   linkHandoverSchema,
   linkProgressSchema,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   chainIndexOf,
   chainOf,
@@ -17,10 +18,9 @@ import {
   stageLabel,
   typicalWaitDays,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal, receiptNumberOf } from '@heliogrid/domain/server';
-import { createTranslator, type Translator } from '@heliogrid/i18n';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal, receiptNumberOf } from '@raylinea/domain/server';
+import { createTranslator, type Translator } from '@raylinea/i18n';
 import type { z } from 'zod';
 import { FileDocumentService } from '../file/file.public';
 import { SettingsCollectionsService, SettingsService } from '../settings/settings.public';

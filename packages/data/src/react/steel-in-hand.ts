@@ -1,5 +1,5 @@
-import type { PartScope, SteelPick, StructureFoot, StudioDocument } from '@heliogrid/domain';
-import { barCodeOf, type SteelMade } from '@heliogrid/domain/studio-kernel';
+import type { PartScope, SteelPick, StructureFoot, StudioDocument } from '@raylinea/domain';
+import { barCodeOf, type SteelMade } from '@raylinea/domain/studio-kernel';
 import { steelPartOf } from './steel-joint-of';
 import { sizedPartOf, sizedScopeOf } from './steel-leg-sheets-of';
 import { pickKeyOf } from './steel-pick';

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { PRINT_READY_ATTRIBUTE, PRINT_REFUSED_ATTRIBUTE } from '@heliogrid/contracts/workflows';
+import { PRINT_READY_ATTRIBUTE, PRINT_REFUSED_ATTRIBUTE } from '@raylinea/contracts/workflows';
 import { describe, expect, it } from 'vitest';
 import { createDocumentRenderActivities } from '../../src/modules/documents/documents.activities';
 

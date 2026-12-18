@@ -1,4 +1,4 @@
-import { concreteKgOf, MM_PER_M, type SteelPick, steelSectionName } from '@heliogrid/domain';
+import { concreteKgOf, MM_PER_M, type SteelPick, steelSectionName } from '@raylinea/domain';
 import {
   barCodeOf,
   barKindOf,
@@ -17,7 +17,7 @@ import {
   spotKindOf,
   times3,
   type V3,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { blockOf, legsOf, type MarkedLeg } from './steel-legs-of';
 import { steelPartAt, steelPickOfBar, steelPickOfSpot } from './steel-pick';
 import type { SteelPartView, SteelSizeMark } from './steel-sizes-view';

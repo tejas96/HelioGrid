@@ -1,9 +1,9 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   MONTHLY_SUMMARY_SCHEDULE_ID,
   type MonthlySummaryActivities,
   monthlySummaryWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { DashboardsSummaryService } from './dashboards.summary.service';
 

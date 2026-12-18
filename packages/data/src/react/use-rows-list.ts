@@ -7,7 +7,7 @@ import {
   roofNameOf,
   type StudioDocument,
   sunOnRamp,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { RowListed, RowsListed } from './panels-rows-view';
 import type { PanelSuns } from './use-panel-suns';

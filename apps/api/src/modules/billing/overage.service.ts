@@ -1,4 +1,5 @@
-import { BILLING_GATEWAY, type BillingGateway } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import { BILLING_GATEWAY, type BillingGateway } from '@raylinea/contracts';
 import {
   ADD_ON_LEAD_DAYS,
   BILLED_LEDGER_METERS,
@@ -10,9 +11,8 @@ import {
   type TierLimit,
   tierBand,
   UnbillableMeter,
-} from '@heliogrid/domain';
-import { addOnVerdict, overageAddOns, platformSaleTotal } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { addOnVerdict, overageAddOns, platformSaleTotal } from '@raylinea/domain/server';
 import { PinoLogger } from 'nestjs-pino';
 import { MarketPackService } from '../market/market.public';
 import { EntitlementService } from './entitlement.service';

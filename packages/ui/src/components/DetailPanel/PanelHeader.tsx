@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import { OverlayClose } from '../Sheet/OverlayClose';
 import type { OverlayStatus, OverlaySubtitleFace } from '../Sheet/Sheet.types';

@@ -1,9 +1,9 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   CRM_DAILY_SWEEP_SCHEDULE_ID,
   type CrmDailySweepActivities,
   crmDailySweepWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { CrmDailySweepService } from './crm.daily-sweep.service';
 

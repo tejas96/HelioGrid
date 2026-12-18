@@ -1,16 +1,16 @@
+import { HttpStatus } from '@nestjs/common';
 import type {
   ProposalDetail,
   ProposalTemplateRead,
   TimelineTemplateRead,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   FOUNDER_ROLE,
   PROPOSAL_LIMITS,
   PROPOSAL_VALIDITY_DAYS,
   richTextParagraphs,
   termsPagesOf,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';
 import {

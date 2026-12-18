@@ -1,5 +1,5 @@
 'use client';
-import type { PanelsStepEvent } from '@heliogrid/domain';
+import type { PanelsStepEvent } from '@raylinea/domain';
 import { useEffect } from 'react';
 import type { CardInput } from './panel-card-input';
 import type { CardAsks } from './use-card-asks';

@@ -1,12 +1,12 @@
+import { HttpStatus } from '@nestjs/common';
 import {
   type DeclaredFile,
   type LeadImport,
   type LeadImportRowWire,
   OBJECT_STORE,
   type Paginated,
-} from '@heliogrid/contracts';
-import { activity, customer, lead } from '@heliogrid/db';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { activity, customer, lead } from '@raylinea/db';
 import { and, eq, inArray } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
 import { CrmLeadImportService } from '../../src/modules/crm/crm.lead-import.service';

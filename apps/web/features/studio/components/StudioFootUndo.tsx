@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { IconButton, ShellGlyph } from '@raylinea/ui';
 
 /**
  * The step's Undo while a part stands in a phone's bar's place (the card, the weather, the line said

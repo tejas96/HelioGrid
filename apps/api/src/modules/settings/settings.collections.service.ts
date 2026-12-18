@@ -1,7 +1,7 @@
-import type { CollectionsSettings, CollectionsSettingsWrite, PayTo } from '@heliogrid/contracts';
-import { availablePaymentModes, isUpiId, minorUnits, upiIdOf } from '@heliogrid/domain';
-import { minorUnitsToDecimal, upiRequestUri } from '@heliogrid/domain/server';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type { CollectionsSettings, CollectionsSettingsWrite, PayTo } from '@raylinea/contracts';
+import { availablePaymentModes, isUpiId, minorUnits, upiIdOf } from '@raylinea/domain';
+import { minorUnitsToDecimal, upiRequestUri } from '@raylinea/domain/server';
 import type { Act } from '../../common/auth/session-context';
 import { ContractException } from '../../common/errors/contract-exception';
 import { SettingsCollectionsRepository } from './settings.collections.repository';

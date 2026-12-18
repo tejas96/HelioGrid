@@ -6,7 +6,7 @@ import {
   type RoofHere,
   type RoofScene,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { roofsWithPanels, weatherEdgesOf } from './weather-roofs';
 
 /**

@@ -1,4 +1,5 @@
-import { MESSAGE_DELIVERY, type MessageDelivery } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import { MESSAGE_DELIVERY, type MessageDelivery } from '@raylinea/contracts';
 import {
   BILLING_NOTICES,
   type BillingNotice,
@@ -8,9 +9,8 @@ import {
   pushDueAt,
   SETTINGS_SEGMENT,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { billingNoticeWords } from '@heliogrid/i18n';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { billingNoticeWords } from '@raylinea/i18n';
 import { PinoLogger } from 'nestjs-pino';
 import { ENV } from '../../config/env';
 import { MarketPackService } from '../market/market.public';

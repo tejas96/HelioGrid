@@ -1,5 +1,5 @@
-import type { EngineerInput, EngineerLeg } from '@heliogrid/domain';
-import { type SteelAnswer, spotCodeOf } from '@heliogrid/domain/studio-kernel';
+import type { EngineerInput, EngineerLeg } from '@raylinea/domain';
+import { type SteelAnswer, spotCodeOf } from '@raylinea/domain/studio-kernel';
 import { rowNameOf } from './steel-rows-of';
 
 /**

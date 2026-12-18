@@ -1,12 +1,12 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { lead, subscription, tenantMembership } from '@heliogrid/db';
+import { HttpStatus } from '@nestjs/common';
+import type { LeadDetail } from '@raylinea/contracts';
+import { lead, subscription, tenantMembership } from '@raylinea/db';
 import {
   FOUNDER_ROLE,
   MS_PER_DAY,
   noCallUntilOf,
   REOPENED_FOLLOW_UP_AFTER_MS,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aTrial } from '../billing/support';

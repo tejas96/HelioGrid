@@ -1,6 +1,6 @@
-import { type DbTransaction, projectTranche } from '@heliogrid/db';
-import type { MinorUnits, SchedulePart, ScheduleSource } from '@heliogrid/domain';
-import { splitSchedule } from '@heliogrid/domain/server';
+import { type DbTransaction, projectTranche } from '@raylinea/db';
+import type { MinorUnits, SchedulePart, ScheduleSource } from '@raylinea/domain';
+import { splitSchedule } from '@raylinea/domain/server';
 import { defaultTermsOf } from './projects.won-basis.repository';
 
 /**

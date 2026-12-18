@@ -1,12 +1,12 @@
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import {
   type SteelScreenOf,
   steelBayTapped,
   steelPartsNear,
   steelPartTapped,
   steelRodTapped,
-} from '@heliogrid/data/react/studio';
-import type { CameraPose, ScreenProjector } from '@heliogrid/domain';
+} from '@raylinea/data/react/studio';
+import type { CameraPose, ScreenProjector } from '@raylinea/domain';
 import type { RefObject } from 'react';
 
 /**

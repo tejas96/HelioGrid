@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type BookVisit,
   type CreateHeaders,
@@ -6,9 +7,8 @@ import {
   type RescheduleVisit,
   type VisitSurveyors,
   visitsContract,
-} from '@heliogrid/contracts';
-import { clockTime } from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { clockTime } from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException, refusalWithFacts } from '../../common/errors/contract-exception';

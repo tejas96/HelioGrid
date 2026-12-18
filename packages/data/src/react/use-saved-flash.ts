@@ -1,5 +1,5 @@
 'use client';
-import { SAVED_MARK_MS } from '@heliogrid/domain';
+import { SAVED_MARK_MS } from '@raylinea/domain';
 import { useEffect, useState } from 'react';
 import type { StudioSaveState } from './studio-save-queue';
 

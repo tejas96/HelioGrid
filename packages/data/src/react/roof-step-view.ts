@@ -28,7 +28,7 @@ import type {
   snapMarkOf,
   TypedRefusal,
   tagPlaceOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** What a pointer sees of the ground: metres a CSS pixel there, and whether it is a finger. */
 export interface PointerScale {

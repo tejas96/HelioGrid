@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import type { RefObject } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { lidarShown } from '../components/StudioLidar';

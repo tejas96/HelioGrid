@@ -1,6 +1,6 @@
-import { type Db, energyPlaneYield } from '@heliogrid/db';
-import type { Coordinate, EnergyDatabase } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, energyPlaneYield } from '@raylinea/db';
+import type { Coordinate, EnergyDatabase } from '@raylinea/domain';
 import { and, desc, eq } from 'drizzle-orm';
 import { REFERENCE_DB } from '../../common/db/reference.token';
 

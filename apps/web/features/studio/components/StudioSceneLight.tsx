@@ -5,9 +5,9 @@ import {
   sceneShadowBoxOf,
   sceneShadowMapOf,
   sceneShadowTurnOf,
-} from '@heliogrid/data/react';
-import type { GroundBox, GroundSeen, RoofScene, ShadowBox } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+} from '@raylinea/data/react';
+import type { GroundBox, GroundSeen, RoofScene, ShadowBox } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { useFrame } from '@react-three/fiber';
 import { memo, useMemo, useState } from 'react';
 import { type Camera, Color, type DirectionalLight, Object3D, Vector3 } from 'three';

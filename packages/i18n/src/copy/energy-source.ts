@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type EnergySource, ESTIMATE_TOLERANCE_PERCENT, inLadderOrder } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type EnergySource, ESTIMATE_TOLERANCE_PERCENT, inLadderOrder } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 
 /**

@@ -9,7 +9,7 @@ import {
   steelRowCount,
   stepRail,
   stepShows,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 
 /** The step a person is in, and what it shows of the steps before it (`stepShows`). */

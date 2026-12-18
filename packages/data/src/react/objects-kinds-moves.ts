@@ -6,7 +6,7 @@ import {
   type ObjectsStepState,
   type ObjectTab,
   objectTypesOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The + list's moves (`T-M05-003`, frames 2 and 6): open it, a tab, a tile — a water tank asks

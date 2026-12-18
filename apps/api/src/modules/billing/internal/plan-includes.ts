@@ -1,5 +1,5 @@
-import type { BillingHome } from '@heliogrid/contracts';
-import { type MarketPack, publicPricing, type Tier, trialCapacity } from '@heliogrid/domain';
+import type { BillingHome } from '@raylinea/contracts';
+import { type MarketPack, publicPricing, type Tier, trialCapacity } from '@raylinea/domain';
 import { decimalOf } from './billing-sale';
 
 /**

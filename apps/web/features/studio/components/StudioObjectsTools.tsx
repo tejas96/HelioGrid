@@ -1,8 +1,8 @@
 'use client';
-import type { ObjectsScreen } from '@heliogrid/data/react';
-import { type MeasurementSystem, OBJECT_TABS, OBJECTS_MAX } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Chip, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { ObjectsScreen } from '@raylinea/data/react';
+import { type MeasurementSystem, OBJECT_TABS, OBJECTS_MAX } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Chip, IconButton, Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useRadioPanel } from '../hooks/use-radio-panel';

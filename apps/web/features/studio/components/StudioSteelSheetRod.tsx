@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type SteelBarActs, steelLengthTypingOf } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type SteelBarActs, steelLengthTypingOf } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, ShellGlyph, type ShellGlyphName, useFormat } from '@raylinea/ui';
 import { type Ref, useState } from 'react';
 import { steelLookSaid } from './StudioSteelLook';
 import { StudioSteelNumber } from './StudioSteelNumber';

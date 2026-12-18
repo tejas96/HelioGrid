@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ObjectKind, ObjectShape, ObjectTab } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ObjectKind, ObjectShape, ObjectTab } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { nameInLine } from './in-line';
 import { listOf } from './list-of';

@@ -3,7 +3,7 @@ import {
   FOUNDER_ROLE,
   IN_FORMATS,
   resolveEffectiveSettings,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { documentDefaultsIn } from '../../src/modules/settings/internal/document-defaults';
 import { seedTenantSettings } from '../../src/modules/settings/settings.admin.repository';

@@ -1,4 +1,5 @@
-import type { MarkWon } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { MarkWon } from '@raylinea/contracts';
 import {
   type DbTransaction,
   lead,
@@ -6,7 +7,7 @@ import {
   projectStageTransition,
   type TenantPool,
   tenant,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type CalendarDate,
   isPromisableInstallDate,
@@ -19,9 +20,8 @@ import {
   minorUnitsOfDecimal,
   PROJECT_MANAGER_PRESETS,
   PROPOSAL_TASK_PROVENANCES,
-} from '@heliogrid/domain';
-import { projectNumberOf } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { projectNumberOf } from '@raylinea/domain/server';
 import { and, count, eq, notInArray } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';

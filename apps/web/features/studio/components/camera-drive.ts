@@ -1,4 +1,4 @@
-import type { GroundPoint } from '@heliogrid/domain';
+import type { GroundPoint } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type PerspectiveCamera, Spherical } from 'three';
 import { type CameraEnd, cameraEnd } from './camera-fade';

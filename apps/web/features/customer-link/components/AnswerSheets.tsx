@@ -1,13 +1,13 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CustomerPageScreen } from '@heliogrid/data/react';
-import { LINK_TEXT_LIMIT } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CustomerPageScreen } from '@raylinea/data/react';
+import { LINK_TEXT_LIMIT } from '@raylinea/domain';
 import {
   type CustomerSheetWords,
   customerActFailureWords,
   customerSheetWords,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   AfterHint,
   AfterRow,
@@ -21,7 +21,7 @@ import {
   Text,
   Textarea,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import type { Answering } from './AnswerActs';
 import type { FrameCompany } from './CustomerFrame';

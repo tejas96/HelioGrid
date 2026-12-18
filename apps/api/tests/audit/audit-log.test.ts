@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { auditLogEntry, tenantMembership } from '@heliogrid/db';
-import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset, sessionExpiresAt } from '@heliogrid/domain';
+import { auditLogEntry, tenantMembership } from '@raylinea/db';
+import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset, sessionExpiresAt } from '@raylinea/domain';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { recordAuditEntry } from '../../src/modules/audit/audit.public';

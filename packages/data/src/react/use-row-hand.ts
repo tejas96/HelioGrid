@@ -18,7 +18,7 @@ import {
   panelsOf,
   type RoofFacts,
   type RowStop,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   gapBox,
   type HandDesign,
@@ -28,7 +28,7 @@ import {
   rowRaisedAt,
   rowSurfaceOf,
   shadesHeater,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHeldNow } from './objects-hand-moves';
 import { rowStanding } from './panels-shown';

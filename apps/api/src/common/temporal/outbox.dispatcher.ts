@@ -1,5 +1,5 @@
-import { OUTBOX_WORKFLOW_NAMES, outboxWorkflowNamed } from '@heliogrid/contracts/workflows';
 import { Inject, Injectable } from '@nestjs/common';
+import { OUTBOX_WORKFLOW_NAMES, outboxWorkflowNamed } from '@raylinea/contracts/workflows';
 import { PinoLogger } from 'nestjs-pino';
 import { OutboxAdminRepository, type PendingOutboxEvent } from './outbox.admin.repository';
 import { TemporalGateway } from './temporal.gateway';

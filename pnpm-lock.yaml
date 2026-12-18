@@ -44,21 +44,6 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: 3.1141.0
         version: 3.1141.0
-      '@heliogrid/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@heliogrid/db':
-        specifier: workspace:*
-        version: link:../../packages/db
-      '@heliogrid/domain':
-        specifier: workspace:*
-        version: link:../../packages/domain
-      '@heliogrid/env':
-        specifier: workspace:*
-        version: link:../../packages/env
-      '@heliogrid/i18n':
-        specifier: workspace:*
-        version: link:../../packages/i18n
       '@nestjs/common':
         specifier: 11.1.28
         version: 11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -68,6 +53,21 @@ importers:
       '@nestjs/platform-express':
         specifier: 11.1.28
         version: 11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)
+      '@raylinea/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@raylinea/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@raylinea/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@raylinea/env':
+        specifier: workspace:*
+        version: link:../../packages/env
+      '@raylinea/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@temporalio/client':
         specifier: 1.22.0
         version: 1.22.0
@@ -126,7 +126,7 @@ importers:
         specifier: 3.25.76
         version: 3.25.76
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@types/express':
@@ -147,25 +147,25 @@ importers:
 
   apps/web:
     dependencies:
-      '@heliogrid/contracts':
+      '@raylinea/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@heliogrid/data':
+      '@raylinea/data':
         specifier: workspace:*
         version: link:../../packages/data
-      '@heliogrid/domain':
+      '@raylinea/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@heliogrid/env':
+      '@raylinea/env':
         specifier: workspace:*
         version: link:../../packages/env
-      '@heliogrid/i18n':
+      '@raylinea/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@heliogrid/theme':
+      '@raylinea/theme':
         specifier: workspace:*
         version: link:../../packages/theme
-      '@heliogrid/ui':
+      '@raylinea/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@react-three/drei':
@@ -202,7 +202,7 @@ importers:
         specifier: 0.187.0
         version: 0.187.0
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@tailwindcss/postcss':
@@ -229,15 +229,6 @@ importers:
 
   apps/worker:
     dependencies:
-      '@heliogrid/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@heliogrid/domain':
-        specifier: workspace:*
-        version: link:../../packages/domain
-      '@heliogrid/env':
-        specifier: workspace:*
-        version: link:../../packages/env
       '@mlightcad/libredwg-web':
         specifier: 0.8.6
         version: 0.8.6
@@ -247,6 +238,15 @@ importers:
       '@nestjs/core':
         specifier: 11.1.28
         version: 11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.28)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@raylinea/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@raylinea/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@raylinea/env':
+        specifier: workspace:*
+        version: link:../../packages/env
       '@temporalio/worker':
         specifier: 1.22.0
         version: 1.22.0(esbuild@0.28.1)
@@ -272,7 +272,7 @@ importers:
         specifier: 7.8.2
         version: 7.8.2
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@types/node':
@@ -295,7 +295,7 @@ importers:
       '@anatine/zod-openapi':
         specifier: ^1.14.2
         version: 1.14.2(openapi3-ts@2.0.2)(zod@3.25.76)
-      '@heliogrid/domain':
+      '@raylinea/domain':
         specifier: workspace:*
         version: link:../domain
       '@ts-rest/core':
@@ -308,7 +308,7 @@ importers:
         specifier: 3.25.76
         version: 3.25.76
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -323,10 +323,10 @@ importers:
 
   packages/data:
     dependencies:
-      '@heliogrid/contracts':
+      '@raylinea/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@heliogrid/domain':
+      '@raylinea/domain':
         specifier: workspace:*
         version: link:../domain
       '@ts-rest/core':
@@ -336,7 +336,7 @@ importers:
         specifier: 3.25.76
         version: 3.25.76
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../config
       '@tanstack/react-query':
@@ -360,7 +360,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@heliogrid/domain':
+      '@raylinea/domain':
         specifier: workspace:*
         version: link:../domain
       drizzle-orm:
@@ -370,7 +370,7 @@ importers:
         specifier: 3.4.9
         version: 3.4.9
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -401,7 +401,7 @@ importers:
         specifier: 3.25.76
         version: 3.25.76
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../config
       typescript:
@@ -417,7 +417,7 @@ importers:
         specifier: 3.25.76
         version: 3.25.76
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -429,25 +429,25 @@ importers:
 
   packages/i18n:
     dependencies:
-      '@heliogrid/contracts':
-        specifier: workspace:*
-        version: link:../contracts
-      '@heliogrid/domain':
-        specifier: workspace:*
-        version: link:../domain
       '@lingui/core':
         specifier: 5.9.5
         version: 5.9.5(@lingui/babel-plugin-lingui-macro@5.9.5(typescript@5.8.3))
       '@lingui/react':
         specifier: 5.9.5
         version: 5.9.5(@lingui/babel-plugin-lingui-macro@5.9.5(typescript@5.8.3))(react@19.2.3)
-    devDependencies:
-      '@heliogrid/config':
+      '@raylinea/contracts':
         specifier: workspace:*
-        version: link:../config
+        version: link:../contracts
+      '@raylinea/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
       '@lingui/cli':
         specifier: 5.9.5
         version: 5.9.5(typescript@5.8.3)
+      '@raylinea/config':
+        specifier: workspace:*
+        version: link:../config
       '@types/node':
         specifier: 22.20.1
         version: 22.20.1
@@ -463,7 +463,7 @@ importers:
 
   packages/theme:
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../config
       '@types/fontkit':
@@ -484,13 +484,13 @@ importers:
 
   packages/ui:
     dependencies:
-      '@heliogrid/contracts':
+      '@raylinea/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@heliogrid/domain':
+      '@raylinea/domain':
         specifier: workspace:*
         version: link:../domain
-      '@heliogrid/theme':
+      '@raylinea/theme':
         specifier: workspace:*
         version: link:../theme
       lottie-web:
@@ -506,7 +506,7 @@ importers:
         specifier: 19.2.3
         version: 19.2.3(react@19.2.3)
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../config
       '@types/react':
@@ -521,16 +521,16 @@ importers:
 
   tests/invariants:
     dependencies:
-      '@heliogrid/contracts':
+      '@raylinea/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@heliogrid/db':
+      '@raylinea/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@heliogrid/domain':
+      '@raylinea/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@heliogrid/env':
+      '@raylinea/env':
         specifier: workspace:*
         version: link:../../packages/env
       drizzle-orm:
@@ -540,7 +540,7 @@ importers:
         specifier: 3.4.9
         version: 3.4.9
     devDependencies:
-      '@heliogrid/config':
+      '@raylinea/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@types/node':
@@ -8145,9 +8145,7 @@ snapshots:
       metro-runtime: 0.84.4
     transitivePeerDependencies:
       - '@babel/core'
-      - bufferutil
       - supports-color
-      - utf-8-validate
     optional: true
 
   '@react-native/normalize-colors@0.86.0':

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 
 export type OperationStageState = 'done' | 'active' | 'waiting';
@@ -41,7 +41,7 @@ export interface CancelWords {
 }
 
 /**
- * Every word the progress composes itself, in the reader's language — `@heliogrid/i18n`'s
+ * Every word the progress composes itself, in the reader's language — `@raylinea/i18n`'s
  * `operationProgressWords(t)`. The figures in them arrive formatted by the market's pack.
  */
 export interface OperationProgressWords {

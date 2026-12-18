@@ -1,6 +1,3 @@
-import { PROJECT_ACT_REFUSED, type ProjectDetail, projectActsContract } from '@heliogrid/contracts';
-import { type Capability, can, type FormatPack, packLabel, stageLabel } from '@heliogrid/domain';
-import { projectMovedNotice } from '@heliogrid/i18n';
 import {
   ForbiddenException,
   HttpStatus,
@@ -8,6 +5,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { PROJECT_ACT_REFUSED, type ProjectDetail, projectActsContract } from '@raylinea/contracts';
+import { type Capability, can, type FormatPack, packLabel, stageLabel } from '@raylinea/domain';
+import { projectMovedNotice } from '@raylinea/i18n';
 import type { Act } from '../../common/auth/session-context';
 import { refusalWithFacts } from '../../common/errors/contract-exception';
 import { OutboxDispatcher } from '../../common/temporal/outbox.dispatcher';

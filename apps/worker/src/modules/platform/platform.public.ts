@@ -1,4 +1,4 @@
-import { platformHealthcheckWorkflow } from '@heliogrid/contracts/workflows';
+import { platformHealthcheckWorkflow } from '@raylinea/contracts/workflows';
 import type { TemporalWorkerRegistration } from '../../common/temporal/temporal.tokens';
 import * as bundledWorkflows from '../../worker.workflows';
 import { platformActivities } from './platform.activities';

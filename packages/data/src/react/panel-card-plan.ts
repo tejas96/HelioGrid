@@ -17,8 +17,8 @@ import {
   rowLayOf,
   type StudioDocument,
   standsOn,
-} from '@heliogrid/domain';
-import { thingBox } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { thingBox } from '@raylinea/domain/studio-kernel';
 import type { PanelPlan, Quad } from './panel-card-view';
 
 /** The small pictures of the card (`T-M05-004`): the roofs from above, and the panels on them. */

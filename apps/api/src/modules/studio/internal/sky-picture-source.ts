@@ -1,4 +1,4 @@
-import type { Coordinate, SkyPictureSource as SkyPictureSourceName } from '@heliogrid/domain';
+import type { Coordinate, SkyPictureSource as SkyPictureSourceName } from '@raylinea/domain';
 
 /** One piece of a sky picture: its bytes and the ground it covers, in metres from the pin. */
 export interface SourcePiece {

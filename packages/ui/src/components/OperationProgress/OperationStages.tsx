@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { IndeterminateRail } from '../PendingAction/IndeterminateRail';
 import type { OperationStage, OperationStageState } from './OperationProgress.types';

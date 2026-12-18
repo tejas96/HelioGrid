@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   CATALOG_SORTS,
   type CatalogLayer,
@@ -6,7 +6,7 @@ import {
   type CatalogSpec,
   COMPONENT_KINDS,
   PANEL_TECHNOLOGIES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { CATALOG_EDITOR } from './catalog-editor';
 import {

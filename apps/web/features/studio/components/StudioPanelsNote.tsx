@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { IconButton, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { IconButton, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 
 /**

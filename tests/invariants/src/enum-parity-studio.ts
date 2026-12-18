@@ -7,7 +7,7 @@ import {
   designStatusSchema,
   numberEntrySchema,
   studioHelperSchema,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 
 /**
  * The design studio's pg enums (migrations 0071, 0073 and 0074) → the contract schema each must match,

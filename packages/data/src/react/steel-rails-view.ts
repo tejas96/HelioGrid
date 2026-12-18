@@ -1,4 +1,4 @@
-import type { RoofName, SteelFrameId, SteelPick } from '@heliogrid/domain';
+import type { RoofName, SteelFrameId, SteelPick } from '@raylinea/domain';
 import type { SteelLengthView } from './steel-sizes-view';
 
 /**

@@ -1,4 +1,4 @@
-import { API_TOKEN_COOKIE, AUTH_PATH_PREFIX } from '@heliogrid/contracts';
+import { API_TOKEN_COOKIE, AUTH_PATH_PREFIX } from '@raylinea/contracts';
 import type { Request, Response } from 'express';
 import { ENV } from '../../config/env';
 

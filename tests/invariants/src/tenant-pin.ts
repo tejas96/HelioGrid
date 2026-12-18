@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createDb, type Db, type TenantPool, tenantPool } from '@heliogrid/db';
+import { createDb, type Db, type TenantPool, tenantPool } from '@raylinea/db';
 import { type SQL, sql } from 'drizzle-orm';
 import { lineAt, walkFiles } from './repo-files';
 

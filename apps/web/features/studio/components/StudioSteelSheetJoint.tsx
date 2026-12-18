@@ -1,8 +1,8 @@
 'use client';
-import type { SteelBoltOpen, SteelJointView } from '@heliogrid/data/react';
-import type { SteelBolt } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteelBoltOpen, SteelJointView } from '@raylinea/data/react';
+import type { SteelBolt } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { SheetChoice, type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';

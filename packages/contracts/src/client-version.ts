@@ -1,4 +1,4 @@
-import type { StorePlatform } from '@heliogrid/domain';
+import type { StorePlatform } from '@raylinea/domain';
 import { z } from 'zod';
 
 /**

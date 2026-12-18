@@ -10,7 +10,7 @@ import type {
   stormsRefreshedWorkflow,
   WorkflowInput,
   WorkflowResult,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import { ActivityFailure, proxyActivities } from '@temporalio/workflow';
 
 /**

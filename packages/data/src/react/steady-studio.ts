@@ -1,5 +1,5 @@
 'use client';
-import type { RoofName } from '@heliogrid/domain';
+import type { RoofName } from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import type { StudioScreen } from './studio-screen-view';
 

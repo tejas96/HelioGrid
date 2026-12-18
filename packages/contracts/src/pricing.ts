@@ -44,7 +44,7 @@ const planSchema = z
 
 /**
  * What the public pricing page prints of a market's book (`SCR-M12-01`): `publicPricing` in
- * `@heliogrid/domain`, with money as decimal strings in the market's currency. `.strict()` turns a
+ * `@raylinea/domain`, with money as decimal strings in the market's currency. `.strict()` turns a
  * leaked book field — a worst-case cost, a draft figure — into a response failure.
  */
 export const publicPricingSchema = z

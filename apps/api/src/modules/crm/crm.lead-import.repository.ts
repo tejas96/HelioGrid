@@ -1,5 +1,6 @@
-import { leadImportWorkflow } from '@heliogrid/contracts/workflows';
-import { leadImport, type TenantPool, type TenantScopedDb, uuidv7 } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import { leadImportWorkflow } from '@raylinea/contracts/workflows';
+import { leadImport, type TenantPool, type TenantScopedDb, uuidv7 } from '@raylinea/db';
 import {
   CATALOG_IMPORT_MAPPABLE_STATES,
   type CatalogImportState,
@@ -7,8 +8,7 @@ import {
   type ImportDuplicateChoice,
   type ImportSheet,
   type LeadImportMapping,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

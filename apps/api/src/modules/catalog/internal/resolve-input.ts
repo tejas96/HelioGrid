@@ -5,8 +5,8 @@ import {
   minorUnitsOfDecimal,
   percentToBasisPoints,
   type ResolvedCatalogItem,
-} from '@heliogrid/domain';
-import { resolveCatalogItem } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { resolveCatalogItem } from '@raylinea/domain/server';
 import type { SliceRow } from '../catalog.slice.repository';
 
 /** The tenant facts one resolve reads: its day, its market's badged schemes, its currency's digits. */

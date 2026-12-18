@@ -1,5 +1,5 @@
-import { type DeclaredFile, type FileContentType, OBJECT_STORE } from '@heliogrid/contracts';
 import { HttpStatus } from '@nestjs/common';
+import { type DeclaredFile, type FileContentType, OBJECT_STORE } from '@raylinea/contracts';
 import {
   type MemoryObjectStore,
   sha256Of,

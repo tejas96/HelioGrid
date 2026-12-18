@@ -19,7 +19,7 @@ import {
   TASK_PROVENANCES,
   TASK_STATUSES,
   TRANSITION_CAUSES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 
 /*

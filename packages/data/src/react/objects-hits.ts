@@ -1,4 +1,4 @@
-import { type ObjectPick, objectPlanSize, type SightAt } from '@heliogrid/domain';
+import { type ObjectPick, objectPlanSize, type SightAt } from '@raylinea/domain';
 import { turned } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
 

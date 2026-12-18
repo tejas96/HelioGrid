@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   type BillingDocuments,
   type BillingHistory,
@@ -7,15 +8,14 @@ import {
   billingHistorySchema,
   billingRemindersSchema,
   fileDownloadSchema,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type BillingState,
   MS_PER_DAY,
   minorUnits,
   PAST_DUE_GRACE_DAYS,
   type SubscriptionCause,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { InvoiceDocumentService } from '../../src/modules/billing/invoice-document.service';
 import { skipWithoutHarness } from '../support/http';

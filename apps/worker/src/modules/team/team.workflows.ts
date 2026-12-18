@@ -3,7 +3,7 @@ import type {
   InviteMessageStepResult,
   inviteMessageWorkflow,
   WorkflowInput,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import { proxyActivities } from '@temporalio/workflow';
 
 /**

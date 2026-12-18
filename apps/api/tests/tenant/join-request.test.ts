@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { JoinRequest, RequestedCompany, SessionClaims } from '@heliogrid/contracts';
-import { notification, tenant, tenantMembership, userAccount } from '@heliogrid/db';
-import { FOUNDER_ROLE, ROLE_PRESETS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { JoinRequest, RequestedCompany, SessionClaims } from '@raylinea/contracts';
+import { notification, tenant, tenantMembership, userAccount } from '@raylinea/db';
+import { FOUNDER_ROLE, ROLE_PRESETS } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TokenService } from '../../src/modules/auth/internal/token.service';

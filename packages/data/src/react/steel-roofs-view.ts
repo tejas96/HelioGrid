@@ -16,7 +16,7 @@ import type {
   SteelFloor,
   SteelFrameSheet,
   SteelMakerFrame,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelTapView } from './steel-taps-view';
 import type { MakerTyped } from './use-steel-makers';
 

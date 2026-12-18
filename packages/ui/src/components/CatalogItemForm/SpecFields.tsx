@@ -1,4 +1,4 @@
-import { optionalFolded } from '@heliogrid/domain';
+import { optionalFolded } from '@raylinea/domain';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button/Button';
 import { Explainer } from '../Explainer/Explainer';

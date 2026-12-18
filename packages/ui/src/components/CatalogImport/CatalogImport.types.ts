@@ -3,7 +3,7 @@ import type {
   CatalogImportRowWire,
   CatalogImportWire,
   TranslatedText,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type {
   CatalogImportAttentionReason,
   CatalogImportField,
@@ -13,7 +13,7 @@ import type {
   ImportContinueGate,
   ImportWizardFrame,
   Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PickedFile } from '../Dropzone/Dropzone.types';
 import type {
   ImportColumnsWords,
@@ -31,7 +31,7 @@ import type { StepperWords } from '../Stepper/Stepper.types';
  * with the matching wait and the run between them, on its own surface — a full sheet at 375 (an
  * auto-height sheet for the two waits) and a 960px non-modal side panel at 1536 over the page that
  * opened it. The frame is domain's `importWizardFrame`; the job, its rows and every act are
- * `@heliogrid/data`'s import hooks'; every word is `@heliogrid/i18n`'s `catalogImportWords`. Which
+ * `@raylinea/data`'s import hooks'; every word is `@raylinea/i18n`'s `catalogImportWords`. Which
  * card a row asks with, and the request its fix sends, are domain's (`importFixAct`,
  * `importFixRequest`); this part only draws them, and holds what is drawn: the open groups and the
  * step-list sheet.

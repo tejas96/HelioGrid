@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   coordinateOf,
   EMPTY_STUDIO_DOCUMENT,
   FOUNDER_ROLE,
   type GroundPoint,
   roundPin,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';
 import {

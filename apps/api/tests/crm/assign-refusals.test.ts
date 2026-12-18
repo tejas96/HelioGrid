@@ -1,7 +1,7 @@
-import type { Assignees, LeadDetail } from '@heliogrid/contracts';
-import { tenantMembership } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { Assignees, LeadDetail } from '@raylinea/contracts';
+import { tenantMembership } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**

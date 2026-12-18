@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CreateHeaders,
   SAVED_PART_DUPLICATE,
@@ -5,9 +6,8 @@ import {
   type SavedPartsQuery,
   type SavedPartWrite,
   savedPartsContract,
-} from '@heliogrid/contracts';
-import type { SavedPartKind } from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import type { SavedPartKind } from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

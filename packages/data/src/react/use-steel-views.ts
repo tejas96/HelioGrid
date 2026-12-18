@@ -14,8 +14,8 @@ import {
   steelRelaid,
   steelTapeStarted,
   steelTapSnapped,
-} from '@heliogrid/domain';
-import { steelFixingName } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { steelFixingName } from '@raylinea/domain/studio-kernel';
 import { useEffect, useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useStableMoves } from './stable-moves';

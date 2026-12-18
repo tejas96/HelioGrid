@@ -1,4 +1,4 @@
-import type { DesignPictureFacts } from '@heliogrid/contracts';
+import type { DesignPictureFacts } from '@raylinea/contracts';
 import {
   CAD_PLAN_MAX_BYTES,
   type DesignPictureFileRole,
@@ -27,7 +27,7 @@ import {
   planLinesOf,
   planUnitGuess,
   planUnitOfInsunits,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * Your picture's reading (`T-M05-002d`), the part both platforms share: which reader a file takes,

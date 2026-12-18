@@ -7,7 +7,7 @@ import {
   shadowBoxSeen,
   shadowDepthOf,
   shadowMapTurnOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { TowardSun } from './sun-sky-view';
 
 /**

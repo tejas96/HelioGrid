@@ -1,15 +1,15 @@
 'use client';
-import type { ProposalDocument } from '@heliogrid/contracts';
+import type { ProposalDocument } from '@raylinea/contracts';
 import {
   proposalReaderLanguage,
   usePrintableProposal,
   useProposalReaderDocument,
-} from '@heliogrid/data/react';
-import { IN_PACK } from '@heliogrid/domain';
-import { proposalDocumentReadWords, proposalDocumentTitle } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { useFormat } from '@heliogrid/ui';
-import { ProposalPrintDocument } from '@heliogrid/ui/print';
+} from '@raylinea/data/react';
+import { IN_PACK } from '@raylinea/domain';
+import { proposalDocumentReadWords, proposalDocumentTitle } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { useFormat } from '@raylinea/ui';
+import { ProposalPrintDocument } from '@raylinea/ui/print';
 import { CustomerReader } from '../components/CustomerReader';
 import { usePrintReady, usePrintRefused, usePrintTitle } from './hooks/use-print-ready';
 

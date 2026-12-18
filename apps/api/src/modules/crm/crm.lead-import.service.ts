@@ -1,24 +1,24 @@
 import {
-  type CreateHeaders,
-  type LeadImport,
-  type LeadImportMappingWrite,
-  type LeadImportStart,
-  leadImportContract,
-} from '@heliogrid/contracts';
-import type { LeadImportStepInput, LeadImportStepResult } from '@heliogrid/contracts/workflows';
-import {
-  type CatalogImportState,
-  leadImportMappingProblem,
-  sameImportMapping,
-  takesImportMapping,
-} from '@heliogrid/domain';
-import {
   ConflictException,
   HttpStatus,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import {
+  type CreateHeaders,
+  type LeadImport,
+  type LeadImportMappingWrite,
+  type LeadImportStart,
+  leadImportContract,
+} from '@raylinea/contracts';
+import type { LeadImportStepInput, LeadImportStepResult } from '@raylinea/contracts/workflows';
+import {
+  type CatalogImportState,
+  leadImportMappingProblem,
+  sameImportMapping,
+  takesImportMapping,
+} from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

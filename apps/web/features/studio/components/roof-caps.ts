@@ -1,4 +1,4 @@
-import type { LookCap } from '@heliogrid/domain';
+import type { LookCap } from '@raylinea/domain';
 import { Vector3 } from 'three';
 import { inScene, type Triangles, type Vertex } from './roof-mesh';
 

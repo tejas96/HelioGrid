@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { nameInLine } from './in-line';

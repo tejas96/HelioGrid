@@ -10,7 +10,7 @@ import {
   roofStartHeightM,
   SITE_ROOF_HINTS,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   handFaceClosed,
   handFaceTurned,
@@ -21,7 +21,7 @@ import {
   roofLineEndMoved,
   roofLineFinished,
   roofLineRemoved,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { RefObject } from 'react';
 import { aKey } from '../client/creation-key';
 import type { ClosingWith, LineActs, RoofPlaceMoves } from './roof-step-view';

@@ -8,8 +8,8 @@ import {
   type SteelTapRefusal,
   type StudioDocument,
   steelTapSnapped,
-} from '@heliogrid/domain';
-import { roofMaterialLike, steelTapped } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { roofMaterialLike, steelTapped } from '@raylinea/domain/studio-kernel';
 import type { PanelsCommit } from './panels-commit';
 import { roofTapped } from './steel-walks-page';
 

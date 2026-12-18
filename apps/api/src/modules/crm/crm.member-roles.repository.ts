@@ -1,6 +1,6 @@
-import type { MemberRef } from '@heliogrid/contracts';
-import { type DbTransaction, membershipRole, tenantMembership, userAccount } from '@heliogrid/db';
-import { type Capability, can, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import type { MemberRef } from '@raylinea/contracts';
+import { type DbTransaction, membershipRole, tenantMembership, userAccount } from '@raylinea/db';
+import { type Capability, can, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { memberNameOf } from './crm.lead-columns.repository';
 

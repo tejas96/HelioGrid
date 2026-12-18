@@ -1,4 +1,4 @@
-import { FILE_CONTENT_TYPES, FILE_SUBJECT_KINDS } from '@heliogrid/domain';
+import { FILE_CONTENT_TYPES, FILE_SUBJECT_KINDS } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { createHeadersSchema, extensibleEnum, uuidSchema } from './common';

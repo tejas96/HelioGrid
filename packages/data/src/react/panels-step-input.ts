@@ -1,4 +1,4 @@
-import type { DesignSubjectWire } from '@heliogrid/contracts';
+import type { DesignSubjectWire } from '@raylinea/contracts';
 import type {
   Coordinate,
   History,
@@ -7,7 +7,7 @@ import type {
   RoofFacts,
   RoofScene,
   StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelRowShown } from './panel-row-shown';
 import type { ChangeAt } from './panels-screen-view';
 import type { PanelGround } from './use-panel-design';

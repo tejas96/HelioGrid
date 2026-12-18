@@ -6,7 +6,7 @@ import type {
   TimelineTemplate as TimelineTemplateWire,
   TrancheLine as TrancheLineWire,
   TrancheTemplate as TrancheTemplateWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type BrandingInForce,
   basisPointsToPercent,
@@ -18,7 +18,7 @@ import {
   type TrancheLine,
   type TrancheTemplate,
   type TrancheTemplateContent,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * Domain's settings shapes as the wire declares them. Domain holds every list readonly and every

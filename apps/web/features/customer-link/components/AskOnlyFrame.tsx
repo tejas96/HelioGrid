@@ -1,9 +1,9 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
-import type { CustomerPageScreen } from '@heliogrid/data/react';
-import { type CustomerProposalWords, toastHostWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { type FocusAfter, ToastHost, type useToasts } from '@heliogrid/ui';
+import type { CustomerPage } from '@raylinea/contracts';
+import type { CustomerPageScreen } from '@raylinea/data/react';
+import { type CustomerProposalWords, toastHostWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { type FocusAfter, ToastHost, type useToasts } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { AnswerActs, type Answering } from './AnswerActs';
 import { AnswerSheets } from './AnswerSheets';

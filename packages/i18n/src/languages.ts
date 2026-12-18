@@ -1,11 +1,11 @@
+import type { Messages } from '@lingui/core';
 import {
   LANGUAGES,
   type TranslatedText,
   UI_LANGUAGES,
   type UI_SOURCE_LOCALE,
   type UiLanguage,
-} from '@heliogrid/contracts';
-import type { Messages } from '@lingui/core';
+} from '@raylinea/contracts';
 import { namedInItself } from './copy/assembled';
 import { messages as sourceMessages } from './locales/en/messages';
 

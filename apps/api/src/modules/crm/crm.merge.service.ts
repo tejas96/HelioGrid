@@ -1,10 +1,10 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   customerMergeContract,
   type MergeCustomers,
   type Merged,
   type MergePreview,
-} from '@heliogrid/contracts';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
 import type { Act } from '../../common/auth/session-context';
 import { ContractException, refusalWithFacts } from '../../common/errors/contract-exception';
 import { CrmMergeRepository } from './crm.merge.repository';

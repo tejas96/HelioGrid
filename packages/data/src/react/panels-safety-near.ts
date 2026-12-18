@@ -5,13 +5,13 @@ import {
   type SafetyItem,
   type SafetyKind,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   farFromLine,
   houseTurnOf,
   insideRings,
   type RoofStretch,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { PointerScale } from './roof-step-view';
 
 /** What of Safety lies under a finger (`T-M05-004`, S35), and the area a drag draws. */

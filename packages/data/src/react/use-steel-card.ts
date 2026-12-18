@@ -9,7 +9,7 @@ import {
   type SteelTiedWhy,
   type StudioDocument,
   type StudioSteel,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { SteelKey } from './steel-card-keys';
 import { type CardLeads, picksOver } from './steel-card-leads';

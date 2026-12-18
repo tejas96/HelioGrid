@@ -1,4 +1,4 @@
-import { type ThemePalette, theme } from '@heliogrid/theme';
+import { type ThemePalette, theme } from '@raylinea/theme';
 import { useSyncExternalStore } from 'react';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';

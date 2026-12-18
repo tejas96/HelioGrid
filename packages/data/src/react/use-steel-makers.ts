@@ -1,5 +1,5 @@
 'use client';
-import type { SteelFrameRow } from '@heliogrid/contracts';
+import type { SteelFrameRow } from '@raylinea/contracts';
 import {
   type OwnFrameTaken,
   type ReadKind,
@@ -9,7 +9,7 @@ import {
   type SteelInRoof,
   type SteelMarketFacts,
   steelFrameIdOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

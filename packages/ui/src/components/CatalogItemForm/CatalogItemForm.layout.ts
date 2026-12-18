@@ -1,4 +1,4 @@
-import type { ComponentKind } from '@heliogrid/domain';
+import type { ComponentKind } from '@raylinea/domain';
 
 /** One field of the spec block: a figure, one of the three lists, or the inverter's MPPT window. */
 export type SpecCell =

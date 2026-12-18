@@ -1,4 +1,4 @@
-import { INVITATION_STATUSES } from '@heliogrid/domain';
+import { INVITATION_STATUSES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import { index, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { uuidv7 } from '../uuid';

@@ -1,4 +1,4 @@
-import { FILE_CONTENT_TYPES, type FileContentType, STORAGE_PROVIDERS } from '@heliogrid/domain';
+import { FILE_CONTENT_TYPES, type FileContentType, STORAGE_PROVIDERS } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

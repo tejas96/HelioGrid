@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { auditLogEntry, invitation, orchestrationOutbox, uuidv7 } from '@heliogrid/db';
+import { auditLogEntry, invitation, orchestrationOutbox, uuidv7 } from '@raylinea/db';
 import {
   clockTime,
   FOUNDER_ROLE,
@@ -8,7 +8,7 @@ import {
   invitationExpiresAt,
   ROLE_PRESETS,
   type RolePreset,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

@@ -1,8 +1,8 @@
-import type { Notification, Paginated, SessionProjection, UnreadCount } from '@heliogrid/contracts';
-import { httpStatusFor } from '@heliogrid/contracts';
-import { notification } from '@heliogrid/db';
-import { clockTime, FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { Notification, Paginated, SessionProjection, UnreadCount } from '@raylinea/contracts';
+import { httpStatusFor } from '@raylinea/contracts';
+import { notification } from '@raylinea/db';
+import { clockTime, FOUNDER_ROLE } from '@raylinea/domain';
 import { inArray, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

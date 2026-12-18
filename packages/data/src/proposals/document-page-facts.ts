@@ -1,5 +1,5 @@
-import type { ProposalDocument } from '@heliogrid/contracts';
-import type { ProvenanceTier } from '@heliogrid/domain';
+import type { ProposalDocument } from '@raylinea/contracts';
+import type { ProvenanceTier } from '@raylinea/domain';
 
 /** What a page prints that is not in the snapshot: the number, the date as text, the pictures. */
 export interface ProposalPageFactsRead {

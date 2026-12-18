@@ -1,7 +1,7 @@
 'use client';
-import type { LidarCut } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { LidarCut } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { Line } from '@react-three/drei';
 import { memo } from 'react';
 import type { ClearGround } from './camera-limits';

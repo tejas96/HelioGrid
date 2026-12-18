@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 
 /** Expressive = the 28px "+N" pill; functional = the dense 24px one. Matches `Chip`. */
 export type ChipGroupDensity = 'expressive' | 'functional';
 
 /**
- * The "+N" control's words, in the reader's language — `@heliogrid/i18n`'s `chipGroupWords(t, noun)`,
+ * The "+N" control's words, in the reader's language — `@raylinea/i18n`'s `chipGroupWords(t, noun)`,
  * with the group's own noun (`label`) in them.
  */
 export interface ChipGroupWords {

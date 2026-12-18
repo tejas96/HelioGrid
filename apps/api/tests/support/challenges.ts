@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { type Db, otpChallenge } from '@heliogrid/db';
+import { type Db, otpChallenge } from '@raylinea/db';
 import { hashCode } from '../../src/modules/auth/internal/otp.service';
 
 /**

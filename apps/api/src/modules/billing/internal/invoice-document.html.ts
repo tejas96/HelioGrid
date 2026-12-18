@@ -6,15 +6,15 @@ import {
   formatNumber,
   type MarketPack,
   packLabel,
-} from '@heliogrid/domain';
-import { invoiceTotals } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { invoiceTotals } from '@raylinea/domain/server';
 import {
   INVOICE_CYCLE,
   INVOICE_DOCUMENT,
   INVOICE_METER,
   TIER_LABEL,
   type Translator,
-} from '@heliogrid/i18n';
+} from '@raylinea/i18n';
 import type {
   CreditNoteFacts,
   DocumentLine,

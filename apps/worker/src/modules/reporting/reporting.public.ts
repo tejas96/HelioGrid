@@ -1,4 +1,4 @@
-import { monthlySummaryWorkflow } from '@heliogrid/contracts/workflows';
+import { monthlySummaryWorkflow } from '@raylinea/contracts/workflows';
 import type { TemporalWorkerRegistration } from '../../common/temporal/temporal.tokens';
 import * as bundledWorkflows from '../../worker.workflows';
 import * as reportingWorkflows from './reporting.workflows';

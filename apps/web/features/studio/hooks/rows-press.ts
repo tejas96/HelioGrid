@@ -1,5 +1,5 @@
 'use client';
-import { type RowGrip, type StudioScreen, typesText } from '@heliogrid/data/react';
+import { type RowGrip, type StudioScreen, typesText } from '@raylinea/data/react';
 import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';

@@ -1,9 +1,9 @@
 'use client';
-import { useSessionGate } from '@heliogrid/data/react';
-import type { SetupLanding } from '@heliogrid/domain';
-import { bootLabel } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { BootSplash } from '@heliogrid/ui';
+import { useSessionGate } from '@raylinea/data/react';
+import type { SetupLanding } from '@raylinea/domain';
+import { bootLabel } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { BootSplash } from '@raylinea/ui';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
 import { LOGIN_ROUTE } from './constants';

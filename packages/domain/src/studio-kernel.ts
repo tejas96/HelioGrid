@@ -1,5 +1,5 @@
 /**
- * @heliogrid/domain/studio-kernel — the design studio's roof geometry (`T-M05-002`, part e).
+ * @raylinea/domain/studio-kernel — the design studio's roof geometry (`T-M05-002`, part e).
  *
  * The kernel builds a roof's faces on any outline, joins roofs and cuts them out of each other,
  * and moves an outline in. It is heavy next to the rest of the studio's logic and carries the one

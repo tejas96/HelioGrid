@@ -1,5 +1,5 @@
-import type { BillingCapability } from '@heliogrid/domain';
 import { SetMetadata } from '@nestjs/common';
+import type { BillingCapability } from '@raylinea/domain';
 import type { AppRouter } from '@ts-rest/core';
 import { routeKey } from './access';
 

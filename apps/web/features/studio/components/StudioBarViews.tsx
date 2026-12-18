@@ -1,6 +1,6 @@
 'use client';
-import type { StudioEditing } from '@heliogrid/data/react';
-import type { RoofBar, StepInHand } from '@heliogrid/domain';
+import type { StudioEditing } from '@raylinea/data/react';
+import type { RoofBar, StepInHand } from '@raylinea/domain';
 import { type BarFacts, type BarView, message } from './bar-view';
 import { lineUpNote } from './line-up-bar-message';
 import { objectsCandidate } from './objects-bar-note';

@@ -4,8 +4,8 @@ import {
   type SunSkyNow,
   sunSkyDayOf,
   sunSkyNowOf,
-} from '@heliogrid/data/react';
-import { useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import { useFormat } from '@raylinea/ui';
 import { useMemo } from 'react';
 
 /**

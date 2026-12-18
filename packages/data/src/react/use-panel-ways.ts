@@ -1,5 +1,5 @@
 'use client';
-import type { PanelKind, PanelRow, RoofWay } from '@heliogrid/domain';
+import type { PanelKind, PanelRow, RoofWay } from '@raylinea/domain';
 import { useContext, useEffect, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 import type { PanelGround } from './use-panel-design';

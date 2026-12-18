@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { auditLogEntry, tenantMembership } from '@heliogrid/db';
-import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import { auditLogEntry, tenantMembership } from '@raylinea/db';
+import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { InvitationAdminRepository } from '../../src/modules/invitation/invitation.admin.repository';

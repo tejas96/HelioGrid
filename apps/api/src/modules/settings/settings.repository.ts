@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   brandingSettings,
   businessProfile,
@@ -8,7 +9,7 @@ import {
   taxRegistration,
   tenant,
   tenantHoliday,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import type {
   BankDetailsTyped,
   BrandingSettings,
@@ -18,8 +19,7 @@ import type {
   TenantFacts,
   TenantHoliday,
   TenantSettings,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, eq, notInArray } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

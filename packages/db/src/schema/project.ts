@@ -5,7 +5,7 @@ import {
   CANCEL_REASONS,
   PROJECT_MOVE_CAUSES,
   PROJECT_STAGES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

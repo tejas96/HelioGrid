@@ -1,5 +1,5 @@
 'use client';
-import type { History, StudioDocument } from '@heliogrid/domain';
+import type { History, StudioDocument } from '@raylinea/domain';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /**

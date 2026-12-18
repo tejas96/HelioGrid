@@ -1,6 +1,6 @@
-import type { BrandingRead, BrandingSave } from '@heliogrid/contracts';
-import { compliantShades } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { BrandingRead, BrandingSave } from '@raylinea/contracts';
+import { compliantShades } from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { FileService } from '../file/file.public';
 import { refuseUnlessOwnLogo } from './internal/own-logo';

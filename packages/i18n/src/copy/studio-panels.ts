@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type ObjectKind, PANEL_TECHNOLOGIES, type PanelNumber } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type ObjectKind, PANEL_TECHNOLOGIES, type PanelNumber } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { catalogTechnology } from './catalog-settings';

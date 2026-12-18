@@ -1,6 +1,6 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { SteadyStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { StudioGapBox } from './StudioGapBox';
 
 /** A thing's gap to a side, typed (`T-M05-003`, frames 7 and 10): the thing moves until it is that. */

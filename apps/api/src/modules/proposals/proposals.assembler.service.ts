@@ -1,4 +1,5 @@
-import type { ProposalDetail } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { ProposalDetail } from '@raylinea/contracts';
 import {
   can,
   draftProgress,
@@ -15,15 +16,14 @@ import {
   stepStandings,
   UI_LANGUAGES,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   generateVerdict,
   projectNumberOf,
   proposalNumberOf,
   templateFilledSteps,
-} from '@heliogrid/domain/server';
-import { createTranslator, proposalMoneyLineWords } from '@heliogrid/i18n';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain/server';
+import { createTranslator, proposalMoneyLineWords } from '@raylinea/i18n';
 import { type LeadReader, memberRefOf } from '../crm/crm.public';
 import { FileDocumentService } from '../file/file.public';
 import {

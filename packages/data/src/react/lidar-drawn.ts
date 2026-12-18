@@ -1,5 +1,5 @@
-import { documentOn, type GroundPoint, type History, type StudioDocument } from '@heliogrid/domain';
-import { roofsMoved } from '@heliogrid/domain/studio-kernel';
+import { documentOn, type GroundPoint, type History, type StudioDocument } from '@raylinea/domain';
+import { roofsMoved } from '@raylinea/domain/studio-kernel';
 
 /** The design as LiDAR shows it while a drag holds the building; `null` when nothing is held. */
 export function previewOf(held: {

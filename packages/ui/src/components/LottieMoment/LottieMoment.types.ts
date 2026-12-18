@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
  * The moments that matter, each one small original animation in the logo's colours, played once:

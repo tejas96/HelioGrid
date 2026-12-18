@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   IDEMPOTENCY_KEY_HEADER,
   type ProjectPayments,
   type RecordedPayment,
-} from '@heliogrid/contracts';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
 import type { Reply } from '../support/http';
 import { aLead, aWin, type Caller, dayFromToday, markWon, now } from './support';
 

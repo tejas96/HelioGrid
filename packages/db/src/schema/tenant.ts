@@ -1,4 +1,4 @@
-import { TENANT_SEGMENTS, UI_LANGUAGES } from '@heliogrid/domain';
+import { TENANT_SEGMENTS, UI_LANGUAGES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   index,

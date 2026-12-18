@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * **How a whole splits, and the filter onto each part** (`SCR-M01-17`'s overview): one entry per
  * part with its count and its hue. `rings` draws a row of share rings — each arc its part's share,

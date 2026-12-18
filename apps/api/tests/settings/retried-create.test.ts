@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   IDEMPOTENCY_KEY_HEADER,
   type SessionProjection,
   type TrancheTemplate,
   type TrancheTemplateWrite,
-} from '@heliogrid/contracts';
-import { auditLogEntry, trancheTemplate } from '@heliogrid/db';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { auditLogEntry, trancheTemplate } from '@raylinea/db';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openPools } from '../support/fixture';

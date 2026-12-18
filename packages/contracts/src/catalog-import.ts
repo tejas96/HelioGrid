@@ -10,7 +10,7 @@ import {
   type CatalogImportSheet,
   FILE_CONTENT_TYPES,
   importColumnsProblem,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

@@ -1,14 +1,14 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   type CreateInvitation,
   IDEMPOTENCY_KEY_HEADER,
   type Invitation,
   invitationContract,
   type SessionProjection,
-} from '@heliogrid/contracts';
-import { auditLogEntry, invitation, uuidv7 } from '@heliogrid/db';
-import { ROLE_PRESETS } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { auditLogEntry, invitation, uuidv7 } from '@raylinea/db';
+import { ROLE_PRESETS } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { creationKeyOf } from '../../src/common/creation-key';

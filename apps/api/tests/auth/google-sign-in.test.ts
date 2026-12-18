@@ -1,11 +1,11 @@
-import { authIdentity, otpChallenge, session, userAccount } from '@heliogrid/db';
+import { HttpStatus } from '@nestjs/common';
+import { authIdentity, otpChallenge, session, userAccount } from '@raylinea/db';
 import {
   OTP_EXPIRY_SECONDS,
   OTP_INVALIDATIONS_TO_LOCK,
   OTP_MAX_FAILED_VERIFIES,
   OTP_REQUEST_WINDOW_MINUTES,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, count, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SESSION_COOKIE } from '../../src/common/auth/cookies';

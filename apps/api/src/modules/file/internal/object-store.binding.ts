@@ -1,11 +1,11 @@
-import type { ObjectStore } from '@heliogrid/contracts';
+import type { ObjectStore } from '@raylinea/contracts';
 import {
   FILE_STORE_ATTEMPTS,
   FILE_STORE_CONNECT_MS,
   FILE_STORE_REQUEST_MS,
   STORAGE_PROVIDERS,
   type StorageProvider,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ApiEnv } from '../../../config/env';
 import { MemoryObjectStore } from './object-store.memory';
 import { S3ObjectStore } from './object-store.s3';

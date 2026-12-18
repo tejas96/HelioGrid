@@ -1,6 +1,6 @@
-import type { DedupeMatchWire } from '@heliogrid/contracts';
-import { contact, customer, type DbTransaction, lead } from '@heliogrid/db';
-import { dedupeSheetOf } from '@heliogrid/domain';
+import type { DedupeMatchWire } from '@raylinea/contracts';
+import { contact, customer, type DbTransaction, lead } from '@raylinea/db';
+import { dedupeSheetOf } from '@raylinea/domain';
 import { and, asc, desc, eq, inArray, type SQL, sql } from 'drizzle-orm';
 import { leadCustomerJoin, leadOwner, memberNameOf } from './crm.lead-columns.repository';
 import { leadScopeWhere } from './crm.scope.repository';

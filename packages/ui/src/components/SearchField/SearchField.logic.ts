@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /** The field's spoken name: its own `ariaLabel`, else the words in the empty pill. */
 export function searchName(

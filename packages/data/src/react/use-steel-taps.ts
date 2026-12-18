@@ -12,8 +12,8 @@ import {
   steelTapSecond,
   steelTapSnapped,
   steelTapWaits,
-} from '@heliogrid/domain';
-import { type SteelTapped, steelTapped } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { type SteelTapped, steelTapped } from '@raylinea/domain/studio-kernel';
 import { useMemo, useRef, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { type SteelTapsShown, steelTapsDrawnOf } from './steel-taps-drawn';

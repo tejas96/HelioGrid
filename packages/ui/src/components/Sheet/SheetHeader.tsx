@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode, PointerEvent as ReactPointerEvent } from 'react';
 import { StatusChip } from '../StatusChip/StatusChip';
 import { OverlayClose } from './OverlayClose';

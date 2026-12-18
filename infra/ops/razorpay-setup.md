@@ -26,7 +26,7 @@ machinery is in-house.
   `payment_link.paid`, `subscription.pending` (a failed charge), `subscription.paused`,
   `subscription.resumed` (alerted, never applied — M12-13). Every other event is acknowledged and
   logged. Transport dedupe on `x-razorpay-event-id` is `billing_gateway_event` (migration 0036).
-- **Plan objects**: NOT made by hand. `pnpm --filter @heliogrid/api pack:publish` creates one per
+- **Plan objects**: NOT made by hand. `pnpm --filter @raylinea/api pack:publish` creates one per
   sold tier × cycle at the amount the gateway collects — the list price, plus GST once the platform
   is registered (`F1-29`) — and mirrors each in `plan_price` (M12-12); run it
   once the keys are in `.env.local`. A row whose plan this account does not hold (made by the

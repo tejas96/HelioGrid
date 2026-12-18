@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type DisqualifyLead,
   LEAD_TRANSITION_REFUSED,
@@ -6,7 +7,7 @@ import {
   leadLifecycleContract,
   type MarkLost,
   type SnoozeLead,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   disqualify,
   junk,
@@ -15,8 +16,7 @@ import {
   reopen,
   snooze,
   wakeNow,
-} from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { refusalWithFacts } from '../../common/errors/contract-exception';
 import { SettingsService } from '../settings/settings.public';

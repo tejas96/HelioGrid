@@ -1,6 +1,6 @@
 'use client';
-import type { SteelLegPull, SteelPartPull, SteelPlaced } from '@heliogrid/data/react';
-import type { ScreenProjector } from '@heliogrid/domain';
+import type { SteelLegPull, SteelPartPull, SteelPlaced } from '@raylinea/data/react';
+import type { ScreenProjector } from '@raylinea/domain';
 import { useSyncExternalStore } from 'react';
 
 /**

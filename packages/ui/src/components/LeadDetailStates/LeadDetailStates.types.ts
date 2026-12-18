@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { FocusAfter } from '../../primitives/FocusAfter/FocusAfter.types';
 
 /**
@@ -11,7 +11,7 @@ export type LeadDetailWaitingRead =
   | { readonly kind: 'failed'; readonly retry: () => void }
   | { readonly kind: 'unavailable' };
 
-/** Every word the states say, built in `@heliogrid/i18n` (`leadDetailPageWords`). */
+/** Every word the states say, built in `@raylinea/i18n` (`leadDetailPageWords`). */
 export interface LeadDetailStatesWords {
   loading: TranslatedText;
   failedTitle: TranslatedText;

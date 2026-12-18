@@ -1,4 +1,4 @@
-import { CHECKOUT_PURPOSES } from '@heliogrid/domain';
+import { CHECKOUT_PURPOSES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

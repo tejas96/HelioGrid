@@ -1,5 +1,5 @@
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { CameraPose, ScreenProjector } from '@heliogrid/domain';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { CameraPose, ScreenProjector } from '@raylinea/domain';
 import type { Camera } from 'three';
 
 /** The studio's maths for where a scene point lands on the screen, handed down by its hook. */

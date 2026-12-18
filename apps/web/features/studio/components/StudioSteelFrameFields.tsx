@@ -5,10 +5,10 @@ import {
   STEEL_NAME_MAX,
   STEEL_SIGNER_NUMBER_MAX,
   type SteelLimits,
-} from '@heliogrid/domain';
-import { datePickerWords, numberFieldWords, type StudioCanvasWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { type CalendarValue, DatePicker, Input, NumberField, Select } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { datePickerWords, numberFieldWords, type StudioCanvasWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { type CalendarValue, DatePicker, Input, NumberField, Select } from '@raylinea/ui';
 import { FrameField, NUMBER_LIMITS, type NumberLimit, type Typing } from './StudioSteelFrameField';
 import { FrameLengthInput } from './StudioSteelFrameLength';
 import { kmhShown } from './weather-units';

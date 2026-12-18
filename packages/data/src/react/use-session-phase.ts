@@ -1,4 +1,4 @@
-import type { SessionPhase, SessionStatus } from '@heliogrid/domain';
+import type { SessionPhase, SessionStatus } from '@raylinea/domain';
 import { useSession } from './use-session';
 import { useSignInDwell } from './use-sign-in-dwell';
 

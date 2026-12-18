@@ -1,4 +1,11 @@
 import {
+  ConflictException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
   type AssignRoles,
   type CoachMarks,
   type CreateHeaders,
@@ -11,21 +18,14 @@ import {
   type Tenant,
   type TenantOwners,
   tenantContract,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   bookEntitlements,
   marketOfPhone,
   ROLE_CARD_OWNERS_SHOWN,
   UI_SOURCE_LOCALE,
   uiLanguageOrSource,
-} from '@heliogrid/domain';
-import {
-  ConflictException,
-  HttpStatus,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+} from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

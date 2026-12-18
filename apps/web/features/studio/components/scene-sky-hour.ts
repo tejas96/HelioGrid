@@ -1,6 +1,6 @@
-import type { SceneLightView } from '@heliogrid/data/react';
-import type { StudioView } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { SceneLightView } from '@raylinea/data/react';
+import type { StudioView } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { useMemo } from 'react';
 import type { Color } from 'three';
 import type { SunSkyShown } from '../hooks/use-sun-sky';

@@ -1,8 +1,8 @@
 import 'reflect-metadata';
-import { billingContract, httpStatusFor, REQUEST_BODY_MAX_BYTES } from '@heliogrid/contracts';
 import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { billingContract, httpStatusFor, REQUEST_BODY_MAX_BYTES } from '@raylinea/contracts';
 import type { NextFunction, Request, Response } from 'express';
 import { json, raw, urlencoded } from 'express';
 import { Logger, PinoLogger } from 'nestjs-pino';

@@ -7,7 +7,7 @@ import type {
   SteelOwnSheet,
   StructureFoot,
   StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import type { SteelPartsDrawn } from './steel-drawn';

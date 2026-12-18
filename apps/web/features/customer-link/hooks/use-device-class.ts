@@ -1,5 +1,5 @@
 'use client';
-import type { LinkDeviceClass } from '@heliogrid/data/react';
+import type { LinkDeviceClass } from '@raylinea/data/react';
 import { useSyncExternalStore } from 'react';
 
 /**

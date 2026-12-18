@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { FloorChoice, SiteDataCredit, SiteFitLine, SiteSay } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { FloorChoice, SiteDataCredit, SiteFitLine, SiteSay } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { PERCENT } from './proposal-builder-facts';

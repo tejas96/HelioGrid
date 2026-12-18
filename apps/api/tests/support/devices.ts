@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { type Db, session } from '@heliogrid/db';
-import { sessionExpiresAt } from '@heliogrid/domain';
+import { type Db, session } from '@raylinea/db';
+import { sessionExpiresAt } from '@raylinea/domain';
 import { hashSecret } from '../../src/common/auth/secrets';
 
 /**

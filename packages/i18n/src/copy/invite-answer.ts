@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The notices the invited person's two answers raise (`M01.2` S1.wrong.1, S1.wrong.2). The api
  * renders each in the RECIPIENT's language when the answer arrives and stores it as written

@@ -1,11 +1,11 @@
-import { customerLink, type DbTransaction } from '@heliogrid/db';
+import { customerLink, type DbTransaction } from '@raylinea/db';
 import {
   LINK_CEILINGS,
   type NotificationType,
   type ProposalActRefusal,
   type UiLanguage,
   wokenByCustomer,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { recordAuditEntry } from '../audit/audit.public';
 import { type LockedLead, lockLeadOfCompany, recordLeadMoves } from '../crm/crm.public';

@@ -1,4 +1,4 @@
-import type { PlatformKind, UpdateUserProfile } from '@heliogrid/contracts';
+import type { PlatformKind, UpdateUserProfile } from '@raylinea/contracts';
 import {
   CHECKING,
   type GoogleResult,
@@ -13,7 +13,7 @@ import {
   SIGNED_OUT,
   type SignInDoor,
   sessionAfter,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { AuthRepository } from '../auth/repository';
 import { isUnanswered, UnauthorizedError } from '../errors/errors';
 import type { InvitationRepository } from '../invitation/repository';

@@ -1,18 +1,18 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   type CreateInvitation,
   entitlementBlockedEnvelope,
   IDEMPOTENCY_KEY_HEADER,
-} from '@heliogrid/contracts';
-import { subscription } from '@heliogrid/db';
+} from '@raylinea/contracts';
+import { subscription } from '@raylinea/db';
 import {
   type BillingState,
   METERED_PAUSE_DAY,
   MS_PER_DAY,
   pastDueHaltsAt,
   ROLE_PRESETS,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { declarationOf, pngOf } from '../files/support';

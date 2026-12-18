@@ -1,6 +1,6 @@
 'use client';
-import type { SiteDetailsScreen } from '@heliogrid/data/react';
-import type { Coordinate } from '@heliogrid/domain';
+import type { SiteDetailsScreen } from '@raylinea/data/react';
+import type { Coordinate } from '@raylinea/domain';
 import { type ReactNode, useEffect, useInsertionEffect, useRef } from 'react';
 import { GOOGLE_MAPS_KEY } from '../../../lib/env';
 import { type LiveMap, loadGoogleMaps, onMapsRefused } from '../../../lib/google-maps';

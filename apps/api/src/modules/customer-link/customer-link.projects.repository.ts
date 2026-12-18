@@ -1,7 +1,7 @@
-import type { CustomerPage, FileDownload } from '@heliogrid/contracts';
-import type { DbTransaction } from '@heliogrid/db';
-import type { ProjectStage, UiLanguage } from '@heliogrid/domain';
 import { Injectable } from '@nestjs/common';
+import type { CustomerPage, FileDownload } from '@raylinea/contracts';
+import type { DbTransaction } from '@raylinea/db';
+import type { ProjectStage, UiLanguage } from '@raylinea/domain';
 
 /** What a link reads of the project its lead became, to know its phase and whom to name. */
 export interface ProjectPhaseFacts {

@@ -1,7 +1,7 @@
-import type { DedupeMatchWire, LeadImportResult, LeadImportVerdict } from '@heliogrid/contracts';
-import { activity, leadImport, leadImportRow, type TenantPool } from '@heliogrid/db';
-import type { CatalogImportState, LeadImportCells, LeadImportProblem } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { DedupeMatchWire, LeadImportResult, LeadImportVerdict } from '@raylinea/contracts';
+import { activity, leadImport, leadImportRow, type TenantPool } from '@raylinea/db';
+import type { CatalogImportState, LeadImportCells, LeadImportProblem } from '@raylinea/domain';
 import { and, asc, eq, type SQL, sql } from 'drizzle-orm';
 import { inBatches } from '../../common/db/in-batches';
 import { TENANT_DB } from '../../common/db/tenant.token';

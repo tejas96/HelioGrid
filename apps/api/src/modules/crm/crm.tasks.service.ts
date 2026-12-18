@@ -1,18 +1,18 @@
 import {
-  type CreateHeaders,
-  type CreateTask,
-  type MoveTask,
-  type Task,
-  type TaskAct,
-  tasksContract,
-} from '@heliogrid/contracts';
-import {
   ConflictException,
   HttpStatus,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import {
+  type CreateHeaders,
+  type CreateTask,
+  type MoveTask,
+  type Task,
+  type TaskAct,
+  tasksContract,
+} from '@raylinea/contracts';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { IN_PACK } from '@heliogrid/domain';
 import { NestFactory } from '@nestjs/core';
+import { IN_PACK } from '@raylinea/domain';
 import { AppModule } from '../app.module';
 import { PlanPriceService } from '../modules/billing/billing.public';
 import {
@@ -12,7 +12,7 @@ import { MarketPackService, type PublishOutcome } from '../modules/market/market
 import { redactCredentials } from './redact-credentials';
 
 /**
- * `pnpm --filter @heliogrid/api pack:publish` — publishes the typed India pack as its market's
+ * `pnpm --filter @raylinea/api pack:publish` — publishes the typed India pack as its market's
  * next revision (`F1-11`): revision 1 on an empty market, the next number when the literal
  * differs from the stored row, nothing when it does not. A rate change is this command, not a
  * deploy. Then the India platform catalog (`T-M01-027`), idempotently: an item is written where

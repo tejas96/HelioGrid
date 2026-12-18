@@ -1,4 +1,4 @@
-import type { SteelBarActs, SteelRowsMoves } from '@heliogrid/data/react';
+import type { SteelBarActs, SteelRowsMoves } from '@raylinea/data/react';
 
 /**
  * The keys of a picked part that is no leg (`T-M05-005`): the arrows move a purlin up or down its

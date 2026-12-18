@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { IDEMPOTENCY_KEY_HEADER, IDEMPOTENCY_KEY_REUSED } from '@heliogrid/contracts';
+import { IDEMPOTENCY_KEY_HEADER, IDEMPOTENCY_KEY_REUSED } from '@raylinea/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import {
   type CreationKey,

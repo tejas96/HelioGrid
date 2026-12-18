@@ -8,7 +8,7 @@ import {
   rowsMoved,
   type StudioDocument,
   safetyRemoved,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import { choiceOf } from './panels-asks';
 import type { PanelsCommit } from './panels-commit';

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { OwnPictureRefusal, OwnPictureSay, PlanUnit } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { OwnPictureRefusal, OwnPictureSay, PlanUnit } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 

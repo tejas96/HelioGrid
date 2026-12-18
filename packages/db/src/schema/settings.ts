@@ -9,7 +9,7 @@ import type {
   RichTextValue,
   StepStates,
   TimelinePhase,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

@@ -1,4 +1,4 @@
-import { FOUNDER_ROLE } from '@heliogrid/domain';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { onTheClock } from '../crm/lead-work';
 import { skipWithoutDatabase } from '../support/fixture';

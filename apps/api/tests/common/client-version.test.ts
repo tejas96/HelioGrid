@@ -1,10 +1,10 @@
+import { HttpStatus } from '@nestjs/common';
 import {
   CLIENT_UPGRADE_REQUIRED_STATUS,
   CLIENT_VERSION_HEADER,
   clientUpgradeRequiredSchema,
   REQUEST_ID_HEADER,
-} from '@heliogrid/contracts';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { bootHttp, type Http, skipWithoutHarness } from '../support/http';
 

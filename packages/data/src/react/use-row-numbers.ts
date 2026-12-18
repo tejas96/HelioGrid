@@ -6,7 +6,7 @@ import {
   type RowStop,
   rowsMoved,
   tallIn,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type HandReady,
   rowNumbersOf,
@@ -15,7 +15,7 @@ import {
   rowsNumberSet,
   rowsShadeOf,
   tooHighForBlocks,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import { useHeldNow } from './objects-hand-moves';
 import type { RowHandInput } from './row-hand-held';

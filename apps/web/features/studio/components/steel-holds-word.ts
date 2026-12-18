@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelReady } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteelReady } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 
 /** A steel's counts, as its figures carry them; `null` while they are worked out. */
 interface Counts {

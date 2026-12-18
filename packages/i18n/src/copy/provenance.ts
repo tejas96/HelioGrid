@@ -1,5 +1,5 @@
-import type { ProvenanceStanding, ProvenanceTier, TranslatedText } from '@heliogrid/contracts';
-import type { EnergySource, FreshnessWarning, ProjectionAssumption } from '@heliogrid/domain';
+import type { ProvenanceStanding, ProvenanceTier, TranslatedText } from '@raylinea/contracts';
+import type { EnergySource, FreshnessWarning, ProjectionAssumption } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { energySourceLabel } from './energy-source';
 import { freshnessLabel } from './freshness';

@@ -5,7 +5,7 @@ import {
   subscription,
   subscriptionInvoice,
   subscriptionPlanChange,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type BillingCycle,
   type CollectionKind,
@@ -13,7 +13,7 @@ import {
   type MarketPack,
   type Tier,
   tierBand,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { recordAuditEntry } from '../audit/audit.public';
 import type { LockedSubscription } from './charge-standing.admin.repository';

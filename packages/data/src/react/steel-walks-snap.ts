@@ -18,7 +18,7 @@ import {
   walkNearestOn,
   walkPlacesOf,
   walkStartOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * Where a tap of *Draw your own* lands (`T-M05-005`): on the middle of a gap between rows

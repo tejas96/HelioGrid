@@ -1,5 +1,5 @@
-import { type Db, proposalVersion } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, proposalVersion } from '@raylinea/db';
 import { eq } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

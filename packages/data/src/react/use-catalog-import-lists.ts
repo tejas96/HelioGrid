@@ -4,7 +4,7 @@ import {
   IMPORT_READY_OUTCOMES,
   IMPORT_REPORT_GROUPS,
   type Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { CatalogImportRowsAsk } from '../catalog/import-repository';
 import { type ImportRow, useCatalogImportRows } from './use-catalog-import-rows';
 

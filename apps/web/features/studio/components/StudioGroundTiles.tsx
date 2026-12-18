@@ -1,7 +1,7 @@
 'use client';
-import type { GroundTile } from '@heliogrid/data/react';
-import type { GroundBox } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { GroundTile } from '@raylinea/data/react';
+import type { GroundBox } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {

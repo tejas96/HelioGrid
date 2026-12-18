@@ -1,11 +1,11 @@
+import { Controller, HttpStatus, Inject, Req, UnauthorizedException } from '@nestjs/common';
 import {
   ACCESS_REMOVED,
   authContract,
   SESSION_RESOLVER,
   type SessionResolver,
-} from '@heliogrid/contracts';
-import { UI_SOURCE_LOCALE, type UiLanguage, uiLanguageOfTag } from '@heliogrid/domain';
-import { Controller, HttpStatus, Inject, Req, UnauthorizedException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { UI_SOURCE_LOCALE, type UiLanguage, uiLanguageOfTag } from '@raylinea/domain';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import type { Request } from 'express';
 import { RouteAccessMap } from '../../common/auth/access';

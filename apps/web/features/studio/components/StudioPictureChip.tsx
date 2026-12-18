@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioPicture } from '@heliogrid/data/react';
-import type { PictureChoice } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { StudioPicture } from '@raylinea/data/react';
+import type { PictureChoice } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph } from '@raylinea/ui';
 import { type ReactNode, useCallback, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useRadioPanel } from '../hooks/use-radio-panel';

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * What one bar stands for while a list's record loads: `row` a closed section's header, `panel` a
  * section that will open with its fields, `control` a switch or one control row (40px —

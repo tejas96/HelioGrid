@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
 import { type FrameKept, type Reveal, revealRoomPx } from '../components/camera-reveal';

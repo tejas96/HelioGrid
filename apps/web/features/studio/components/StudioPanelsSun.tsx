@@ -1,8 +1,8 @@
 'use client';
-import type { PanelsMoves, PanelsSunView, SunMoves } from '@heliogrid/data/react';
-import type { StudioView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { PanelsMoves, PanelsSunView, SunMoves } from '@raylinea/data/react';
+import type { StudioView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, SegmentedControl, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
 

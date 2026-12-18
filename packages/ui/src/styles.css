@@ -1,5 +1,5 @@
-/* @heliogrid/ui — the component stylesheet, one @import per component css.
-   Token custom properties are NOT imported here: apps import @heliogrid/theme/tokens.css
+/* @raylinea/ui — the component stylesheet, one @import per component css.
+   Token custom properties are NOT imported here: apps import @raylinea/theme/tokens.css
    (and base.css) themselves, once, at the app root. This file assumes they exist. */
 
 /* ── primitives (hand-maintained) ──────────────────────────────────────────── */

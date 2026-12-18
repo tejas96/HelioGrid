@@ -1,9 +1,9 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   type SiteWeatherLoadActivities,
   STORMS_REFRESHED_SCHEDULE_ID,
   stormsRefreshedWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import {
   stepCannotSucceed,
   TemporalActivityHost,

@@ -1,6 +1,6 @@
-import type { CatalogOverrideWrite } from '@heliogrid/contracts';
-import { type TenantPool, type TenantScopedDb, tenantCatalogOverride } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import type { CatalogOverrideWrite } from '@raylinea/contracts';
+import { type TenantPool, type TenantScopedDb, tenantCatalogOverride } from '@raylinea/db';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

@@ -1,6 +1,6 @@
-import { ROOF_DATA_PORT } from '@heliogrid/contracts';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { ROOF_DATA_PORT } from '@raylinea/contracts';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FileCacheService } from '../../src/modules/file/file.public';
 import type { MemoryRoofData } from '../../src/modules/studio/internal/roof-data.memory';

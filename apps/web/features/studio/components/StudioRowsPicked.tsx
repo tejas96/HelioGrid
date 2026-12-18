@@ -1,8 +1,8 @@
 'use client';
-import type { PanelsDrawn } from '@heliogrid/data/react';
-import type { ModelPoint } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { PanelsDrawn } from '@raylinea/data/react';
+import type { ModelPoint } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import type { ThemePalette } from '@raylinea/theme';
 import { Line } from '@react-three/drei';
 import { memo, type RefObject, useMemo } from 'react';
 import type { ChromeRoom } from '../hooks/use-chrome-room';

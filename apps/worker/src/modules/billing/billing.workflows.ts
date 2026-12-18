@@ -5,7 +5,7 @@ import type {
   BillingReconcileResult,
   BillingTimersActivities,
   ReconcilePageResult,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import { proxyActivities } from '@temporalio/workflow';
 
 /**

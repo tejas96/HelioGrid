@@ -1,6 +1,6 @@
 'use client';
-import { STEEL_FALL_ARROW_M, type SteelDrawn } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import { STEEL_FALL_ARROW_M, type SteelDrawn } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import { Line } from '@react-three/drei';
 import { memo, useMemo } from 'react';
 import { useFallHeld } from '../hooks/steel-fall-held';

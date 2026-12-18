@@ -7,7 +7,7 @@ import type {
   RowHand,
   RowSideKey,
   RowStop,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelRowShown } from './panel-row-shown';
 import type { PointerScale } from './roof-step-view';
 import type { RowNumberMoves, RowNumbersView } from './row-numbers-view';

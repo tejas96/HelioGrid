@@ -1,7 +1,7 @@
-import { entitlementBlockedEnvelope } from '@heliogrid/contracts';
-import { subscription } from '@heliogrid/db';
-import { type CancellationReason, MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { entitlementBlockedEnvelope } from '@raylinea/contracts';
+import { subscription } from '@raylinea/db';
+import { type CancellationReason, MS_PER_DAY } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OutboxDispatcher } from '../../src/common/temporal/outbox.dispatcher';

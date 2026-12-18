@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { Task } from '@heliogrid/contracts';
-import { customer, task } from '@heliogrid/db';
-import { FOUNDER_ROLE, MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { Task } from '@raylinea/contracts';
+import { customer, task } from '@raylinea/db';
+import { FOUNDER_ROLE, MS_PER_DAY } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

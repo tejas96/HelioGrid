@@ -1,5 +1,5 @@
-import type { BillingHome } from '@heliogrid/contracts';
-import { type BillingStandingFacts, type MarketPack, tierBand } from '@heliogrid/domain';
+import type { BillingHome } from '@raylinea/contracts';
+import { type BillingStandingFacts, type MarketPack, tierBand } from '@raylinea/domain';
 
 /**
  * A paid row's method — a mandate or a payment link (frame 24: `Payment link · yearly`) — is live

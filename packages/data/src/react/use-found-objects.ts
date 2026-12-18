@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import type {
   Coordinate,
   FoundObject,
@@ -9,15 +9,15 @@ import type {
   RoofScene,
   SightAt,
   SiteLineUp,
-} from '@heliogrid/domain';
-import { pointInside } from '@heliogrid/domain';
+} from '@raylinea/domain';
+import { pointInside } from '@raylinea/domain';
 import {
   buildingAt,
   bumpAt,
   foundObjectsOf,
   ownBuildingsOf,
   type SiteGrids,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import type { FoundRead } from './objects-screen-of';
 

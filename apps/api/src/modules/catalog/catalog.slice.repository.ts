@@ -1,9 +1,10 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   catalogItemCertification,
   type TenantPool,
   type TenantScopedDb,
   tenant,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import type {
   CatalogAvailability,
   CatalogProvenanceLabel,
@@ -11,8 +12,7 @@ import type {
   Certification,
   ImportProductName,
   ResolvedCatalogItem,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { asc, eq, inArray, type SQL, sql } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import {

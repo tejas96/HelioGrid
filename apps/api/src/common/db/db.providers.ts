@@ -1,6 +1,6 @@
-// biome-ignore lint/style/noRestrictedImports: this file IS the one holder that opens the pools
-import { createDb, tenantPool } from '@heliogrid/db';
 import { Injectable, type OnApplicationShutdown, type Provider } from '@nestjs/common';
+// biome-ignore lint/style/noRestrictedImports: this file IS the one holder that opens the pools
+import { createDb, tenantPool } from '@raylinea/db';
 import { ENV } from '../../config/env';
 import { ADMIN_DB } from './admin.token';
 import { REFERENCE_DB } from './reference.token';

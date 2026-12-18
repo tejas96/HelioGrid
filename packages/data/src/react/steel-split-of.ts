@@ -13,7 +13,7 @@ import {
   type StudioDocument,
   slabJointCutOf,
   steelSplitAtJoint,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { aKey } from '../client/creation-key';
 import type { PanelsCommit } from './panels-commit';
 import type { SteelTapsDrawn } from './steel-drawn';

@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from 'node:util';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   type TenantPool,
   type TenantScopedDb,
   trancheTemplate,
   trancheTemplateLine,
-} from '@heliogrid/db';
-import type { TrancheTemplate, TrancheTemplateContent } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import type { TrancheTemplate, TrancheTemplateContent } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

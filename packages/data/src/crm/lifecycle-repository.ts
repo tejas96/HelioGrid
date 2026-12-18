@@ -5,7 +5,7 @@ import {
   type LeadDetail,
   type MarkLost,
   type SnoozeLead,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { ApiError, bodyOrRefusalAt } from '../errors/errors';
 

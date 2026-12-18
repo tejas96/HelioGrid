@@ -1,5 +1,5 @@
-import type { ObjectShown } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
+import type { ObjectShown } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
 import { BufferGeometry, Float32BufferAttribute, Shape, ShapeGeometry } from 'three';
 
 /**

@@ -1,6 +1,6 @@
 'use client';
-import type { TowardSun } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { TowardSun } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import { Html, Line } from '@react-three/drei';
 import { type ThreeEvent, useThree } from '@react-three/fiber';
 import { memo, useEffect, useMemo } from 'react';

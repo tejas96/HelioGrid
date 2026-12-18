@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "@heliogrid/config/tsconfig/nest-app.json",
+  "extends": "@raylinea/config/tsconfig/nest-app.json",
   "compilerOptions": {
     "noEmit": true,
     "rootDir": ".."

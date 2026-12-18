@@ -1,5 +1,6 @@
-import type { LeadDetail, MemberRef } from '@heliogrid/contracts';
-import { type DbTransaction, leadVisitBooking, type TenantPool } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import type { LeadDetail, MemberRef } from '@raylinea/contracts';
+import { type DbTransaction, leadVisitBooking, type TenantPool } from '@raylinea/db';
 import {
   type CalendarDate,
   type ClockTime,
@@ -7,8 +8,7 @@ import {
   type LeadActRefusal,
   localInstant,
   visitBooked,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq, isNull, notExists } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Act } from '../../common/auth/session-context';

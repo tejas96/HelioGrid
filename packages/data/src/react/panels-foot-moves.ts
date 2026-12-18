@@ -1,4 +1,4 @@
-import type { PanelsFoot, PanelsStepEvent, PanelsStepState, RowHand } from '@heliogrid/domain';
+import type { PanelsFoot, PanelsStepEvent, PanelsStepState, RowHand } from '@raylinea/domain';
 
 /** One step back with the row in hand: its distance, its − and + or its numbers, then the row itself. */
 const handBack = (hand: RowHand): PanelsStepEvent => {

@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/worker",
+  "name": "@raylinea/worker",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -10,12 +10,12 @@
     "build:workflows": "node scripts/build-workflow-bundle.mjs"
   },
   "dependencies": {
-    "@heliogrid/contracts": "workspace:*",
-    "@heliogrid/domain": "workspace:*",
-    "@heliogrid/env": "workspace:*",
     "@mlightcad/libredwg-web": "0.8.6",
     "@nestjs/common": "11.1.28",
     "@nestjs/core": "11.1.28",
+    "@raylinea/contracts": "workspace:*",
+    "@raylinea/domain": "workspace:*",
+    "@raylinea/env": "workspace:*",
     "@temporalio/worker": "1.22.0",
     "@temporalio/workflow": "1.22.0",
     "nestjs-pino": "4.6.1",
@@ -26,7 +26,7 @@
     "rxjs": "7.8.2"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
+    "@raylinea/config": "workspace:*",
     "@types/node": "22.20.1",
     "tsx": "4.23.1",
     "typescript": "5.8.3",

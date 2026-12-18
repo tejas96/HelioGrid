@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * Lists joined with the reader's *and* — authored once for every sentence that names several
  * things (a person's presets, Assign Roles' clauses). The joiner is a message each language writes (`presetLine`, `shell.ts`).

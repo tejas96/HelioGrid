@@ -1,6 +1,6 @@
 'use client';
-import type { SideRole, SideSheetRows } from '@heliogrid/domain';
-import { Button, SegmentedControl, Switch } from '@heliogrid/ui';
+import type { SideRole, SideSheetRows } from '@raylinea/domain';
+import { Button, SegmentedControl, Switch } from '@raylinea/ui';
 import { NumberRow, type SheetFacts, SheetRow } from './StudioSheetRow';
 
 /**

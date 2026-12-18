@@ -1,5 +1,5 @@
 'use client';
-import type { Read, ReadFailure } from '@heliogrid/domain';
+import type { Read, ReadFailure } from '@raylinea/domain';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { DataError } from '../errors/errors';

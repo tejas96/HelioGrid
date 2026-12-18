@@ -1,5 +1,5 @@
 'use client';
-import type { DesignPictureWire } from '@heliogrid/contracts';
+import type { DesignPictureWire } from '@raylinea/contracts';
 import {
   type GroundBox,
   type History,
@@ -24,7 +24,7 @@ import {
   roofFromPlanOutline,
   SNAP_M,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type MutableRefObject, useEffect, useMemo, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { useHeldSlides } from './own-picture-held';

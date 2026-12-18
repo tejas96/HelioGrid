@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import type { GatewayCheckoutRequest, OpenedCheckout } from '@heliogrid/contracts';
-import { billingCheckout, planPrice, subscription } from '@heliogrid/db';
-import type { BillingCycle, Tier } from '@heliogrid/domain';
+import type { GatewayCheckoutRequest, OpenedCheckout } from '@raylinea/contracts';
+import { billingCheckout, planPrice, subscription } from '@raylinea/db';
+import type { BillingCycle, Tier } from '@raylinea/domain';
 import {
   ENTITLEMENT_BUFFER_DAYS,
   IN_PACK,
@@ -9,8 +9,8 @@ import {
   type MinorUnits,
   MS_PER_DAY,
   minorUnits,
-} from '@heliogrid/domain';
-import { platformSaleTotal } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { platformSaleTotal } from '@raylinea/domain/server';
 import { eq } from 'drizzle-orm';
 import type { BillingAlerts } from '../../src/modules/billing/internal/billing-alerts';
 import { DevelopmentBillingGateway } from '../../src/modules/billing/internal/billing-gateway.development';

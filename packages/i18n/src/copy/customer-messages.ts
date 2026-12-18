@@ -1,4 +1,4 @@
-import type { MessageTemplateKey } from '@heliogrid/domain';
+import type { MessageTemplateKey } from '@raylinea/domain';
 /**
  * The platform's starter words for the two customer messages the CRM composes (`M02-33`,
  * `M02-47`, `M02-48`), authored by the task that first sends each key (`messaging/templates.ts`).

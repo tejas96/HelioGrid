@@ -1,6 +1,6 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
-import type { Read, TransportFailure } from '@heliogrid/domain';
+import type { CustomerPage } from '@raylinea/contracts';
+import type { Read, TransportFailure } from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

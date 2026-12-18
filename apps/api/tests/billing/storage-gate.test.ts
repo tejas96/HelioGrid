@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { IDEMPOTENCY_KEY_HEADER } from '@heliogrid/contracts';
-import { entitlement, storageGaugeSnapshot } from '@heliogrid/db';
-import type { EntitlementLimitKind } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { IDEMPOTENCY_KEY_HEADER } from '@raylinea/contracts';
+import { entitlement, storageGaugeSnapshot } from '@raylinea/db';
+import type { EntitlementLimitKind } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { declarationOf, fileServiceOf, pngOf, UPLOADER } from '../files/support';
 import {

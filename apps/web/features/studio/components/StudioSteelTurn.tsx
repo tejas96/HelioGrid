@@ -1,7 +1,7 @@
 'use client';
-import type { SteelCardView, SteelMoves } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, useFormat } from '@heliogrid/ui';
+import type { SteelCardView, SteelMoves } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, useFormat } from '@raylinea/ui';
 
 /**
  * Rail-less on upright panels (`T-M05-005`, `R19`): the panels now and, once the Panels step's own layout

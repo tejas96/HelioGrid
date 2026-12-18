@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import {
   type Coordinate,
   calendarDayIso,
@@ -23,7 +23,7 @@ import {
   sunPickOnLine,
   sunPickReopened,
   sunPickSlid,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { useSunPlay } from './sun-play';
 import { type SceneLightView, sceneLightViewOf } from './sun-sky-view';

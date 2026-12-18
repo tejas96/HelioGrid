@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "@heliogrid/config/tsconfig/node-package.json",
+  "extends": "@raylinea/config/tsconfig/node-package.json",
   "compilerOptions": {
     "jsx": "react-jsx",
     // DOM is required, not cosmetic: this package runs in a browser and in React Native,

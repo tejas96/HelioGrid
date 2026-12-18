@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import { type RefObject, useMemo } from 'react';
 import type { Reveal, RevealRoom } from '../components/camera-reveal';
 import { objectSheetOpen } from '../components/canvas-foot';

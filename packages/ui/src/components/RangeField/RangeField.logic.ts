@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { RangeFieldProps, RangeValue } from './RangeField.types';
 
 /** Snap to the step and keep the step's own decimal precision — 0.05 must not print 0.30000000004. */

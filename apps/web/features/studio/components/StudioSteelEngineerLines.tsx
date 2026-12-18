@@ -1,19 +1,19 @@
 'use client';
-import type { EngineerLookAt, EngineerScreen } from '@heliogrid/data/react';
+import type { EngineerLookAt, EngineerScreen } from '@raylinea/data/react';
 import {
   type EngineerNote,
   type MeasurementSystem,
   STEEL_NOTE_ORDER,
   type SteelCardNote,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import {
   type MarketFormat,
   Pressable,
   ShellGlyph,
   type ShellGlyphName,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { noteFiguresOf } from './steel-note-line';
 

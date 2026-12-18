@@ -1,4 +1,4 @@
-import { apiContract, fileContract } from '@heliogrid/contracts';
+import { apiContract, fileContract } from '@raylinea/contracts';
 import {
   BILLING_CAPABILITIES,
   BILLING_PHASES,
@@ -9,7 +9,7 @@ import {
   MS_PER_DAY,
   PAST_DUE_GRACE_DAYS,
   type SubscriptionClock,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { AppRoute } from '@ts-rest/core';
 import { describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module';

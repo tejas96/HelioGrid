@@ -1,8 +1,8 @@
 'use client';
-import type { SteelBuildView, SteelViewMoves } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteelBuildView, SteelViewMoves } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { countOf } from './StudioSteelParts';
 

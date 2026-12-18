@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire, SkyPicturePiece } from '@heliogrid/contracts';
+import type { SiteDataWire, SkyPicturePiece } from '@raylinea/contracts';
 import {
   automaticOf,
   type Coordinate,
@@ -28,7 +28,7 @@ import {
   siteSayOf,
   sunFigureOf,
   sunlightKeyOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 import type { StudioSaveState } from './studio-save-queue';

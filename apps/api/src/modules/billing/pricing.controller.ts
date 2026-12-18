@@ -1,5 +1,5 @@
-import { pricingContract } from '@heliogrid/contracts';
 import { Controller, Inject, NotFoundException } from '@nestjs/common';
+import { pricingContract } from '@raylinea/contracts';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import { RouteAccessMap } from '../../common/auth/access';
 import { PricingService } from './pricing.service';

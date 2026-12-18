@@ -3,7 +3,7 @@ import {
   PROMPT_POINT_FACTS,
   PROMPT_POINT_STATES,
   STEP_STATES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { baseError, errorEnvelope, unauthenticatedEnvelope } from './error';

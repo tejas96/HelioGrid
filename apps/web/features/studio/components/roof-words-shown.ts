@@ -1,6 +1,6 @@
-import { GROUND_REACH_M, type MeasurementSystem, type RoofName } from '@heliogrid/domain';
-import type { RoofWordsShown } from '@heliogrid/i18n';
-import type { useFormat } from '@heliogrid/ui';
+import { GROUND_REACH_M, type MeasurementSystem, type RoofName } from '@raylinea/domain';
+import type { RoofWordsShown } from '@raylinea/i18n';
+import type { useFormat } from '@raylinea/ui';
 
 /** How the roof words show a length and a height, in the reader's units: one place for both. */
 export function roofWordsShown(

@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PanelLineSaid } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PanelLineSaid } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { roofMaterialWord } from './studio-roof-list';
 

@@ -1,14 +1,14 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
-import type { CustomerPageScreen } from '@heliogrid/data/react';
-import { STATED_FIGURE_TIER } from '@heliogrid/domain';
+import type { CustomerPage } from '@raylinea/contracts';
+import type { CustomerPageScreen } from '@raylinea/data/react';
+import { STATED_FIGURE_TIER } from '@raylinea/domain';
 import {
   type CustomerProgressWords,
   customerProgressWords,
   customerProposalWords,
-} from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { theme } from '@raylinea/theme';
 import {
   AfterHint,
   type FocusAfter,
@@ -21,7 +21,7 @@ import {
   type TimelineStatus,
   useFormat,
   useToasts,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { AskOnlyFrame } from './AskOnlyFrame';
 import { PageCard, PageNote } from './CustomerFrame';
 import { PersonCard } from './PersonCard';

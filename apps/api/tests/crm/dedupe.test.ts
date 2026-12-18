@@ -1,7 +1,7 @@
-import type { CustomerMatch, LeadDetail, OwnerRequestSent } from '@heliogrid/contracts';
-import { duplicateLink } from '@heliogrid/db';
-import { FOUNDER_ROLE, leadScopeOf } from '@heliogrid/domain';
 import { ForbiddenException, HttpStatus } from '@nestjs/common';
+import type { CustomerMatch, LeadDetail, OwnerRequestSent } from '@raylinea/contracts';
+import { duplicateLink } from '@raylinea/db';
+import { FOUNDER_ROLE, leadScopeOf } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CrmCaptureService } from '../../src/modules/crm/crm.capture.service';

@@ -1,8 +1,8 @@
 'use client';
-import type { WeatherScreen } from '@heliogrid/data/react';
-import { packWords, type StudioWeatherWords } from '@heliogrid/i18n';
-import { useI18n } from '@heliogrid/i18n/react';
-import { Pressable } from '@heliogrid/ui';
+import type { WeatherScreen } from '@raylinea/data/react';
+import { packWords, type StudioWeatherWords } from '@raylinea/i18n';
+import { useI18n } from '@raylinea/i18n/react';
+import { Pressable } from '@raylinea/ui';
 
 /** On a hill: yes, no, or not known (the fact not said). */
 const HILL = [true, false, null] as const;

@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import type { ThemeColor } from '../../primitives/Color/colors';
 import type { FocusAfter } from '../../primitives/FocusAfter';
@@ -37,7 +37,7 @@ export interface CardFrameProps {
    */
   // biome-ignore lint/plugin/copy-prop-type: the card's name may be the record's own name, a fact
   label?: string;
-  /** Each state's words are drawn only when given — `@heliogrid/i18n`'s `CARD` holds the usual ones. */
+  /** Each state's words are drawn only when given — `@raylinea/i18n`'s `CARD` holds the usual ones. */
   emptyTitle?: TranslatedText;
   /** The empty sentence. */
   emptyMessage?: TranslatedText;

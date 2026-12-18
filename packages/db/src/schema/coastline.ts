@@ -1,4 +1,4 @@
-import { COAST_LEVELS } from '@heliogrid/domain';
+import { COAST_LEVELS } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import { check, integer, jsonb, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 

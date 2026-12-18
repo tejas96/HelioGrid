@@ -1,5 +1,5 @@
 'use client';
-import type { GroundBox, TileView } from '@heliogrid/domain';
+import type { GroundBox, TileView } from '@raylinea/domain';
 import { useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';
 import { useEffect, useState } from 'react';

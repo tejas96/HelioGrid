@@ -1,4 +1,4 @@
-import type { RoofStepState } from '@heliogrid/domain';
+import type { RoofStepState } from '@raylinea/domain';
 import { useEffect, useMemo, useRef } from 'react';
 import type { CameraAsked } from '../components/camera-reveal';
 

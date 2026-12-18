@@ -29,7 +29,7 @@ import {
   type SteelLine,
   type SteelRow,
   type StudioSteel,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
 import { listed } from './panels';

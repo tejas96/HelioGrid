@@ -1,5 +1,5 @@
 'use client';
-import type { SiteWeatherWire } from '@heliogrid/contracts';
+import type { SiteWeatherWire } from '@raylinea/contracts';
 import {
   codeWindKmhOf,
   engineerListOf,
@@ -10,8 +10,8 @@ import {
   type RoofScene,
   type SteelCardNote,
   type StudioDocument,
-} from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SteelAnswer } from '@raylinea/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import { useSameData } from './same-data';
 import { capLegsOf, cleatsOf } from './steel-engineer-made';

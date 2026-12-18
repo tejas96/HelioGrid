@@ -78,14 +78,14 @@ if (!runApiTests) {
 export default defineConfig({
   /*
    * The transform is given its compiler options INLINE rather than reading the package's
-   * `tsconfig.json`. Those extend `@heliogrid/config`, whose own `extends` is relative — and
+   * `tsconfig.json`. Those extend `@raylinea/config`, whose own `extends` is relative — and
    * TypeScript resolves it through pnpm's symlink while Vite's transform does not, so it looks
    * for `packages/<pkg>/node_modules/tsconfig.base.json` and fails. Nothing here TYPE-checks
    * (`pnpm turbo typecheck` owns that, over the real tsconfigs); this only strips types.
    */
   oxc: { tsconfigRaw: { compilerOptions: { target: 'es2022', verbatimModuleSyntax: true } } },
   test: {
-    /* The corpus is `@heliogrid/config`'s, so the runner cannot disagree with the guards: a
+    /* The corpus is `@raylinea/config`'s, so the runner cannot disagree with the guards: a
        test in a package outside it used to RUN and pass while three checks said it may not
        exist. Collecting from the same list is what makes the refusal true. */
     include: UNIT_TEST_PACKAGES.map((pkg) => `${pkg}/tests/**/*.test.ts`),
@@ -97,7 +97,7 @@ export default defineConfig({
        out of connections at random. Two is the value that passed. */
     maxWorkers: 2,
     /*
-     * A test imports `../../src/…`, never `@heliogrid/<pkg>`. The package entry resolves to
+     * A test imports `../../src/…`, never `@raylinea/<pkg>`. The package entry resolves to
      * BUILT `dist/`, so a test written that way passes against the last build and says nothing
      * about the source you just edited — a false green that reads exactly like a real one.
      */

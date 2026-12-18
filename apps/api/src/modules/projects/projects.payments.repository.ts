@@ -1,5 +1,6 @@
-import type { RecordPayment } from '@heliogrid/contracts';
-import { paymentReceiptWorkflow } from '@heliogrid/contracts/workflows';
+import { Inject, Injectable } from '@nestjs/common';
+import type { RecordPayment } from '@raylinea/contracts';
+import { paymentReceiptWorkflow } from '@raylinea/contracts/workflows';
 import {
   projectDocument,
   projectPayment,
@@ -7,10 +8,9 @@ import {
   type TenantPool,
   trancheRequestShare,
   uuidv7,
-} from '@heliogrid/db';
-import { minorUnits, refusalToReverse, refusalToWaive, type UiLanguage } from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import { minorUnits, refusalToReverse, refusalToWaive, type UiLanguage } from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { CreationKey } from '../../common/creation-key';
 import { TENANT_DB } from '../../common/db/tenant.token';

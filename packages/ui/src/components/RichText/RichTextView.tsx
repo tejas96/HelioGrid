@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { CSSProperties, ReactNode } from 'react';
 import { foldRows, isListBlock, keyed } from './RichText.model';
 import type {

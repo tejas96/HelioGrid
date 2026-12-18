@@ -1,8 +1,8 @@
 'use client';
-import type { SunlessStudio } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useReducedMotion } from '@heliogrid/ui';
+import type { SunlessStudio } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, useReducedMotion } from '@raylinea/ui';
 import { useRef } from 'react';
 import { useGlide } from '../hooks/use-glide';
 import type { useRoofPress } from '../hooks/use-roof-press';

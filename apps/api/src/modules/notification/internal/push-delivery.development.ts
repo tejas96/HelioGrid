@@ -1,5 +1,5 @@
-import type { PushDelivery, PushMessage, PushOutcome } from '@heliogrid/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import type { PushDelivery, PushMessage, PushOutcome } from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 
 /**

@@ -21,8 +21,8 @@ import {
   termsValidityDays,
   type UiLanguage,
   yearlyKwh,
-} from '@heliogrid/domain';
-import { proposalEmi, proposalMoney, proposalSavings } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { proposalEmi, proposalMoney, proposalSavings } from '@raylinea/domain/server';
 import type { LiveDocument } from './document-wire';
 
 /*

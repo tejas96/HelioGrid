@@ -1,4 +1,4 @@
-import { apiContract } from '@heliogrid/contracts';
+import { apiContract } from '@raylinea/contracts';
 import {
   type ApiFetcher,
   type InitClientArgs,

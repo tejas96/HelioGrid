@@ -1,4 +1,4 @@
-import { WEATHER_ROSE_SIDES } from '@heliogrid/domain';
+import { WEATHER_ROSE_SIDES } from '@raylinea/domain';
 import { z } from 'zod';
 import { askOf, type KeptAnswer, type Place, type WeatherSource } from './weather-source';
 

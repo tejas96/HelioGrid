@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type {
   BusinessProfileRead,
   BusinessProfileWrite,
@@ -6,7 +7,7 @@ import type {
   QuietHours,
   SettingSource,
   TaxRegistrations,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type CoverPicture,
   checkTaxRegistration,
@@ -20,8 +21,7 @@ import {
   resolveEffectiveSettings,
   type TrancheTemplate,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { ContractException } from '../../common/errors/contract-exception';
 import { FileService } from '../file/file.public';

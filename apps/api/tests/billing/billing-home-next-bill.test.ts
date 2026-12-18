@@ -1,7 +1,7 @@
-import { type BillingHome, billingHomeSchema } from '@heliogrid/contracts';
-import { planPrice } from '@heliogrid/db';
-import { type BillingCycle, minorUnits } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { type BillingHome, billingHomeSchema } from '@raylinea/contracts';
+import { planPrice } from '@raylinea/db';
+import { type BillingCycle, minorUnits } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutHarness } from '../support/http';

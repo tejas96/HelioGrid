@@ -1,6 +1,6 @@
 'use client';
-import type { TrancheSchedulePreview } from '@heliogrid/contracts';
-import type { TrancheLineRead } from '@heliogrid/domain';
+import type { TrancheSchedulePreview } from '@raylinea/contracts';
+import type { TrancheLineRead } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useLayoutEffect, useRef } from 'react';
 import { queryKeys } from '../cache/keys';

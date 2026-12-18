@@ -1,4 +1,4 @@
-import { inviteMessageWorkflow } from '@heliogrid/contracts/workflows';
+import { inviteMessageWorkflow } from '@raylinea/contracts/workflows';
 import type { TemporalWorkerRegistration } from '../../common/temporal/temporal.tokens';
 import * as bundledWorkflows from '../../worker.workflows';
 import * as teamWorkflows from './team.workflows';

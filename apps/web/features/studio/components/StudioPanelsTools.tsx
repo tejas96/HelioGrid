@@ -1,7 +1,7 @@
 'use client';
-import type { PanelsScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { PanelsScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { StudioPanelsAdd } from './StudioPanelsAdd';
 import { StudioPanelsRows } from './StudioPanelsRows';

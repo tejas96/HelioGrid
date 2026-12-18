@@ -5,8 +5,8 @@ import {
   type SiteLineUp,
   type StepInHand,
   type StudioView,
-} from '@heliogrid/domain';
-import type { SiteGrids } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SiteGrids } from '@raylinea/domain/studio-kernel';
 import type { PanelsDrawn } from './panels-drawn';
 import { type PointedScene, pointedAt } from './pointed-at';
 import { useStableMoves } from './stable-moves';

@@ -6,8 +6,8 @@ import {
   objectsOf,
   STEEL_CLASH_SAID,
   type StudioDocument,
-} from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SteelAnswer } from '@raylinea/domain/studio-kernel';
 import { legsOf } from './steel-legs-of';
 import type {
   FeetThingNamed,

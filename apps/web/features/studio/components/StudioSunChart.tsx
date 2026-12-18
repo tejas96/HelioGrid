@@ -1,13 +1,7 @@
 'use client';
-import { type StudioScreen, sunChartAxisOf } from '@heliogrid/data/react';
-import type {
-  CalendarDay,
-  SkylineAngles,
-  SunChart,
-  SunChartDay,
-  SunShade,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { type StudioScreen, sunChartAxisOf } from '@raylinea/data/react';
+import type { CalendarDay, SkylineAngles, SunChart, SunChartDay, SunShade } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import {
   Button,
   IconButton,
@@ -15,7 +9,7 @@ import {
   ShellGlyph,
   useDesktopShell,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type Ref, useEffect, useRef, useState } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';

@@ -1,5 +1,5 @@
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import { rampOf, SUN_KEY } from '../components/lidar-scan-look';
 import type { ClearGround } from '../components/StudioCameraRig';

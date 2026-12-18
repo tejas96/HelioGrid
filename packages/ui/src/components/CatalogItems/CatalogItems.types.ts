@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   CatalogFilter,
   CatalogLayer,
@@ -9,7 +9,7 @@ import type {
   ExplainerPagerWords,
   PanelTechnology,
   Read,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { DataTableProps } from '../DataTable/DataTable.types';
 import type { FilterPanelWords } from '../FilterPanel/FilterPanel.types';
@@ -18,7 +18,7 @@ import type { FilterPanelWords } from '../FilterPanel/FilterPanel.types';
  * **Catalog settings' Items panel** (`SCR-M01-15`, `M01-32` to `M01-43`): the release strip, the
  * search with its filters and order, and one resolved list — platform items, own SKUs and
  * overrides collapsed — as a table at 1536 and cards at 375. Every word is the caller's
- * (`@heliogrid/i18n`'s catalog words); every decision is domain's. The sheets and panels it opens
+ * (`@raylinea/i18n`'s catalog words); every decision is domain's. The sheets and panels it opens
  * are the app's: this panel only says which row was asked for.
  */
 export interface CatalogItemsProps {
@@ -148,9 +148,9 @@ export type CatalogRowStatus =
     };
 
 /** The list's pager: `packages/domain`'s, which the screen's hook fills. */
-export type { CatalogPaging } from '@heliogrid/domain';
+export type { CatalogPaging } from '@raylinea/domain';
 
-/** Every fixed word of the panel: `@heliogrid/i18n`'s `catalogItemsWords`. */
+/** Every fixed word of the panel: `@raylinea/i18n`'s `catalogItemsWords`. */
 export interface CatalogItemsWords {
   readonly importFile: TranslatedText;
   readonly addItem: TranslatedText;
@@ -214,7 +214,7 @@ export interface CatalogItemsWords {
 
 /**
  * What a catalog table draws and speaks of its own, and its blocked states' words:
- * `@heliogrid/i18n`'s `catalogTableWords`, spread into the `DataTable`.
+ * `@raylinea/i18n`'s `catalogTableWords`, spread into the `DataTable`.
  */
 export type CatalogTableWords = Pick<
   DataTableProps,

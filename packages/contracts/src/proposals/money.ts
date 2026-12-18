@@ -1,4 +1,4 @@
-import { type Freshness, MONTHS_PER_YEAR } from '@heliogrid/domain';
+import { type Freshness, MONTHS_PER_YEAR } from '@raylinea/domain';
 import { z } from 'zod';
 import {
   amountSchema,

@@ -1,6 +1,6 @@
-import type { LeadSummary, MemberRef, MonthlyBill } from '@heliogrid/contracts';
-import { minorUnits } from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
+import type { LeadSummary, MemberRef, MonthlyBill } from '@raylinea/contracts';
+import { minorUnits } from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 
 /** The tenant's currency as a lead read states its bill (`M02-40`): the code and its minor unit. */
 export interface LeadMoney {

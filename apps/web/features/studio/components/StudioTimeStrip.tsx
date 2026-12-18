@@ -1,15 +1,15 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { StudioScreen } from '@raylinea/data/react';
 import type {
   RoofName,
   RoofShadeDrawn,
   SunBarView,
   SunDayLine,
   SunShadeShown,
-} from '@heliogrid/domain';
-import { calendarWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+} from '@raylinea/domain';
+import { calendarWords, type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Calendar,
   IconButton,
@@ -18,7 +18,7 @@ import {
   Slider,
   useFormat,
   useReducedMotion,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { memo, type Ref, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePressAway } from '../hooks/use-press-away';

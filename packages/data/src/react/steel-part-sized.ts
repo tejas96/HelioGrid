@@ -10,8 +10,8 @@ import {
   steelPartSizedAll,
   steelPartSizedHere,
   steelPartSizedRow,
-} from '@heliogrid/domain';
-import type { SteelMade } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SteelMade } from '@raylinea/domain/studio-kernel';
 import { partTargetOf } from './steel-acts-of';
 import { tableAxisOf } from './steel-leg-of';
 import { sizedPartOf, sizedScopeOf } from './steel-leg-sheets-of';

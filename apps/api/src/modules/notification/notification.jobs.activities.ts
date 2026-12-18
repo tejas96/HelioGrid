@@ -1,3 +1,4 @@
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   NOTIFICATION_HORIZON_PURGE_SCHEDULE_ID,
   NOTIFICATION_PUSH_DRAIN_SCHEDULE_ID,
@@ -5,8 +6,7 @@ import {
   type NotificationPushDrainActivities,
   notificationHorizonPurgeWorkflow,
   notificationPushDrainWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { NotificationHorizonService } from './notification.horizon.service';
 import { NotificationPushService } from './notification.push.service';

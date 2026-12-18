@@ -1,7 +1,7 @@
 'use client';
-import { PART_SCOPES, type PartScope, type SizedPart } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { SegmentedControl } from '@heliogrid/ui';
+import { PART_SCOPES, type PartScope, type SizedPart } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { SegmentedControl } from '@raylinea/ui';
 
 /**
  * What a sheet that changes a part changes (`T-M05-005`): *This leg · This row · All 11 rows*,

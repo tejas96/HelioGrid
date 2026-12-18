@@ -16,7 +16,7 @@ import type {
   TrancheTemplateList,
   TrancheTemplateWrite,
   UiLanguage,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { bodyAt, normalizeClientError, toApiError } from '../errors/errors';

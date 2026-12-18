@@ -1,8 +1,8 @@
 'use client';
-import type { EngineerFault, EngineerScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { type MarketFormat, useFormat } from '@heliogrid/ui';
+import type { EngineerFault, EngineerScreen } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { type MarketFormat, useFormat } from '@raylinea/ui';
 import { EngineerGroup, EngineerLine, lookOf } from './StudioSteelEngineerLines';
 
 /**

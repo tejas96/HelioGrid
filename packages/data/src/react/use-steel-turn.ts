@@ -10,7 +10,7 @@ import {
   panelsLaidOn,
   rowsOffered,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 import { choiceOf, roofAsksOf } from './panels-asks';

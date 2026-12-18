@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   coastline,
   type Db,
@@ -6,8 +7,7 @@ import {
   stormPoint,
   type WeatherTable,
   weatherTableLoad,
-} from '@heliogrid/db';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
 import { inArray, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 import type { CoastRow } from './internal/coast-load';

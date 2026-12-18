@@ -22,8 +22,8 @@ import {
   tenantMembership,
   tenantPool,
   userAccount,
-} from '@heliogrid/db';
-import { type InvitationStatus, invitationExpiresAt, type RolePreset } from '@heliogrid/domain';
+} from '@raylinea/db';
+import { type InvitationStatus, invitationExpiresAt, type RolePreset } from '@raylinea/domain';
 import { eq, inArray } from 'drizzle-orm';
 import { type Challenge, seedChallenges } from './challenges';
 import { type Device, seedDevices } from './devices';

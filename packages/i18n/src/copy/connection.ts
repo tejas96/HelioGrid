@@ -3,7 +3,7 @@
  * boot check with no answer and a device gone offline say the same thing, because neither knows
  * whose side failed (`F8-36`). No board draws this screen; the Hindi and Marathi owe a native review.
  */
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 import { SIGN_IN } from './sign-in';
 

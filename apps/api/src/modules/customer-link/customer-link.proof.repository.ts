@@ -1,4 +1,4 @@
-import { acceptanceRecord, contact, customerLink, type DbTransaction } from '@heliogrid/db';
+import { acceptanceRecord, contact, customerLink, type DbTransaction } from '@raylinea/db';
 import { and, eq } from 'drizzle-orm';
 
 /** A version's acceptance as its proof reads (`F5-46`, `F5-49`): which link carried it, whose, and when. */

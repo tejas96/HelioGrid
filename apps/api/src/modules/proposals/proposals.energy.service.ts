@@ -1,8 +1,9 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   ENERGY_SOURCE_OF_RECORD,
   type EnergyPlane,
   type EnergySourceOfRecord,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type AreaRef,
   type Coordinate,
@@ -10,13 +11,12 @@ import {
   locateArea,
   type MarketPack,
   type PerformanceFields,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   builtInMonthlyYield,
   builtInYieldTableOf,
   newDraftYearlyKwhPerKwp,
-} from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain/server';
 import { PinoLogger } from 'nestjs-pino';
 import { EnergyEstimateAdminRepository } from './proposals.energy.admin.repository';
 import { EnergyEstimateReferenceRepository } from './proposals.energy.reference.repository';

@@ -1,4 +1,4 @@
-import { proposalSheetsOf, sheetKey } from '@heliogrid/domain';
+import { proposalSheetsOf, sheetKey } from '@raylinea/domain';
 import { usePageSize } from '../../utils/page-size';
 import { ProposalPage } from '../ProposalPages';
 import type { ProposalPrintDocumentProps } from './ProposalPrint.types';

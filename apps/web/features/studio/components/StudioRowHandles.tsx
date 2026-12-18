@@ -1,6 +1,6 @@
 'use client';
-import type { ModelLine, RowInScene } from '@heliogrid/data/react';
-import { ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { ModelLine, RowInScene } from '@raylinea/data/react';
+import { ShellGlyph, useFormat } from '@raylinea/ui';
 import { Html } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { type ReactNode, useEffect, useRef } from 'react';

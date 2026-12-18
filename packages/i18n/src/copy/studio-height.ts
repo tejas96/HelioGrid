@@ -3,7 +3,7 @@ import {
   ROOF_HEIGHT_MAX_M,
   ROOF_HEIGHT_MIN_M,
   type RoofName,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { roofNameWord } from './studio-roof-kinds';
 

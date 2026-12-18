@@ -1,5 +1,5 @@
-import type { ProvenanceTier, TranslatedText } from '@heliogrid/contracts';
-import { proposalSheetsOf, sheetNumber } from '@heliogrid/domain';
+import type { ProvenanceTier, TranslatedText } from '@raylinea/contracts';
+import { proposalSheetsOf, sheetNumber } from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import {
   PROPOSAL_PAGE_SIZE,

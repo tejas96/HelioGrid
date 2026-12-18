@@ -1,4 +1,4 @@
-import { UI_SOURCE_LOCALE, type UiLanguage } from '@heliogrid/contracts';
+import { UI_SOURCE_LOCALE, type UiLanguage } from '@raylinea/contracts';
 import {
   type FormatPack,
   formatArea,
@@ -35,13 +35,13 @@ import {
   packWordOf,
   parseNumber,
   weekdayNames,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The design system's view of the format layer.
  *
  * **It implements nothing.** Every rule — the market's grouping, the compact ladder, the date
- * style, the tenant's timezone, Latin digits — lives once in `@heliogrid/domain`'s `format/`
+ * style, the tenant's timezone, Latin digits — lives once in `@raylinea/domain`'s `format/`
  * slice (`F3-19`: one rendering implementation per capability, product-wide). This file only
  * BINDS a pack to those functions so a component can call `format.money(n)` without carrying
  * the pack through every prop.

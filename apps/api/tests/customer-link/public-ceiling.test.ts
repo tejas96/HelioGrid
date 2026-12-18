@@ -1,4 +1,4 @@
-import { LINK_CEILINGS } from '@heliogrid/domain';
+import { LINK_CEILINGS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { PublicCeiling } from '../../src/modules/customer-link/internal/public-ceiling';
 

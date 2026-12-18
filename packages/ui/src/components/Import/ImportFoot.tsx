@@ -1,4 +1,4 @@
-import { importWizardStepIndex } from '@heliogrid/domain';
+import { importWizardStepIndex } from '@raylinea/domain';
 import { Button } from '../Button';
 import type { ImportFootProps } from './Import.types';
 import './ImportFoot.css';

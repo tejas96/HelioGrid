@@ -1,4 +1,4 @@
-import type { MoneyDue, MoneyDueRow } from '@heliogrid/contracts';
+import type { MoneyDue, MoneyDueRow } from '@raylinea/contracts';
 import {
   type CalendarDate,
   localDate,
@@ -7,8 +7,8 @@ import {
   type MoneyDueGroup,
   minorUnits,
   moneyDueGroupOf,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal, projectNumberOf, sumMinorUnits } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal, projectNumberOf, sumMinorUnits } from '@raylinea/domain/server';
 import type { OwingProject } from '../projects.payments-read.repository';
 import { type MoneyFormat, stoodPartsOf } from './money';
 

@@ -1,7 +1,7 @@
-import type { Task } from '@heliogrid/contracts';
-import { acceptanceRecord, proposalVersion, type TenantPool } from '@heliogrid/db';
-import type { FormatPack } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Task } from '@raylinea/contracts';
+import { acceptanceRecord, proposalVersion, type TenantPool } from '@raylinea/db';
+import type { FormatPack } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { type LeadReader, openTasksOf } from '../crm/crm.public';

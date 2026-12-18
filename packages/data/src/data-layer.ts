@@ -1,5 +1,5 @@
-import { API_TOKEN_COOKIE } from '@heliogrid/contracts';
-import type { StorePlatform } from '@heliogrid/domain';
+import { API_TOKEN_COOKIE } from '@raylinea/contracts';
+import type { StorePlatform } from '@raylinea/domain';
 import { createRepositoryRegistry, type Repositories } from './composition';
 import { type BlockedStore, createBlockedStore } from './session/blocked';
 import { type HeldWork, NO_HELD_WORK } from './session/held-work';

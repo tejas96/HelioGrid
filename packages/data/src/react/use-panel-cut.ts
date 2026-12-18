@@ -20,8 +20,8 @@ import {
   rowsRaised,
   type StudioDocument,
   takenOutCount,
-} from '@heliogrid/domain';
-import { panelFaultsOf, type RoofAsk } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { panelFaultsOf, type RoofAsk } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import type { PanelCutView } from './panel-cut-view';
 import { roofAsksOf } from './panels-asks';

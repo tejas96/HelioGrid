@@ -1,5 +1,5 @@
-import type { GatewayCheckoutRequest } from '@heliogrid/contracts';
-import { IN_PACK, minorUnits, tierBand } from '@heliogrid/domain';
+import type { GatewayCheckoutRequest } from '@raylinea/contracts';
+import { IN_PACK, minorUnits, tierBand } from '@raylinea/domain';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RazorpayBillingGateway } from '../../src/modules/billing/internal/billing-gateway.razorpay';
 import { silentLogger } from './support';

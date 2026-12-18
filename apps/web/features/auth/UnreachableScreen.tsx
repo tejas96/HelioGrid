@@ -1,8 +1,8 @@
 'use client';
-import { useSession } from '@heliogrid/data/react';
-import { connectionWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { NoConnection } from '@heliogrid/ui';
+import { useSession } from '@raylinea/data/react';
+import { connectionWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { NoConnection } from '@raylinea/ui';
 
 /**
  * A boot check with no answer keeps the session and asks again (`M01-07`); it never sends the

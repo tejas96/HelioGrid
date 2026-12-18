@@ -1,4 +1,4 @@
-import { CONTACT_ROLE_SEEDS } from '@heliogrid/domain';
+import { CONTACT_ROLE_SEEDS } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,

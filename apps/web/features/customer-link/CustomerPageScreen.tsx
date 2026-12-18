@@ -1,12 +1,12 @@
 'use client';
-import type { CustomerPage } from '@heliogrid/contracts';
+import type { CustomerPage } from '@raylinea/contracts';
 import {
   type CustomerPageScreen as ScreenModel,
   useCustomerPageScreen,
-} from '@heliogrid/data/react';
-import { customerProposalWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { FailedRead, type FocusHandle, LoadingBars, useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import { customerProposalWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { FailedRead, type FocusHandle, LoadingBars, useFormat } from '@raylinea/ui';
 import { notFound } from 'next/navigation';
 import { useRef } from 'react';
 import { CustomerFrame } from './components/CustomerFrame';

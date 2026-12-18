@@ -12,7 +12,7 @@ import {
   stairsMomentOf,
   stairsPassed,
   stairsPlaced,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type RefObject, useInsertionEffect, useRef, useState } from 'react';
 
 /** What the stairs read of the model drawn (`RoofModelSeen`'s, which this file may not import). */

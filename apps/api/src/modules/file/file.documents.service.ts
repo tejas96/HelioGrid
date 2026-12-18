@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   type FileContentType,
   type FileDownload,
   OBJECT_STORE,
   type ObjectStore,
   type SignedUpload,
-} from '@heliogrid/contracts';
-import { FILE_DOWNLOAD_LINK_SECONDS, type SubjectKind } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { FILE_DOWNLOAD_LINK_SECONDS, type SubjectKind } from '@raylinea/domain';
 import { FileRepository } from './file.repository';
 import { documentKeyOf } from './internal/object-key';
 

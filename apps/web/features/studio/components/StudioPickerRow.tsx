@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PictureChoice } from '@heliogrid/domain';
-import { Button, Pressable, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PictureChoice } from '@raylinea/domain';
+import { Button, Pressable, ShellGlyph } from '@raylinea/ui';
 
 /** A row of the panel: a picture the design keeps, or Google's straight-down picture (part g). */
 export type PanelChoice = PictureChoice | 'straight_down';

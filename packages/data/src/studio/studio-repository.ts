@@ -24,8 +24,8 @@ import type {
   SteelCostWire,
   SteelFrameRow,
   SunYieldWire,
-} from '@heliogrid/contracts';
-import { IF_MATCH_HEADER } from '@heliogrid/contracts';
+} from '@raylinea/contracts';
+import { IF_MATCH_HEADER } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { ApiError, bodyAt, bodyOrRefusalAt, bodyOrRefusalsAt } from '../errors/errors';

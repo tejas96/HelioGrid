@@ -1,5 +1,5 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire } from '@raylinea/contracts';
 import type {
   Coordinate,
   Roof,
@@ -7,8 +7,8 @@ import type {
   RoofSunlight,
   SiteLineUp,
   SkylineAngles,
-} from '@heliogrid/domain';
-import type { RoofCut } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { RoofCut } from '@raylinea/domain/studio-kernel';
 import { useEffect, useState } from 'react';
 
 /** The drawn roofs as the shade model reads them: each at its place where the map is lined up. */

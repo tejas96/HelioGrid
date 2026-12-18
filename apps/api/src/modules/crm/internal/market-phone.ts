@@ -1,5 +1,5 @@
-import { type FormatPack, phoneE164Of } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { type FormatPack, phoneE164Of } from '@raylinea/domain';
 import { ContractException } from '../../../common/errors/contract-exception';
 
 /**

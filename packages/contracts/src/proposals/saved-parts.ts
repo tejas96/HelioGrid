@@ -1,4 +1,4 @@
-import { PROPOSAL_LIMITS } from '@heliogrid/domain';
+import { PROPOSAL_LIMITS } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

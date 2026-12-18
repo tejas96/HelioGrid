@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { EmptyReason, MoreRoom, ObjectKind, RoofName } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { EmptyReason, MoreRoom, ObjectKind, RoofName } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { nameInLine } from './in-line';
 import { roofNameWord } from './studio-roof-kinds';

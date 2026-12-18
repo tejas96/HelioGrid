@@ -1,15 +1,15 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PlanShown, SteadyStudio, UnitCard } from '@heliogrid/data/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PlanShown, SteadyStudio, UnitCard } from '@raylinea/data/react';
 import {
   PICTURE_TURN_STEP_DEG,
   PLAN_SEE_THROUGH_MAX,
   PLAN_SEE_THROUGH_MIN,
   PLAN_SEE_THROUGH_STEP,
-} from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { IconButton, SegmentedControl, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { IconButton, SegmentedControl, ShellGlyph, Slider, useFormat } from '@raylinea/ui';
 
 /**
  * Your picture's top cards (`T-M05-002d`, board 2.1, 4.1, 4.5): one row per number — its word, then

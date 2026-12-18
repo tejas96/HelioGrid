@@ -6,7 +6,7 @@ import {
   type CompanyLogoRefusal,
   companyLogoRefusal,
   companyLogoTypeRefusal,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useRef, useState } from 'react';
 import { ApiError } from '../errors/errors';
 import { REFUSED_AS_ANOTHER_TYPE } from '../file/repository';

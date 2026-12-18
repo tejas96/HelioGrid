@@ -5,7 +5,7 @@ import {
   roadSightAsked,
   roadSightBox,
   type StudioView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { RoadScreen } from './road-screen-view';
 

@@ -1,7 +1,7 @@
 'use client';
-import { type StudioScreen, sceneLightViewOf } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
+import { type StudioScreen, sceneLightViewOf } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@raylinea/ui';
 import { useMemo, useRef, useState } from 'react';
 import { GOOGLE_MAPS_KEY } from '../../../lib/env';
 import { useCanvasFrame } from '../hooks/use-canvas-frame';

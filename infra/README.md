@@ -55,7 +55,7 @@ Switching to the test database is the database name in both lines, then `pnpm db
 the file exported (`set -a; . ./.env.local; set +a` — the command reads the shell, not the file)
 and a restart of the api alone; web keeps talking to the api. A fresh test
 database holds no market pack, so before the first sign-in there run
-`pnpm --filter @heliogrid/api pack:publish` (it reads `.env.local` itself). `vitest.config.mts`
+`pnpm --filter @raylinea/api pack:publish` (it reads `.env.local` itself). `vitest.config.mts`
 collects `apps/api/tests` locally only while both lines name `heliogrid_test`, skips them with a
 warning otherwise, and throws when a collected run names `heliogrid_dev`. A volume created before
 `03-test-database.sql` existed receives the database once:
@@ -121,7 +121,7 @@ The session runs the app on `heliogrid_test` this way.
 2. With 3002 and 8084 free — an `api` in watch mode reloads `.env.local` — point `.env.local` at the
    test database once, never over an existing copy:
    `[ -e .qa/env.local.dev ] || { cp .env.local .qa/env.local.dev && sed -i '' '/^DATABASE_/s/heliogrid_dev/heliogrid_test/' .env.local; }`,
-   then `<prefix> pnpm db:migrate > .qa/migrate.log 2>&1 && pnpm --filter @heliogrid/api pack:publish > .qa/pack.log 2>&1`
+   then `<prefix> pnpm db:migrate > .qa/migrate.log 2>&1 && pnpm --filter @raylinea/api pack:publish > .qa/pack.log 2>&1`
    (`<prefix>`: the test-database prefix above).
 3. Start `worker`, then `api`, then `web`. No seed makes QA companies any more: a fresh test
    database holds none until one is made through the app or the api. A new number's code is read

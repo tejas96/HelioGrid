@@ -5,8 +5,8 @@ import {
   ROOF_MATERIALS,
   STEEL_PANEL_FRAME_START_MM,
   TAKES_WEIGHTS,
-} from '@heliogrid/domain';
-import { Button, IconButton, Input, ShellGlyph, useFormat } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import { Button, IconButton, Input, ShellGlyph, useFormat } from '@raylinea/ui';
 import { type ReactNode, type Ref, useState } from 'react';
 import {
   type AskFacts,

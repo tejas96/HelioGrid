@@ -1,4 +1,5 @@
-import { type ComposedMessage, type ProposalDetail, SHARE_LINK_SLOT } from '@heliogrid/contracts';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { type ComposedMessage, type ProposalDetail, SHARE_LINK_SLOT } from '@raylinea/contracts';
 import {
   composeMessage,
   formatMinorUnitsPlainly,
@@ -11,10 +12,9 @@ import {
   type ProposalVersionSnapshot,
   type ShareChannel,
   scaledPower,
-} from '@heliogrid/domain';
-import { chatRequestUri } from '@heliogrid/domain/server';
-import { createTranslator, proposalMessageTemplate } from '@heliogrid/i18n';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
+import { chatRequestUri } from '@raylinea/domain/server';
+import { createTranslator, proposalMessageTemplate } from '@raylinea/i18n';
 import type { Act } from '../../common/auth/session-context';
 import type { LeadReader } from '../crm/crm.public';
 import { type AssemblyContext, ProposalsAssembler } from './proposals.assembler.service';

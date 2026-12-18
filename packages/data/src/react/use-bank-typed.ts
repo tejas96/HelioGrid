@@ -1,6 +1,6 @@
 'use client';
-import type { BusinessProfileRead, BusinessProfileWrite } from '@heliogrid/contracts';
-import { BANK_FACTS, type BankDetails } from '@heliogrid/domain';
+import type { BusinessProfileRead, BusinessProfileWrite } from '@raylinea/contracts';
+import { BANK_FACTS, type BankDetails } from '@raylinea/domain';
 import { useState } from 'react';
 
 /**

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { LANGUAGES, UI_LANGUAGES } from '@heliogrid/domain';
+import { LANGUAGES, UI_LANGUAGES } from '@raylinea/domain';
 
 /**
  * Every language in the set renders in a face we ship: every character its catalog and its endonym

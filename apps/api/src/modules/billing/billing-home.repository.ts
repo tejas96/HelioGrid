@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   billingCheckout,
   subscription,
@@ -6,9 +7,8 @@ import {
   subscriptionPlanChange,
   type TenantPool,
   tenant,
-} from '@heliogrid/db';
-import type { ScheduledPlanChange, StandingRow } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import type { ScheduledPlanChange, StandingRow } from '@raylinea/domain';
 import { and, asc, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

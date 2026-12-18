@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import type { PlaceAnswer, PlaceSuggestions } from '@heliogrid/contracts';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { PlaceAnswer, PlaceSuggestions } from '@raylinea/contracts';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { PLACE_SOURCE } from '../../src/modules/studio/internal/place-source';
 import type { MemoryPlaceSource } from '../../src/modules/studio/internal/place-source.memory';

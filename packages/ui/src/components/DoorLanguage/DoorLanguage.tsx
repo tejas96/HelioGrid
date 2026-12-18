@@ -1,4 +1,4 @@
-import { UI_LANGUAGES } from '@heliogrid/domain';
+import { UI_LANGUAGES } from '@raylinea/domain';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { Button } from '../Button/Button';
 import { Menu } from '../Menu/Menu';

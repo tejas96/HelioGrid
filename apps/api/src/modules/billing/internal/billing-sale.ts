@@ -1,17 +1,17 @@
-import type { BillingHome } from '@heliogrid/contracts';
+import type { BillingHome } from '@raylinea/contracts';
 import type {
   BasisPoints,
   MarketPack,
   MinorUnits,
   StoredInvoiceLine,
   TaxComponentAmount,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   invoiceTotals,
   minorUnitsToDecimal,
   platformInvoice,
   sumMinorUnits,
-} from '@heliogrid/domain/server';
+} from '@raylinea/domain/server';
 
 /** A sale as the billing home sends it: the list price, its tax once registered, and the total. */
 export type SaleWire = NonNullable<BillingHome['due']>['sale'];

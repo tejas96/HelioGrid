@@ -1,4 +1,4 @@
-import { DEVICE_CLASSES, SHARE_CHANNELS } from '@heliogrid/domain';
+import { DEVICE_CLASSES, SHARE_CHANNELS } from '@raylinea/domain';
 import { z } from 'zod';
 import { amountSchema, extensibleEnum, uuidSchema } from '../common';
 import { entryOf } from './activity-entry';

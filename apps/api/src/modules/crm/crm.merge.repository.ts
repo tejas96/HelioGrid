@@ -1,4 +1,5 @@
-import type { Customer, MergeCustomers, MergePreview } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { Customer, MergeCustomers, MergePreview } from '@raylinea/contracts';
 import {
   contact,
   customer,
@@ -7,15 +8,14 @@ import {
   lead,
   referral,
   type TenantPool,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type MergedPrimary,
   type MergeField,
   type MergePlan,
   mergeDifferences,
   planMerge,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq, isNull, ne, or } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

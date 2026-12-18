@@ -1,4 +1,4 @@
-import type { ResolvedCatalogItemWire } from '@heliogrid/contracts';
+import type { ResolvedCatalogItemWire } from '@raylinea/contracts';
 import {
   PANEL_FACT_MAX,
   PANEL_FACT_MIN,
@@ -8,7 +8,7 @@ import {
   PANEL_WATT_MAX,
   type PanelFacts,
   type PanelKind,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * A panel of the company's catalog as the studio keeps it (`T-M05-004`): the host's side of the wall,

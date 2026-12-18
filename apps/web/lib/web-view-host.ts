@@ -8,8 +8,8 @@ import {
   webViewInsetsSchema,
   webViewLeaveAskSchema,
   webViewLendSchema,
-} from '@heliogrid/contracts';
-import type { BorrowedToken } from '@heliogrid/data';
+} from '@raylinea/contracts';
+import type { BorrowedToken } from '@raylinea/data';
 
 /** How long the page waits for the phone to lend a token before it reads as signed out. */
 const LEND_WAIT_MS = 10_000;

@@ -8,7 +8,7 @@ import type {
   CatalogImportWire,
   Paginated,
   PaginationQuery,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { bodyAt } from '../errors/errors';

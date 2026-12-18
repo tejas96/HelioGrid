@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   DESIGN_MOUNTS,
   type DesignMount,
@@ -8,7 +8,7 @@ import {
   type SiteLocationMode,
   SUPPLY_PHASES,
   type SupplyPhase,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import { type LabelRun, labelRunsOf } from '../Button/Button.logic';
 import type { MapPin, MapPlacementSpec } from '../MapSurface/MapSurface.types';

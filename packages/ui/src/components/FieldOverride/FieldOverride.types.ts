@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 
 /**
@@ -40,7 +40,7 @@ export interface FieldOverrideSpec {
 }
 
 /**
- * The line's own words, from `@heliogrid/i18n`'s `fieldOverrideWords` — the caller's, never this
+ * The line's own words, from `@raylinea/i18n`'s `fieldOverrideWords` — the caller's, never this
  * package's, so an overridden field reads in the language around it. A figure is handed in already
  * formatted; a field's name is its label.
  */

@@ -14,7 +14,7 @@ import {
   type StudioDocument,
   steelSectionName,
   steelSizeOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   barKindOf,
   barSizeKey,
@@ -29,7 +29,7 @@ import {
   rowsNumberHeld,
   rowsShadeOf,
   type SteelMade,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { rafterReach, type TableAxis } from './steel-leg-of';
 import type {
   SteelHeightFigure,

@@ -1,4 +1,4 @@
-import { ACTIVITY_KINDS } from '@heliogrid/domain';
+import { ACTIVITY_KINDS } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { activitySchema, knownActivitySchema } from '../src/crm/activities';
 

@@ -1,5 +1,5 @@
-import type { TenantPool } from '@heliogrid/db';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import type { TenantPool } from '@raylinea/db';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { type ProposalLinks, ProposalLinksRegistry } from '../proposals/proposals.public';
 import { customersLinkOf, liveTokenOf, mintForCustomer } from './customer-link.mint.repository';

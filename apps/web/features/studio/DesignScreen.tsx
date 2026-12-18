@@ -1,9 +1,9 @@
 'use client';
-import type { DesignDetail } from '@heliogrid/contracts';
-import { useLeaveAsk, useStableMoves } from '@heliogrid/data/react';
-import { SiteReaderProvider, useStudioScreen } from '@heliogrid/data/react/studio';
-import { designPageWords, siteDetailsPageWords, studioCanvasWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { DesignDetail } from '@raylinea/contracts';
+import { useLeaveAsk, useStableMoves } from '@raylinea/data/react';
+import { SiteReaderProvider, useStudioScreen } from '@raylinea/data/react/studio';
+import { designPageWords, siteDetailsPageWords, studioCanvasWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Button,
   LeadDetailStates,
@@ -11,7 +11,7 @@ import {
   StateRegion,
   useFormat,
   useOwnWidth,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useEffect, useMemo, useRef } from 'react';
 import { useLeaveGuard } from '../../lib/leave-guard';
 import { inPhoneWebView, leaveToPhone, siteToPhone } from '../../lib/web-view-host';

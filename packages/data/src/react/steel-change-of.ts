@@ -4,13 +4,13 @@ import {
   frameOnLegs,
   type StudioDocument,
   type StudioSteel,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type SteelMadeOn,
   steelTablesSame,
   tableKgOf,
   tableRailsOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { FEWER, NOW, PICKED, STANDING } from './steel-card-keys';
 import { type CardLeads, steelOnLine } from './steel-card-leads';
 import { madeOf } from './steel-card-tiles';

@@ -1,8 +1,8 @@
 'use client';
-import type { SteelCardView, SteelRoofMoves } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteelCardView, SteelRoofMoves } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 
 /** The question that comes first (`R02`, `R03`, `R05`, `R06`, `R12`): a press opens its sheet. */
 export function AskRow({

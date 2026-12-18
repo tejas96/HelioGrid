@@ -1,5 +1,5 @@
-import { energyEstimate } from '@heliogrid/db';
-import { type AreaRef, IN_PACK, locateArea } from '@heliogrid/domain';
+import { energyEstimate } from '@raylinea/db';
+import { type AreaRef, IN_PACK, locateArea } from '@raylinea/domain';
 import { and, eq, or } from 'drizzle-orm';
 import type { ProposalsWorld } from './support';
 

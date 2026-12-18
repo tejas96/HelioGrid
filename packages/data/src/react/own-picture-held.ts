@@ -1,5 +1,5 @@
 'use client';
-import type { StudioDocument } from '@heliogrid/domain';
+import type { StudioDocument } from '@raylinea/domain';
 import { useRef, useState } from 'react';
 import type { PlanInHand } from './own-picture-screen-view';
 

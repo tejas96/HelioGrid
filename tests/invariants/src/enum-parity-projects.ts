@@ -7,7 +7,7 @@ import {
   projectFileSlotSchema,
   projectMoveCauseSchema,
   projectStageSchema,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 
 /** The projects' pg enums (migration 0061) → the contract schema each must match, exactly. */
 export const PROJECT_ENUMS: Record<string, { options: readonly string[]; contract: string }> = {

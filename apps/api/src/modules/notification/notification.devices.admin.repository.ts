@@ -1,6 +1,6 @@
-import { type Db, pushDevice } from '@heliogrid/db';
-import type { PushPlatform } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, pushDevice } from '@raylinea/db';
+import type { PushPlatform } from '@raylinea/domain';
 import { eq, inArray } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

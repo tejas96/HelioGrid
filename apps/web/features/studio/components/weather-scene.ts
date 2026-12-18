@@ -1,5 +1,5 @@
-import type { PanelRowShown, WeatherDrawn } from '@heliogrid/data/react';
-import type { ModelPoint } from '@heliogrid/domain';
+import type { PanelRowShown, WeatherDrawn } from '@raylinea/data/react';
+import type { ModelPoint } from '@raylinea/domain';
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Vector3 } from 'three';
 import { type ScenePoint, sceneAt } from './scene-point';
 

@@ -5,7 +5,7 @@ import type {
   PlanSnap,
   PlanUnit,
   StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PlanShown, UnitCard } from './own-picture-view';
 import type { StudioPicture } from './studio-document-state';
 import type { OwnPictureJob, PictureFile } from './use-own-picture';

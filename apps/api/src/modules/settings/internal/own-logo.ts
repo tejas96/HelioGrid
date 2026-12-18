@@ -1,5 +1,5 @@
-import type { FileSubjectKind } from '@heliogrid/domain';
 import { HttpException, HttpStatus } from '@nestjs/common';
+import type { FileSubjectKind } from '@raylinea/domain';
 import { ContractException } from '../../../common/errors/contract-exception';
 import type { FileService } from '../../file/file.public';
 

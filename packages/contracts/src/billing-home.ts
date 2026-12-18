@@ -4,7 +4,7 @@ import {
   INVOICE_STATUSES,
   SCHEDULED_PLAN_CHANGES,
   SUBSCRIPTION_CAUSES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

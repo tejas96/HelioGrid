@@ -1,5 +1,5 @@
-import { centreHorizonStart } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { centreHorizonStart } from '@raylinea/domain';
 import { NotificationHorizonAdminRepository } from './notification.horizon.admin.repository';
 
 /** One delete's size: short enough that each holds its locks only briefly. */

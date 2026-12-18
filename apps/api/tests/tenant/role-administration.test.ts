@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { session, tenantMembership } from '@heliogrid/db';
-import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
+import { session, tenantMembership } from '@raylinea/db';
+import { FOUNDER_ROLE, ROLE_PRESETS, type RolePreset } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AuthAdminRepository } from '../../src/modules/auth/internal/auth.admin.repository';

@@ -1,6 +1,6 @@
-import { KMH_PER_MS, type MeasurementSystem } from '@heliogrid/domain';
-import type { StudioWeatherWords } from '@heliogrid/i18n';
-import type { MarketFormat } from '@heliogrid/ui';
+import { KMH_PER_MS, type MeasurementSystem } from '@raylinea/domain';
+import type { StudioWeatherWords } from '@raylinea/i18n';
+import type { MarketFormat } from '@raylinea/ui';
 
 /**
  * The weather's figures as a reader reads them (`T-M05-005`): each in the reader's grouping with its

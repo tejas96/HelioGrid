@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   type CatalogItemsQuery,
   type CatalogItemWire,
@@ -11,15 +12,14 @@ import {
   type RateEntryWrite,
   type ResolvedCatalogItemWire,
   type RoleSet,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   badgedSchemes,
   type CatalogSort,
   can,
   certificationVerdict,
   localDate,
-} from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

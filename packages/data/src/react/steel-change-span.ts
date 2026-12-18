@@ -7,7 +7,7 @@ import {
   type SteelStepEvent,
   type StudioDocument,
   type StudioSteel,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { openAmongOf } from './steel-card-keys';
 import { type CardLeads, steelOnLine } from './steel-card-leads';
 import type { SteelChangeView, SteelLead } from './steel-change-view';

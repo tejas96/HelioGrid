@@ -1,10 +1,10 @@
-import type { SightAt, SiteBuilding, SiteLineUp, StudioDocument } from '@heliogrid/domain';
+import type { SightAt, SiteBuilding, SiteLineUp, StudioDocument } from '@raylinea/domain';
 import {
   type ScanTapped,
   type SiteGrids,
   scanBuildingReadOf,
   scanTappedOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import type { LidarScanCard } from './lidar-view';
 

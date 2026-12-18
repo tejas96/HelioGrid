@@ -1,4 +1,4 @@
-import type { CameraAsk, GroundBox } from '@heliogrid/domain';
+import type { CameraAsk, GroundBox } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type Camera, Plane, Raycaster, Vector2, Vector3 } from 'three';
 import type { SceneFit } from './camera-poses';

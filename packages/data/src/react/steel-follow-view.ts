@@ -6,7 +6,7 @@ import type {
   SteelUse,
   SteelWalk,
   WalkwayRule,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { WalkCounted } from './steel-walks-view';
 import type { PlaceFact } from './weather-view';
 

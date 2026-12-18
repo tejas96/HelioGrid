@@ -4,7 +4,7 @@ import {
   lengthTypedOf,
   type MeasurementSystem,
   type SteelRange,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelLengthView } from './steel-sizes-view';
 
 /**

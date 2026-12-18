@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelClashSaid } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteelClashSaid } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { nameInLine } from './in-line';

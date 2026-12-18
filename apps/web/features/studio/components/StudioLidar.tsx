@@ -1,8 +1,8 @@
 'use client';
-import type { FootHolder, SteadyStudio } from '@heliogrid/data/react';
-import { LIDAR_LOOKS } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { FootHolder, SteadyStudio } from '@raylinea/data/react';
+import { LIDAR_LOOKS } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, SegmentedControl, ShellGlyph, useFormat } from '@raylinea/ui';
 import { memo, type Ref, useRef } from 'react';
 import { useLidarLookKept } from '../hooks/use-lidar-look-kept';
 import { useLidarTipKept } from '../hooks/use-lidar-tip-kept';

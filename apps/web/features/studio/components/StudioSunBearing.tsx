@@ -1,6 +1,6 @@
 'use client';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { ShellGlyph } from '@heliogrid/ui';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { ShellGlyph } from '@raylinea/ui';
 import { useMoving } from './StudioMoving';
 
 /**

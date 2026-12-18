@@ -1,6 +1,6 @@
 'use client';
-import type { Paginated } from '@heliogrid/contracts';
-import { mapRead, type Read } from '@heliogrid/domain';
+import type { Paginated } from '@raylinea/contracts';
+import { mapRead, type Read } from '@raylinea/domain';
 import { keepPreviousData, type QueryKey, useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { readFailureOf, readOf } from './read';

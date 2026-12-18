@@ -19,8 +19,8 @@ import {
   rowIsOwn,
   rowLayOf,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { meetsShape, type RoofAsk, thingRing } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { meetsShape, type RoofAsk, thingRing } from '@raylinea/domain/studio-kernel';
 import { groundsOf } from './panel-card-tiles';
 import type { WhyAct, WhyView } from './panel-place-view';
 import type { PlaceAsked } from './use-empty-place';

@@ -1,14 +1,14 @@
-import type { StartProposal } from '@heliogrid/contracts';
-import { customer, type DbTransaction, lead, proposal, userAccount } from '@heliogrid/db';
+import type { StartProposal } from '@raylinea/contracts';
+import { customer, type DbTransaction, lead, proposal, userAccount } from '@raylinea/db';
 import type {
   DealSegment,
   MinorUnits,
   ProposalActRefusal,
   ProposalFieldSet,
   UiLanguage,
-} from '@heliogrid/domain';
-import { sameContent } from '@heliogrid/domain';
-import { fieldSetEnvelopeOf, minorUnitsToDecimal } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { sameContent } from '@raylinea/domain';
+import { fieldSetEnvelopeOf, minorUnitsToDecimal } from '@raylinea/domain/server';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import type { CreationKey } from '../../common/creation-key';

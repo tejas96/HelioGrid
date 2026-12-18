@@ -6,14 +6,14 @@
  * row whose product changed since the preview fails rather than guessing; a run that cannot finish
  * ends as a report. What the run refuses, and its handoff, is `import-run-refusals.test.ts`.
  */
-import type { RoleSet } from '@heliogrid/contracts';
+import type { RoleSet } from '@raylinea/contracts';
 import {
   catalogImportRow,
   catalogItem,
   catalogRateEntry,
   tenantCatalogOverride,
-} from '@heliogrid/db';
-import { CATALOG_IMPORT_RUN_BATCH_ROWS, localDate } from '@heliogrid/domain';
+} from '@raylinea/db';
+import { CATALOG_IMPORT_RUN_BATCH_ROWS, localDate } from '@raylinea/domain';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fileServiceOf } from '../files/support';

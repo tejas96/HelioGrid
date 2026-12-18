@@ -1,6 +1,6 @@
 'use client';
-import type { StudioPicture } from '@heliogrid/data/react';
-import type { StudioView } from '@heliogrid/domain';
+import type { StudioPicture } from '@raylinea/data/react';
+import type { StudioView } from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import type { SceneFit } from './camera-poses';
 import type { RoofTopPicture } from './photo-reader';

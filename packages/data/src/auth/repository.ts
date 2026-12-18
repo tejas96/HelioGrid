@@ -5,7 +5,7 @@ import type {
   PlatformKind,
   ProviderSignIn,
   SessionProjection,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { normalizeClientError, toApiError } from '../errors/errors';
 

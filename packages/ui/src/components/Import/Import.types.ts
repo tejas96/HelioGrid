@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { ImportColumnViews, ImportSheet, ImportWizardFrame } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { ImportColumnViews, ImportSheet, ImportWizardFrame } from '@raylinea/domain';
 import type { DropzoneWords, PickedFile } from '../Dropzone/Dropzone.types';
 import type { OperationProgressWords } from '../OperationProgress/OperationProgress.types';
 

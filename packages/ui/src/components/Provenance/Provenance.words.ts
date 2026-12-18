@@ -9,7 +9,7 @@ import type { ProvenanceWords } from './Provenance.types';
  */
 const ProvenanceWordsContext = createContext<ProvenanceWords | null>(null);
 
-/** Mount once, beside `MarketProvider`, with words built from `@heliogrid/i18n`. */
+/** Mount once, beside `MarketProvider`, with words built from `@raylinea/i18n`. */
 export const ProvenanceWordsProvider = ProvenanceWordsContext.Provider;
 
 /** The words every provenance label prints. Throws when no consumer mounted them. */
@@ -17,7 +17,7 @@ export function useProvenanceWords(): ProvenanceWords {
   const words = useContext(ProvenanceWordsContext);
   if (words === null) {
     throw new Error(
-      'A provenance label rendered outside ProvenanceWordsProvider — mount it with the words from @heliogrid/i18n (tierLabel, standingLabel, energySourceLabel, freshnessLabel).',
+      'A provenance label rendered outside ProvenanceWordsProvider — mount it with the words from @raylinea/i18n (tierLabel, standingLabel, energySourceLabel, freshnessLabel).',
     );
   }
   return words;

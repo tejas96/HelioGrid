@@ -1,8 +1,8 @@
 'use client';
-import { enterSetsLength, type SteadyStudio } from '@heliogrid/data/react';
-import type { MeasurementSystem, RoofStepState } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import { enterSetsLength, type SteadyStudio } from '@raylinea/data/react';
+import type { MeasurementSystem, RoofStepState } from '@raylinea/domain';
+import { type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   Button,
   IconButton,
@@ -11,7 +11,7 @@ import {
   Switch,
   useDesktopShell,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { KeyboardEvent } from 'react';
 import { keyFieldOf } from '../hooks/key-field';
 import { StudioEntryBoxes } from './StudioEntryBoxes';

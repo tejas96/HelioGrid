@@ -26,7 +26,7 @@ export const orchestrationOutbox = pgTable(
     tenantId: uuid('tenant_id')
       .notNull()
       .references(() => tenant.id),
-    /** The workflow's permanent type name (`@heliogrid/contracts/workflows`). */
+    /** The workflow's permanent type name (`@raylinea/contracts/workflows`). */
     workflow: text('workflow').notNull(),
     payload: jsonb('payload').$type<OutboxPayload>().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull(),

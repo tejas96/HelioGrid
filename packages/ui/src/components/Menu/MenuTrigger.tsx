@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { KeyboardEvent, MouseEvent, ReactElement, RefObject } from 'react';
 import { cloneElement, useLayoutEffect } from 'react';
 import { OverflowGlyph } from './MenuGlyphs';

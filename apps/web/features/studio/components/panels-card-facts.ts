@@ -1,6 +1,6 @@
-import type { PanelCardView, PanelsMoves } from '@heliogrid/data/react';
-import type { MeasurementSystem, StudioView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { PanelCardView, PanelsMoves } from '@raylinea/data/react';
+import type { MeasurementSystem, StudioView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 
 /** What every page of the Panels step's card is drawn from (`T-M05-004`). */
 export interface CardFacts {

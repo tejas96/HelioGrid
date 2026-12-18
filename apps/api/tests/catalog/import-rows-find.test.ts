@@ -4,10 +4,11 @@
  * row's name named and the row a repeat points at, and a left-out row priced by the one product it
  * named (D129).
  */
-import type { CatalogImportRowsQuery, RoleSet } from '@heliogrid/contracts';
-import { catalogImportRow, catalogItem } from '@heliogrid/db';
-import type { CatalogSpec, InverterSpec } from '@heliogrid/domain';
+
 import { NotFoundException } from '@nestjs/common';
+import type { CatalogImportRowsQuery, RoleSet } from '@raylinea/contracts';
+import { catalogImportRow, catalogItem } from '@raylinea/db';
+import type { CatalogSpec, InverterSpec } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fileServiceOf } from '../files/support';

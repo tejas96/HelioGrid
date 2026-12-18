@@ -1,4 +1,4 @@
-import { STEEL_NAME_MAX } from '@heliogrid/domain';
+import { STEEL_NAME_MAX } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   check,

@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PanelsDrawn } from '@heliogrid/data/react';
-import type { ModelPoint } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PanelsDrawn } from '@raylinea/data/react';
+import type { ModelPoint } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { ShellGlyph } from '@raylinea/ui';
 import { Html } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';

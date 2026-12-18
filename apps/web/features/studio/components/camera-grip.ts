@@ -1,7 +1,7 @@
 'use client';
-import type { GroundPoint, ModelPoint, ModelView, ViewPin, ViewStand } from '@heliogrid/domain';
+import type { GroundPoint, ModelPoint, ModelView, ViewPin, ViewStand } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own grip; the phone opens the studio in its web view
-import { eyeOf, pinnedView, pinOf } from '@heliogrid/domain';
+import { eyeOf, pinnedView, pinOf } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { Spherical, Vector3 } from 'three';
 import { inFlight } from './camera-fade';

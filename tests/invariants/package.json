@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/invariants",
+  "name": "@raylinea/invariants",
   "version": "0.0.1",
   "private": true,
   "description": "The locked invariant set \u2014 additions require explicit owner approval",
@@ -8,15 +8,15 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@heliogrid/contracts": "workspace:*",
-    "@heliogrid/db": "workspace:*",
-    "@heliogrid/domain": "workspace:*",
-    "@heliogrid/env": "workspace:*",
+    "@raylinea/contracts": "workspace:*",
+    "@raylinea/db": "workspace:*",
+    "@raylinea/domain": "workspace:*",
+    "@raylinea/env": "workspace:*",
     "drizzle-orm": "0.44.7",
     "postgres": "3.4.9"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
+    "@raylinea/config": "workspace:*",
     "@types/node": "22.20.1",
     "tsx": "4.23.1",
     "typescript": "5.8.3"

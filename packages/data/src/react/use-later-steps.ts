@@ -1,5 +1,5 @@
 'use client';
-import type { StepInHand, StudioStep, StudioView } from '@heliogrid/domain';
+import type { StepInHand, StudioStep, StudioView } from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import type { ChangeAt } from './panels-screen-view';
 import type { RowInBar } from './row-hand-view';

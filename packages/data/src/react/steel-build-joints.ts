@@ -1,5 +1,5 @@
-import { STEEL_BUILD_JOINTS, type SteelBuildStep, steelBoltName } from '@heliogrid/domain';
-import type { SteelList } from '@heliogrid/domain/studio-kernel';
+import { STEEL_BUILD_JOINTS, type SteelBuildStep, steelBoltName } from '@raylinea/domain';
+import type { SteelList } from '@raylinea/domain/studio-kernel';
 import { sleeveSize, washerSize } from './steel-joint-sizes';
 import type { SteelBuildView } from './steel-views-view';
 

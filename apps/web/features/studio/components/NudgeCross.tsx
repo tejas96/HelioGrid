@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { IconButton, ShellGlyph } from '@raylinea/ui';
 
 /** Each arrow's way on the screen, east and north before the view's turn. */
 const ARROWS = [

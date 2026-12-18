@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Button, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Button, ShellGlyph } from '@raylinea/ui';
 
 /**
  * A sheet's line that asks a look, with the one act that settles it (D3): the warning mark, the

@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SheetRowKey, SteadyStudio } from '@heliogrid/data/react';
-import type { MeasurementSystem, RoofNumber, RoofNumberShown } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SheetRowKey, SteadyStudio } from '@raylinea/data/react';
+import type { MeasurementSystem, RoofNumber, RoofNumberShown } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Pressable, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import { NumberHead, StudioSheetNumber } from './StudioSheetNumber';
 import { numberShownBy } from './sheet-number-shown';

@@ -1,12 +1,12 @@
 'use client';
-import type { SkyGround, SkyPicturePiece, SkyPictureWire } from '@heliogrid/contracts';
+import type { SkyGround, SkyPicturePiece, SkyPictureWire } from '@raylinea/contracts';
 import {
   type PictureStamp,
   type Read,
   type SiteLineUp,
   type StudioDocument,
   stampDrawnOn,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import { lineUpPiecesOfGround } from './use-sky-ground';
 

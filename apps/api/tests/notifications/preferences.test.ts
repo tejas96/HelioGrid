@@ -1,12 +1,12 @@
-import type { NotificationPreference, SessionProjection } from '@heliogrid/contracts';
-import { notification, notificationPreference, notificationSettings } from '@heliogrid/db';
+import { HttpStatus } from '@nestjs/common';
+import type { NotificationPreference, SessionProjection } from '@raylinea/contracts';
+import { notification, notificationPreference, notificationSettings } from '@raylinea/db';
 import {
   clockTime,
   IN_CALLING_RULES,
   marketQuietHours,
   NOTIFICATION_TYPE_GROUPS,
-} from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

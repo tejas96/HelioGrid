@@ -1,7 +1,7 @@
 'use client';
-import type { LidarScanCard, StudioScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { type FocusAfter, landFocusOn, useFormat } from '@heliogrid/ui';
+import type { LidarScanCard, StudioScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { type FocusAfter, landFocusOn, useFormat } from '@raylinea/ui';
 import { type Ref, useId } from 'react';
 import { StudioPanelHead } from './StudioPanelHead';
 

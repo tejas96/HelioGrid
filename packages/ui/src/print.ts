@@ -1,4 +1,4 @@
-/* The print surfaces — `@heliogrid/ui/print`, never the main entry.
+/* The print surfaces — `@raylinea/ui/print`, never the main entry.
 
    These parts have no native half (their types files carry the PRINT SURFACE waiver) and use the
    DOM. The main entry is what the phone app typechecks with `.native` first, so a print part

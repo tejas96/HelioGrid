@@ -13,7 +13,7 @@ import type {
   PlanChangePreview,
   PlanChangeRequest,
   PlanPick,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { normalizeClientError, toApiError } from '../errors/errors';
 

@@ -1,4 +1,4 @@
-import { type CardFrame, type CardLine, lineBlocked, lineStartOf } from '@heliogrid/domain';
+import { type CardFrame, type CardLine, lineBlocked, lineStartOf } from '@raylinea/domain';
 import type { SteelLead } from './steel-change-view';
 
 /**

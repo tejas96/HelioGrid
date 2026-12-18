@@ -1,11 +1,11 @@
-import type { CustomerPage, FileDownload, ProposalDocument } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { CustomerPage, FileDownload, ProposalDocument } from '@raylinea/contracts';
 import {
   type LinkFailureReason,
   mayRespond,
   PROJECT_STAGE_CHAIN,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { FileDocumentService } from '../file/file.public';
 import {
   ProposalsPrintService,

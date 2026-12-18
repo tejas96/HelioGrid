@@ -5,7 +5,7 @@ import {
   type PanelKind,
   type PanelNow,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQueries } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';

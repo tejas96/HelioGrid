@@ -1,5 +1,5 @@
-import { DEFAULT_PAGE_LIMIT, type RoleSet } from '@heliogrid/contracts';
 import { NotFoundException } from '@nestjs/common';
+import { DEFAULT_PAGE_LIMIT, type RoleSet } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   aCompany,

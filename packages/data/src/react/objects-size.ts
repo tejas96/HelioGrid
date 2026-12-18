@@ -3,7 +3,7 @@ import {
   type SizeHandle,
   sizeHandlesAt,
   type ThingFrame,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ObjectShown } from './objects-screen-view';
 
 /**

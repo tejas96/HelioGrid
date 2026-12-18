@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   crmDailySweep,
   type DbTransaction,
@@ -5,7 +6,7 @@ import {
   leadStageTransition,
   type TenantPool,
   tenant,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type CalendarDate,
   DORMANT_AFTER_DAYS,
@@ -18,8 +19,7 @@ import {
   type TaskProvenance,
   wake,
   wakeInstantOf,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, desc, eq, isNull, lte, max, ne, or, type SQL, sql } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { raiseTask } from './crm.raised-tasks.repository';

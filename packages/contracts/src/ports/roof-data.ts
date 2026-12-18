@@ -1,4 +1,4 @@
-import type { Coordinate, HeightDataQuality } from '@heliogrid/domain';
+import type { Coordinate, HeightDataQuality } from '@raylinea/domain';
 
 /**
  * The port a site's heights and roof faces come through (`T-M05-002`

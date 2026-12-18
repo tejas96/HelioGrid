@@ -1,6 +1,6 @@
 'use client';
-import type { PlaceAnswer, PlaceSuggestion } from '@heliogrid/contracts';
-import type { Coordinate, SiteForm } from '@heliogrid/domain';
+import type { PlaceAnswer, PlaceSuggestion } from '@raylinea/contracts';
+import type { Coordinate, SiteForm } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,5 +1,5 @@
-import type { FileSubjectKind, RolePreset, SubjectAnswer, SubjectKind } from '@heliogrid/domain';
 import { Injectable } from '@nestjs/common';
+import type { FileSubjectKind, RolePreset, SubjectAnswer, SubjectKind } from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { isFileSubjectKind, isTheCaller, ruleOf } from './internal/subject-kind';
 

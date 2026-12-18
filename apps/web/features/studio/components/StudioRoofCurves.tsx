@@ -1,8 +1,8 @@
 'use client';
-import type { SunlessStudio } from '@heliogrid/data/react';
-import type { MeasurementSystem, RoofMarksView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Chip, Pressable, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
+import type { SunlessStudio } from '@raylinea/data/react';
+import type { MeasurementSystem, RoofMarksView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Chip, Pressable, ShellGlyph, Text, useFormat } from '@raylinea/ui';
 import type { PressActs } from '../hooks/use-roof-press';
 import { pointText } from './roof-marks-place';
 

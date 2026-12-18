@@ -1,3 +1,4 @@
+import { HttpStatus } from '@nestjs/common';
 import {
   callbackRequest,
   customerQuestion,
@@ -5,9 +6,8 @@ import {
   leadStageTransition,
   proposal,
   task,
-} from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dayFromToday } from '../crm/lead-work';

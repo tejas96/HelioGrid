@@ -3,7 +3,7 @@
  * mapped sheet, at its sheet position and as the file wrote it — the rows the mapping turns into
  * cells. The file is one the read step already opened, so a sheet it does not hold reads as none.
  */
-import { HEADER_ROW_SCAN } from '@heliogrid/domain';
+import { HEADER_ROW_SCAN } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { readSheetRows } from '../../src/modules/file/file.spreadsheet';
 import { aWorkbookOf, priceListType } from './support';

@@ -8,8 +8,8 @@ import {
   type RowHand,
   type RowLay,
   rowLayOf,
-} from '@heliogrid/domain';
-import { type HandReady, rowDistancesOf, rowEndFits } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { type HandReady, rowDistancesOf, rowEndFits } from '@raylinea/domain/studio-kernel';
 import type { PanelRowShown } from './panel-row-shown';
 import type { ModelLine, RowGrip, RowInScene, RowSpot } from './row-hand-view';
 

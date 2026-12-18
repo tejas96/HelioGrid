@@ -4,8 +4,8 @@ import {
   type SteelStepState,
   type StudioDocument,
   steelRowNumberSet,
-} from '@heliogrid/domain';
-import type { SteelMade } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SteelMade } from '@raylinea/domain/studio-kernel';
 import type { PanelsCommit } from './panels-commit';
 import { steelPickEvent } from './steel-joints-of';
 import { rowNumberFree } from './steel-number-of';

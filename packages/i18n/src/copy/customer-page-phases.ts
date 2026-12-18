@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { MessageRef, Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 

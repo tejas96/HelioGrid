@@ -1,7 +1,7 @@
 // An app declares no shared vocabulary. EXPORTED only: a type or a constant nothing can import
 // cannot become a second source of truth, so a file-local state machine passes. An app's own map
-// passes when its type is a Record keyed by a type the file imports from @heliogrid/domain or
-// @heliogrid/contracts — a domain word to the app's own URL or handler: the key is the shared
+// passes when its type is a Record keyed by a type the file imports from @raylinea/domain or
+// @raylinea/contracts — a domain word to the app's own URL or handler: the key is the shared
 // fact, the value is the app's.
 or {
   JsExport(export_clause=TsTypeAliasDeclaration(ty=TsUnionType(types=[
@@ -17,7 +17,7 @@ or {
       not and {
         $annotation <: r"(?s):\s*(?:Readonly<\s*)?Record<\s*(?:Exclude<\s*)?([A-Za-z0-9_]+)(?:\s*,\s*'[^>]*>)?\s*,[\s\S]*"($key),
         $program <: contains JsImport() as $import where {
-          $import <: r"(?s).*'@heliogrid/(?:domain|contracts)'.*",
+          $import <: r"(?s).*'@raylinea/(?:domain|contracts)'.*",
           $import <: contains $key
         }
       }

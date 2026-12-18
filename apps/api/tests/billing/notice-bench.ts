@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import type { MessageDelivery, MessageDeliveryRequest } from '@heliogrid/contracts';
-import { dunningEvent, notification, subscription, userAccount } from '@heliogrid/db';
-import { FOUNDER_ROLE, MS_PER_DAY } from '@heliogrid/domain';
+import type { MessageDelivery, MessageDeliveryRequest } from '@raylinea/contracts';
+import { dunningEvent, notification, subscription, userAccount } from '@raylinea/db';
+import { FOUNDER_ROLE, MS_PER_DAY } from '@raylinea/domain';
 import { asc, eq, sql } from 'drizzle-orm';
 import { BillingNoticeAdminRepository } from '../../src/modules/billing/billing-notice.admin.repository';
 import { BillingNoticeService } from '../../src/modules/billing/billing-notice.service';

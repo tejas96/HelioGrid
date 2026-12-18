@@ -1,6 +1,6 @@
-import type { MemberRef } from '@heliogrid/contracts';
-import { customer, type DbTransaction, lead, leadAssignment } from '@heliogrid/db';
-import type { LeadActResult, UiLanguage } from '@heliogrid/domain';
+import type { MemberRef } from '@raylinea/contracts';
+import { customer, type DbTransaction, lead, leadAssignment } from '@raylinea/db';
+import type { LeadActResult, UiLanguage } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import {

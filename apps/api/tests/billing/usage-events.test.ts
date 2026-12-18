@@ -1,5 +1,5 @@
-import { type BillingUsageEvents, billingUsageEventsSchema } from '@heliogrid/contracts';
 import { HttpStatus } from '@nestjs/common';
+import { type BillingUsageEvents, billingUsageEventsSchema } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutHarness } from '../support/http';
 import {

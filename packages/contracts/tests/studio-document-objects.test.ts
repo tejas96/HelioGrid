@@ -3,7 +3,7 @@ import {
   OBJECT_OUTLINE_CORNERS_MAX,
   OBJECT_OUTLINE_CORNERS_TOTAL_MAX,
   OBJECTS_MAX,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { studioDocumentSchema } from '../src';
 

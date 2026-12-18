@@ -1,5 +1,5 @@
 'use client';
-import type { DesignDetail } from '@heliogrid/contracts';
+import type { DesignDetail } from '@raylinea/contracts';
 import type {
   Coordinate,
   FormatPack,
@@ -8,7 +8,7 @@ import type {
   RoofScene,
   StudioDocument,
   StudioView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { PanelsDrawn } from './panels-drawn';
 import type { ChangeAt, PanelsScreen } from './panels-screen-view';

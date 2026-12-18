@@ -3,7 +3,7 @@ import {
   FIRST_RUN_COACH_MARKS,
   PERSON_NAME_CAP,
   ROLE_CARD_OWNERS_SHOWN,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import {

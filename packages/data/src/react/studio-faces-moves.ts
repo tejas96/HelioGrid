@@ -8,8 +8,8 @@ import {
   type RoofStepState,
   roofsBox,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { handFacesCleared } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { handFacesCleared } from '@raylinea/domain/studio-kernel';
 import type { RefObject } from 'react';
 import { facesStillDrawn, historyStep } from './studio-undo-back';
 

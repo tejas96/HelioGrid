@@ -2,14 +2,14 @@ import type {
   ProvenanceStanding as ContractStanding,
   ProvenanceTier,
   TranslatedText,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type {
   EnergySource,
   Freshness,
   FreshnessWarning,
   ProjectionAssumption,
   ProjectionAssumptions,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * A mark colour, named as a DS colour token rather than as a CSS colour string — the web half
@@ -62,7 +62,7 @@ export type ProvenanceStanding = ContractStanding;
 
 /**
  * The words a label prints, in the reader's language. The consumer builds them from
- * `@heliogrid/i18n`'s `tierLabel`, `standingLabel`, `energySourceLabel` and `freshnessLabel`, and
+ * `@raylinea/i18n`'s `tierLabel`, `standingLabel`, `energySourceLabel` and `freshnessLabel`, and
  * mounts them once with `ProvenanceWordsProvider`; this package holds no word of its own (`F3-12`).
  */
 export interface ProvenanceWords {

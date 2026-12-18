@@ -10,7 +10,7 @@ import type {
   PaginationQuery,
   RateEntryWrite,
   ResolvedCatalogItemWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { bodyAt } from '../errors/errors';

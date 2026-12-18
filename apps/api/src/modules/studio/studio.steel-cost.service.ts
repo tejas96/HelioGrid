@@ -1,7 +1,7 @@
-import type { SteelCostWire } from '@heliogrid/contracts';
-import type { MinorUnits } from '@heliogrid/domain';
-import { amountForQuantity, minorUnitsToDecimal } from '@heliogrid/domain/server';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { SteelCostWire } from '@raylinea/contracts';
+import type { MinorUnits } from '@raylinea/domain';
+import { amountForQuantity, minorUnitsToDecimal } from '@raylinea/domain/server';
 import { CatalogPriceBookService } from '../catalog/catalog.public';
 import type { LeadReader } from '../crm/crm.public';
 import { StudioRepository } from './studio.repository';

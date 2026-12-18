@@ -1,5 +1,5 @@
-import { type LeadImportActivities, leadImportWorkflow } from '@heliogrid/contracts/workflows';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { type LeadImportActivities, leadImportWorkflow } from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { CrmLeadImportService } from './crm.lead-import.service';
 import { CrmLeadImportPreviewService } from './crm.lead-import-preview.service';

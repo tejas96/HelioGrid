@@ -1,4 +1,4 @@
-import type { SkyGround } from '@heliogrid/contracts';
+import type { SkyGround } from '@raylinea/contracts';
 import type { SkyGroundSource } from './sky-ground-source';
 
 /** Where no provider is set up: the studio falls back to the sky picture route. */

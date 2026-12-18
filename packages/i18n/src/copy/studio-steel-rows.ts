@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CleatSide, SteelJoint } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CleatSide, SteelJoint } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { studioSteelRowActsWords } from './studio-steel-row-acts';
 import { STEEL_ROW_NUMBER } from './studio-steel-sizes';

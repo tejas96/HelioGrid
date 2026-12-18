@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/db",
+  "name": "@raylinea/db",
   "version": "0.0.1",
   "private": true,
   "description": "Drizzle schema + append-only SQL migrations + RLS plumbing",
@@ -22,12 +22,12 @@
     "migration:new": "drizzle-kit generate"
   },
   "dependencies": {
-    "@heliogrid/domain": "workspace:*",
+    "@raylinea/domain": "workspace:*",
     "drizzle-orm": "0.44.7",
     "postgres": "3.4.9"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
+    "@raylinea/config": "workspace:*",
     "@types/node": "22.20.1",
     "drizzle-kit": "0.31.10",
     "tsx": "4.23.1",

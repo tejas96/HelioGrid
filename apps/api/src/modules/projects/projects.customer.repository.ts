@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   customer,
   type DbTransaction,
@@ -10,9 +11,8 @@ import {
   type TenantPool,
   tenant,
   userAccount,
-} from '@heliogrid/db';
-import type { CalendarDate, ProjectStage, SystemType } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import type { CalendarDate, ProjectStage, SystemType } from '@raylinea/domain';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { memberNameOf } from '../crm/crm.public';

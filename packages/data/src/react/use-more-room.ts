@@ -14,14 +14,14 @@ import {
   type RoofScene,
   type RowDraft,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   levelsAbove,
   onLowFrame,
   type RoofAsk,
   roofsWorked,
   standsUnderRow,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import { quadsOf } from './panel-card-plan';
 import { energyOf, groundsOf } from './panel-card-tiles';

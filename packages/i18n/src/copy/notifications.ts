@@ -1,6 +1,6 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { NotificationType, NotificationTypeGroup } from '@heliogrid/domain';
-import { NOTIFICATION_CENTRE_HORIZON_DAYS } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { NotificationType, NotificationTypeGroup } from '@raylinea/domain';
+import { NOTIFICATION_CENTRE_HORIZON_DAYS } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { LEAD_ENQUIRIES_COUNT, LEADS_ASSIGNED_COUNT } from './lead-notices';
 import { PROJECTS_MOVED_COUNT } from './project-notices';

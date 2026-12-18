@@ -4,7 +4,7 @@ import type {
   ImportProductName,
   PanelTechnology,
   ResolvedCatalogItem,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type SQL, sql } from 'drizzle-orm';
 import { rateAmountInForce } from './catalog.rates.repository';
 

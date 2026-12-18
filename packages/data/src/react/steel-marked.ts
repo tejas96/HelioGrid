@@ -1,5 +1,5 @@
-import type { SteelFault } from '@heliogrid/domain';
-import { barCodeOf, type SteelAnswer, spotCodeOf } from '@heliogrid/domain/studio-kernel';
+import type { SteelFault } from '@raylinea/domain';
+import { barCodeOf, type SteelAnswer, spotCodeOf } from '@raylinea/domain/studio-kernel';
 import type { SteelMarkedDrawn } from './steel-drawn';
 
 /**

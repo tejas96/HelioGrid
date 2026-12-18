@@ -10,8 +10,8 @@ import {
   steelAwayOf,
   steelAwaySeenEvery,
   steelSumsRenewed,
-} from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SteelAnswer } from '@raylinea/domain/studio-kernel';
 import { useEffect, useMemo, useState } from 'react';
 import { useSameData } from './same-data';
 import { useStableMoves } from './stable-moves';

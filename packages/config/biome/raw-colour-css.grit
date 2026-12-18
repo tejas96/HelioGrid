@@ -7,7 +7,7 @@ language css
 // Each regex sits behind `includes` checks that are cheaper and never narrower.
 or {
   CssColor() as $colour where {
-    register_diagnostic(span=$colour, message="Raw colour in a UI path — use a token from @heliogrid/theme; color-mix() over tokens is fine.")
+    register_diagnostic(span=$colour, message="Raw colour in a UI path — use a token from @raylinea/theme; color-mix() over tokens is fine.")
   },
   CssFunction() as $call where {
     $call <: or {
@@ -18,7 +18,7 @@ or {
     },
     $call <: r"(?s)(?:rgb|hsl|oklch|lab|rgba|hsla)\(\s*[0-9.].*",
     not $call <: r"(?s)(?:rgba|hsla)\([^()]*,\s*0(?:\.0+)?\s*\)",
-    register_diagnostic(span=$call, message="Raw colour in a UI path — use a token from @heliogrid/theme; color-mix() over tokens is fine.")
+    register_diagnostic(span=$call, message="Raw colour in a UI path — use a token from @raylinea/theme; color-mix() over tokens is fine.")
   },
   CssGenericProperty() as $declaration where {
     $declaration <: or {
@@ -55,7 +55,7 @@ or {
       includes "violet"
     },
     $declaration <: r"(?s)(?:[A-Za-z-]*[cC]olor|background|fill|stroke)\s*:\s*[\x22\x27]?\s*[\x22\x27]?(?:black|white|red|green|blue|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta|navy|teal|olive|maroon|lime|aqua|fuchsia|silver|gold|indigo|violet)\b.*",
-    register_diagnostic(span=$declaration, message="Raw colour in a UI path — use a token from @heliogrid/theme; color-mix() over tokens is fine.")
+    register_diagnostic(span=$declaration, message="Raw colour in a UI path — use a token from @raylinea/theme; color-mix() over tokens is fine.")
   },
   CssString() as $text where {
     $text <: or {
@@ -67,6 +67,6 @@ or {
     },
     $text <: r"(?s).*(?:#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch|lab|rgba|hsla)\(\s*[0-9.]).*",
     not $text <: r"(?s)(?:\x22[A-Z][a-z][^\x22\n]* [^\x22\n]*\x22|\x27[A-Z][a-z][^\x27\n]* [^\x27\n]*\x27)",
-    register_diagnostic(span=$text, message="Raw colour in a UI path — use a token from @heliogrid/theme; color-mix() over tokens is fine.")
+    register_diagnostic(span=$text, message="Raw colour in a UI path — use a token from @raylinea/theme; color-mix() over tokens is fine.")
   }
 }

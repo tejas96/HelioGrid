@@ -1,5 +1,5 @@
 'use client';
-import type { PanelRowShown } from '@heliogrid/data/react';
+import type { PanelRowShown } from '@raylinea/data/react';
 import { useThree } from '@react-three/fiber';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { BufferGeometry, InstancedMesh, Material, Matrix4 } from 'three';

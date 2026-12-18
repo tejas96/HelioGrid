@@ -3,7 +3,7 @@ import {
   footHolderOf,
   type StudioScreen,
   studioOpenOf,
-} from '@heliogrid/data/react';
+} from '@raylinea/data/react';
 import type { RefObject } from 'react';
 import { sheetCardOf } from './StudioSheetFit';
 import { awayAtFoot } from './StudioSteelAway';

@@ -1,4 +1,4 @@
-import { MERGE_FIELDS, type MergeSide } from '@heliogrid/domain';
+import { MERGE_FIELDS, type MergeSide } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { extensibleEnum, phoneE164Schema, uuidSchema } from '../common';

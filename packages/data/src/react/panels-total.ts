@@ -8,7 +8,7 @@ import {
   panelsIn,
   type RoofWay,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelOffered } from './panel-kind-of';
 import type { PanelsTotal, WayUpShown } from './panels-screen-view';
 import type { PanelSuns } from './use-panel-suns';

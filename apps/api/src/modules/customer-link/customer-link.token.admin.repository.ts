@@ -1,5 +1,5 @@
-import { type Db, linkToken } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, linkToken } from '@raylinea/db';
 import { eq } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 import { linkTokenHash } from './internal/link-secret';

@@ -1,9 +1,9 @@
-import { LANGUAGES, UI_SOURCE_LOCALE } from '@heliogrid/contracts';
+import { LANGUAGES, UI_SOURCE_LOCALE } from '@raylinea/contracts';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '@heliogrid/theme/tokens.css';
-import '@heliogrid/theme/base.css';
-import '@heliogrid/ui/styles.css';
+import '@raylinea/theme/tokens.css';
+import '@raylinea/theme/base.css';
+import '@raylinea/ui/styles.css';
 import './globals.css';
 import { APPEARANCE_BOOT } from '../lib/appearance';
 import { Providers } from './providers';

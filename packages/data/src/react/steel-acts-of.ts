@@ -8,7 +8,7 @@ import {
   type SteelFrame,
   type SteelHand,
   type SteelPick,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   barCodeOf,
   barKindOf,
@@ -25,7 +25,7 @@ import {
   times3,
   unit3,
   type V3,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { frontOf, legsOf } from './steel-legs-of';
 import { steelRowAt } from './steel-number-of';
 import { steelPartAt } from './steel-pick';

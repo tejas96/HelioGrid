@@ -1,5 +1,5 @@
 'use client';
-import type { SkyPictureWire } from '@heliogrid/contracts';
+import type { SkyPictureWire } from '@raylinea/contracts';
 import {
   type AutomaticLineUp,
   type GroundPoint,
@@ -21,7 +21,7 @@ import {
   type SiteLineUp,
   type StudioDocument,
   type StudioView,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useMemo, useReducer, useRef } from 'react';
 import type { LineUpScreen } from './line-up-view';
 import { useStableMoves } from './stable-moves';

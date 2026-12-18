@@ -1,5 +1,5 @@
-import type { SizeLaid, WorldPoint } from '@heliogrid/data/react';
-import type { ScreenBox, ScreenPoint, ScreenProjector } from '@heliogrid/domain';
+import type { SizeLaid, WorldPoint } from '@raylinea/data/react';
+import type { ScreenBox, ScreenPoint, ScreenProjector } from '@raylinea/domain';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 
 /**

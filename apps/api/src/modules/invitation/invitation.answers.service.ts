@@ -1,5 +1,5 @@
-import { inviteDeclinedNotice, reinviteRequestedNotice, type Translator } from '@heliogrid/i18n';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { inviteDeclinedNotice, reinviteRequestedNotice, type Translator } from '@raylinea/i18n';
 import { hashSecret } from '../../common/auth/secrets';
 import {
   type NoticeWords,

@@ -1,7 +1,7 @@
 /**
- * @heliogrid/data — the frontend SDK. The ONLY data path for apps/web. This entry
- * is framework-free: no React, no React Query, usable from a route handler or a script. The React adapter is `@heliogrid/data/react`; a Next server render
- * uses `@heliogrid/data/server`, which is request-scoped for a reason its own file explains.
+ * @raylinea/data — the frontend SDK. The ONLY data path for apps/web. This entry
+ * is framework-free: no React, no React Query, usable from a route handler or a script. The React adapter is `@raylinea/data/react`; a Next server render
+ * uses `@raylinea/data/server`, which is request-scoped for a reason its own file explains.
  *
  * `createApiClient`, `createTransport`, `createRepositoryRegistry`, `createHealthRepository`,
  * `normalizeClientError` and `toApiError` are deliberately NOT exported. `createDataLayer` is

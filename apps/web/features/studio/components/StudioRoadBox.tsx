@@ -1,7 +1,7 @@
 'use client';
-import type { RoadScreen } from '@heliogrid/data/react';
-import { ROAD_SIDES, type RoadSide } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { RoadScreen } from '@raylinea/data/react';
+import { ROAD_SIDES, type RoadSide } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import {
   Button,
   IconButton,
@@ -9,7 +9,7 @@ import {
   Pressable,
   SegmentedControl,
   ShellGlyph,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import type { Ref } from 'react';
 import type { StreetViewer } from '../hooks/use-street-viewer';
 import type { SunSkyShown } from '../hooks/use-sun-sky';

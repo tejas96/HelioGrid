@@ -5,7 +5,7 @@ import {
   type SteelMakerSaid,
   type StudioDocument,
   steelNoteKeyOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { linePickOf, PICKED } from './steel-card-keys';
 import type { SteelKitView } from './steel-roofs-view';
 import { kitCountedOf, type SteelFigures } from './steel-shown';

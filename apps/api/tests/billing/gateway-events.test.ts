@@ -1,6 +1,6 @@
-import { planPrice, subscription, subscriptionStateHistory } from '@heliogrid/db';
-import { MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { planPrice, subscription, subscriptionStateHistory } from '@raylinea/db';
+import { MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import {
   afterAll,

@@ -5,7 +5,7 @@ import {
   ROOF_EDGE_TRUSTS,
   type RoofEdgeTrust,
   type ScreenPoint,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   type ClearLevel,
   type LayoutLabels,

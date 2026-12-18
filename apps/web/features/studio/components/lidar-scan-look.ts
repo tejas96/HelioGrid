@@ -1,4 +1,4 @@
-import type { ThemePalette } from '@heliogrid/theme';
+import type { ThemePalette } from '@raylinea/theme';
 import {
   CanvasTexture,
   Color,

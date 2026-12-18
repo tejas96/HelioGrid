@@ -1,6 +1,6 @@
 'use client';
-import type { SteelCardLine, SteelCardView, SteelMoves, SteelTile } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { SteelCardLine, SteelCardView, SteelMoves, SteelTile } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { useRef } from 'react';
 import { usePickedInView } from '../hooks/use-picked-in-view';
 import { useTallestHeld } from '../hooks/use-tallest-held';

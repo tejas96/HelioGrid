@@ -1,5 +1,5 @@
-import type { GatewayCharge, GatewayEvent } from '@heliogrid/contracts';
-import { minorUnits } from '@heliogrid/domain';
+import type { GatewayCharge, GatewayEvent } from '@raylinea/contracts';
+import { minorUnits } from '@raylinea/domain';
 import { z } from 'zod';
 
 /**

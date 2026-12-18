@@ -3,7 +3,7 @@
  * SHAPE is domain's — both platforms branch on it — and this is the port that fetches it, which
  * is why it stays here: `packages/domain` holds no storage.
  */
-import type { HeldWorkSummary } from '@heliogrid/domain';
+import type { HeldWorkSummary } from '@raylinea/domain';
 
 export interface HeldWork {
   summary(): Promise<HeldWorkSummary | null>;

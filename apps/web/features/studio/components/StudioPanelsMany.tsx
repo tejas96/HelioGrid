@@ -1,8 +1,8 @@
 'use client';
-import type { PanelCardView, PanelsMoves } from '@heliogrid/data/react';
-import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { IconButton, NumberField, ShellGlyph, Slider } from '@heliogrid/ui';
+import type { PanelCardView, PanelsMoves } from '@raylinea/data/react';
+import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { IconButton, NumberField, ShellGlyph, Slider } from '@raylinea/ui';
 import { useState } from 'react';
 import { useOwnSize } from '../hooks/use-own-size';
 import { useSliderWords } from '../hooks/use-slider-words';

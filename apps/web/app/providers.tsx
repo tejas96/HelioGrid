@@ -1,21 +1,21 @@
 'use client';
-import { UI_SOURCE_LOCALE, type UiLanguage } from '@heliogrid/contracts';
-import { createDataLayer } from '@heliogrid/data';
-import { DataProvider, useSession } from '@heliogrid/data/react';
-import { uiLanguageOfTag } from '@heliogrid/domain';
+import { UI_SOURCE_LOCALE, type UiLanguage } from '@raylinea/contracts';
+import { createDataLayer } from '@raylinea/data';
+import { DataProvider, useSession } from '@raylinea/data/react';
+import { uiLanguageOfTag } from '@raylinea/domain';
 import {
   createI18nRuntime,
   disclosureWords,
   type I18nRuntime,
   provenanceWords,
-} from '@heliogrid/i18n';
-import { LanguageFollowsUser, type LocaleChange, useI18n } from '@heliogrid/i18n/react';
+} from '@raylinea/i18n';
+import { LanguageFollowsUser, type LocaleChange, useI18n } from '@raylinea/i18n/react';
 import {
   DisclosureWordsProvider,
   MarketProvider,
   PortalHost,
   ProvenanceWordsProvider,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { type ReactNode, useCallback, useState } from 'react';
 import { API_URL } from '../lib/env';
 import { inPhoneWebView, tokenFromPhone } from '../lib/web-view-host';
@@ -23,7 +23,7 @@ import { inPhoneWebView, tokenFromPhone } from '../lib/web-view-host';
 /**
  * App-wide providers: the shared data layer (transport, repositories, session) plus the
  * Lingui catalog (per-USER language, D25 — switching re-renders immediately).
- * No `storage`: the browser owns the session cookie (see TokenStorage in @heliogrid/data).
+ * No `storage`: the browser owns the session cookie (see TokenStorage in @raylinea/data).
  */
 export function Providers({ children }: { children: ReactNode }) {
   /*
@@ -93,7 +93,7 @@ function ReaderMarket({ children }: { children: ReactNode }) {
 
 /**
  * Inside `DataProvider`, because the language the mount follows is the signed-in person's
- * (`F3-02`) and only the session knows who that is. The FOLLOW is `@heliogrid/i18n/react`'s; what
+ * (`F3-02`) and only the session knows who that is. The FOLLOW is `@raylinea/i18n/react`'s; what
  * stays here is web's alone — `<html lang>` and `dir`, which the
  * server wrote for the source locale and which assistive technology reads on every switch.
  */

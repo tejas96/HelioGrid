@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { Chip } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { Chip } from '@raylinea/ui';
 
 /**
  * A bar message's choices on the site's data (`T-M05-002`, part g): "Yes, it changed" and "No",

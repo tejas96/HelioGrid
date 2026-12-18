@@ -25,7 +25,7 @@ or {
     },
     $text <: r"(?s).*(?:#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch|lab)\(\s*[0-9.]|\b(?:rgba|hsla)\(\s*[0-9.](?:[^()]*\(|[^(),]*\)|[^()]*,(?:\s*|\s*[^(),\s0][^(),]*|\s*0[^(),\s.][^(),]*|\s*0\s+[^(),\s][^(),]*|\s*0\.0*[^(),\s0][^(),]*|\s*0\.0*\s+[^(),\s][^(),]*|\s*0\.\s*)\)|[^()]*$)|\b(?:[A-Za-z-]*[cC]olor|background|fill|stroke)\s*[:=]\s*[\x22\x27{]?\s*[\x22\x27]?(?:black|white|red|green|blue|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta|navy|teal|olive|maroon|lime|aqua|fuchsia|silver|gold|indigo|violet)\b).*",
     not $text <: r"(?s)(?:\x22[A-Z][a-z][^\x22\n]* [^\x22\n]*\x22|\x27[A-Z][a-z][^\x27\n]* [^\x27\n]*\x27)",
-    register_diagnostic(span=$text, message="Raw colour in a UI path — use a token from @heliogrid/theme; color-mix() over tokens is fine.")
+    register_diagnostic(span=$text, message="Raw colour in a UI path — use a token from @raylinea/theme; color-mix() over tokens is fine.")
   },
   or {
     JsTemplateChunkElement(),
@@ -43,7 +43,7 @@ or {
       includes "stroke"
     },
     $text <: r"(?s).*(?:#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch|lab)\(\s*[0-9.]|\b(?:rgba|hsla)\(\s*[0-9.](?:[^()]*\(|[^(),]*\)|[^()]*,(?:\s*|\s*[^(),\s0][^(),]*|\s*0[^(),\s.][^(),]*|\s*0\s+[^(),\s][^(),]*|\s*0\.0*[^(),\s0][^(),]*|\s*0\.0*\s+[^(),\s][^(),]*|\s*0\.\s*)\)|[^()]*$)|\b(?:[A-Za-z-]*[cC]olor|background|fill|stroke)\s*[:=]\s*[\x22\x27{]?\s*[\x22\x27]?(?:black|white|red|green|blue|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta|navy|teal|olive|maroon|lime|aqua|fuchsia|silver|gold|indigo|violet)\b).*",
-    register_diagnostic(span=$text, message="Raw colour in a UI path — use a token from @heliogrid/theme; color-mix() over tokens is fine.")
+    register_diagnostic(span=$text, message="Raw colour in a UI path — use a token from @raylinea/theme; color-mix() over tokens is fine.")
   },
   or {
     JsPropertyObjectMember(),
@@ -89,6 +89,6 @@ or {
       includes "violet"
     },
     $pair <: r"(?s)(?:[\w$]+\.)*[\x22\x27]?(?:[A-Za-z-]*[cC]olor|background|fill|stroke)[\x22\x27]?\s*[:=]\s*[\x22\x27{]?\s*[\x22\x27]?(?:black|white|red|green|blue|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta|navy|teal|olive|maroon|lime|aqua|fuchsia|silver|gold|indigo|violet)\b.*",
-    register_diagnostic(span=$pair, message="Raw colour in a UI path — use a token from @heliogrid/theme; color-mix() over tokens is fine.")
+    register_diagnostic(span=$pair, message="Raw colour in a UI path — use a token from @raylinea/theme; color-mix() over tokens is fine.")
   }
 }

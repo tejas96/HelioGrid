@@ -5,13 +5,13 @@ import {
   roofKindOf,
   type SafetyItem,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   openStretchesOn,
   type RoofStretch,
   roofsWorked,
   walledStretchesOn,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import { itemNear, type PlaceOn, stretchNear } from './panels-safety-near';
 import type { PointerScale } from './roof-step-view';

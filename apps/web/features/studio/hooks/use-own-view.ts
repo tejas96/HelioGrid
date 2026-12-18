@@ -1,5 +1,5 @@
 'use client';
-import type { ModelView, StudioView } from '@heliogrid/domain';
+import type { ModelView, StudioView } from '@raylinea/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import type { CameraFraming } from '../components/camera-framing';

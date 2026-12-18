@@ -6,7 +6,7 @@ import {
   type ProposalMoneyWire,
   type ProposalSavingsWire,
   UI_SOURCE_LOCALE,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type EnergySource,
   type FormatPack,
@@ -24,7 +24,7 @@ import {
   qualifyMinorUnits,
   UNCHECKED,
   uiLanguageOfTag,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { fieldSetOfDocument, sourceOf } from './document-fields';
 
 /**

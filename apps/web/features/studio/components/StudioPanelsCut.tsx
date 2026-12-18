@@ -1,7 +1,7 @@
 'use client';
-import type { PanelCutView, PanelsMoves } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button } from '@heliogrid/ui';
+import type { PanelCutView, PanelsMoves } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
 

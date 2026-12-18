@@ -1,6 +1,6 @@
-import { file } from '@heliogrid/db';
-import { FILE_DOWNLOAD_LINK_SECONDS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { file } from '@raylinea/db';
+import { FILE_DOWNLOAD_LINK_SECONDS } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

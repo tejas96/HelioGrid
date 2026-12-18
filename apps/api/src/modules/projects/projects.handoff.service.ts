@@ -1,4 +1,5 @@
-import type { ComposedMessage, VersionInForcePreview, WonBasisWire } from '@heliogrid/contracts';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { ComposedMessage, VersionInForcePreview, WonBasisWire } from '@raylinea/contracts';
 import {
   basisPointsToPercent,
   composeMessage,
@@ -11,10 +12,9 @@ import {
   minorUnits,
   type SchedulePart,
   type ScheduleTerm,
-} from '@heliogrid/domain';
-import { chatRequestUri, minorUnitsToDecimal, proportionOf } from '@heliogrid/domain/server';
-import { createTranslator, installDurationWords, proposalMessageTemplate } from '@heliogrid/i18n';
-import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
+import { chatRequestUri, minorUnitsToDecimal, proportionOf } from '@raylinea/domain/server';
+import { createTranslator, installDurationWords, proposalMessageTemplate } from '@raylinea/i18n';
 import type { LeadReader } from '../crm/crm.public';
 import { SettingsService } from '../settings/settings.public';
 import { languageOfCustomer } from './internal/payments-view';

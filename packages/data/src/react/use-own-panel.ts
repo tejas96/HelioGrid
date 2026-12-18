@@ -1,5 +1,5 @@
 'use client';
-import { cardStands, type PanelsStepState, roofArea, type StudioDocument } from '@heliogrid/domain';
+import { cardStands, type PanelsStepState, roofArea, type StudioDocument } from '@raylinea/domain';
 import { useEffect, useMemo, useState } from 'react';
 import { type PanelOffered, panelFilledIn, panelOfDesign, panelSized } from './panel-kind-of';
 import type { PanelsScreen } from './panels-screen-view';

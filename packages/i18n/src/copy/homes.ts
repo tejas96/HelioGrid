@@ -1,4 +1,4 @@
-import type { RolePreset, TranslatedText } from '@heliogrid/contracts';
+import type { RolePreset, TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 
 /**

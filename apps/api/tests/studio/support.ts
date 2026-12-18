@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import type {
   DesignDetail,
   DesignDocumentWire,
@@ -9,10 +10,9 @@ import type {
   SiteDataWire,
   SkyPictureWire,
   StudioDocumentWire,
-} from '@heliogrid/contracts';
-import { design, designDocument, designPicture, designPictureFile } from '@heliogrid/db';
-import { EMPTY_STUDIO_DOCUMENT } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { design, designDocument, designPicture, designPictureFile } from '@raylinea/db';
+import { EMPTY_STUDIO_DOCUMENT } from '@raylinea/domain';
 import { inArray } from 'drizzle-orm';
 import type { Staffed, Team } from '../crm/support';
 import {

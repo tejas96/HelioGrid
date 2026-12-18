@@ -1,12 +1,12 @@
 /**
- * @heliogrid/i18n — ONE Lingui catalog (EN/HI/MR) for Next.js and the api's notices.
+ * @raylinea/i18n — ONE Lingui catalog (EN/HI/MR) for Next.js and the api's notices.
  *
  * This entry is REACT-FREE. Two entries, and the split is the point:
  *   `.`      identity-adjacent metadata, catalog loading, and `createTranslator` for
  *            isolated server/background/export work.
  *   `./react` the provider, the hooks, and the Lingui component API.
  *
- * The language SET is not re-exported: it lives in `@heliogrid/contracts`
+ * The language SET is not re-exported: it lives in `@raylinea/contracts`
  * (`UI_LANGUAGES` / `UiLanguage`), and restating it here would be the second list this
  * package exists to prevent.
  */

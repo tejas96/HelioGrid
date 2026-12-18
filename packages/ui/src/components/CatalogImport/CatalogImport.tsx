@@ -1,6 +1,6 @@
 'use client';
 
-import { importWizardStepIndex } from '@heliogrid/domain';
+import { importWizardStepIndex } from '@raylinea/domain';
 import { useId, useState } from 'react';
 import { Banner } from '../Banner';
 import { EditorSurface } from '../EditorSurface/EditorSurface';

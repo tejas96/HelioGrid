@@ -1,7 +1,7 @@
 'use client';
-import type { SteelPartsDrawn } from '@heliogrid/data/react';
-import type { GroundPoint, RoofScene, SceneMotion, StudioView } from '@heliogrid/domain';
-import { type ThemePalette, theme } from '@heliogrid/theme';
+import type { SteelPartsDrawn } from '@raylinea/data/react';
+import type { GroundPoint, RoofScene, SceneMotion, StudioView } from '@raylinea/domain';
+import { type ThemePalette, theme } from '@raylinea/theme';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { Texture } from 'three';

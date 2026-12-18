@@ -1,5 +1,5 @@
-import type { SkyPicturePiece, SkyPictureWire } from '@heliogrid/contracts';
-import { boxWithoutStrip, creditStripOf } from '@heliogrid/domain';
+import type { SkyPicturePiece, SkyPictureWire } from '@raylinea/contracts';
+import { boxWithoutStrip, creditStripOf } from '@raylinea/domain';
 
 /** The sky picture as the ground lays it (`skyLaidOf`). */
 export interface SkyLaid {

@@ -15,7 +15,7 @@ import {
   roofNameOf,
   rowsOffered,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { quadsOf } from './panel-card-plan';
 import type { LiePicture, Quad, SideTile } from './panel-card-view';
 import type { LayoutRead } from './use-panel-layouts';

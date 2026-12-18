@@ -1,6 +1,6 @@
 'use client';
-import type { GroundUnderRow, RoofScene, StudioDocument } from '@heliogrid/domain';
-import { rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
+import type { GroundUnderRow, RoofScene, StudioDocument } from '@raylinea/domain';
+import { rowSurfaceOf } from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 
 /** The ground each row of the design stands on, as the model has it: what a cut of its panels reads. */

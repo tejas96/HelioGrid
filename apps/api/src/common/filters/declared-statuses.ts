@@ -1,4 +1,4 @@
-import { apiContract } from '@heliogrid/contracts';
+import { apiContract } from '@raylinea/contracts';
 import { type AppRouter, isAppRoute } from '@ts-rest/core';
 import type { Request } from 'express';
 import { matchedRouteKey, routeKey } from '../auth/access';

@@ -1,9 +1,9 @@
 'use client';
-import type { LineUpScreen } from '@heliogrid/data/react';
-import { LINE_UP_COMPARE_STEP, type MeasurementSystem } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import type { LineUpScreen } from '@raylinea/data/react';
+import { LINE_UP_COMPARE_STEP, type MeasurementSystem } from '@raylinea/domain';
+import { type StudioCanvasWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, ShellGlyph, Slider, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { NudgeCross } from './NudgeCross';
 import { StudioLineUpFrame } from './StudioLineUpFrame';

@@ -1,4 +1,4 @@
-import type { SiteWeatherWire, WeatherFact, WeatherFactKey } from '@heliogrid/contracts';
+import type { SiteWeatherWire, WeatherFact, WeatherFactKey } from '@raylinea/contracts';
 import {
   barGrowthMm,
   codeWindBandsOf,
@@ -10,7 +10,7 @@ import {
   windSecondOf,
   windTopOf,
   windWayOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type {
   CodeWindShown,
   HeatShown,

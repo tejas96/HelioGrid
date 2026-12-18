@@ -1,4 +1,4 @@
-import type { SiteDataGap } from '@heliogrid/domain';
+import type { SiteDataGap } from '@raylinea/domain';
 
 /** An ask's answer, and what it said of why it has none. */
 interface Asked<T> {

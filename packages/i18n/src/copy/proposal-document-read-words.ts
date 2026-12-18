@@ -1,4 +1,4 @@
-import type { MinorUnits, ProposalVersionSnapshot } from '@heliogrid/domain';
+import type { MinorUnits, ProposalVersionSnapshot } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { proposalPageWords } from './proposal-document-pages';
 

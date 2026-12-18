@@ -1,4 +1,4 @@
-import type { ReleaseChangeKind } from '@heliogrid/domain';
+import type { ReleaseChangeKind } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 /**

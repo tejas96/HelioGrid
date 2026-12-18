@@ -4,7 +4,7 @@ import {
   type PdfPage,
   pdfPageOf,
   pdfPlan,
-} from '@heliogrid/data';
+} from '@raylinea/data';
 import {
   getDocument,
   OPS,

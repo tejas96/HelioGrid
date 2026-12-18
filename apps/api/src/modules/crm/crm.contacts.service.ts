@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type AddContact,
   type AddContactRoleLabel,
@@ -8,8 +9,7 @@ import {
   type Customer,
   contactsContract,
   type EditContact,
-} from '@heliogrid/contracts';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { refusalWithFacts } from '../../common/errors/contract-exception';

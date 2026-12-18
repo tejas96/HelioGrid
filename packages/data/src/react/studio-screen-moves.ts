@@ -6,7 +6,7 @@ import {
   type StudioDocument,
   type StudioView,
   stripHasPlace,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { RefObject } from 'react';
 import type { LineUpScreen } from './line-up-view';
 import type { MeasureScreen } from './measure-view';

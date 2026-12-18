@@ -1,4 +1,4 @@
-import type { MonthlySummaryActivities } from '@heliogrid/contracts/workflows';
+import type { MonthlySummaryActivities } from '@raylinea/contracts/workflows';
 import { proxyActivities } from '@temporalio/workflow';
 
 /**

@@ -1,5 +1,5 @@
 'use client';
-import type { MeasurementSystem, RoofDataRead, RoofFacts, StudioDocument } from '@heliogrid/domain';
+import type { MeasurementSystem, RoofDataRead, RoofFacts, StudioDocument } from '@raylinea/domain';
 import { type RefObject, useInsertionEffect, useMemo } from 'react';
 import { type RoofModelSeen, roofListIn, useRoofModel } from './roof-scene-view';
 import { useRoofNames } from './steady-studio';

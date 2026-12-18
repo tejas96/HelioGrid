@@ -1,4 +1,4 @@
-import { customer, lead, userAccount } from '@heliogrid/db';
+import { customer, lead, userAccount } from '@raylinea/db';
 import { type AnyColumn, and, eq, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 

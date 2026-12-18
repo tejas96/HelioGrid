@@ -1,4 +1,4 @@
-import { ROOFS_READ_MAX } from '@heliogrid/domain';
+import { ROOFS_READ_MAX } from '@raylinea/domain';
 import { describe, expect, it } from 'vitest';
 import { saveDocumentSchema, studioDocumentSchema } from '../src';
 

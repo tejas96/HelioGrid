@@ -3,7 +3,7 @@ import {
   type SteelMarketFacts,
   type SteelStepEvent,
   steelRailSpacingSet,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelsCommit } from './panels-commit';
 import type { SteelRailMoves, SteelRailsView } from './steel-rails-view';
 

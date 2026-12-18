@@ -1,4 +1,4 @@
-import type { CatalogImportRowWire } from '@heliogrid/contracts';
+import type { CatalogImportRowWire } from '@raylinea/contracts';
 import { Fragment } from 'react';
 import { Pressable } from '../../primitives/Pressable';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

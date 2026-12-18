@@ -1,5 +1,5 @@
-import type { ObjectShown } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
+import type { ObjectShown } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
 
 /**
  * The turn handle of the picked thing in the top view (`T-M05-003`; owner 2026-12-05: a thing can

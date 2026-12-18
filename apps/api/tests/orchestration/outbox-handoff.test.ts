@@ -2,8 +2,8 @@ import {
   catalogImportWorkflow,
   defineWorkflow,
   paymentReceiptWorkflow,
-} from '@heliogrid/contracts/workflows';
-import { orchestrationOutbox, uuidv7 } from '@heliogrid/db';
+} from '@raylinea/contracts/workflows';
+import { orchestrationOutbox, uuidv7 } from '@raylinea/db';
 import { eq, inArray } from 'drizzle-orm';
 import { PinoLogger } from 'nestjs-pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

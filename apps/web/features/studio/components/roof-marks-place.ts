@@ -8,8 +8,8 @@ import type {
   ScreenPoint,
   TagAsk,
   TagRoom,
-} from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { placeDraftLength } from './draft-length-place';
 import { keepCurveTagsIn } from './roof-curve-tags';
 import type { ScreenOf } from './StudioRoofs';

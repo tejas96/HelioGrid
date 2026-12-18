@@ -1,7 +1,7 @@
 'use client';
-import type { SteelPlanView, SteelViewMoves } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { SteelPlanView, SteelViewMoves } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { SteelViewPill } from './StudioSteelViewPill';
 

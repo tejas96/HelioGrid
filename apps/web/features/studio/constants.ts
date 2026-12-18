@@ -1,4 +1,4 @@
-import { ROOF_TINTS, theme } from '@heliogrid/theme';
+import { ROOF_TINTS, theme } from '@raylinea/theme';
 import type { CSSProperties } from 'react';
 
 /**

@@ -1,7 +1,7 @@
 'use client';
-import type { PanelsDrawn, SteelDrawn, StudioScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { useFormat } from '@heliogrid/ui';
+import type { PanelsDrawn, SteelDrawn, StudioScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { useFormat } from '@raylinea/ui';
 import { type RefObject, useMemo, useRef } from 'react';
 import type { MarkBox } from './row-handle-place';
 import type { RowMarksFacts } from './row-marks-layer';

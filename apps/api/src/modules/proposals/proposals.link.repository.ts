@@ -1,4 +1,4 @@
-import { type DbTransaction, proposal, proposalVersion } from '@heliogrid/db';
+import { type DbTransaction, proposal, proposalVersion } from '@raylinea/db';
 import {
   answerProposal,
   type Freshness,
@@ -10,8 +10,8 @@ import {
   type ProposalStatus,
   type ProposalVersionSnapshot,
   UNCHECKED,
-} from '@heliogrid/domain';
-import { proposalNumberOf, versionSnapshotOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { proposalNumberOf, versionSnapshotOf } from '@raylinea/domain/server';
 import { and, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import { recordLeadMoves } from '../crm/crm.public';
 import { latestFreshness } from './proposals.track-wire';

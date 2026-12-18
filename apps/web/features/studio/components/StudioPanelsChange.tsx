@@ -1,7 +1,7 @@
 'use client';
-import type { ChangeSide, PanelCardView, PanelsMoves } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, SegmentedControl, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
+import type { ChangeSide, PanelCardView, PanelsMoves } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, SegmentedControl, ShellGlyph, Switch, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { panelName } from './panel-name';
 import { StudioPanelArt } from './StudioPanelArt';

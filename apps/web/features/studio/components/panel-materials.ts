@@ -1,7 +1,7 @@
 'use client';
-import type { PanelRowShown } from '@heliogrid/data/react';
-import { STEEL_DRAW } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { PanelRowShown } from '@raylinea/data/react';
+import { STEEL_DRAW } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import {
   Color,

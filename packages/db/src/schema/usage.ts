@@ -3,7 +3,7 @@ import {
   LEDGER_METERS,
   type LedgerMeter,
   RETIRED_LEDGER_METERS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

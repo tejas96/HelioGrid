@@ -1,4 +1,4 @@
-import type { HeightGrid } from '@heliogrid/domain';
+import type { HeightGrid } from '@raylinea/domain';
 
 /** A box of ground, in metres east and north of the pin. */
 export interface GroundSpan {

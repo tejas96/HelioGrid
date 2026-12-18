@@ -14,7 +14,7 @@ import type {
   SteelPurlinCount,
   SteelReady,
   SteelTiedWhy,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelPartPull } from './steel-pull-view';
 import type { SteelRailMoves, SteelRailsView } from './steel-rails-view';
 import type { SteelRodActs } from './steel-rod-view';

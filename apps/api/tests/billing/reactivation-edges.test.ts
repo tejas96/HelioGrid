@@ -1,6 +1,6 @@
-import { subscription } from '@heliogrid/db';
-import { MS_PER_DAY, reactivationPageExpiresAt } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { subscription } from '@raylinea/db';
+import { MS_PER_DAY, reactivationPageExpiresAt } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CheckoutService } from '../../src/modules/billing/checkout.service';

@@ -3,7 +3,7 @@
    Space choose, and Tab leaves the group. The rail is neutral: nothing is done or current here, so
    nothing is lit. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { KeyboardEvent } from 'react';
 import { useRef } from 'react';
 import { classNames } from '../../primitives/class-names';

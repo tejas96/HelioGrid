@@ -8,7 +8,7 @@ import {
   type CatalogImportCounts,
   type CatalogImportRowFix,
   catalogSpecSchema,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { catalogItemSourceSchema, resolvedRateSchema } from './catalog';
 import { componentKindSchema } from './catalog-query';

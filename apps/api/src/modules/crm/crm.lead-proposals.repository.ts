@@ -1,5 +1,5 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { type DbTransaction, lead, project, proposal, userAccount } from '@heliogrid/db';
+import type { LeadDetail } from '@raylinea/contracts';
+import { type DbTransaction, lead, project, proposal, userAccount } from '@raylinea/db';
 import {
   can,
   draftProgress,
@@ -10,8 +10,8 @@ import {
   type ProposalDealFacts,
   proposalStandingOf,
   statusWhenLeadCloses,
-} from '@heliogrid/domain';
-import { fieldSetOf, minorUnitsToDecimal, proposalNumberOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { fieldSetOf, minorUnitsToDecimal, proposalNumberOf } from '@raylinea/domain/server';
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
 import { payableOnLink, versionOnLink } from '../../common/db/proposal-on-link.repository';
 import { memberNameOf } from './crm.lead-columns.repository';

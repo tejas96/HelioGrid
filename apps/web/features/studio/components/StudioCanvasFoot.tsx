@@ -1,6 +1,6 @@
 'use client';
-import type { FootHolder, StudioScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { FootHolder, StudioScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import type { RefObject } from 'react';
 import type { footRefsOf } from './canvas-foot';
 import { StudioMaterialPicker } from './StudioMaterialPicker';

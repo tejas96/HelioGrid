@@ -1,5 +1,5 @@
-import type { DeviceRead } from '@heliogrid/data';
-import type { PictureFile } from '@heliogrid/data/react';
+import type { DeviceRead } from '@raylinea/data';
+import type { PictureFile } from '@raylinea/data/react';
 import { READ_TAG } from '../own-picture-read-tag';
 
 /**

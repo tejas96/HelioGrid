@@ -1,5 +1,5 @@
-import type { SteelCardNote } from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import type { SteelCardNote } from '@raylinea/domain';
+import type { SteelAnswer } from '@raylinea/domain/studio-kernel';
 import type { WalkCounted } from './steel-walks-view';
 
 /** The design's own steel as the step's lists read it. */

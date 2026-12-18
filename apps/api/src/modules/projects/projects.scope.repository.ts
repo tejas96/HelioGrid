@@ -1,5 +1,5 @@
-import { type DbTransaction, project, projectCrewMember } from '@heliogrid/db';
-import { type ProjectReach, type ProjectScope, projectScopeOf } from '@heliogrid/domain';
+import { type DbTransaction, project, projectCrewMember } from '@raylinea/db';
+import { type ProjectReach, type ProjectScope, projectScopeOf } from '@raylinea/domain';
 import { and, eq, exists, or, type SQL, sql } from 'drizzle-orm';
 import type { MayRead } from '../notification/notification.public';
 

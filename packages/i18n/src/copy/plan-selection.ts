@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { Tier } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { Tier } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { TIER_LABEL } from './invoice-document';
 

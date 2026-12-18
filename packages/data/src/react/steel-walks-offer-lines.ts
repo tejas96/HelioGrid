@@ -3,7 +3,7 @@ import {
   type WalkOfferGroup,
   type WalkOffers,
   walkOfferGroupOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { WalkOfferGroupView, WalkOfferLine, WalkOfferView } from './steel-walks-view';
 
 /**

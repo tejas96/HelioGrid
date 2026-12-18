@@ -1,7 +1,7 @@
 'use client';
-import type { SunlessStudio } from '@heliogrid/data/react';
-import type { RoofMarksView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { SunlessStudio } from '@raylinea/data/react';
+import type { RoofMarksView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { pointText } from './roof-marks-place';
 
 /**

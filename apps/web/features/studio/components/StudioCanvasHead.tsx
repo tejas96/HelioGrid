@@ -1,8 +1,8 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { FocusParts, PictureChoice, StepInHand } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteadyStudio } from '@raylinea/data/react';
+import type { FocusParts, PictureChoice, StepInHand } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph, useFormat } from '@raylinea/ui';
 import { memo, type ReactNode, type Ref } from 'react';
 import { DrawHint } from './StudioBarPills';
 import { StudioCompass, type StudioCompassHandle } from './StudioCompass';

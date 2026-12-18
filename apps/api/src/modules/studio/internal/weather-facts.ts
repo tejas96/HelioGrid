@@ -1,4 +1,4 @@
-import type { WeatherFact } from '@heliogrid/contracts';
+import type { WeatherFact } from '@raylinea/contracts';
 import {
   type AreaRef,
   type Coordinate,
@@ -6,8 +6,8 @@ import {
   WEATHER_NO_SNOW_ABOVE_C,
   WEATHER_QUAKE_REACH_KM,
   WEATHER_STATION_REACH_KM,
-} from '@heliogrid/domain';
-import { type CodeFactTables, districtFactOf } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { type CodeFactTables, districtFactOf } from '@raylinea/domain/server';
 import {
   type DayRecord,
   type KeptQuake,

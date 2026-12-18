@@ -1,11 +1,11 @@
+import { HttpStatus } from '@nestjs/common';
 import type {
   AddCadPlan,
   AddDesignPicture,
   DesignPictureFacts,
   DesignPictureWire,
   FileContentType,
-} from '@heliogrid/contracts';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
 import { expect } from 'vitest';
 import { aStored } from '../projects/stored-file';
 import {

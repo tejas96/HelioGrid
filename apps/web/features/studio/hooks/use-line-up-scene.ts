@@ -1,6 +1,6 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import { useReducedMotion } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import { useReducedMotion } from '@raylinea/ui';
 import { useMemo } from 'react';
 import type { MatchCorner } from '../components/StudioLineUpMarks';
 

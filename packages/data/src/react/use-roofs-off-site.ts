@@ -1,5 +1,5 @@
 'use client';
-import type { DesignActRefusal } from '@heliogrid/domain';
+import type { DesignActRefusal } from '@raylinea/domain';
 import { useState } from 'react';
 import { DesignActRefusedError } from '../studio/studio-repository';
 

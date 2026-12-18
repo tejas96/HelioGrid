@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { PlanChangePreview, PlanPick } from '@heliogrid/contracts';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type { PlanChangePreview, PlanPick } from '@raylinea/contracts';
 import {
   activeProjectsBlock,
   type BillingCycle,
@@ -15,9 +16,8 @@ import {
   storageRefuses,
   type Tier,
   tierRow,
-} from '@heliogrid/domain';
-import { dayRate, partCycleCharge } from '@heliogrid/domain/server';
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { dayRate, partCycleCharge } from '@raylinea/domain/server';
 import { ContractException } from '../../common/errors/contract-exception';
 import { MarketPackService } from '../market/market.public';
 import { BillingHomeRepository } from './billing-home.repository';

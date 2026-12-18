@@ -1,6 +1,6 @@
 'use client';
-import type { RoadLook, RoadPhotoFound, RoadScreen } from '@heliogrid/data/react';
-import type { Coordinate } from '@heliogrid/domain';
+import type { RoadLook, RoadPhotoFound, RoadScreen } from '@raylinea/data/react';
+import type { Coordinate } from '@raylinea/domain';
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import {
   loadGoogleMaps,

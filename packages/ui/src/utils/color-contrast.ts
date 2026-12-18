@@ -4,12 +4,12 @@ import {
   MARK_CONTRAST_FLOOR,
   normaliseHexColour,
   TEXT_CONTRAST_FLOOR,
-} from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+} from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 
 /**
  * The document's two questions about a tenant brand colour — N4 / F7-11 — bound to the inks this
- * design system draws with. The MATHS is `@heliogrid/domain`'s (`contrastRatio`, the floors, and
+ * design system draws with. The MATHS is `@raylinea/domain`'s (`contrastRatio`, the floors, and
  * the shade walk a server and a screen must answer alike); this file implements none of it and
  * only says WHICH colours are being measured:
  *
@@ -20,7 +20,7 @@ import { theme } from '@heliogrid/theme';
  *
  * The TENANT colour never enters the operator app's styling; it is only ever measured and drawn
  * inside a document preview. The three fixed colours it is measured AGAINST are ours, so they are
- * read from `@heliogrid/theme` rather than re-declared here — two spellings of white is exactly
+ * read from `@raylinea/theme` rather than re-declared here — two spellings of white is exactly
  * how a measured floor stops matching what ships. Each takes the LIGHT token for its ROLE — a
  * document is paper, whatever scheme the app is in: `WHITE` and `NEAR_BLACK` are the document's
  * two inks, `PAPER` is the sheet they sit on.

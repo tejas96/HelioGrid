@@ -1,4 +1,4 @@
-import type { BilledLedgerMeter, BillingCycle, Tier } from '@heliogrid/domain';
+import type { BilledLedgerMeter, BillingCycle, Tier } from '@raylinea/domain';
 import type { MessageRef } from '../runtime';
 
 /**

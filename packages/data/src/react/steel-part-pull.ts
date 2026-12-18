@@ -1,5 +1,5 @@
-import { rodRoomOf, type StructureFoot, type StudioDocument } from '@heliogrid/domain';
-import { flat3, pointOf, type V3 } from '@heliogrid/domain/studio-kernel';
+import { rodRoomOf, type StructureFoot, type StudioDocument } from '@raylinea/domain';
+import { flat3, pointOf, type V3 } from '@raylinea/domain/studio-kernel';
 import { partTargetOf } from './steel-acts-of';
 import type { RodFoot } from './steel-drawn';
 import type { SteelPartPull } from './steel-pull-view';

@@ -4,7 +4,7 @@ import {
   type CardFrame,
   type RoofScene,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useMemo } from 'react';
 import type { SteelDrawn, SteelFallDrawn, SteelRodDrawn, SteelTapsDrawn } from './steel-drawn';
 import type { SteelBarActs, SteelSplitView } from './steel-rows-view';

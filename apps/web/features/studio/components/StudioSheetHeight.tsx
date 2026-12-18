@@ -1,10 +1,10 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
-import { sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { RoofSheetRows, RoofSheetView } from '@raylinea/domain';
+import { sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Button, ShellGlyph, Slider, useFormat } from '@raylinea/ui';
 import { roofWordsShown } from './roof-words-shown';
 import { StudioEntryBoxes } from './StudioEntryBoxes';
 import { NumberHead } from './StudioSheetNumber';

@@ -4,7 +4,7 @@ import type {
   LeadImportStepResult,
   leadImportWorkflow,
   WorkflowInput,
-} from '@heliogrid/contracts/workflows';
+} from '@raylinea/contracts/workflows';
 import { proxyActivities } from '@temporalio/workflow';
 import { runImportPhase } from '../import/import.public';
 

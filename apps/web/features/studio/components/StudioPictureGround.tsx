@@ -1,6 +1,6 @@
 'use client';
-import type { SkyPicturePiece } from '@heliogrid/contracts';
-import type { GroundBox } from '@heliogrid/domain';
+import type { SkyPicturePiece } from '@raylinea/contracts';
+import type { GroundBox } from '@raylinea/domain';
 import { useEffect, useState } from 'react';
 import { groundPictureOf } from './ground-picture-build';
 import { useGroundTinted } from './ground-tint';

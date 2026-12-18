@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The CRM notices (`F6-10`): a lead given to someone (`M02-31`), an enquiry on a lead someone owns
  * (`M02-11`) or an ask for it from a colleague who cannot see it (`M02-08`), and a lead left

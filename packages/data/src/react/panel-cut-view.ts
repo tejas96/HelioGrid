@@ -1,4 +1,4 @@
-import type { ObjectKind, PanelFaultWhy, RoofName } from '@heliogrid/domain';
+import type { ObjectKind, PanelFaultWhy, RoofName } from '@raylinea/domain';
 
 /** The question over the panels that no longer fit, as the screen draws it (`T-M05-004`, S28, G12). */
 export interface PanelCutView {

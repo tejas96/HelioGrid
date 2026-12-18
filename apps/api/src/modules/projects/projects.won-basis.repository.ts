@@ -1,11 +1,12 @@
-import type { SignedProposalProof } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { SignedProposalProof } from '@raylinea/contracts';
 import {
   type DbTransaction,
   projectDocument,
   type TenantPool,
   trancheTemplate,
   trancheTemplateLine,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   basisPoints,
   isTrancheDueStage,
@@ -13,8 +14,7 @@ import {
   type SchedulePart,
   type ScheduleTerm,
   type WonBasis,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { findLeadInScope, type LeadReader, siblingProposalOf } from '../crm/crm.public';

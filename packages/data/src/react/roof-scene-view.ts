@@ -20,7 +20,7 @@ import {
   stairsDropOf,
   stairsOf,
   stairsPlaced,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   handFaceRowsOf,
   roofHitOf,
@@ -35,7 +35,7 @@ import {
   sceneMotionOf,
   sideSheetRowsOf,
   type WorkedBefore,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useMemo, useRef } from 'react';
 import type { RoofModelShown } from './roof-model-shown';
 

@@ -10,7 +10,7 @@ import {
   type SteelTapRefusal,
   type StudioDocument,
   steelLandSaid,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameFields } from './same-data';

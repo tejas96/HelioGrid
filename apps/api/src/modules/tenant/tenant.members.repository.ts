@@ -1,5 +1,5 @@
-import { membershipRole, type TenantScopedDb, tenantMembership, userAccount } from '@heliogrid/db';
-import type { MembershipStatus, RolePreset } from '@heliogrid/domain';
+import { membershipRole, type TenantScopedDb, tenantMembership, userAccount } from '@raylinea/db';
+import type { MembershipStatus, RolePreset } from '@raylinea/domain';
 import { and, eq, inArray } from 'drizzle-orm';
 
 /**

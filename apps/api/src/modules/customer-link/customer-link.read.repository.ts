@@ -1,4 +1,4 @@
-import type { CustomerLink } from '@heliogrid/contracts';
+import type { CustomerLink } from '@raylinea/contracts';
 import {
   contact,
   customerLink,
@@ -6,7 +6,7 @@ import {
   lead,
   linkEvent,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { findLeadInScope, type LeadReader, memberNameOf, memberRefOf } from '../crm/crm.public';
 import { servedVersionOf } from '../proposals/proposals.public';

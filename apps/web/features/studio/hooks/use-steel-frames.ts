@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@raylinea/data/react';
 import type { Reveal } from '../components/camera-reveal';
 import { useSteelBuildFrame } from './use-steel-build-frame';
 import { useSteelEngineerFrame } from './use-steel-engineer-frame';

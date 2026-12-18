@@ -1,5 +1,5 @@
-import { type AttachLeadFile, LEAD_FILE_NOT_READY, type LeadFiles } from '@heliogrid/contracts';
 import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { type AttachLeadFile, LEAD_FILE_NOT_READY, type LeadFiles } from '@raylinea/contracts';
 import type { Act } from '../../common/auth/session-context';
 import { ContractException } from '../../common/errors/contract-exception';
 import { CrmLeadFilesRepository } from './crm.lead-files.repository';

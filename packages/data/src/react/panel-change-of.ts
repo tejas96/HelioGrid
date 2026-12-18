@@ -12,8 +12,8 @@ import {
   type RowGround,
   roofNameOf,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { rowSurfaceOf } from '@raylinea/domain/studio-kernel';
 import { quadsOf } from './panel-card-plan';
 import type { Quad } from './panel-card-view';
 import type { CardChange } from './panel-change-view';

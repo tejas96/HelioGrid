@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 /**
  * The notices a customer's link raises (`F6-10`, `F5-49`, `F5-53`, `F5-54`, `M06-54`): the first
  * open of a shared proposal, an answer on it, a question, a call asked for. The api renders each in

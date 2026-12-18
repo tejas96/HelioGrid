@@ -1,5 +1,5 @@
-import type { SkyGround } from '@heliogrid/contracts';
-import type { Coordinate, DesignMount } from '@heliogrid/domain';
+import type { SkyGround } from '@raylinea/contracts';
+import type { Coordinate, DesignMount } from '@raylinea/domain';
 
 /**
  * Where a site's ground plan comes from (`T-M05-002`, the owner's plan of 11 Dec 2026): addresses

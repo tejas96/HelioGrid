@@ -1,12 +1,12 @@
+import { HttpStatus } from '@nestjs/common';
 import type {
   Contact,
   ContactRoleLabel,
   ContactRoleLabels,
   Customer,
   LeadDetail,
-} from '@heliogrid/contracts';
-import { CONTACT_ROLE_SEEDS, FOUNDER_ROLE } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { CONTACT_ROLE_SEEDS, FOUNDER_ROLE } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';
 import {

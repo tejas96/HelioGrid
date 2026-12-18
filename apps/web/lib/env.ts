@@ -1,12 +1,12 @@
-import { loadWebEnv } from '@heliogrid/env/web';
+import { loadWebEnv } from '@raylinea/env/web';
 
 /**
  * apps/web's single configuration decision point. The SCHEMA and the VALIDATION live in
- * `@heliogrid/env`; this file supplies the raw value, and that split is required rather than
+ * `@raylinea/env`; this file supplies the raw value, and that split is required rather than
  * stylistic.
  *
  * `NEXT_PUBLIC_*` inlining is a build-time textual substitution over code NEXT COMPILES.
- * `@heliogrid/env` ships pre-built CJS into node_modules, so Next never transforms it — the
+ * `@raylinea/env` ships pre-built CJS into node_modules, so Next never transforms it — the
  * read has to be written out literally HERE. Written inside the package instead, it survived
  * into the client bundle verbatim, evaluated to `undefined` in the browser, and silently fell
  * back to the schema default: a production URL would have been ignored with nothing failing.

@@ -1,7 +1,7 @@
-import type { ProjectDetail } from '@heliogrid/contracts';
-import { type TenantPool, tenant } from '@heliogrid/db';
-import type { CrewMessageRules, FormatPack } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import type { ProjectDetail } from '@raylinea/contracts';
+import { type TenantPool, tenant } from '@raylinea/db';
+import type { CrewMessageRules, FormatPack } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import type { ProjectReader } from './internal/reader';

@@ -1,4 +1,4 @@
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 
 /**
  * Where a rising row stands in its list's stagger: the theme's step for each of the first rows,

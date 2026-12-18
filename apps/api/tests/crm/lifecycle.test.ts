@@ -1,7 +1,7 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { leadStageTransition } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { LeadDetail } from '@raylinea/contracts';
+import { leadStageTransition } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { asc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

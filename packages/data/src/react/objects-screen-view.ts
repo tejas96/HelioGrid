@@ -17,7 +17,7 @@ import type {
   SetMetres,
   SightAt,
   ThingFrame,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { ObjectsNote } from './objects-note-view';
 import type { PointerScale } from './roof-step-view';
 import type { ObjectShadeCut } from './site-layer';

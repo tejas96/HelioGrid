@@ -1,4 +1,5 @@
-import type { ProjectJob } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { ProjectJob } from '@raylinea/contracts';
 import {
   customer,
   type DbTransaction,
@@ -9,16 +10,15 @@ import {
   type TenantPool,
   tenantMembership,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   CREW_ON_SITE_STAGES,
   crewJobRank,
   PROJECT_CREW_PRESETS,
   PROJECT_MANAGER_PRESETS,
   type RolePreset,
-} from '@heliogrid/domain';
-import { projectNumberOf } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { projectNumberOf } from '@raylinea/domain/server';
 import { and, asc, count, eq, inArray, notInArray } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 import { memberNameOf } from '../crm/crm.public';

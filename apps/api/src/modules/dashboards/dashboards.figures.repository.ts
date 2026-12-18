@@ -1,4 +1,4 @@
-import { type DbTransaction, lead, monthlyTarget, project } from '@heliogrid/db';
+import { type DbTransaction, lead, monthlyTarget, project } from '@raylinea/db';
 import {
   LEAD_STAGES,
   type LeadStage,
@@ -6,7 +6,7 @@ import {
   type LostReason,
   type MinorUnits,
   minorUnits,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, count, eq, gte, isNull, lt, ne, type SQL, sql } from 'drizzle-orm';
 
 /*

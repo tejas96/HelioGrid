@@ -1,6 +1,6 @@
 'use client';
-import type { ProposalDetail } from '@heliogrid/contracts';
-import type { TransportFailure } from '@heliogrid/domain';
+import type { ProposalDetail } from '@raylinea/contracts';
+import type { TransportFailure } from '@raylinea/domain';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

@@ -1,4 +1,4 @@
-import type { PointerScale } from '@heliogrid/data/react';
+import type { PointerScale } from '@raylinea/data/react';
 import type { StudioDrive } from './components/StudioCameraRig';
 
 /** How far apart two screen points are read to measure the ground under the pointer, in CSS pixels. */

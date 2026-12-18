@@ -13,8 +13,8 @@ import {
   walkCountOf,
   walkEdgesOf,
   walkFaultsOf,
-} from '@heliogrid/domain';
-import { roofsWorked, type SteelMade } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { roofsWorked, type SteelMade } from '@raylinea/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';

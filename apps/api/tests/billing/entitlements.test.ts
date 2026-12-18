@@ -4,7 +4,7 @@ import {
   planPrice,
   subscription,
   subscriptionPayment,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   bookEntitlements,
   type Entitlement,
@@ -12,7 +12,7 @@ import {
   MS_PER_DAY,
   successEffect,
   type Tier,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BillingAdminRepository } from '../../src/modules/billing/billing.admin.repository';

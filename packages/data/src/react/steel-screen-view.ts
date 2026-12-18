@@ -5,7 +5,7 @@ import type {
   SteelNoteAnswer,
   SteelOwnSheet,
   StructureFoot,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { EngineerScreen, SteelFollowScreen } from './steel-follow-view';
 import type { FramesScreen } from './steel-frames-view';
 import type { SteelLegsScreen } from './steel-legs-view';

@@ -1,5 +1,5 @@
-import { type HandoverPackActivities, handoverPackWorkflow } from '@heliogrid/contracts/workflows';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { type HandoverPackActivities, handoverPackWorkflow } from '@raylinea/contracts/workflows';
 import { TemporalActivityHost } from '../../common/temporal/temporal.activity-host';
 import { ProjectsPackService } from './projects.pack.service';
 

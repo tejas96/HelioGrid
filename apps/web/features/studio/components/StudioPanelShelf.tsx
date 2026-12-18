@@ -1,6 +1,6 @@
 'use client';
-import { PANEL_SIDE_MIN_MM } from '@heliogrid/domain';
-import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { PANEL_SIDE_MIN_MM } from '@raylinea/domain';
+import { Button, ShellGlyph, useFormat } from '@raylinea/ui';
 import { useEffect, useRef } from 'react';
 import { usePickedInView } from '../hooks/use-picked-in-view';
 import { StudioPanelCard } from './StudioPanelCard';

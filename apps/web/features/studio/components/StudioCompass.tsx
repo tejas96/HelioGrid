@@ -1,6 +1,6 @@
 'use client';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton } from '@heliogrid/ui';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton } from '@raylinea/ui';
 import { type Ref, useImperativeHandle, useRef } from 'react';
 
 /** What the camera hands the compass each time it moves: the view's turn, in radians. */

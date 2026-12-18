@@ -1,4 +1,4 @@
-import type { WalkEdgeSide } from '@heliogrid/domain';
+import type { WalkEdgeSide } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];

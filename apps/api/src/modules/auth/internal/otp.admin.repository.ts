@@ -1,6 +1,6 @@
-import { type Db, type DbTransaction, otpChallenge } from '@heliogrid/db';
-import type { OtpChannel } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, type DbTransaction, otpChallenge } from '@raylinea/db';
+import type { OtpChannel } from '@raylinea/domain';
 import { and, desc, eq, gt, isNull } from 'drizzle-orm';
 import { ADMIN_DB } from '../../../common/db/admin.token';
 

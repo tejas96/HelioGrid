@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { DEFAULT_PAGE_LIMIT, type RoleSet } from '@heliogrid/contracts';
-import { localDate } from '@heliogrid/domain';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { DEFAULT_PAGE_LIMIT, type RoleSet } from '@raylinea/contracts';
+import { localDate } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   aCompany,

@@ -1,4 +1,4 @@
-import type { GroundPoint, RoofScene, SiteLineUp } from '@heliogrid/domain';
+import type { GroundPoint, RoofScene, SiteLineUp } from '@raylinea/domain';
 import {
   CUT_CELL_M,
   cutsSparingBuildings,
@@ -8,7 +8,7 @@ import {
   type RoofCut,
   roofCutsOf,
   type SiteGrids,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { useMemo } from 'react';
 import type { LidarCut, LidarCuts } from './lidar-view';
 

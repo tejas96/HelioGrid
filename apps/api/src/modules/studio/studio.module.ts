@@ -1,5 +1,5 @@
-import { ROOF_DATA_PORT } from '@heliogrid/contracts';
 import { Module, type Provider } from '@nestjs/common';
+import { ROOF_DATA_PORT } from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 import { ENV } from '../../config/env';
 import { CatalogModule } from '../catalog/catalog.public';

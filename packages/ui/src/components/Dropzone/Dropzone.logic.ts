@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { DropzoneFile, DropzoneWords } from './Dropzone.types';
 
 /** An `accept` of images takes photos — the camera glyph and the photo nouns; anything else, files. */

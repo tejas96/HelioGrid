@@ -1,4 +1,4 @@
-import type { WeatherFact } from '@heliogrid/contracts';
+import type { WeatherFact } from '@raylinea/contracts';
 import {
   type CoastLevel,
   type Coordinate,
@@ -7,7 +7,7 @@ import {
   WEATHER_CYCLONE_REACH_KM,
   WEATHER_CYCLONES_SINCE_YEAR,
   WEATHER_SEA_REACH_KM,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   cellsRound,
   coarseRing,

@@ -1,4 +1,4 @@
-import { LEAD_ACT_REFUSALS } from '@heliogrid/domain';
+import { LEAD_ACT_REFUSALS } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { extensibleEnum } from '../common';

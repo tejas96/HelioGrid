@@ -1,5 +1,5 @@
-import { type DbTransaction, tenantCounter } from '@heliogrid/db';
-import type { TenantCounterKind } from '@heliogrid/domain';
+import { type DbTransaction, tenantCounter } from '@raylinea/db';
+import type { TenantCounterKind } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 
 /*

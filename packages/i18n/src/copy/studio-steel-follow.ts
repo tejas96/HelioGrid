@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelAwayNumbers, SteelLost } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteelAwayNumbers, SteelLost } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { listOf } from './list-of';

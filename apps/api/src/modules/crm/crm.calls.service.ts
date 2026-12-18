@@ -1,12 +1,12 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type AddNote,
   type CreateHeaders,
   type LeadDetail,
   type LogCall,
   leadCallsContract,
-} from '@heliogrid/contracts';
-import { callBackWindowOf } from '@heliogrid/domain';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { callBackWindowOf } from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { SettingsService } from '../settings/settings.public';

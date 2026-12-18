@@ -1,7 +1,7 @@
 'use client';
-import type { TwoFingerReading, TwoFingers } from '@heliogrid/domain';
+import type { TwoFingerReading, TwoFingers } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone reads its own hands; the phone opens the studio in its web view
-import { twoFingerReading, twoFingerTilt } from '@heliogrid/domain';
+import { twoFingerReading, twoFingerTilt } from '@raylinea/domain';
 import CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect } from 'react';
 

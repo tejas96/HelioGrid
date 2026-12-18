@@ -1,4 +1,4 @@
-import { COMPONENT_KINDS } from '@heliogrid/domain';
+import { COMPONENT_KINDS } from '@raylinea/domain';
 import { type ReactNode, useState } from 'react';
 import { Text } from '../../primitives/Text/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

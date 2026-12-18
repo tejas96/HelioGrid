@@ -7,8 +7,8 @@ import {
   type SteelStepEvent,
   type StructureFoot,
   type StudioDocument,
-} from '@heliogrid/domain';
-import { ROOF_RAIL_BARS, type SteelMade } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { ROOF_RAIL_BARS, type SteelMade } from '@raylinea/domain/studio-kernel';
 import { steelLengthIn } from './steel-length-typing';
 import { steelRowAt } from './steel-number-of';
 import { steelPickOfBar } from './steel-pick';

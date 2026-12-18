@@ -1,11 +1,11 @@
-import { onboardingProgress, type TenantPool } from '@heliogrid/db';
+import { Inject, Injectable } from '@nestjs/common';
+import { onboardingProgress, type TenantPool } from '@raylinea/db';
 import {
   ONBOARDING_STEPS,
   type OnboardingStep,
   type PromptPointStates,
   type StepStates,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

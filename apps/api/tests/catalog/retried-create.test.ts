@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   type CatalogItemWire,
   IDEMPOTENCY_KEY_HEADER,
   type SessionProjection,
-} from '@heliogrid/contracts';
-import { catalogRateEntry, tenantCatalogItem } from '@heliogrid/db';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { catalogRateEntry, tenantCatalogItem } from '@raylinea/db';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openPools } from '../support/fixture';

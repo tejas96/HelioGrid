@@ -5,10 +5,10 @@ import {
   type StudioPicture,
   type StudioScreen,
   useSceneDetail,
-} from '@heliogrid/data/react';
-import type { StudioPointing } from '@heliogrid/data/react/studio';
-import type { GroundPoint, RoofScene, SceneMotion, StudioView, ZoomEnds } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+} from '@raylinea/data/react';
+import type { StudioPointing } from '@raylinea/data/react/studio';
+import type { GroundPoint, RoofScene, SceneMotion, StudioView, ZoomEnds } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { Canvas } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useRef, useState } from 'react';
 import type { ChromeRoom } from '../hooks/use-chrome-room';

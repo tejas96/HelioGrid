@@ -1,4 +1,4 @@
-import { paymentEntryKindSchema, scheduleSourceSchema } from '@heliogrid/contracts';
+import { paymentEntryKindSchema, scheduleSourceSchema } from '@raylinea/contracts';
 
 /** The payments' pg enums (migration 0062) → the contract schema each must match, exactly. */
 export const PAYMENT_ENUMS: Record<string, { options: readonly string[]; contract: string }> = {

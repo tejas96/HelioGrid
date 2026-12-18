@@ -1,6 +1,6 @@
 'use client';
-import type { PointerScale } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
+import type { PointerScale } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
 import { type MouseEvent, type PointerEvent, type RefObject, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt, pressMoved } from '../snap-reach';

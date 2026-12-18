@@ -1,7 +1,7 @@
 'use client';
-import type { SteelLostAsk } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { SteelLostAsk } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 
 /**

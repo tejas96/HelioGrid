@@ -1,5 +1,6 @@
-import type { BuildingAnswer } from '@heliogrid/contracts';
-import { type SiteDataWire, studioDocumentSchema } from '@heliogrid/contracts';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { BuildingAnswer } from '@raylinea/contracts';
+import { type SiteDataWire, studioDocumentSchema } from '@raylinea/contracts';
 import {
   type AreaRef,
   type Coordinate,
@@ -10,9 +11,8 @@ import {
   roofMiddle,
   type SiteDataCredit,
   type SiteDataGap,
-} from '@heliogrid/domain';
-import { roofGroupsOf, snappedRadius } from '@heliogrid/domain/studio-kernel';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
+import { roofGroupsOf, snappedRadius } from '@raylinea/domain/studio-kernel';
 import { PinoLogger } from 'nestjs-pino';
 import { OutboxDispatcher } from '../../common/temporal/outbox.dispatcher';
 import type { LeadReader } from '../crm/crm.public';

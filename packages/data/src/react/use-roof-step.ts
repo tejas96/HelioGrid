@@ -20,8 +20,8 @@ import {
   STUDIO_HELPERS,
   type StudioDocument,
   type StudioHelper,
-} from '@heliogrid/domain';
-import { parapetInsidesOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { parapetInsidesOf } from '@raylinea/domain/studio-kernel';
 import { type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { lengthKeeper, pointerMoves } from './roof-step-pointer';

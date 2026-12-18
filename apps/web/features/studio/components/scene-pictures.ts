@@ -1,4 +1,4 @@
-import { groundRoomOf, type StudioPicture } from '@heliogrid/data/react';
+import { groundRoomOf, type StudioPicture } from '@raylinea/data/react';
 import type { Sharpness } from './camera-limits';
 import type { SceneFit } from './camera-poses';
 import type { RoofTopPicture } from './photo-reader';

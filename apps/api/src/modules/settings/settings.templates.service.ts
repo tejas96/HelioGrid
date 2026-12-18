@@ -1,4 +1,11 @@
 import {
+  ConflictException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
   type CreateHeaders,
   type ProposalTemplate,
   type ProposalTemplateRead,
@@ -10,7 +17,7 @@ import {
   type TrancheTemplate as TrancheTemplateWire,
   type TrancheTemplateWrite,
   tenantSettingsContract,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   allocationVerdict,
   type BasisPoints,
@@ -23,19 +30,12 @@ import {
   sectionsIncluded,
   type TrancheTemplateContent,
   type UiLanguage,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   minorUnitsToDecimal,
   PREVIEW_CONTRACT_VALUE,
   previewTrancheAmounts,
-} from '@heliogrid/domain/server';
-import {
-  ConflictException,
-  HttpStatus,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+} from '@raylinea/domain/server';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException } from '../../common/errors/contract-exception';

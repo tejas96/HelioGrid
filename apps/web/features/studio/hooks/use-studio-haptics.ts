@@ -1,5 +1,5 @@
 'use client';
-import { type StudioScreen, studioHapticOf, studioMomentsOf } from '@heliogrid/data/react';
+import { type StudioScreen, studioHapticOf, studioMomentsOf } from '@raylinea/data/react';
 import { useEffect, useRef } from 'react';
 import { hapticToPhone } from '../../../lib/web-view-host';
 

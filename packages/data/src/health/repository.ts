@@ -1,4 +1,4 @@
-import type { Liveness } from '@heliogrid/contracts';
+import type { Liveness } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { normalizeClientError, toApiError } from '../errors/errors';
 

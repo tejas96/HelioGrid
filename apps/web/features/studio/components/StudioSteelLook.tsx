@@ -1,7 +1,7 @@
 'use client';
-import type { StudioEditing } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { ShellGlyph } from '@heliogrid/ui';
+import type { StudioEditing } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { ShellGlyph } from '@raylinea/ui';
 
 /**
  * Why the Structure step changes nothing for this reader (`T-M05-005`, `E09`, `E10`): another person

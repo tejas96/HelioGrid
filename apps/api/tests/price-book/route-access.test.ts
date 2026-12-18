@@ -1,5 +1,5 @@
-import type { SessionClaims } from '@heliogrid/contracts';
 import { HttpStatus } from '@nestjs/common';
+import type { SessionClaims } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TokenService } from '../../src/modules/auth/internal/token.service';
 import {

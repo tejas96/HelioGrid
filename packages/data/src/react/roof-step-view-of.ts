@@ -31,7 +31,7 @@ import {
   snapMarkOf,
   stepRefused,
   tagPlaceOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { RoofStepView } from './roof-step-view';
 import { lengthBoxIn, sizeCardIn } from './size-card';
 

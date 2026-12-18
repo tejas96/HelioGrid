@@ -7,7 +7,7 @@ import type {
   PartScope,
   SizedPart,
   SteelSize,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelLengthView, WorldPoint } from './steel-sizes-view';
 
 /**

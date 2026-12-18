@@ -4,10 +4,10 @@ import type {
   WeatherSaid,
   WeatherScreen,
   WeatherValue,
-} from '@heliogrid/data/react';
-import { WEATHER_CYCLONE_REACH_KM, WEATHER_QUAKE_REACH_KM, type WindWay } from '@heliogrid/domain';
-import type { StudioWeatherWords } from '@heliogrid/i18n';
-import type { ShellGlyphName } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import { WEATHER_CYCLONE_REACH_KM, WEATHER_QUAKE_REACH_KM, type WindWay } from '@raylinea/domain';
+import type { StudioWeatherWords } from '@raylinea/i18n';
+import type { ShellGlyphName } from '@raylinea/ui';
 import { bandWind, celsius, km, mm, type Say, speed, windSpeeds } from './weather-units';
 
 /** One fact of the list: its glyph, its name, its source under it, its number at the end. */

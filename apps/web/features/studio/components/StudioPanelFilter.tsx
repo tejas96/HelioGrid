@@ -1,8 +1,8 @@
 'use client';
-import type { PanelTechnology } from '@heliogrid/domain';
-import { sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Chip, Slider, Switch, useFormat } from '@heliogrid/ui';
+import type { PanelTechnology } from '@raylinea/domain';
+import { sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
+import { Chip, Slider, Switch, useFormat } from '@raylinea/ui';
 import type { PickerFacts } from './StudioPanelUse';
 
 /** The watts a panel sold today has: the slider's ends, and its step. */

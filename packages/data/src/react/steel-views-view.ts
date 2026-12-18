@@ -10,7 +10,7 @@ import type {
   SteelWalkFloor,
   WalkPartName,
   WalkPartUnit,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelPartsDrawn } from './steel-drawn';
 
 /**

@@ -1,5 +1,5 @@
-import type { UiLanguage } from '@heliogrid/contracts';
 import type { Messages } from '@lingui/core';
+import type { UiLanguage } from '@raylinea/contracts';
 
 /**
  * WEB catalog loading — one HTTP chunk per language, fetched on switch.

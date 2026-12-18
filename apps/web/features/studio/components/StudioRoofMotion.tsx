@@ -1,6 +1,6 @@
 'use client';
-import type { SceneMove, SceneMoveKind } from '@heliogrid/domain';
-import { type ThemePalette, theme } from '@heliogrid/theme';
+import type { SceneMove, SceneMoveKind } from '@raylinea/domain';
+import { type ThemePalette, theme } from '@raylinea/theme';
 import { useFrame } from '@react-three/fiber';
 import { type RefObject, useRef } from 'react';
 import type { Group, Material, Texture } from 'three';

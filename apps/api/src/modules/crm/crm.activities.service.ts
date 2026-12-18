@@ -1,5 +1,5 @@
-import type { ActivityPage, PaginationQuery } from '@heliogrid/contracts';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { ActivityPage, PaginationQuery } from '@raylinea/contracts';
 import { CrmActivitiesRepository } from './crm.activities.repository';
 import { pageOf } from './internal/page';
 import type { LeadReader } from './internal/reader';

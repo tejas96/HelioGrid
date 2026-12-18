@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { otpChallenge, userAccount } from '@heliogrid/db';
 import { HttpStatus } from '@nestjs/common';
+import { otpChallenge, userAccount } from '@raylinea/db';
 import { and, count, inArray, isNotNull, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TEST_GOOGLE_UNAVAILABLE } from '../../src/modules/auth/internal/google-identity.test-double';

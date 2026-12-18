@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelCardNote } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteelCardNote } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { type NoteFigures, saidLine } from './studio-steel-said';
 import { saidWhy } from './studio-steel-said-why';

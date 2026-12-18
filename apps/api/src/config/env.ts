@@ -1,7 +1,7 @@
-import { type ApiEnv, loadApiEnv } from '@heliogrid/env/server';
+import { type ApiEnv, loadApiEnv } from '@raylinea/env/server';
 
 /**
- * apps/api's view of the environment. The READ and the validation live in @heliogrid/env —
+ * apps/api's view of the environment. The READ and the validation live in @raylinea/env —
  * this file only decides what a failure MEANS here, which is: do not boot.
  *
  * console.error, not the Nest logger: this runs before the DI container exists. exit(1) rather

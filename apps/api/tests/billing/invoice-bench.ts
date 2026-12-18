@@ -4,7 +4,7 @@ import {
   invoiceLineTax,
   subscriptionInvoice,
   subscriptionPayment,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import { asc, eq, inArray } from 'drizzle-orm';
 
 /** What the invoicing suite reads back: a subscription's invoices, their lines and its payments. */

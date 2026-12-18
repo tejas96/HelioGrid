@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   RoofCheck,
   RoofFixedLike,
@@ -6,7 +6,7 @@ import type {
   RoofMaterialGroup,
   RoofName,
   RoofRow,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { roofNameWord } from './studio-roof-kinds';
 

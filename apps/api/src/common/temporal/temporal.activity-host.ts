@@ -1,10 +1,10 @@
-import type { TaskQueue, WorkflowDefinition } from '@heliogrid/contracts/workflows';
+import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
+import type { TaskQueue, WorkflowDefinition } from '@raylinea/contracts/workflows';
 import {
   createIdentityTokenReader,
   temporalTlsFrom,
   watchIdentityToken,
-} from '@heliogrid/env/server';
-import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
+} from '@raylinea/env/server';
 import { ApplicationFailure, type IntervalSpec } from '@temporalio/client';
 import { NativeConnection, Worker } from '@temporalio/worker';
 import { PinoLogger } from 'nestjs-pino';

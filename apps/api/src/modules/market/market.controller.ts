@@ -1,5 +1,5 @@
-import { marketPackContract } from '@heliogrid/contracts';
 import { Controller, Inject, NotFoundException } from '@nestjs/common';
+import { marketPackContract } from '@raylinea/contracts';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import { RouteAccessMap } from '../../common/auth/access';
 import { MarketPackService } from './market.service';

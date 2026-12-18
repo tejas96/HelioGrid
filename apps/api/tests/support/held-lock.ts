@@ -1,4 +1,4 @@
-import { createDb } from '@heliogrid/db';
+import { createDb } from '@raylinea/db';
 import { type SQL, sql } from 'drizzle-orm';
 import { adminUrl } from './preconditions';
 

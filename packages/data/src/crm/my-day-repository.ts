@@ -1,4 +1,4 @@
-import type { MyDay } from '@heliogrid/contracts';
+import type { MyDay } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt } from '../errors/errors';
 

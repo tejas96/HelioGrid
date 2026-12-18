@@ -1,12 +1,12 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   FilterPanelWords as PanelWordsShape,
   FilterSetWords as SetWordsShape,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { FilterOption } from '../FilterBar';
 import type { OverlayCloseWords } from '../Sheet/OverlayClose.types';
 
-/** `domain`'s shape of the words, each one in the reader's language — only `@heliogrid/i18n` mints them. */
+/** `domain`'s shape of the words, each one in the reader's language — only `@raylinea/i18n` mints them. */
 type InReadersLanguage<Shape> = {
   readonly [Key in keyof Shape]: Shape[Key] extends (...slots: infer Slots) => string
     ? (...slots: Slots) => TranslatedText
@@ -14,7 +14,7 @@ type InReadersLanguage<Shape> = {
 };
 
 /**
- * Every word the filter body draws that a dimension does not carry (`@heliogrid/i18n`'s
+ * Every word the filter body draws that a dimension does not carry (`@raylinea/i18n`'s
  * `filterPanelWords`), plus the tick a chosen facet chip carries on the web — *Selected* — and a
  * range's two ends — *From*, *To*.
  */

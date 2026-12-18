@@ -1,6 +1,6 @@
-import type { LeadDetail } from '@heliogrid/contracts';
-import { type DbTransaction, project } from '@heliogrid/db';
-import { projectNumberOf } from '@heliogrid/domain/server';
+import type { LeadDetail } from '@raylinea/contracts';
+import { type DbTransaction, project } from '@raylinea/db';
+import { projectNumberOf } from '@raylinea/domain/server';
 import { and, eq } from 'drizzle-orm';
 
 /** The project a won lead became — one per lead (`project_tenant_lead_key`); null before the win. */

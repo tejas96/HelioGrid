@@ -1,11 +1,11 @@
-import type { NotificationPreference } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { NotificationPreference } from '@raylinea/contracts';
 import {
   mayMute,
   type NotificationTypeGroup,
   pushGroupsShownTo,
   type RolePreset,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { NotificationPreferencesRepository } from './notification.preferences.repository';
 
 /**

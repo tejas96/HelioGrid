@@ -1,6 +1,6 @@
-import { BILLING_GATEWAY, type BillingGateway } from '@heliogrid/contracts';
-import type { ReconcilePageResult } from '@heliogrid/contracts/workflows';
 import { Inject, Injectable } from '@nestjs/common';
+import { BILLING_GATEWAY, type BillingGateway } from '@raylinea/contracts';
+import type { ReconcilePageResult } from '@raylinea/contracts/workflows';
 import { PinoLogger } from 'nestjs-pino';
 import { ChargeService } from './charge.service';
 import { BillingAlerts } from './internal/billing-alerts';

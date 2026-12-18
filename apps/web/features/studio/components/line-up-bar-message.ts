@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteadyStudio, StudioEditing } from '@heliogrid/data/react';
-import type { MessageTone } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { ShellGlyphName } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteadyStudio, StudioEditing } from '@raylinea/data/react';
+import type { MessageTone } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import type { ShellGlyphName } from '@raylinea/ui';
 import { saidId } from './said-id';
 
 /** What the foot's mark shows in place of the tone's glyph: a check, or Match a corner's step. */

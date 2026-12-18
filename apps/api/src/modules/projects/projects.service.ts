@@ -1,3 +1,4 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   closedProjectsQuerySchema,
   HandoverPreview,
@@ -5,7 +6,7 @@ import type {
   ProjectCard,
   ProjectDetail,
   ProjectJob,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type CrewMessageRules,
   type FormatPack,
@@ -14,9 +15,8 @@ import {
   rowsWaitingForHandover,
   UI_LANGUAGES,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { createTranslator, handoverMessage } from '@heliogrid/i18n';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
+import { createTranslator, handoverMessage } from '@raylinea/i18n';
 import type { z } from 'zod';
 import { SettingsService } from '../settings/settings.public';
 import type { ProjectReader } from './internal/reader';

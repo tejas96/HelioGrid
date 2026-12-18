@@ -1,5 +1,5 @@
-import { memberPhoto, type TenantPool, tenantMembership } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import { memberPhoto, type TenantPool, tenantMembership } from '@raylinea/db';
 import { and, eq } from 'drizzle-orm';
 import { TENANT_DB } from '../../common/db/tenant.token';
 

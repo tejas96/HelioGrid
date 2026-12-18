@@ -1,4 +1,4 @@
-import { cssEasing, theme } from '@heliogrid/theme';
+import { cssEasing, theme } from '@raylinea/theme';
 import type CameraControlsImpl from 'camera-controls';
 import { Vector3 } from 'three';
 

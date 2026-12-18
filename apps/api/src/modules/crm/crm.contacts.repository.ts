@@ -1,12 +1,12 @@
-import type { Contact, ContactRoleLabel, Customer, DedupeMatchWire } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { Contact, ContactRoleLabel, Customer, DedupeMatchWire } from '@raylinea/contracts';
 import {
   contact,
   contactRoleLabel,
   customer,
   type DbTransaction,
   type TenantPool,
-} from '@heliogrid/db';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { type CreationKey, type Keyed, replayOf } from '../../common/creation-key';

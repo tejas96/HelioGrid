@@ -1,12 +1,12 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
   AUTH_IDENTITY_ACCOUNT_KEY,
   AUTH_IDENTITY_SUBJECT_KEY,
   authIdentity,
   type Db,
   userAccount,
-} from '@heliogrid/db';
-import type { LoginBindOutcome, LoginProvider } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import type { LoginBindOutcome, LoginProvider } from '@raylinea/domain';
 import { and, eq } from 'drizzle-orm';
 import { ADMIN_DB } from '../../../common/db/admin.token';
 import { type AccountRow, accountColumns } from './account.admin.repository';

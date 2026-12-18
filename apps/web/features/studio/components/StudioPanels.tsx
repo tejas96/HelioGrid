@@ -1,6 +1,6 @@
 'use client';
-import type { PanelRowShown, PanelsDrawn, SteelDrawn, SteelViewDrawn } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { PanelRowShown, PanelsDrawn, SteelDrawn, SteelViewDrawn } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import { memo, useMemo } from 'react';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { usePanelMaterials, usePanelShapes } from './panel-materials';

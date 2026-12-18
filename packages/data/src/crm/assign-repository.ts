@@ -5,7 +5,7 @@ import type {
   BulkAssigned,
   LeadDetail,
   MemberRef,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt, bodyOrRefusalAt } from '../errors/errors';
 

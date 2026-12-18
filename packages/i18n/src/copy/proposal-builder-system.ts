@@ -1,11 +1,11 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   BatteryChemistry,
   DiscountMode,
   MaintenanceKind,
   SupplyPhase,
   SystemType,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { NO_WORDS, shownAsSent } from './assembled';
 import { DEAL_SEGMENT_WORD as SEGMENT } from './crm-vocabulary';

@@ -1,7 +1,7 @@
-import type { LeadImport } from '@heliogrid/contracts';
-import { leadImportRow } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { LeadImport } from '@raylinea/contracts';
+import { leadImportRow } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TemporalConnection } from '../../src/common/temporal/temporal.client';

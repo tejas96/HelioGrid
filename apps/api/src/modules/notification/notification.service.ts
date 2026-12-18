@@ -1,11 +1,11 @@
+import { Inject, Injectable } from '@nestjs/common';
 import type {
   MarkAllRead,
   Notification,
   NotificationInboxQuery,
   Paginated,
-} from '@heliogrid/contracts';
-import { centreHorizonStart, type NotificationTypeGroup, typesInGroups } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { centreHorizonStart, type NotificationTypeGroup, typesInGroups } from '@raylinea/domain';
 import { type CentreView, NotificationRepository } from './notification.repository';
 
 /**

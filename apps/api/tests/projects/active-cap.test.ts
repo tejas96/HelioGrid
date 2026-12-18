@@ -1,6 +1,6 @@
-import { entitlement } from '@heliogrid/db';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { entitlement } from '@raylinea/db';
+import { FOUNDER_ROLE } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

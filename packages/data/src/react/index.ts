@@ -1,5 +1,5 @@
 /**
- * @heliogrid/data/react — the React Query adapter. Swapping the query library touches this
+ * @raylinea/data/react — the React Query adapter. Swapping the query library touches this
  * directory and nothing else: repositories and screens are unaffected.
  */
 

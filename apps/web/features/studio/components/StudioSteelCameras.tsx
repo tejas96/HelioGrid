@@ -1,6 +1,6 @@
 'use client';
-import { type SteelCamera, type SteelPoint, steelWalkTo } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
+import { type SteelCamera, type SteelPoint, steelWalkTo } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
 import { CameraControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import CameraControlsImpl from 'camera-controls';

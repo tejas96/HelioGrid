@@ -1,8 +1,8 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { SunFigure } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { LoadingBars, Pressable, useFormat } from '@heliogrid/ui';
+import type { SteadyStudio } from '@raylinea/data/react';
+import type { SunFigure } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { LoadingBars, Pressable, useFormat } from '@raylinea/ui';
 import { useState } from 'react';
 
 const PER_CENT = 100;

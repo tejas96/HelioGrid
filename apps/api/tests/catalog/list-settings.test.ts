@@ -1,4 +1,4 @@
-import { type CatalogItemsQuery, catalogItemsQuerySchema } from '@heliogrid/contracts';
+import { type CatalogItemsQuery, catalogItemsQuerySchema } from '@raylinea/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   aCompany,

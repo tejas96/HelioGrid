@@ -1,4 +1,5 @@
-import type { SearchResults } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { SearchResults } from '@raylinea/contracts';
 import {
   contact,
   customer,
@@ -7,15 +8,14 @@ import {
   type TenantPool,
   tenantMembership,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type SearchQuery as AskedQuery,
   rankSearchHits,
   SEARCH_MATCHES,
   type SearchMatch,
   visibilityIn,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, asc, count, desc, eq, exists, isNull, type SQL, sql } from 'drizzle-orm';
 import { prefixQueryOf } from '../../common/db/prefix-query';
 import { TENANT_DB } from '../../common/db/tenant.token';

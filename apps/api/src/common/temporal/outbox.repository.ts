@@ -1,5 +1,5 @@
-import type { WorkflowDefinition, WorkflowInput } from '@heliogrid/contracts/workflows';
-import { type DbTransaction, orchestrationOutbox } from '@heliogrid/db';
+import type { WorkflowDefinition, WorkflowInput } from '@raylinea/contracts/workflows';
+import { type DbTransaction, orchestrationOutbox } from '@raylinea/db';
 import { sql } from 'drizzle-orm';
 
 /**

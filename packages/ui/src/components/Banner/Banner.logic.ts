@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactElement, ReactNode } from 'react';
 import { Children, isValidElement, useEffect, useRef } from 'react';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';

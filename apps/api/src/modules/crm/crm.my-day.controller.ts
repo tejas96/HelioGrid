@@ -1,5 +1,5 @@
-import { myDayContract } from '@heliogrid/contracts';
 import { Controller, Inject, Req } from '@nestjs/common';
+import { myDayContract } from '@raylinea/contracts';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import type { Request } from 'express';
 import { RouteAccessMap } from '../../common/auth/access';

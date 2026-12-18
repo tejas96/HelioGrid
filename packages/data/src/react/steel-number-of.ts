@@ -6,8 +6,8 @@ import {
   type SteelRowNumber,
   type StructureFoot,
   type StudioDocument,
-} from '@heliogrid/domain';
-import type { SteelMade } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import type { SteelMade } from '@raylinea/domain/studio-kernel';
 import { steelLengthIn } from './steel-length-typing';
 import { rowEndsOf } from './steel-marks-of';
 import type { SteelLengthView, SteelNumberView } from './steel-sizes-view';

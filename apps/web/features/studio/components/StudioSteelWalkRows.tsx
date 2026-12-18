@@ -4,8 +4,8 @@ import type {
   WalkOfferGroupView,
   WalkOfferView,
   WalksOffersView,
-} from '@heliogrid/data/react';
-import type { WalkKindName } from '@heliogrid/domain';
+} from '@raylinea/data/react';
+import type { WalkKindName } from '@raylinea/domain';
 import {
   Button,
   Checkbox,
@@ -14,7 +14,7 @@ import {
   ShellGlyph,
   useFormat,
   useLoadMore,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 import type { WalksFacts } from './walks-facts';
 

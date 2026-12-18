@@ -4,7 +4,7 @@ import {
   type SteelStepState,
   type StepInHand,
   steelPickUsed,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { PanelsCommit } from './panels-commit';
 import { type CardSource, cardFactsOf, cardSteelOf } from './steel-card-steels';
 import type { SteelMoves, SteelPlace } from './steel-screen-view';

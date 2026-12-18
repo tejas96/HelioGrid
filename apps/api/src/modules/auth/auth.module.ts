@@ -1,10 +1,10 @@
+import { Module } from '@nestjs/common';
 import {
   IDENTITY_PROVIDERS,
   type IdentityProviders,
   MESSAGE_DELIVERY,
   SESSION_RESOLVER,
-} from '@heliogrid/contracts';
-import { Module } from '@nestjs/common';
+} from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 import { ENV } from '../../config/env';
 import { BillingModule } from '../billing/billing.public';

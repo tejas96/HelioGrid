@@ -1,4 +1,4 @@
-import { capExplainerPages, explainerPageAfter, explainerView } from '@heliogrid/domain';
+import { capExplainerPages, explainerPageAfter, explainerView } from '@raylinea/domain';
 import { useEffect, useRef, useState } from 'react';
 import { auditExplainerPages } from './Explainer.logic';
 import type { ExplainerOpenReason, ExplainerPage, ExplainerProps } from './Explainer.types';
@@ -10,7 +10,7 @@ type ExplainerState = Pick<
 
 /**
  * Open or closed, and which page — the same for both halves. The page moves only through
- * `@heliogrid/domain`'s model, which also resets it whenever the ask closes, however it closed.
+ * `@raylinea/domain`'s model, which also resets it whenever the ask closes, however it closed.
  */
 export function useExplainer({
   pages,

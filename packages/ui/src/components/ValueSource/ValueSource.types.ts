@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
  * `own` — the tenant's own item supplied it: one value, and it is **theirs**. `inherited` — the

@@ -3,7 +3,7 @@ import type {
   TrancheSchedulePreview,
   TrancheTemplate,
   TrancheTemplateList,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   type AllocationVerdict,
   canAddTranche,
@@ -29,7 +29,7 @@ import {
   trancheStanding,
   trancheVerdictOf,
   trancheWriteOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';

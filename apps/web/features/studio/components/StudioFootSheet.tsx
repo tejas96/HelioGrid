@@ -1,7 +1,7 @@
 'use client';
-import type { SteadyStudio, StudioScreen } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { FocusAfter } from '@heliogrid/ui';
+import type { SteadyStudio, StudioScreen } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import type { FocusAfter } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { objectSheetOpen } from './canvas-foot';
 import { lidarShown } from './StudioLidar';

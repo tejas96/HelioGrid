@@ -7,7 +7,7 @@ import {
   type RoofFacts,
   type SiteObject,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ObjectsFeetView } from './objects-feet-view';
 import { useStableMoves } from './stable-moves';

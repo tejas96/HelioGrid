@@ -1,6 +1,6 @@
-import type { NotificationPreference, SessionClaims } from '@heliogrid/contracts';
-import { notificationPreference } from '@heliogrid/db';
 import { HttpStatus } from '@nestjs/common';
+import type { NotificationPreference, SessionClaims } from '@raylinea/contracts';
+import { notificationPreference } from '@raylinea/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TokenService } from '../../src/modules/auth/internal/token.service';

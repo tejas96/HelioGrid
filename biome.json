@@ -653,11 +653,11 @@
               "level": "error",
               "options": {
                 "elements": {
-                  "button": "Use Button or IconButton from @heliogrid/ui. A hand-rolled button loses the design system's focus ring, loading state and 44px target. The Pressable primitive owns the 44px floor.",
-                  "input": "Use Input, Checkbox, Radio, Switch or OtpInput from @heliogrid/ui.",
-                  "a": "Use TextAction from @heliogrid/ui for text links, or next/link for navigation.",
-                  "select": "Use Select from @heliogrid/ui; if it is not built yet, BUILD it there rather than inlining one here.",
-                  "textarea": "Use Textarea from @heliogrid/ui; if it is not built yet, BUILD it there rather than inlining one here."
+                  "button": "Use Button or IconButton from @raylinea/ui. A hand-rolled button loses the design system's focus ring, loading state and 44px target. The Pressable primitive owns the 44px floor.",
+                  "input": "Use Input, Checkbox, Radio, Switch or OtpInput from @raylinea/ui.",
+                  "a": "Use TextAction from @raylinea/ui for text links, or next/link for navigation.",
+                  "select": "Use Select from @raylinea/ui; if it is not built yet, BUILD it there rather than inlining one here.",
+                  "textarea": "Use Textarea from @raylinea/ui; if it is not built yet, BUILD it there rather than inlining one here."
                 }
               }
             }
@@ -682,13 +682,13 @@
                     "importNames": ["Get", "Post", "Put", "Patch", "Delete", "Res"],
                     "message": "A route is a ts-rest contract handled with @TsRestHandler, never a hand-written Nest route; cookies go through responseOf(req) (common/auth/cookies.ts), never an injected @Res()."
                   },
-                  "node:fs": "A service reads no file of its own. Its identity — the signed token and the mTLS certificates — is read by @heliogrid/env/server, the one reader both services use, so a rotation that works for one works for the other. The single exception is the boot assertion that a BUILD artifact exists, and it is excluded by path.",
-                  "fs": "A service reads no file of its own. Its identity — the signed token and the mTLS certificates — is read by @heliogrid/env/server, the one reader both services use. Use 'node:fs' inside @heliogrid/env, never a bare specifier.",
+                  "node:fs": "A service reads no file of its own. Its identity — the signed token and the mTLS certificates — is read by @raylinea/env/server, the one reader both services use, so a rotation that works for one works for the other. The single exception is the boot assertion that a BUILD artifact exists, and it is excluded by path.",
+                  "fs": "A service reads no file of its own. Its identity — the signed token and the mTLS certificates — is read by @raylinea/env/server, the one reader both services use. Use 'node:fs' inside @raylinea/env, never a bare specifier.",
                   "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
                   "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
                   "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
                   "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
-                  "@heliogrid/db": {
+                  "@raylinea/db": {
                     "importNames": ["createDb"],
                     "message": "A repository is given a DOOR, not a pool: the tenant handle is the only way to a tenant row. Building a second pool with createDb walks around the tenant handle and around the one holder with a shutdown hook, so a command that opens one never exits. Ask for TENANT_DB, REFERENCE_DB or ADMIN_DB. The two places that legitimately open a pool carry a biome-ignore at the call site naming why — it folds in HERE rather than into an override of its own, because an override REPLACES this rule's config for the files it matches and would switch the two bans above off."
                   }
@@ -716,8 +716,8 @@
                   "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
                   "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
                   "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
-                  "zod": "A screen builds no schema: real schemas live in @heliogrid/contracts, and the wire is parsed inside @heliogrid/data.",
-                  "@tanstack/react-query": "Apps reach data only through @heliogrid/data's hooks (usePaginatedList, usePagedList and the rest): a list is never a hand-wired useInfiniteQuery."
+                  "zod": "A screen builds no schema: real schemas live in @raylinea/contracts, and the wire is parsed inside @raylinea/data.",
+                  "@tanstack/react-query": "Apps reach data only through @raylinea/data's hooks (usePaginatedList, usePagedList and the rest): a list is never a hand-wired useInfiniteQuery."
                 }
               }
             }

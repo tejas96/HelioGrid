@@ -3,7 +3,7 @@ import {
   type GenerateWarning,
   REQUIRED_FIELDS,
   SKIP_REASONS,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { z } from 'zod';
 import { amountSchema, extensibleEnum, provenanceTierSchema } from '../common';
 import { componentCategorySchema, proposalStepSchema, systemTypeSchema } from './vocabulary';

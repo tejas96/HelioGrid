@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { IconButton, LargeTitle, PageTrail, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { IconButton, LargeTitle, PageTrail, ShellGlyph } from '@raylinea/ui';
 
 /**
  * A studio page's head, the app's own pattern: the way back above the title —

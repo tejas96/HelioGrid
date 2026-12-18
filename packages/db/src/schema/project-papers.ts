@@ -1,4 +1,4 @@
-import { DOCUMENT_STATES, PROJECT_FILE_SLOTS } from '@heliogrid/domain';
+import { DOCUMENT_STATES, PROJECT_FILE_SLOTS } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

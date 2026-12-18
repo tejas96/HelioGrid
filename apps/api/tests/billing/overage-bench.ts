@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { BillingGateway } from '@heliogrid/contracts';
-import { billingCheckout, overageAddOn, subscription, subscriptionPayment } from '@heliogrid/db';
+import type { BillingGateway } from '@raylinea/contracts';
+import { billingCheckout, overageAddOn, subscription, subscriptionPayment } from '@raylinea/db';
 import {
   type BilledLedgerMeter,
   type ChargeSucceeded,
@@ -8,7 +8,7 @@ import {
   MS_PER_DAY,
   OVERAGE_SETTLE_DAYS,
   type Tier,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { asc, desc, eq } from 'drizzle-orm';
 import type { BillingAlerts } from '../../src/modules/billing/internal/billing-alerts';
 import { OverageAdminRepository } from '../../src/modules/billing/overage.admin.repository';

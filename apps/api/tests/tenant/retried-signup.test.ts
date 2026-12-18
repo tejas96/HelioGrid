@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   type CreateTenant,
   IDEMPOTENCY_KEY_HEADER,
   type SessionProjection,
   tenantContract,
-} from '@heliogrid/contracts';
-import { tenant } from '@heliogrid/db';
-import { bookEntitlements, IN_PACK } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { tenant } from '@raylinea/db';
+import { bookEntitlements, IN_PACK } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { creationKeyOf } from '../../src/common/creation-key';

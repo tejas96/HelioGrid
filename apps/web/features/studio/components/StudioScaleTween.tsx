@@ -1,5 +1,5 @@
 'use client';
-import { theme } from '@heliogrid/theme';
+import { theme } from '@raylinea/theme';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
 import type { Group } from 'three';

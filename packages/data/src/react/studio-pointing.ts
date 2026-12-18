@@ -1,4 +1,4 @@
-import type { GroundPoint, ModelPoint, ScreenPoint, Way } from '@heliogrid/domain';
+import type { GroundPoint, ModelPoint, ScreenPoint, Way } from '@raylinea/domain';
 
 /**
  * What the studio's camera asks the scene, as shapes alone: the phone's bundle reads the studio's view

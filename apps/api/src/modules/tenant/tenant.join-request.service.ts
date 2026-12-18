@@ -1,7 +1,7 @@
-import type { JoinRequest, RequestedCompany, SessionProjection } from '@heliogrid/contracts';
-import { formatPhone } from '@heliogrid/domain';
-import { joinRequestNotice } from '@heliogrid/i18n';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { JoinRequest, RequestedCompany, SessionProjection } from '@raylinea/contracts';
+import { formatPhone } from '@raylinea/domain';
+import { joinRequestNotice } from '@raylinea/i18n';
 import { MarketPackService } from '../market/market.public';
 import {
   NotificationPushService,

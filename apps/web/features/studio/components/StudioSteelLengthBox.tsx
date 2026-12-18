@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { type SteelLengthTyping, steelLengthTypingOf } from '@heliogrid/data/react';
-import type { MeasurementSystem, SteelRange } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Input, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { type SteelLengthTyping, steelLengthTypingOf } from '@raylinea/data/react';
+import type { MeasurementSystem, SteelRange } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, Input, useFormat } from '@raylinea/ui';
 import { type FocusEvent, type KeyboardEvent, type MouseEvent, useRef, useState } from 'react';
 import { usePressAway } from '../hooks/use-press-away';
 

@@ -1,5 +1,5 @@
 'use client';
-import { roofsOffBuildingOf, type StudioDocument } from '@heliogrid/domain';
+import { roofsOffBuildingOf, type StudioDocument } from '@raylinea/domain';
 import { useMemo, useState } from 'react';
 import type { useSiteData } from './use-site-data';
 

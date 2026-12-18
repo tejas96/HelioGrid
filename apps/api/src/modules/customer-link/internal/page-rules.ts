@@ -1,4 +1,4 @@
-import { LINK_CEILINGS } from '@heliogrid/domain';
+import { LINK_CEILINGS } from '@raylinea/domain';
 
 /**
  * Whether the question and call affordances are open (`F5-52`, `F5-78`): the link serves, and its

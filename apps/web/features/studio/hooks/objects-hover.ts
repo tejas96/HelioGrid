@@ -1,7 +1,7 @@
 'use client';
-import { objectsEnterOf, type StudioScreen } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
-import { useDesktopShell } from '@heliogrid/ui';
+import { objectsEnterOf, type StudioScreen } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
+import { useDesktopShell } from '@raylinea/ui';
 import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
 import { turnTowards } from '../components/objects-turn-handle';

@@ -1,7 +1,7 @@
-import type { Assignees, BulkAssigned, LeadDetail } from '@heliogrid/contracts';
-import { task } from '@heliogrid/db';
-import { FOUNDER_ROLE, MS_PER_DAY, type TaskStatus } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { Assignees, BulkAssigned, LeadDetail } from '@raylinea/contracts';
+import { task } from '@raylinea/db';
+import { FOUNDER_ROLE, MS_PER_DAY, type TaskStatus } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

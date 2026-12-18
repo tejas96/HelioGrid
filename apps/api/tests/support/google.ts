@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { authIdentity, type Db, userAccount } from '@heliogrid/db';
+import { authIdentity, type Db, userAccount } from '@raylinea/db';
 import { and, eq } from 'drizzle-orm';
 import { TEST_GOOGLE_TOKEN_PREFIX } from '../../src/modules/auth/internal/google-identity.test-double';
 import type { Challenge } from './challenges';

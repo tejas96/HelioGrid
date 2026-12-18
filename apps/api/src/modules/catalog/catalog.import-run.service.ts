@@ -1,11 +1,11 @@
-import type { CatalogImportWire, RoleSet } from '@heliogrid/contracts';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import type { CatalogImportWire, RoleSet } from '@raylinea/contracts';
 import type {
   CatalogImportStepInput,
   CatalogImportStepResult,
-} from '@heliogrid/contracts/workflows';
-import { type CatalogImportRowMatch, hasImportRun, importProductNames } from '@heliogrid/domain';
-import { matchImportRows } from '@heliogrid/domain/server';
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/contracts/workflows';
+import { type CatalogImportRowMatch, hasImportRun, importProductNames } from '@raylinea/domain';
+import { matchImportRows } from '@raylinea/domain/server';
 import type { Act } from '../../common/auth/session-context';
 import { OutboxDispatcher } from '../../common/temporal/outbox.dispatcher';
 import { stepCannotSucceed } from '../../common/temporal/temporal.activity-host';

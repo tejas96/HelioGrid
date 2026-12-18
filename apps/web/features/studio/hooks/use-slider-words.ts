@@ -1,6 +1,6 @@
-import type { PanelCardView } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { type SliderTick, useFormat } from '@heliogrid/ui';
+import type { PanelCardView } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { type SliderTick, useFormat } from '@raylinea/ui';
 
 /** Where two words would meet, the one a person looks for first keeps its place. */
 const WORD_ORDER = ['bill', 'raise', 'load', 'incentive'] as const;

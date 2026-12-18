@@ -1,4 +1,4 @@
-import type { StudioDocument } from '@heliogrid/domain';
+import type { StudioDocument } from '@raylinea/domain';
 import {
   barCodeOf,
   dot3,
@@ -13,7 +13,7 @@ import {
   type SteelRowMade,
   times3,
   type V3,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { blockOf, frontOf, legsOf, type MarkedLeg } from './steel-legs-of';
 import { steelPickOfBar, steelPickOfSpot } from './steel-pick';
 import type { SteelSizeMark } from './steel-sizes-view';

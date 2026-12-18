@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { type CatalogItemWire, rolePresetSchema } from '@heliogrid/contracts';
+import { type CatalogItemWire, rolePresetSchema } from '@raylinea/contracts';
 import {
   auditLogEntry,
   catalogItem,
@@ -8,8 +8,8 @@ import {
   catalogRateEntry,
   marketPack,
   type TenantPool,
-} from '@heliogrid/db';
-import type { Certification, PanelSpec } from '@heliogrid/domain';
+} from '@raylinea/db';
+import type { Certification, PanelSpec } from '@raylinea/domain';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
 import { PinoLogger } from 'nestjs-pino';

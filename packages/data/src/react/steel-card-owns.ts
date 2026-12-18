@@ -10,7 +10,7 @@ import {
   type StudioDocument,
   type StudioSteel,
   steelOwnUsed,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelKey } from './steel-card-keys';
 
 /**

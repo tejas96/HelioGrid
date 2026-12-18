@@ -1,13 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import {
-  STEEL_FEET_CHOICES,
-  type SteelFeetChoice,
-  type SteelFeetView,
-} from '@heliogrid/data/react';
-import { type MeasurementSystem, STEEL_SLAB_MM } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, SegmentedControl, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import { STEEL_FEET_CHOICES, type SteelFeetChoice, type SteelFeetView } from '@raylinea/data/react';
+import { type MeasurementSystem, STEEL_SLAB_MM } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, SegmentedControl, ShellGlyph, Switch, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { StormSaid } from './StudioSteelCardChange';

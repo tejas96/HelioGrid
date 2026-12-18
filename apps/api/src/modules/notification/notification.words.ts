@@ -1,5 +1,5 @@
-import { UI_LANGUAGES, type UiLanguage } from '@heliogrid/domain';
-import { createTranslator, type Translator } from '@heliogrid/i18n';
+import { UI_LANGUAGES, type UiLanguage } from '@raylinea/domain';
+import { createTranslator, type Translator } from '@raylinea/i18n';
 
 /** The words of one notice, in the language they were rendered in (`F6-08`). */
 export interface NoticeWords {

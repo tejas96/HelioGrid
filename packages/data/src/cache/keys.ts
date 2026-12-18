@@ -1,4 +1,4 @@
-import type { UiLanguage } from '@heliogrid/contracts';
+import type { UiLanguage } from '@raylinea/contracts';
 
 /**
  * Every query key in both apps. Centralised because scattered keys are how two screens end

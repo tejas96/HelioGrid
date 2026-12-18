@@ -1,7 +1,7 @@
 'use client';
-import type { SteelAskView } from '@heliogrid/data/react';
-import { FLOOR_PURLINS } from '@heliogrid/domain';
-import { SegmentedControl, ShellGlyph } from '@heliogrid/ui';
+import type { SteelAskView } from '@raylinea/data/react';
+import { FLOOR_PURLINS } from '@raylinea/domain';
+import { SegmentedControl, ShellGlyph } from '@raylinea/ui';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { type AskFacts, namedOf, person } from './StudioSteelAskParts';
 import { SteelTapButton } from './StudioSteelTaps';

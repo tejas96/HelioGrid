@@ -1,4 +1,4 @@
-# HelioGrid
+# Raylinea
 
 Multi-tenant SaaS for Indian solar EPC companies — CRM → survey (remote + physical) →
 3D Design Studio → proposal → tokenised customer link → AI voice-agent follow-up →
@@ -31,7 +31,7 @@ run the repo.
 ## Repo map
 
 A pnpm workspace (`pnpm-workspace.yaml`): `apps/*`, `packages/*`, `tests/*` are each their own
-`@heliogrid/<name>` package. This table is the index.
+`@raylinea/<name>` package. This table is the index.
 
 | Path | What it is |
 |---|---|
@@ -89,8 +89,8 @@ sed -i '' "s|/ABSOLUTE/PATH/TO|$PWD|g" .env.local   # the four TEMPORAL_* paths 
 set -a; . ./.env.local; set +a            # db migrate and the invariants read the URL from the
                                           # SHELL, not from the file — export it for this session
 
-pnpm --filter @heliogrid/db migrate       # schema: 0001 is the market pack
-pnpm --filter @heliogrid/api pack:publish # seeds the India pack as revision 1 and the India platform catalog
+pnpm --filter @raylinea/db migrate       # schema: 0001 is the market pack
+pnpm --filter @raylinea/api pack:publish # seeds the India pack as revision 1 and the India platform catalog
 brew install gitleaks                      # the pre-commit secret scan needs it; the hook refuses to run without it
 # A phone code is written to the api log (`Message for +91…`), no SMS.
 pnpm check:all                            # build · lint · typecheck · duplication · freshness · invariants (needs oasdiff, Prerequisites)
@@ -109,16 +109,16 @@ Each app has its own dev server; there is no single "start everything" command t
 ```bash
 pnpm infra:token                        # the Temporal token lives 12 hours — re-mint it when it runs out
                                         # api or worker (.claude/launch.json does this for you)
-pnpm --filter @heliogrid/api dev        # NestJS, tsx watch, http://localhost:8084
-pnpm --filter @heliogrid/web dev        # Next.js, http://localhost:3002
-pnpm --filter @heliogrid/worker dev     # NestJS worker, no HTTP surface
+pnpm --filter @raylinea/api dev        # NestJS, tsx watch, http://localhost:8084
+pnpm --filter @raylinea/web dev        # Next.js, http://localhost:3002
+pnpm --filter @raylinea/worker dev     # NestJS worker, no HTTP surface
 # Local Temporal stack — decisions and runbooks: infra/temporal/README.md
 pnpm infra:up
 ```
 
 Or from inside the app's own directory, plain `pnpm dev`/`pnpm start` works the same way.
 
-**A server never kills what is already on its port.** A running HelioGrid server is reused as it
+**A server never kills what is already on its port.** A running Raylinea server is reused as it
 is. A launch configuration that finds its port busy refuses to start and says so — it never kills
 the listener and never moves to another port (`next dev` would otherwise drift to 3003). A stale or
 foreign listener on 3002 or 8084 is freed on purpose, by you, with the `clean-dev-ports`
@@ -134,7 +134,7 @@ own port, only a `--port` flag, so this is the standard convention almost every 
 ## Ports
 
 **A port here is dedicated and never reassigned**: a busy one is reused when it is
-a healthy HelioGrid service, else freed with `clean-dev-ports` — never a reason to move to another.
+a healthy Raylinea service, else freed with `clean-dev-ports` — never a reason to move to another.
 The object store uses `9000`. The table says where each is set, for when you are
 chasing one down — not as an invitation to change it.
 
@@ -153,7 +153,7 @@ exists yet.
 
 ## Environment variables
 
-**`@heliogrid/env` (`packages/env`) is the only package in this repo allowed to read a raw
+**`@raylinea/env` (`packages/env`) is the only package in this repo allowed to read a raw
 `process.env`.** This is enforced by Biome's `noProcessEnv` rule, whose override in `biome.json`
 names the few allowed paths, and by Turborepo's `boundaries` tags (the `env` tag is only
 importable from the `app` tag) — both run in `pnpm lint`, so you cannot accidentally read an env
@@ -165,10 +165,10 @@ var from the wrong place; lint fails naming exactly where.
    schema** (`.default(...)`) — never as a `??` fallback at the call site. Secrets never carry
    a default (a missing secret must fail loudly at startup, not silently ship a dev key).
 2. Add it to `.env.example` with a comment.
-3. Nothing else. `pnpm --filter @heliogrid/env build` regenerates the typed loader; every
+3. Nothing else. `pnpm --filter @raylinea/env build` regenerates the typed loader; every
    consumer (`apps/api`, `apps/worker`, `apps/web` via `apps/web/lib/env.ts`,
    `tests/invariants`) picks it up automatically next time it
-   imports `@heliogrid/env/*`. **Rebuild `packages/env` (`pnpm turbo build` is safe and
+   imports `@raylinea/env/*`. **Rebuild `packages/env` (`pnpm turbo build` is safe and
    sufficient) whenever you touch its schema** — consumers resolve it through `dist/`, so a
    schema edit that isn't rebuilt is invisible to everything downstream. This bit us mid-work
    on the port migration in this repo's history — don't skip it.
@@ -184,7 +184,7 @@ var from the wrong place; lint fails naming exactly where.
 ## Commands reference
 
 All run from the repo root unless noted. Per-package equivalents: `pnpm --filter
-@heliogrid/<name> <script>`.
+@raylinea/<name> <script>`.
 
 | Command | What it does |
 |---|---|
@@ -220,14 +220,14 @@ change showing up" confusion. Read it once.
 2. Copy the shape of an existing small package as a template, e.g. `packages/domain/package.json`:
    ```jsonc
    {
-     "name": "@heliogrid/<name>",
+     "name": "@raylinea/<name>",
      "version": "0.0.1",
      "private": true,
      "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit" },
-     "devDependencies": { "@heliogrid/config": "workspace:*", "typescript": "5.8.3" }
+     "devDependencies": { "@raylinea/config": "workspace:*", "typescript": "5.8.3" }
    }
    ```
-   `@heliogrid/config` is the shared tsconfig presets package — every package needs it as a
+   `@raylinea/config` is the shared tsconfig presets package — every package needs it as a
    devDependency. Use exact versions everywhere (`.npmrc` sets `save-prefix=`, so no `^`/`~`).
 3. Add a `turbo.json` in the new package declaring its **boundaries tag**:
    ```jsonc
@@ -248,8 +248,8 @@ change showing up" confusion. Read it once.
 ### Updating a dependency
 
 ```bash
-pnpm add <pkg>@<exact-version> --filter @heliogrid/<name>      # add or bump
-pnpm remove <pkg> --filter @heliogrid/<name>                   # remove
+pnpm add <pkg>@<exact-version> --filter @raylinea/<name>      # add or bump
+pnpm remove <pkg> --filter @raylinea/<name>                   # remove
 ```
 Or hand-edit the `package.json` version and run `pnpm install` (no `^`/`~` — this repo pins
 exact versions everywhere; `.npmrc`'s `save-prefix=` makes `pnpm add` do this automatically).
@@ -271,8 +271,8 @@ everything resolves through `dist/` (not source), a package whose code changed n
 `pnpm turbo build` to actually run before anything that imports it sees the new behavior —
 `tsx watch`/`next dev`'s hot-reload watches *your* app's own source, not an upstream
 workspace package's source, so a change to e.g. `packages/domain` or `packages/env` needs an
-explicit rebuild (`pnpm turbo build`, or scoped: `pnpm --filter @heliogrid/domain build`)
-before a running `pnpm --filter @heliogrid/api dev` picks it up.
+explicit rebuild (`pnpm turbo build`, or scoped: `pnpm --filter @raylinea/domain build`)
+before a running `pnpm --filter @raylinea/api dev` picks it up.
 
 ### Removing a package
 
@@ -281,8 +281,8 @@ none of them error on a dangling reference, they just silently rot:
 - Its tag may still be referenced in other packages' `turbo.json boundaries.tags.<tag>.allow`
   arrays in root `turbo.json` — harmless but worth cleaning up.
 - `.dependency-cruiser.cjs` may still name it in an enumerated regex alternation.
-- `.github/workflows/ci.yml` has a few package-specific steps by name (`@heliogrid/db migrate`,
-  `@heliogrid/i18n extract`) — only relevant if you're removing one of those two.
+- `.github/workflows/ci.yml` has a few package-specific steps by name (`@raylinea/db migrate`,
+  `@raylinea/i18n extract`) — only relevant if you're removing one of those two.
 
 ## Code quality gates & pre-commit hook
 
@@ -327,7 +327,7 @@ newcomer immediately.
 | Package | Watch out for |
 |---|---|
 | `apps/api` | `pnpm dev` runs via `tsx` (esbuild) — **no decorator metadata**, so every constructor param needs an explicit `@Inject(Token)`, including framework types like `Reflector` |
-| `apps/web` | Never author business logic here — shared decisions/formatters/policy import from `@heliogrid/domain`; writing one inline is the defect |
+| `apps/web` | Never author business logic here — shared decisions/formatters/policy import from `@raylinea/domain`; writing one inline is the defect |
 | `packages/data` | Repository types are **inferred from contracts**, never hand-declared — a hand-written interface silently drifts when the contract changes |
 | `apps/worker` | Orchestration is Temporal. `bullmq`/`@nestjs/bullmq` are **banned outright** (`no-bullmq`); a module never builds its own Temporal connection (`temporal-client-fenced`), and a workflow file must stay deterministic — no `node:*`, no db |
 | `packages/contracts` | Zod is pinned to 3.25.x — `zod/v4` exists in the ecosystem but is banned here (ts-rest's Zod-4 support isn't stable yet) |

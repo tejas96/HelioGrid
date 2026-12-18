@@ -1,8 +1,8 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PassingMessage, SteadyStudio } from '@heliogrid/data/react';
-import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { useFormat } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PassingMessage, SteadyStudio } from '@raylinea/data/react';
+import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import type { useFormat } from '@raylinea/ui';
 import type { ReactNode } from 'react';
 import type { FootSign } from './line-up-bar-message';
 

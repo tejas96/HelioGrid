@@ -1,5 +1,5 @@
-import { type CheckVerdict, healthContract } from '@heliogrid/contracts';
 import { Controller, HttpStatus, Inject } from '@nestjs/common';
+import { type CheckVerdict, healthContract } from '@raylinea/contracts';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import { RouteAccessMap } from '../../common/auth/access';
 import { ContractException } from '../../common/errors/contract-exception';

@@ -1,4 +1,4 @@
-import { type ImportWizardFrame, importWizardGoesBack } from '@heliogrid/domain';
+import { type ImportWizardFrame, importWizardGoesBack } from '@raylinea/domain';
 import { Pressable } from '../../primitives/Pressable';
 import { Text } from '../../primitives/Text/Text';
 import { ShellGlyph } from '../AppShell/ShellGlyph';

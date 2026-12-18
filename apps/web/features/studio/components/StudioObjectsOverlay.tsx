@@ -1,7 +1,7 @@
 'use client';
-import { type ObjectShown, objectSizeHandles, type SteadyStudio } from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { ShellGlyph } from '@heliogrid/ui';
+import { type ObjectShown, objectSizeHandles, type SteadyStudio } from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { ShellGlyph } from '@raylinea/ui';
 import { useCallback, useEffect, useRef } from 'react';
 import { OBJECT_KIND_GLYPH } from './object-kind-glyph';
 import type { ObjectsInScene } from './objects-bar-note';

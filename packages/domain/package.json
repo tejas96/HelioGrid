@@ -1,5 +1,5 @@
 {
-  "name": "@heliogrid/domain",
+  "name": "@raylinea/domain",
   "version": "0.0.1",
   "private": true,
   "description": "Pure isomorphic domain logic — no framework, no storage, no env, no fetch",
@@ -24,7 +24,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@heliogrid/config": "workspace:*",
+    "@raylinea/config": "workspace:*",
     "typescript": "5.8.3",
     "vitest": "5.0.0"
   },

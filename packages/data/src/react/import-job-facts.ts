@@ -4,7 +4,7 @@ import {
   type FileDeclarationVerdict,
   type ImportMapping,
   SPREADSHEET_CONTENT_TYPES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /*
  * What `useImportJob` hands a screen and reads off the wire, for every import (`SCR-M01-17`,

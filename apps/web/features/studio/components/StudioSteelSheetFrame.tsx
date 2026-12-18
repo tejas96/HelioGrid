@@ -1,9 +1,9 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteadyStudio, SteelScopeView } from '@heliogrid/data/react';
-import type { PartScope } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, Pressable, ShellGlyph } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteadyStudio, SteelScopeView } from '@raylinea/data/react';
+import type { PartScope } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, Pressable, ShellGlyph } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { StudioSteelPartScope } from './StudioSteelPartScope';

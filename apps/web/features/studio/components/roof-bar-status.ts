@@ -1,7 +1,7 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { NoWallWhy, RoofBar, StudioView } from '@heliogrid/domain';
-import type { RoofWordsShown, StudioCanvasWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteadyStudio } from '@raylinea/data/react';
+import type { NoWallWhy, RoofBar, StudioView } from '@raylinea/domain';
+import type { RoofWordsShown, StudioCanvasWords } from '@raylinea/i18n';
 
 /** What the roofs' moment is chosen from. */
 export interface RoofStatusFacts {

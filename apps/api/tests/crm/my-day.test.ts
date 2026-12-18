@@ -1,7 +1,7 @@
-import type { MyDay, Task } from '@heliogrid/contracts';
-import { customer, lead, task } from '@heliogrid/db';
-import { FOUNDER_ROLE, MS_PER_DAY } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { MyDay, Task } from '@raylinea/contracts';
+import { customer, lead, task } from '@raylinea/db';
+import { FOUNDER_ROLE, MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { skipWithoutDatabase } from '../support/fixture';

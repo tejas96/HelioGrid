@@ -4,8 +4,8 @@
  * never written or priced again. The report's prices are `import-report-prices.test.ts`; what the
  * fix refuses on a completed job is `import-fix-refusals.test.ts`.
  */
-import type { RoleSet } from '@heliogrid/contracts';
-import { catalogImportRow, catalogRateEntry, orchestrationOutbox } from '@heliogrid/db';
+import type { RoleSet } from '@raylinea/contracts';
+import { catalogImportRow, catalogRateEntry, orchestrationOutbox } from '@raylinea/db';
 import { asc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fileServiceOf } from '../files/support';

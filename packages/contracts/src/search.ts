@@ -1,4 +1,4 @@
-import { LEAD_SOURCES, PROPOSAL_STANDINGS } from '@heliogrid/domain';
+import { LEAD_SOURCES, PROPOSAL_STANDINGS } from '@raylinea/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { catalogItemSourceSchema, componentKindSchema } from './catalog-query';

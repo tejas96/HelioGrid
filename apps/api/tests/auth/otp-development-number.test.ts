@@ -1,5 +1,5 @@
-import { IN_PACK } from '@heliogrid/domain';
-import { apiEnvSchema } from '@heliogrid/env';
+import { IN_PACK } from '@raylinea/domain';
+import { apiEnvSchema } from '@raylinea/env';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const DEV_PHONE = '+919999999999';

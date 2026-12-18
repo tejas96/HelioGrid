@@ -1,5 +1,5 @@
 'use client';
-import type { CameraAsk } from '@heliogrid/domain';
+import type { CameraAsk } from '@raylinea/domain';
 import { useEffect, useRef, useState } from 'react';
 import type { CameraAsked } from '../components/camera-reveal';
 import type { ChromeRoom } from './use-chrome-room';

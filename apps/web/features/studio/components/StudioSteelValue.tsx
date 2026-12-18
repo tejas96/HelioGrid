@@ -1,5 +1,5 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 
 /**
  * A number or a choice of the steel said as it stands, for a reader who may only look (`T-M05-005`,

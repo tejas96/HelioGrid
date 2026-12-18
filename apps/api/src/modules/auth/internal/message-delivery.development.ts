@@ -1,5 +1,5 @@
-import type { MessageDelivery, MessageDeliveryRequest } from '@heliogrid/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import type { MessageDelivery, MessageDeliveryRequest } from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 
 const UNDELIVERABLE_SUFFIX = '0000';

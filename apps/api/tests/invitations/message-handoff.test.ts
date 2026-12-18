@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import {
   type CreateInvitation,
   IDEMPOTENCY_KEY_HEADER,
@@ -7,11 +8,10 @@ import {
   MESSAGE_DELIVERY,
   type MessageDelivery,
   type SessionProjection,
-} from '@heliogrid/contracts';
-import { inviteMessageWorkflow } from '@heliogrid/contracts/workflows';
-import { invitation, orchestrationOutbox, uuidv7 } from '@heliogrid/db';
-import { ROLE_PRESETS } from '@heliogrid/domain';
-import { HttpStatus } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { inviteMessageWorkflow } from '@raylinea/contracts/workflows';
+import { invitation, orchestrationOutbox, uuidv7 } from '@raylinea/db';
+import { ROLE_PRESETS } from '@raylinea/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import {
   afterAll,

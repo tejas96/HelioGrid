@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ForbiddenException } from '@nestjs/common';
 import {
   DEFAULT_PAGE_LIMIT,
   IDEMPOTENCY_KEY_HEADER,
@@ -6,9 +7,8 @@ import {
   type PriceBookPublish,
   priceBookPublishSchema,
   type RoleSet,
-} from '@heliogrid/contracts';
-import { createDb, tenantPool } from '@heliogrid/db';
-import { ForbiddenException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { createDb, tenantPool } from '@raylinea/db';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

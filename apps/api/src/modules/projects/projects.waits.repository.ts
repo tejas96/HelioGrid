@@ -3,8 +3,8 @@ import {
   projectBlocker,
   projectCrewMember,
   projectDocument,
-} from '@heliogrid/db';
-import { decideWaitEnd, decideWaitStart, type WaitToStart } from '@heliogrid/domain';
+} from '@raylinea/db';
+import { decideWaitEnd, decideWaitStart, type WaitToStart } from '@raylinea/domain';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { recordActivity } from '../crm/crm.public';
 import {

@@ -1,6 +1,6 @@
 'use client';
-import type { SafetyDrawn } from '@heliogrid/data/react';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { SafetyDrawn } from '@raylinea/data/react';
+import type { ThemePalette } from '@raylinea/theme';
 import { Line } from '@react-three/drei';
 import { memo, useEffect, useMemo } from 'react';
 import {

@@ -1,4 +1,12 @@
 import {
+  ConflictException,
+  ForbiddenException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
   type CreateHeaders,
   type CreateInvitation,
   type Invitation,
@@ -7,17 +15,9 @@ import {
   type ListInvitationsQuery,
   type Paginated,
   type SessionProjection,
-} from '@heliogrid/contracts';
-import { uuidv7 } from '@heliogrid/db/uuid';
-import { type InvitationStatus, invitationStatus } from '@heliogrid/domain';
-import {
-  ConflictException,
-  ForbiddenException,
-  HttpStatus,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+} from '@raylinea/contracts';
+import { uuidv7 } from '@raylinea/db/uuid';
+import { type InvitationStatus, invitationStatus } from '@raylinea/domain';
 import { hashSecret } from '../../common/auth/secrets';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';

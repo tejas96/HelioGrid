@@ -16,7 +16,7 @@ import {
   roofStartHeightM,
   type SightAt,
   type StudioDocument,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
 /** A roof's sheet in 3D: opened by a tap, its height changed by the slider or a box. */

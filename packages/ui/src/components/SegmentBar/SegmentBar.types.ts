@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ThemeColor } from '../../primitives/Color/colors';
 
 /** One part of a whole: its key, its count and, when the colour says which part, its ink. */

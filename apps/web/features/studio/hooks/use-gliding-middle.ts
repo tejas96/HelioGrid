@@ -1,6 +1,6 @@
 'use client';
-import type { GroundBox } from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import type { GroundBox } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import type CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect, useRef } from 'react';
 import { type PerspectiveCamera, Vector3 } from 'three';

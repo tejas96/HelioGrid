@@ -6,7 +6,7 @@ import {
   type SteelBarKind,
   type SteelBuildStep,
   type SteelPartName,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import {
   barKindOf,
   castAnchorsOf,
@@ -16,7 +16,7 @@ import {
   type SteelSpotKind,
   sizeAt,
   spotKindOf,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import { buildJointsOf } from './steel-build-joints';
 import type { FloatList, SteelPartsDrawn, WholeList } from './steel-drawn';
 import { BAR_PART, SPOT_PART } from './steel-parts-of';

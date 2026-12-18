@@ -1,5 +1,5 @@
-import type { PanelPlan } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
+import type { PanelPlan } from '@raylinea/data/react';
+import type { GroundPoint } from '@raylinea/domain';
 import { memo } from 'react';
 
 type Ring = readonly GroundPoint[];

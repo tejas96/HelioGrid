@@ -1,4 +1,4 @@
-import type { LeadDetail, LeadInbox, LeadList } from '@heliogrid/contracts';
+import type { LeadDetail, LeadInbox, LeadList } from '@raylinea/contracts';
 import type { ApiClient } from '../client/client';
 import { bodyAt } from '../errors/errors';
 

@@ -1,4 +1,4 @@
-import { CLIENT_VERSION_HEADER } from '@heliogrid/contracts';
+import { CLIENT_VERSION_HEADER } from '@raylinea/contracts';
 import type { NextFunction, Request, Response } from 'express';
 import type { PinoLogger } from 'nestjs-pino';
 import { describe, expect, it } from 'vitest';

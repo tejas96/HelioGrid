@@ -1,14 +1,14 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import {
   type SteelBracesWay,
   type SteelLengthView,
   type SteelRowSheetView,
   steelLengthTypingOf,
-} from '@heliogrid/data/react';
-import type { SteelRowNumber } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, SegmentedControl, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import type { SteelRowNumber } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, IconButton, SegmentedControl, ShellGlyph, Switch, useFormat } from '@raylinea/ui';
 import { type Ref, useState } from 'react';
 import { StudioSteelNumber } from './StudioSteelNumber';
 import { type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';

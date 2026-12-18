@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { EngineerNote, EngineerStart, SteelCardNote } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { EngineerNote, EngineerStart, SteelCardNote } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { STRUCTURE_DISCLAIMER } from './structure-disclaimer';

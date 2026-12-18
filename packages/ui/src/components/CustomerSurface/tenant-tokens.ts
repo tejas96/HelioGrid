@@ -1,10 +1,5 @@
-import {
-  compliantShades,
-  normaliseHexColour,
-  parseHexColour,
-  toHexColour,
-} from '@heliogrid/domain';
-import { theme } from '@heliogrid/theme';
+import { compliantShades, normaliseHexColour, parseHexColour, toHexColour } from '@raylinea/domain';
+import { theme } from '@raylinea/theme';
 import { bestTextOn, contrast, TEXT_CONTRAST_FLOOR, WHITE } from '../../utils/color-contrast';
 import type { TenantTokens } from './CustomerSurface.types';
 

@@ -1,4 +1,4 @@
-import { apiContract } from '@heliogrid/contracts';
+import { apiContract } from '@raylinea/contracts';
 
 /**
  * tenant_id never travels in a request body, query or path — it derives from the session

@@ -1,3 +1,4 @@
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CreateHeaders,
   type GenerateProposal,
@@ -5,9 +6,8 @@ import {
   type ProposalDetail,
   proposalNotReadyEnvelope,
   proposalsContract,
-} from '@heliogrid/contracts';
-import { type InputPins, type MarketPack, PROPOSAL_ENGINES } from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/contracts';
+import { type InputPins, type MarketPack, PROPOSAL_ENGINES } from '@raylinea/domain';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
 import { ContractException, refusalWithFacts } from '../../common/errors/contract-exception';

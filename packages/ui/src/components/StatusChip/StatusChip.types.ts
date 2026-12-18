@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LeadStage } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LeadStage } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { StatusTone } from '../StatusMark';
 

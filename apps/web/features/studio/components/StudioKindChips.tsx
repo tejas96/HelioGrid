@@ -1,7 +1,7 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { MeetChoice } from '@heliogrid/domain';
-import { Chip, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { MeetChoice } from '@raylinea/domain';
+import { Chip, ShellGlyph, type ShellGlyphName } from '@raylinea/ui';
 
 /** The small picture of each chip: what the roof would be, or what the move does. */
 const CHOICE_GLYPH: Record<MeetChoice, ShellGlyphName> = {

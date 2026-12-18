@@ -10,7 +10,7 @@
    `level="unmarked"` renders nothing AND RECORDS THAT THE ABSENCE IS DELIBERATE, the same
    distinction Provenance draws. */
 
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type { ReactNode } from 'react';
 import { isValidElement } from 'react';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';

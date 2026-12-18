@@ -4,7 +4,7 @@ import type {
   SkyGroundWire,
   SkyPicturePiece,
   SkyPictureWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   boxHolds,
   boxShared,
@@ -25,7 +25,7 @@ import {
   tilesRound,
   viewTilesOf,
   viewZoomOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useRepositories } from './context';
 import { useRead } from './read';

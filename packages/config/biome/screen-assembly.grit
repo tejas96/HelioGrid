@@ -7,7 +7,7 @@ or {
   JsNamedImportSpecifier() as $spec where { $spec <: r"(?s)^[a-z]\w*\s+as\s+\w+$" }
 } as $name where {
   $name <: within JsImport() as $import where {
-    $import <: r"(?s).*\bfrom\s+[\x22\x27]@heliogrid/domain[\x22\x27].*"
+    $import <: r"(?s).*\bfrom\s+[\x22\x27]@raylinea/domain[\x22\x27].*"
   } ,
   register_diagnostic(span=$name, message="A domain function called by a screen — the screen's hook in packages/data calls it, for both platforms.")
 }

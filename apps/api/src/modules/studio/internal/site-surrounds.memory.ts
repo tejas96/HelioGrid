@@ -1,5 +1,5 @@
-import type { Coordinate } from '@heliogrid/domain';
-import { coordinateOf } from '@heliogrid/domain';
+import type { Coordinate } from '@raylinea/domain';
+import { coordinateOf } from '@raylinea/domain';
 import { atLatitude, unansweredLatitude } from './roof-data.memory';
 import type {
   BuildingOutlineSource,

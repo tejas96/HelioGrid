@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 import { colors } from '../../primitives/Color/colors';
 import { classNames } from '../../primitives/class-names';

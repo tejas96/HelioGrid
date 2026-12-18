@@ -1,7 +1,7 @@
-import { ROOF_DATA_PORT, type SkyPictureWire } from '@heliogrid/contracts';
-import { coordinateOf, FOUNDER_ROLE } from '@heliogrid/domain';
-import { gridFromWire, heightAt } from '@heliogrid/domain/studio-kernel';
 import { HttpStatus } from '@nestjs/common';
+import { ROOF_DATA_PORT, type SkyPictureWire } from '@raylinea/contracts';
+import { coordinateOf, FOUNDER_ROLE } from '@raylinea/domain';
+import { gridFromWire, heightAt } from '@raylinea/domain/studio-kernel';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   type MemoryRoofData,

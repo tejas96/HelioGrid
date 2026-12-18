@@ -5,9 +5,10 @@
  * supersedes a pass still running; a retried pass writes its rows once; and only the outright
  * manage grant of the job's own company reaches any of it.
  */
-import type { RoleSet } from '@heliogrid/contracts';
-import { catalogImportJob, catalogImportRow, orchestrationOutbox } from '@heliogrid/db';
+
 import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import type { RoleSet } from '@raylinea/contracts';
+import { catalogImportJob, catalogImportRow, orchestrationOutbox } from '@raylinea/db';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ContractException } from '../../src/common/errors/contract-exception';

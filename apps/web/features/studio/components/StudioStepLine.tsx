@@ -1,5 +1,5 @@
 'use client';
-import type { StepPlace } from '@heliogrid/domain';
+import type { StepPlace } from '@raylinea/domain';
 
 type Standing = 'done' | 'here' | 'ahead';
 

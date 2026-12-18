@@ -1,7 +1,7 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import { useFormat, usePalette } from '@heliogrid/ui';
+import type { StudioScreen } from '@raylinea/data/react';
+import type { MeasurementSystem } from '@raylinea/domain';
+import { useFormat, usePalette } from '@raylinea/ui';
 import { type RefObject, useLayoutEffect, useRef } from 'react';
 import type { StudioDrive } from './StudioCameraRig';
 

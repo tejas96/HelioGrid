@@ -1,5 +1,5 @@
-import type { CatalogImportWire, TranslatedText } from '@heliogrid/contracts';
-import { importReadyCount, importRowsToFix } from '@heliogrid/domain';
+import type { CatalogImportWire, TranslatedText } from '@raylinea/contracts';
+import { importReadyCount, importRowsToFix } from '@raylinea/domain';
 import type { ImportAct } from '../Import/Import.types';
 import type { ShareFilterItem } from '../ShareFilter/ShareFilter.types';
 import type { CatalogImportProps, CatalogImportWords, ImportGroupId } from './CatalogImport.types';

@@ -1,4 +1,4 @@
-import type { ProvenanceTier } from '@heliogrid/contracts';
+import type { ProvenanceTier } from '@raylinea/contracts';
 import type {
   BankDetails,
   ComponentCategory,
@@ -13,7 +13,7 @@ import type {
   RichTextValue,
   SchedulePart,
   TrancheLine,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type {
   ProposalBankWords,
   ProposalCompanyWords,

@@ -2,7 +2,7 @@ import {
   ENTITLEMENT_LIMIT_KINDS,
   ENTITLEMENT_OVERRIDE_KINDS,
   ENTITLEMENT_SOURCES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

@@ -1,5 +1,5 @@
-import { entitlementOverride } from '@heliogrid/db';
-import { bookEntitlements, FOUNDER_ROLE, IN_PACK } from '@heliogrid/domain';
+import { entitlementOverride } from '@raylinea/db';
+import { bookEntitlements, FOUNDER_ROLE, IN_PACK } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aMembership, aPerson, seed, skipWithoutDatabase } from '../support/fixture';

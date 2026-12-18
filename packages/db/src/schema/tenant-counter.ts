@@ -1,4 +1,4 @@
-import { TENANT_COUNTER_KINDS } from '@heliogrid/domain';
+import { TENANT_COUNTER_KINDS } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import { check, integer, pgEnum, pgTable, primaryKey, uuid } from 'drizzle-orm/pg-core';
 import { tenant } from './tenant';

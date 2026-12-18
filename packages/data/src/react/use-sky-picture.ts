@@ -1,6 +1,6 @@
 'use client';
-import type { SkyGround, SkyPictureWire } from '@heliogrid/contracts';
-import type { Read } from '@heliogrid/domain';
+import type { SkyGround, SkyPictureWire } from '@raylinea/contracts';
+import type { Read } from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { useRepositories } from './context';

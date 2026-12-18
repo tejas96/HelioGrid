@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LegOutRefused, LegShape, PartScope, SizedPart } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LegOutRefused, LegShape, PartScope, SizedPart } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];

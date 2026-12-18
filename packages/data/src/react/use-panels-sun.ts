@@ -17,8 +17,8 @@ import {
   type SunSpot,
   sunOnRamp,
   takenOutCount,
-} from '@heliogrid/domain';
-import { type RoofSunMap, roofSunAt, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain';
+import { type RoofSunMap, roofSunAt, rowSurfaceOf } from '@raylinea/domain/studio-kernel';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { panelHitOf } from './panel-hit';

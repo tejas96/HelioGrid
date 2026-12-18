@@ -2,12 +2,12 @@ import type {
   PriceBookRateKnown,
   PriceBookVersionSummaryWire,
   TranslatedText,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   PRICE_BOOK_RATE_BASES,
   type PriceBookPublishProblem,
   type PriceBookRateBasis,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { attemptFailureMessageId, INTERNAL_ERROR } from './api-error';
 import { catalogTableWords } from './catalog-words';

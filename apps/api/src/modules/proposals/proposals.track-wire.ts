@@ -1,4 +1,4 @@
-import type { ProposalDetail, ProposalVersionSummary } from '@heliogrid/contracts';
+import type { ProposalDetail, ProposalVersionSummary } from '@raylinea/contracts';
 import {
   type CurrentInputs,
   type Freshness,
@@ -8,8 +8,8 @@ import {
   minorUnits,
   PROPOSAL_ENGINES,
   proposalStandingOf,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal } from '@raylinea/domain/server';
 import { memberRefOf } from '../crm/crm.public';
 import type { ProposalFacts } from './proposals.read.repository';
 import type { VersionRow } from './proposals.track.repository';

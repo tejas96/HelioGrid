@@ -1,7 +1,7 @@
-import type { Notification, Paginated } from '@heliogrid/contracts';
-import { leadVisitBooking } from '@heliogrid/db';
-import { FOUNDER_ROLE, MS_PER_DAY, subjectAddressOf } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import type { Notification, Paginated } from '@raylinea/contracts';
+import { leadVisitBooking } from '@raylinea/db';
+import { FOUNDER_ROLE, MS_PER_DAY, subjectAddressOf } from '@raylinea/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   aCapture,

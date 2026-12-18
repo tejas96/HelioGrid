@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PayableReconciliation } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { PayableReconciliation } from '@raylinea/domain';
 import type { ReactNode } from 'react';
 import type { EmptySceneName } from '../EmptyScene/EmptyScene.types';
 import type { PendingActionSpec } from '../PendingAction';
@@ -43,7 +43,7 @@ export interface DataTableTotalRow {
    * The SERVER's verdict on the other figure this must equal (`SCR-M06-14`). A disagreement
    * renders as a defect.
    *
-   * **It is `@heliogrid/domain`'s `PayableReconciliation`** plus the column it judged, the same one `MoneySummary`'s
+   * **It is `@raylinea/domain`'s `PayableReconciliation`** plus the column it judged, the same one `MoneySummary`'s
    * equation carries: the server ran `reconcileMinorUnits` (`F4-04` — no device computes a money
    * figure, the gap included), so a gap this table calls a defect is a gap that block calls a
    * defect too.
@@ -152,7 +152,7 @@ interface DataTableBaseProps<Row> {
   /** `unavailable`: these records were never going to be here. Neutral, and no retry. */
   unavailableTitle: TranslatedText;
   unavailableMessage?: TranslatedText;
-  /** `@heliogrid/i18n`'s `dataTableWords`: what the table draws and speaks of its own. */
+  /** `@raylinea/i18n`'s `dataTableWords`: what the table draws and speaks of its own. */
   words: DataTableWords;
   /**
    * Overline caption above the records (`F7-27`). **It renders in both forms and in every state**
@@ -262,7 +262,7 @@ export interface PaginationProps {
 }
 
 /**
- * **What the table draws and speaks of its own** — `@heliogrid/i18n`'s `dataTableWords`: its
+ * **What the table draws and speaks of its own** — `@raylinea/i18n`'s `dataTableWords`: its
  * loading name, the selection band and ticks, a fixed row's line, a continued caption, what a
  * paged total covers and whether it reconciles, the phone's spoken sort, and its pager.
  */

@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { type DeviceRead, dxfRead, readerOf, toServer } from '@heliogrid/data';
+import { type DeviceRead, dxfRead, readerOf, toServer } from '@raylinea/data';
 import { READ_TAG } from './own-picture-read-tag';
 import { readDrone } from './read-drone';
 import { readPdf } from './read-pdf';

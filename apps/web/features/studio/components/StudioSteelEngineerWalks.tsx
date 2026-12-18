@@ -1,8 +1,8 @@
 'use client';
-import type { EngineerScreen, WalkCounted } from '@heliogrid/data/react';
-import { type MeasurementSystem, WALK_GRATINGS, WALK_METALS } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { useFormat } from '@heliogrid/ui';
+import type { EngineerScreen, WalkCounted } from '@raylinea/data/react';
+import { type MeasurementSystem, WALK_GRATINGS, WALK_METALS } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { useFormat } from '@raylinea/ui';
 import { EngineerGroup, EngineerLine, lookOf } from './StudioSteelEngineerLines';
 
 /**

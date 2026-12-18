@@ -1,6 +1,6 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteadyStudio } from '@heliogrid/data/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { SteadyStudio } from '@raylinea/data/react';
 import {
   HEIGHT_DATA_QUALITIES,
   HEIGHT_DATA_SHARPNESS_M,
@@ -8,9 +8,9 @@ import {
   SITE_DATA_CREDITS,
   type SiteDataCredit,
   type SiteDataSource,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { useFormat } from '@heliogrid/ui';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import type { useFormat } from '@raylinea/ui';
 import type { StraightDown } from './StudioPictureChip';
 
 const isQuality = (word: string | null): word is HeightDataQuality =>

@@ -1,6 +1,6 @@
-import type { AddedToNextCharge, GatewayAddOnRequest } from '@heliogrid/contracts';
-import { billingCheckout, subscription } from '@heliogrid/db';
-import { ADD_ON_LEAD_DAYS, IN_PACK, MS_PER_DAY, minorUnits } from '@heliogrid/domain';
+import type { AddedToNextCharge, GatewayAddOnRequest } from '@raylinea/contracts';
+import { billingCheckout, subscription } from '@raylinea/db';
+import { ADD_ON_LEAD_DAYS, IN_PACK, MS_PER_DAY, minorUnits } from '@raylinea/domain';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { DevelopmentBillingGateway } from '../../src/modules/billing/internal/billing-gateway.development';

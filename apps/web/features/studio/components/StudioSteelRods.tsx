@@ -1,7 +1,7 @@
 'use client';
-import { type SteelDrawn, type SteelRodDrawn, steelPlanLaid } from '@heliogrid/data/react';
-import type { MarkAsk, ScreenPoint } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import { type SteelDrawn, type SteelRodDrawn, steelPlanLaid } from '@raylinea/data/react';
+import type { MarkAsk, ScreenPoint } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { Html, Line } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { memo, type RefObject, useEffect, useMemo, useRef } from 'react';

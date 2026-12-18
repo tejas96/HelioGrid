@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { MeasurementSystem } from '@heliogrid/domain';
-import { numberFieldWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { MeasurementSystem } from '@raylinea/domain';
+import { numberFieldWords, sliderWords } from '@raylinea/i18n';
+import { useTranslate } from '@raylinea/i18n/react';
 import {
   IconButton,
   NumberField,
@@ -10,7 +10,7 @@ import {
   Slider,
   type SliderTick,
   useFormat,
-} from '@heliogrid/ui';
+} from '@raylinea/ui';
 import { useState } from 'react';
 import {
   keepFocusInBox,

@@ -1,5 +1,5 @@
 /**
- * @heliogrid/domain/server — the money computations, for the server alone (`F4-04`).
+ * @raylinea/domain/server — the money computations, for the server alone (`F4-04`).
  *
  * `F4-04`: every money figure is computed server-side; no device computes, assigns or finalises
  * one. The index is what every screen bundles, so a function that works out a NEW figure lives

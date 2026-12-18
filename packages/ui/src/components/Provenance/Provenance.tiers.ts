@@ -7,7 +7,7 @@
    "that absence is itself required". `tier="unmarked"` renders nothing AND says so in the source,
    which is distinguishable from having forgotten. */
 
-import type { ProvenanceTier } from '@heliogrid/contracts';
+import type { ProvenanceTier } from '@raylinea/contracts';
 import {
   type Freshness,
   type FreshnessWarning,
@@ -15,7 +15,7 @@ import {
   type StatedAssumption,
   shareTextOf,
   statedAssumptions,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { MarketFormat } from '../../utils/format';
 import type {
   ProvenanceMarkToken,

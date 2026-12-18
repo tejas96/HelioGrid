@@ -1,4 +1,4 @@
-import type { GroundPoint, ModelPoint } from '@heliogrid/domain';
+import type { GroundPoint, ModelPoint } from '@raylinea/domain';
 
 import type { PanelRowShown } from './panel-row-shown';
 import type { SafetyDrawn } from './panels-safety-view';

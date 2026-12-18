@@ -26,7 +26,7 @@ import {
   walkSplitAt,
   walkStartOf,
   walksRoomOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { steelLengthIn } from './steel-length-typing';
 import { offerLinesOf } from './steel-walks-offer-lines';
 import type {

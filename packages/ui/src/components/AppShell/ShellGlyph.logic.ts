@@ -1,4 +1,4 @@
-import type { StandingDestination } from '@heliogrid/domain';
+import type { StandingDestination } from '@raylinea/domain';
 import type { ShellGlyphName, ShellGlyphSize } from './AppShell.types';
 
 /** Each size in px/dp — OneOhm's web steps (`size-3` … `size-8`), one table for both halves. */

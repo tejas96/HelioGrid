@@ -1,4 +1,4 @@
-import type { PaginationQuery } from '@heliogrid/contracts';
+import type { PaginationQuery } from '@raylinea/contracts';
 
 /** A page as rows: how many, and how many to skip. */
 export interface Page {

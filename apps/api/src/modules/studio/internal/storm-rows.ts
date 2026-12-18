@@ -1,6 +1,6 @@
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
-import type { StormFile } from '@heliogrid/contracts/workflows';
+import type { StormFile } from '@raylinea/contracts/workflows';
 import { cellOf, longitudeOnEarth } from './weather-cells';
 import { askOf } from './weather-source';
 

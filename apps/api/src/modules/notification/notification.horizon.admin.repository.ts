@@ -1,5 +1,5 @@
-import { type Db, notification } from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
+import { type Db, notification } from '@raylinea/db';
 import { inArray, lt } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 

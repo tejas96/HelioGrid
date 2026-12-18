@@ -1,8 +1,8 @@
 'use client';
-import { NO_SKY, type RoadDraw } from '@heliogrid/data/react';
-import type { FocusParts, RoadScreenPoint } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import { NO_SKY, type RoadDraw } from '@raylinea/data/react';
+import type { FocusParts, RoadScreenPoint } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { IconButton, ShellGlyph } from '@raylinea/ui';
 import { useCallback, useEffect, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import type { LiveLook } from '../hooks/use-street-viewer';

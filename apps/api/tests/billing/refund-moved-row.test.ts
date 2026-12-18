@@ -1,5 +1,5 @@
-import { creditNote, subscription } from '@heliogrid/db';
-import { MS_PER_DAY } from '@heliogrid/domain';
+import { creditNote, subscription } from '@raylinea/db';
+import { MS_PER_DAY } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RefundAdminRepository } from '../../src/modules/billing/refund.admin.repository';

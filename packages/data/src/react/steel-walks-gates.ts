@@ -6,7 +6,7 @@ import {
   walkLookAsks,
   walkLookOf,
   walkOffersLookOf,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { WalksPage } from './steel-walks-page';
 
 /**

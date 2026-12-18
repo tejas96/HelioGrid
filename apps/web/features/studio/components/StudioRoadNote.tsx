@@ -1,8 +1,8 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { RoadScreen } from '@heliogrid/data/react';
-import type { MessageTone, RoadPhotos } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { RoadScreen } from '@raylinea/data/react';
+import type { MessageTone, RoadPhotos } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 import { type FootNoteAct, StudioFootNote } from './StudioFootNote';
 
 interface Said {

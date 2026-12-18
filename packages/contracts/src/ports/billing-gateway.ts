@@ -4,7 +4,7 @@ import type {
   CollectionRoute,
   MinorUnits,
   Tier,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /**
  * The port platform billing reaches its gateway through (`M12-03`): plan objects, hosted checkout,

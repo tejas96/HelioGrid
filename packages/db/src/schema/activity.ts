@@ -1,4 +1,4 @@
-import { ACTIVITY_ACTORS, ACTIVITY_KINDS } from '@heliogrid/domain';
+import { ACTIVITY_ACTORS, ACTIVITY_KINDS } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

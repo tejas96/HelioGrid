@@ -1,8 +1,8 @@
 'use client';
-import type { SteelRoofMoves, SteelScreen, SteelTapView } from '@heliogrid/data/react';
-import type { SteelTap } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, ShellGlyph } from '@heliogrid/ui';
+import type { SteelRoofMoves, SteelScreen, SteelTapView } from '@raylinea/data/react';
+import type { SteelTap } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, ShellGlyph } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 

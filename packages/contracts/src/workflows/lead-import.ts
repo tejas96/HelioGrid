@@ -1,4 +1,4 @@
-import { CATALOG_IMPORT_STATES, type CatalogImportState } from '@heliogrid/domain';
+import { CATALOG_IMPORT_STATES, type CatalogImportState } from '@raylinea/domain';
 import { z } from 'zod';
 import { CATALOG_IMPORT_PHASES } from './catalog-import';
 import { defineWorkflow } from './registry';

@@ -1,8 +1,8 @@
-import type { LeadImport, LeadImportRun } from '@heliogrid/contracts';
-import type { LeadImportStepInput, LeadImportStepResult } from '@heliogrid/contracts/workflows';
-import { type FormatPack, formatPhone, hasImportRun } from '@heliogrid/domain';
-import { leadEnquiryNotice } from '@heliogrid/i18n';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { LeadImport, LeadImportRun } from '@raylinea/contracts';
+import type { LeadImportStepInput, LeadImportStepResult } from '@raylinea/contracts/workflows';
+import { type FormatPack, formatPhone, hasImportRun } from '@raylinea/domain';
+import { leadEnquiryNotice } from '@raylinea/i18n';
 import { PinoLogger } from 'nestjs-pino';
 import type { Act } from '../../common/auth/session-context';
 import { OutboxDispatcher } from '../../common/temporal/outbox.dispatcher';

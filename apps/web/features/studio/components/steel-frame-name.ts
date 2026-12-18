@@ -1,13 +1,13 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { DesignFrameShown } from '@heliogrid/data/react';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { DesignFrameShown } from '@raylinea/data/react';
 import {
   CARD_FRAMES,
   type CardFrame,
   type EngineerFrame,
   type SteelFrameNamed,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+} from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
 
 /** A section's name never breaks across lines: its sizes are read as one. */
 const NBSP = '\u00a0';

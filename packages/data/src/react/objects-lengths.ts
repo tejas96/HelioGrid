@@ -15,7 +15,7 @@ import {
   objectSpotAt,
   type RoofNumberTyped,
   type RoofScene,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { HoverSpot } from './objects-screen-of';
 import type { ObjectLengthShown, ObjectShown } from './objects-screen-view';
 

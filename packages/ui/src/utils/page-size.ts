@@ -13,7 +13,7 @@
 
    ONE DOCUMENT, ONE PAGE BOX. Two sheet sets on one page cannot print at two paper sizes, so the
    first registered owner holds and a second, different declaration warns instead of silently
-   losing. The DEFAULT lives in @heliogrid/theme/print.css (A4 portrait, margin 0). */
+   losing. The DEFAULT lives in @raylinea/theme/print.css (A4 portrait, margin 0). */
 import { createContext, useEffect, useId } from 'react';
 import type { PageOrientation, Paper } from '../components/PagedDocument/PagedDocument.types';
 

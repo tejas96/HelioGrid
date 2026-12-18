@@ -1,14 +1,14 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   ObjectLengthShown,
   ObjectShown,
   SteadyStudio,
   StudioScreen,
-} from '@heliogrid/data/react';
-import type { GroundPoint, GuideSpan } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import type { GroundPoint, GuideSpan } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, useFormat } from '@raylinea/ui';
 import { type ReactNode, useMemo, useState } from 'react';
 import { type ObjectsOverlayNodes, objectsOverlayNodes } from './objects-overlay-nodes';
 

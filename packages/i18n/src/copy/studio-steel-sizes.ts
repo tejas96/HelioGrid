@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { LegEnd, SteelPartName, SteelRowNumber } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { LegEnd, SteelPartName, SteelRowNumber } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { type PartForm, steelPartWord } from './studio-steel-parts';
 

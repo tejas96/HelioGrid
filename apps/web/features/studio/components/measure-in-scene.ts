@@ -1,6 +1,6 @@
-import type { MeasureDrawn, StudioScreen } from '@heliogrid/data/react';
-import type { MeasurePoint } from '@heliogrid/domain';
-import { useFormat } from '@heliogrid/ui';
+import type { MeasureDrawn, StudioScreen } from '@raylinea/data/react';
+import type { MeasurePoint } from '@raylinea/domain';
+import { useFormat } from '@raylinea/ui';
 import { useMemo } from 'react';
 
 /** A point of the scene: east, up, and north turned the scene's way. */

@@ -4,7 +4,7 @@ import {
   type PlanLines,
   planLinesSchema,
   type SkyPictureWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   FILE_DOWNLOAD_LINK_SECONDS,
   type Read,
@@ -13,7 +13,7 @@ import {
   type SkyPictureRead,
   type StudioDocument,
   shownPicture,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';

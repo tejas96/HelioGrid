@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CompassWay, KnownHold, ObjectKind, RowNumber } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CompassWay, KnownHold, ObjectKind, RowNumber } from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { nameInLine } from './in-line';

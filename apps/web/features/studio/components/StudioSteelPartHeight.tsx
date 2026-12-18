@@ -7,9 +7,9 @@ import {
   type SteelSideLine,
   steelLengthTypingOf,
   steelSideLaid,
-} from '@heliogrid/data/react';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { ShellGlyph, useFormat } from '@heliogrid/ui';
+} from '@raylinea/data/react';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { ShellGlyph, useFormat } from '@raylinea/ui';
 import type { Ref } from 'react';
 import { StudioSteelNumber } from './StudioSteelNumber';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';

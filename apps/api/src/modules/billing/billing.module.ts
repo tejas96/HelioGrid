@@ -1,5 +1,5 @@
-import { BILLING_GATEWAY } from '@heliogrid/contracts';
 import { Module, type Provider } from '@nestjs/common';
+import { BILLING_GATEWAY } from '@raylinea/contracts';
 import { PinoLogger } from 'nestjs-pino';
 import { ENV } from '../../config/env';
 import { MarketModule } from '../market/market.public';

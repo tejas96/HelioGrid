@@ -1,4 +1,4 @@
-import { PLAN_CHANGE_STATUSES, SCHEDULED_PLAN_CHANGES } from '@heliogrid/domain';
+import { PLAN_CHANGE_STATUSES, SCHEDULED_PLAN_CHANGES } from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   check,

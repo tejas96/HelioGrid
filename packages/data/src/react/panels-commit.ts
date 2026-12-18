@@ -4,7 +4,7 @@ import {
   panelsReadable,
   type StudioDocument,
   steelReadable,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { SteelBayQuestion } from './steel-held';
 
 /**

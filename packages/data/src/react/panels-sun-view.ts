@@ -1,4 +1,4 @@
-import type { ModelPoint, PanelsSunState } from '@heliogrid/domain';
+import type { ModelPoint, PanelsSunState } from '@raylinea/domain';
 
 /** The sun on each panel and on the whole roof, as the card and the scene show it (`T-M05-004`, S34). */
 

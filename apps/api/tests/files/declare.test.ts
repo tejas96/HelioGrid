@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { IDEMPOTENCY_KEY_HEADER } from '@heliogrid/contracts';
-import { file } from '@heliogrid/db';
-import { FILE_MAX_BYTES } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
+import { IDEMPOTENCY_KEY_HEADER } from '@raylinea/contracts';
+import { file } from '@raylinea/db';
+import { FILE_MAX_BYTES } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

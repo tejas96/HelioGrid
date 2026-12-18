@@ -1,4 +1,4 @@
-import { STEEL_COST_WEIGHTS_MAX } from '@heliogrid/domain';
+import { STEEL_COST_WEIGHTS_MAX } from '@raylinea/domain';
 import { z } from 'zod';
 import { currencyCodeSchema, nonNegativeAmountSchema } from '../common';
 

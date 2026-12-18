@@ -1,4 +1,4 @@
-import type { TranslatedText } from '@heliogrid/contracts';
+import type { TranslatedText } from '@raylinea/contracts';
 import type {
   BatteryChemistry,
   CatalogLayer,
@@ -7,7 +7,7 @@ import type {
   CatalogSpec,
   ComponentKind,
   PanelTechnology,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 

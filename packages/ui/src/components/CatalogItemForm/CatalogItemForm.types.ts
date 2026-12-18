@@ -1,5 +1,5 @@
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { CertificationScheme, ItemDraft, ItemDraftEvent, Read } from '@heliogrid/domain';
+import type { TranslatedText } from '@raylinea/contracts';
+import type { CertificationScheme, ItemDraft, ItemDraftEvent, Read } from '@raylinea/domain';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 
 /**
@@ -7,7 +7,7 @@ import type { NumberFieldWords } from '../NumberField/NumberField.types';
  * it is, its brand and model, its typed specification, the market's certification schemes and,
  * for a person who may write one, its price. A sheet at 375 and a 900px non-modal side panel at
  * 1536, as `EditorSurface` lays it out. The draft and its judge are domain's, the write is
- * `packages/data`'s `useAddCatalogItem`, every word is `@heliogrid/i18n`'s `catalogAddItemWords`;
+ * `packages/data`'s `useAddCatalogItem`, every word is `@raylinea/i18n`'s `catalogAddItemWords`;
  * this draws them and hands each change back as a draft event.
  */
 export interface CatalogItemFormProps {
@@ -56,7 +56,7 @@ export interface CatalogItemFormField {
   readonly unit: string | null;
 }
 
-/** Every word the sheet shows: `@heliogrid/i18n`'s `catalogAddItemWords`. */
+/** Every word the sheet shows: `@raylinea/i18n`'s `catalogAddItemWords`. */
 export interface CatalogItemFormWords {
   /** The caller's line over the title; a record id in it is the caller's to set in mono. */
   readonly overline: TranslatedText;

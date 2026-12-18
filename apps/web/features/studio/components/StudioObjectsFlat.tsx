@@ -1,7 +1,7 @@
 'use client';
-import type { ObjectShown } from '@heliogrid/data/react';
-import { type GroundPoint, OBJECT_FAMILIES, OBJECT_KIND_FAMILY } from '@heliogrid/domain';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { ObjectShown } from '@raylinea/data/react';
+import { type GroundPoint, OBJECT_FAMILIES, OBJECT_KIND_FAMILY } from '@raylinea/domain';
+import type { ThemePalette } from '@raylinea/theme';
 import { Line } from '@react-three/drei';
 import { memo, useEffect, useMemo } from 'react';
 import { type BufferGeometry, Shape, ShapeGeometry } from 'three';

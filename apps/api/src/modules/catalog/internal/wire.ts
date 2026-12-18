@@ -2,7 +2,7 @@ import type {
   CatalogImportRowWire,
   RateEntryWire,
   ResolvedCatalogItemWire,
-} from '@heliogrid/contracts';
+} from '@raylinea/contracts';
 import {
   basisPointsToPercent,
   catalogSpecSchema,
@@ -10,8 +10,8 @@ import {
   type ImportCurrency,
   minorUnitsOfDecimal,
   type ResolvedCatalogItem,
-} from '@heliogrid/domain';
-import { minorUnitsToDecimal, readImportPrice } from '@heliogrid/domain/server';
+} from '@raylinea/domain';
+import { minorUnitsToDecimal, readImportPrice } from '@raylinea/domain/server';
 import type { PreviewRow, StoredRow } from '../catalog.import-rows.repository';
 import type { ItemRate, RecordedRate } from '../catalog.rates.repository';
 

@@ -3,7 +3,7 @@ import {
   INVOICE_STATUSES,
   type LedgerMeter,
   OVERAGE_ADDON_STATUSES,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 import { sql } from 'drizzle-orm';
 import {
   bigint,

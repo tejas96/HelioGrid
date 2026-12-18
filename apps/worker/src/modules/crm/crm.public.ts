@@ -1,4 +1,4 @@
-import { crmDailySweepWorkflow, leadImportWorkflow } from '@heliogrid/contracts/workflows';
+import { crmDailySweepWorkflow, leadImportWorkflow } from '@raylinea/contracts/workflows';
 import type { TemporalWorkerRegistration } from '../../common/temporal/temporal.tokens';
 import * as bundledWorkflows from '../../worker.workflows';
 import * as crmWorkflows from './crm.workflows';

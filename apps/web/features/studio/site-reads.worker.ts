@@ -10,7 +10,7 @@ import type {
   SiteStreetReader,
   SiteSunlightReader,
   SiteWalksReader,
-} from '@heliogrid/data/react/studio';
+} from '@raylinea/data/react/studio';
 import {
   automaticLineUpOf,
   emptyPlaceOf,
@@ -35,7 +35,7 @@ import {
   streetSunlightOf,
   walkOffersOf,
   yearSunSamples,
-} from '@heliogrid/domain/studio-kernel';
+} from '@raylinea/domain/studio-kernel';
 import type { DecodedPiece } from './hooks/use-site-reader';
 
 /**

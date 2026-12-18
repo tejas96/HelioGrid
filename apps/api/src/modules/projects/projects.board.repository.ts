@@ -1,4 +1,5 @@
-import type { ProjectBoard, ProjectCard } from '@heliogrid/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import type { ProjectBoard, ProjectCard } from '@raylinea/contracts';
 import {
   customer,
   lead,
@@ -11,7 +12,7 @@ import {
   type TenantScopedDb,
   tenant,
   userAccount,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type CalendarDate,
   type FormatPack,
@@ -21,9 +22,8 @@ import {
   localInstant,
   PROJECT_STAGES,
   type ProjectStage,
-} from '@heliogrid/domain';
-import { projectNumberOf } from '@heliogrid/domain/server';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
+import { projectNumberOf } from '@raylinea/domain/server';
 import {
   and,
   asc,

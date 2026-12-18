@@ -1,5 +1,6 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
-import { MESSAGE_DELIVERY, type MessageDelivery, type OtpChallenge } from '@heliogrid/contracts';
+import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { MESSAGE_DELIVERY, type MessageDelivery, type OtpChallenge } from '@raylinea/contracts';
 import {
   OTP_LENGTH,
   type OtpChannel,
@@ -11,8 +12,7 @@ import {
   otpVerifyDecision,
   platformMessage,
   type UiLanguage,
-} from '@heliogrid/domain';
-import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+} from '@raylinea/domain';
 import { ContractException } from '../../../common/errors/contract-exception';
 import { ENV } from '../../../config/env';
 import { MarketPackService } from '../../market/market.public';

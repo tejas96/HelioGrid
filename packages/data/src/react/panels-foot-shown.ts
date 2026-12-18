@@ -1,4 +1,4 @@
-import { footAlone, footBeside, type PanelKind, type PanelsStepState } from '@heliogrid/domain';
+import { footAlone, footBeside, type PanelKind, type PanelsStepState } from '@raylinea/domain';
 import type { ShutView } from './panel-place-view';
 import type { PanelsScreen } from './panels-screen-view';
 import type { CardNow } from './use-panel-card';

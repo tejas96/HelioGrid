@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   brandingSettings,
   businessProfile,
   type TenantPool,
   type TenantScopedDb,
   userAccount,
-} from '@heliogrid/db';
-import type { BrandingSettings } from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/db';
+import type { BrandingSettings } from '@raylinea/domain';
 import { eq } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

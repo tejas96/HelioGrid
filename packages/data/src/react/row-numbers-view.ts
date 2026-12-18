@@ -5,7 +5,7 @@ import {
   type RowNumber,
   type RowNumberShown,
   type RowShade,
-} from '@heliogrid/domain';
+} from '@raylinea/domain';
 
 /** Tilt and gaps of the row in hand, as the screen draws them (`T-M05-004`, S33). */
 

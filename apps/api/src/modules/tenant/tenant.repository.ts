@@ -1,11 +1,12 @@
 import { isDeepStrictEqual } from 'node:util';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   membershipRole,
   type TenantPool,
   type TenantScopedDb,
   tenant,
   tenantMembership,
-} from '@heliogrid/db';
+} from '@raylinea/db';
 import {
   type AuditChangePayload,
   type AuditEventType,
@@ -15,8 +16,7 @@ import {
   keepsOwnAdmin,
   type MembershipStatus,
   type RolePreset,
-} from '@heliogrid/domain';
-import { Inject, Injectable } from '@nestjs/common';
+} from '@raylinea/domain';
 import { and, count, desc, eq, sql } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
 import { TENANT_DB } from '../../common/db/tenant.token';

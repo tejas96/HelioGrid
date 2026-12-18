@@ -1,8 +1,8 @@
 'use client';
-import type { SteelPergolaView, SteelRibsView, SteelRoofMoves } from '@heliogrid/data/react';
-import { type MeasurementSystem, PERGOLA_RAINS, STEEL_PERGOLA_SPAN_M } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { SteelPergolaView, SteelRibsView, SteelRoofMoves } from '@raylinea/data/react';
+import { type MeasurementSystem, PERGOLA_RAINS, STEEL_PERGOLA_SPAN_M } from '@raylinea/domain';
+import type { StudioCanvasWords } from '@raylinea/i18n';
+import { Button, SegmentedControl, ShellGlyph, useFormat } from '@raylinea/ui';
 import type { ReactNode, Ref } from 'react';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { SteelTapButton } from './StudioSteelTaps';

@@ -1,5 +1,5 @@
 'use client';
-import type { RoofShadeDrawn, SunShade } from '@heliogrid/domain';
+import type { RoofShadeDrawn, SunShade } from '@raylinea/domain';
 import { memo } from 'react';
 
 /**

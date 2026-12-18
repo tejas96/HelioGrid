@@ -1,7 +1,7 @@
 'use client';
-import type { StudioView } from '@heliogrid/domain';
+import type { StudioView } from '@raylinea/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone works out its reach; the phone opens the studio in its web view
-import { edgeDepthAhead, groundReachPerMetre, VIEW_TILT_LOWEST } from '@heliogrid/domain';
+import { edgeDepthAhead, groundReachPerMetre, VIEW_TILT_LOWEST } from '@raylinea/domain';
 import { Box3, MathUtils, Vector3 } from 'three';
 import { groundSideLeast } from './scene-room';
 
