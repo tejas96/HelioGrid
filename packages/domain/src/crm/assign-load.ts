@@ -1,4 +1,3 @@
-import { isOverdue, type TaskDue } from '../tasks/overdue';
 import type { LeadLifecycleState, LeadStage } from './vocabulary';
 
 /**
@@ -8,15 +7,10 @@ import type { LeadLifecycleState, LeadStage } from './vocabulary';
  */
 
 /** What an open count reads off a lead. */
-export interface LoadLead {
+interface LoadLead {
   readonly ownerId: string | null;
   readonly stage: LeadStage;
   readonly state: LeadLifecycleState | null;
-}
-
-/** What an overdue count reads off a task. */
-export interface LoadTask extends TaskDue {
-  readonly assigneeId: string;
 }
 
 /**
@@ -25,33 +19,6 @@ export interface LoadTask extends TaskDue {
  */
 export function isOpenLead(lead: LoadLead): boolean {
   return lead.ownerId !== null && lead.state === null && lead.stage !== 'won';
-}
-
-export interface MemberLoad {
-  readonly open: number;
-  readonly overdue: number;
-}
-
-/**
- * Each member's open leads and overdue tasks, in the order the members were given; a member with
- * none counts zero, and a row owned by someone not listed counts for no one.
- */
-export function memberLoads(
-  memberIds: readonly string[],
-  leads: readonly LoadLead[],
-  tasks: readonly LoadTask[],
-  nowEpoch: number,
-): ReadonlyMap<string, MemberLoad> {
-  return new Map(
-    memberIds.map((memberId) => [
-      memberId,
-      {
-        open: leads.filter((lead) => lead.ownerId === memberId && isOpenLead(lead)).length,
-        overdue: tasks.filter((task) => task.assigneeId === memberId && isOverdue(task, nowEpoch))
-          .length,
-      },
-    ]),
-  );
 }
 
 /**

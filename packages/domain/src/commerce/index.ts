@@ -1,30 +1,3 @@
-/**
- * The commercial structure vocabularies — how this product is packaged and sold, market-neutral
- * and currency-free (`BM-11`, `BM-12`, `BM-16`, `BM-33`).
- *
- * Some say what a tenant is SOLD; some say what the platform pays for instead (`costs.ts` —
- * `BM-23`, `BM-24`, `BM-25`); two are the axes of the soft-block matrix (`soft-block.ts` —
- * `BM-32`, `BM-35`, `BM-36`), which says what a tenant may still do when they have not paid. The
- * second group exists because an absence reads as an oversight: a cost the product promised to
- * swallow has to be written down to stay swallowed.
- *
- * These are NOT a market-pack key. A pack key is a market FACT that varies per market; these are
- * the structure every market prices against, which is what makes `BM-38` true — launching a
- * market adds price rows and changes no product code. The numbers live in that market's price
- * book (`T-FCORE-010`), and the lifecycle, the ledger and the entitlement gates live in `M12`.
- *
- * The tenant's DOCUMENT DEFAULTS sit here too (`M01-51`–`M01-54`, `M01-28`): what every proposal
- * is made of before a tenant says otherwise — the section set, the terms, the timeline phases, the
- * two standard payment splits, and the one resolver that fills them in. Market-neutral, priced
- * against nothing, and read by both screens and the server.
- *
- * `STANDING_METER` is not exported on purpose. It exists to keep storage out of the per-cycle
- * bundle record (`BM-12`, `BM-20`), and the TYPE already carries that everywhere it matters — a
- * consumer reads the shape, never the exception behind it.
- */
-
-export type { BillingNeed, BillingNeedsFacts } from './billing-needs';
-export { billingNeedOf } from './billing-needs';
 export type {
   BillingNotice,
   LadderStart,
@@ -45,19 +18,6 @@ export {
 } from './billing-notices';
 export type { BillingStandingFacts, StandingRow } from './billing-standing';
 export { billingStandingOf } from './billing-standing';
-export type {
-  BillingStripAudience,
-  BillingStripFact,
-  BillingStripGo,
-  BillingStripInput,
-  DunningRung,
-  StripSignal,
-} from './billing-strip';
-export {
-  billingStripAudienceOf,
-  billingStripFactOf,
-  TRIAL_CHIP_PROMINENT_DAYS,
-} from './billing-strip';
 export type { CancellationReason, CreditNoteArtefact } from './cancellation';
 export {
   CANCELLATION_REASONS,
@@ -157,8 +117,7 @@ export {
   OVERAGE_SETTLE_DAYS,
   UnbillableMeter,
 } from './overage';
-export type { PauseNotice, ResolvingAct } from './pause-notice';
-export { pauseNoticeOf, RESOLVING_ACTS } from './pause-notice';
+export { pauseNoticeOf } from './pause-notice';
 export type {
   CheckoutPurpose,
   HeldPlan,
@@ -224,7 +183,6 @@ export {
 } from './proposal-template-parts';
 export type { TemplateSampleInput } from './proposal-template-sample';
 export { templateSampleSnapshot } from './proposal-template-sample';
-export { appliesImmediately } from './repricing';
 export type { RichTextBlock, RichTextSpan, RichTextValue } from './rich-text';
 export { richTextParagraphs } from './rich-text';
 export type { BillingCapability, BillingPhase, CapabilityStanding } from './soft-block';

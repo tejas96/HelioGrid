@@ -87,7 +87,7 @@ export function paymentReversedNotice(
 }
 
 /** What a pay request carries: the part, the amount, and the ways to pay that the company has. */
-export interface PayRequestWords {
+interface PayRequestWords {
   readonly customer: string | null;
   readonly part: string;
   readonly number: string;
@@ -125,7 +125,7 @@ export function payRequestMessage(t: Translator['t'], request: PayRequestWords):
 }
 
 /** What a receipt says (`M11-41`): who paid what for which part, how, and who recorded it. */
-export interface ReceiptWords {
+interface ReceiptWords {
   readonly number: string;
   readonly company: string;
   readonly customer: string;

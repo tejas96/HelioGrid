@@ -3,15 +3,6 @@ import { isClosedStage, type ProjectStanding } from './machine';
 import type { BlockerParty, BlockerReason, ProjectActRefusal } from './vocabulary';
 import { isReasonOfParty } from './vocabulary';
 
-/**
- * Waits and documents — the two acts beside the stage (`M08-20`…`M08-31`, rulings 2026-11-10).
- * A wait rides on its stage and never moves it (`M08-22`); one wait is open at a time, its party
- * and reason class required and its start never a day ahead (`M08-21`).
- */
-
-/** The longest note a wait or a *Not needed* reason keeps. */
-export const PROJECT_NOTE_MAX = 500;
-
 /** Whole days from one company day to another — the days figure every list shows (`M08-11`). */
 export function daysFrom(from: CalendarDate, to: CalendarDate): number {
   const ms = Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`);
@@ -53,7 +44,7 @@ export function decideNotNeeded(
 }
 
 /** A checklist row as handover reads it. */
-export interface HandoverRow {
+interface HandoverRow {
   readonly row: string;
   readonly state: 'pending' | 'done' | 'not_needed';
   /** `handover` when the handover itself makes the row (the pack). */

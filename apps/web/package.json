@@ -16,7 +16,6 @@
     "@heliogrid/data": "workspace:*",
     "@heliogrid/domain": "workspace:*",
     "@heliogrid/env": "workspace:*",
-    "@heliogrid/forms": "workspace:*",
     "@heliogrid/i18n": "workspace:*",
     "@heliogrid/theme": "workspace:*",
     "@heliogrid/ui": "workspace:*",

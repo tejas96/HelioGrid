@@ -23,7 +23,7 @@ interface NoticeText {
 }
 
 /** The month's figures as the notice states them; `rate` is `null` while too few deals closed. */
-export interface MonthlySummaryFigures {
+interface MonthlySummaryFigures {
   readonly month: string;
   readonly collected: string;
   readonly wonCount: number;

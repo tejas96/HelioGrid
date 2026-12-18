@@ -5,7 +5,7 @@ import type { LinkPhase } from './vocabulary';
  * task and notification a customer's act raises goes to, so the page and the work never name two
  * people. Active members only: someone who left never leaves a dead number on a customer's page.
  */
-export interface NamedPersonCandidates {
+interface NamedPersonCandidates {
   readonly phase: LinkPhase;
   /** The lead's current owner; `null` for an unassigned lead. */
   readonly leadOwnerId: string | null;

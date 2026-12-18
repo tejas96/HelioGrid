@@ -14,7 +14,7 @@ import type { RolePreset } from '../authz/roles';
  * - `managed_by_me` — the person is its project manager (ruling 2026-11-10);
  * - `crew_on` — the person is on its crew (`installation_team_member`, assigned job only).
  */
-export const PROJECT_REACHES = ['sold_by_me', 'managed_by_me', 'crew_on'] as const;
+const PROJECT_REACHES = ['sold_by_me', 'managed_by_me', 'crew_on'] as const;
 export type ProjectReach = (typeof PROJECT_REACHES)[number];
 
 export type ProjectScope =

@@ -6,8 +6,8 @@
 |---|---|
 | Project | **HelioGrid** · id `heliogrid-app` · Spark (no-cost) plan |
 | Analytics | Enabled (Default Account for Firebase) — Crashlytics breadcrumbs ready |
-| Android app | `com.heliogrid.app` (nickname "HelioGrid Android") — `google-services.json` in `apps/mobile/android/app/`, google-services plugin 4.5.0 applied |
-| iOS app | `com.heliogrid.app` (nickname "HelioGrid iOS") — `GoogleService-Info.plist` in `apps/mobile/ios/`, added to the Xcode Resources phase |
+| Android app | `com.heliogrid.app` (nickname "HelioGrid Android") — `google-services.json` in the phone app (not in this repo), google-services plugin 4.5.0 applied |
+| iOS app | `com.heliogrid.app` (nickname "HelioGrid iOS") — `GoogleService-Info.plist` in the phone app (not in this repo), added to the Xcode Resources phase |
 | Bundle/application id | Both platforms moved OFF the RN template default to **`com.heliogrid.app`** (store identity — never change post-publish) |
 
 RNFB (`@react-native-firebase/app` + `messaging` 25.1.0) auto-initialises from these
@@ -33,7 +33,7 @@ the full record are in the owner's private `.ops/google-cloud.md`. Where each id
 
 | Client | Used by | Set in |
 |---|---|---|
-| HelioGrid Web | the web door (Google's sign-in page, redirect `/login/google`) and the Android app's token audience | `apps/web/.env.local` `NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID` (the phone app that also read it is removed) |
+| HelioGrid Web | the Android app's token audience; the web has no Google sign-in until the new sign-in draws one | the api's `GOOGLE_CLIENT_IDS` only, since the phone app and the web's old sign-in were removed |
 | HelioGrid iOS | the iOS app's sheet and token audience | nowhere in the repo since the phone app was removed; the api still accepts its id (`GOOGLE_CLIENT_IDS`) |
 | HelioGrid Android debug | Google's check of the Android package and debug signing key; never in a token | the Google Cloud console only |
 

@@ -3,7 +3,7 @@
  * target to the server's one read when its slice begins.
  */
 
-export type { PhoneQuery, SearchQuery } from './query';
-export { searchQueryOf, searchTermsOf } from './query';
-export type { SearchCandidate, SearchMatch } from './ranking';
-export { rankSearchHits, SEARCH_MATCHES, searchMatchOf } from './ranking';
+export type { SearchQuery } from './query';
+export { searchQueryOf } from './query';
+export type { SearchMatch } from './ranking';
+export { rankSearchHits, SEARCH_MATCHES } from './ranking';

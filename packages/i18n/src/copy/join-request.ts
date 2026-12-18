@@ -12,7 +12,7 @@ const JOIN_REQUEST_NOTICE = {
 } satisfies Record<string, MessageRef>;
 
 /** Who asked, as the owner reads it: the name they typed and their number in the owner's format. */
-export interface JoinRequestAsker {
+interface JoinRequestAsker {
   readonly name: string;
   readonly phone: string;
 }

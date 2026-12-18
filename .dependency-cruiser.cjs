@@ -58,7 +58,7 @@ module.exports = {
         dependencyTypes: ['npm', 'npm-dev'],
         // pnpm resolves to node_modules/.pnpm/<pkg>@<ver>_<hash>/node_modules/<pkg>/… —
         // a bare '^react' anchor never matches. Always anchor on the node_modules segment.
-        path: '(^|/)node_modules/(@nestjs|react|react-dom|react-native|zustand|axios|drizzle-orm|@powersync)/',
+        path: '(^|/)node_modules/(@nestjs|react|react-dom|zustand|axios|drizzle-orm|@powersync)/',
       },
     },
     {
@@ -152,16 +152,6 @@ module.exports = {
       },
     },
     {
-      name: 'forms-through-heliogrid-forms',
-      severity: 'error',
-      comment:
-        'Screens build form state through @heliogrid/forms and nothing else. A screen importing react-hook-form directly re-opens per-screen form wiring — the drift the package exists to end. Both match forms for the same reason as apps-never-touch-the-wire.',
-      from: { path: '^apps/web/' },
-      to: {
-        path: '(^|/)node_modules/(react-hook-form|@hookform)/|^(react-hook-form($|/)|@hookform/)',
-      },
-    },
-    {
       name: 'theme-standalone',
       severity: 'error',
       comment:
@@ -201,7 +191,7 @@ module.exports = {
        * literal string `@heliogrid/db` — a `^packages/db/` pattern never sees it, and a rule
        * written with only that pattern is inert.
        * The uuid subpath exemption is retired (no app ever imported it; node:crypto is
-       * Node-only and cannot resolve in a browser/Metro bundle). UUID generation from the
+       * Node-only and cannot resolve in a browser bundle). UUID generation from the
        * frontend is not a use-case; IDs are generated server-side or in repositories.
        */
       to: { path: '^@heliogrid/db|^packages/db/' },
@@ -258,13 +248,12 @@ module.exports = {
       name: 'web-page-sits-in-a-session-group',
       severity: 'error',
       comment:
-        'A page lives in one of the three session groups — (door) signed-out only, (open) ' +
-        'anyone, (inside) signed in with a company — and the group layout is its gate, mounted ' +
-        'once. A page anywhere else under app/ has no gate: a signed-out visitor would see it. ' +
-        'app/page.tsx is the redirect stub and the one page outside a group.',
+        'A page lives in one of the two session groups — (open) anyone, (inside) signed in ' +
+        'with a company — and the group layout is its gate, mounted ' +
+        'once. A page anywhere else under app/ has no gate: a signed-out visitor would see it.',
       from: {
         path: '^apps/web/app/.+/page\\.tsx$',
-        pathNot: '^apps/web/app/\\((door|open|inside)\\)/',
+        pathNot: '^apps/web/app/\\((open|inside)\\)/',
       },
       to: {},
     },
@@ -291,7 +280,7 @@ module.exports = {
       severity: 'error',
       comment:
         'F4-04: every money figure is computed on the server. The computations live on @heliogrid/domain/server, and no package a browser bundles may import it — the web app and every shared package it carries, WHOLE: data/server is what a Next server component in apps/web imports, so a server half of a shared package is still a device path. apps/api and apps/worker are the only callers. Listing every device package rather than following imports matters: packages resolve through dist/, which is never followed, so a transitive rule would not see a shared package reaching the entry.',
-      from: { path: '^(apps/web|packages/(ui|forms|i18n|theme|contracts|data|env))/' },
+      from: { path: '^(apps/web|packages/(ui|i18n|theme|contracts|data|env))/' },
       // Same two-form match as `web-no-db`: the bare specifier before a build, the dist path after.
       to: { path: '^@heliogrid/domain/server|^packages/domain/(src|dist)/server\\.' },
     },
@@ -518,28 +507,12 @@ module.exports = {
       to: { path: '^@heliogrid/env/server|^packages/env/(src|dist)/server' },
     },
     {
-      name: 'ui-web-half-no-react-native',
-      severity: 'error',
-      comment:
-        'A packages/ui file that is not a .native half never imports react-native: webpack and Turbopack would bundle it into the web, and no typecheck refuses it.',
-      from: { path: '^packages/ui/src/', pathNot: '\\.native\\.tsx?$' },
-      to: { path: '^react-native($|/)|node_modules/react-native/' },
-    },
-    {
       name: 'ui-primitives-below-components',
       severity: 'error',
       comment:
         'A primitive is built before any component, so primitives/ never imports components/.',
       from: { path: '^packages/ui/src/primitives/' },
       to: { path: '^packages/ui/src/components/' },
-    },
-    {
-      name: 'no-web-suffix',
-      severity: 'error',
-      comment:
-        'A web half is <Name>.tsx, never <Name>.web.tsx: Metro resolves .native.tsx ahead of .tsx with no config, while webpack and Turbopack never look for .web.* — a .web file fails at runtime.',
-      from: { path: '\\.web\\.tsx?$' },
-      to: {},
     },
     {
       name: 'no-circular',

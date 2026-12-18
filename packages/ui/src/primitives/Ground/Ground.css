@@ -15,7 +15,7 @@
 
    These lists are the ONE record of which surface is which ground, and the tiles' list is the ONE
    place a tile's look is drawn: a tile keeps only its own radius, padding and rings, so changing
-   what a tile looks like is this file and `Ground.native.tsx`'s `tileSurface`, never twenty
+   what a tile looks like is this file, never twenty
    components. A ground is keyed on its component's own class, never on an attribute a component
    must remember to set only for this file — at most one condition it already renders for its own
    state or content (an off option, a stacked record that holds an editor). A tile's selector stays
@@ -50,7 +50,7 @@
 /* A stepped number field: the white well holding its two steppers, which a stepped hero draws as
    discs on the fill (step 3's size) wherever the field stands. */
 .hg-number-field-box[data-steppers="true"],
-/* A raised `Card` (`surface="raised"`, `SCR-M01-20`'s payment terms): a white card on the page,
+/* A raised `Card` (`surface="raised"`, the payment terms): a white card on the page,
    not a tile — it beats the tiles' one-class `.hg-card` entry, and paints its fill from this ground. */
 .hg-card[data-surface="raised"],
 /* The add sheet's raised cards, its spreadsheet tile and a scheme row switched off
@@ -63,16 +63,6 @@
   --hg-control-fill: var(--fill);
   /* Not glass: a part pinned here paints the ground itself, never a tile's fill it sits inside. */
   --hg-ground-fill: initial;
-}
-
-/* The door's column on a phone width is a glass sheet over the sky (`DoorFrame`): a white ground,
-   so a control on it takes the fill. From the desktop width it is the page itself. */
-@media (max-width: 967.98px) {
-  .hg-door-page {
-    /* biome-ignore lint/plugin/raw-white-css: ground — the door's sheet is the card colour */
-    --hg-ground: var(--surface);
-    --hg-control-fill: var(--fill);
-  }
 }
 
 /* The tiles (F7-49): one record, or one item of a list, and a tile ground, so a control inside takes
@@ -109,15 +99,15 @@
 /* The catalog's price editor docked beside the list on desktop (`PriceEditorDock`, apps/web). */
 .hg-catalog-dock,
 /* One card holding a list's rows (`CardRows`): the catalog's narrow list, the Team list — or, in
-   the separate form, each row its own card (the list pages on the phone). */
+   the separate form, each row its own card. */
 .hg-card-rows[data-form="joined"],
 .hg-card-rows[data-form="separate"] > .hg-card-row,
 .hg-dt-total-block,
-/* The billing home's two record rows (`SCR-M12-02`, `Payment reminders` and `Plan history`). */
+/* The billing home's two record rows (`Payment reminders` and `Plan history`). */
 .hg-list-row.hg-billing-record,
-/* The plans' Enterprise and `Compare all plans` rows, at rest (`SCR-M12-03`). */
+/* The plans' Enterprise and `Compare all plans` rows, at rest. */
 .hg-list-row.hg-plans-rest,
-/* The usage screen's `Bigger plans` row and its ledger events (`SCR-M12-04`). */
+/* The usage screen's `Bigger plans` row and its ledger events. */
 .hg-list-row.hg-usage-tile,
 /* The first proposal's next step inside Home's hero, and its checklist of steps under it
    (`ProposalReadiness`): records, not figures. */

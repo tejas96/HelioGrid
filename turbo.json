@@ -62,11 +62,6 @@
           "allow": ["ui", "contracts", "domain", "theme", "config"]
         }
       },
-      "forms": {
-        "dependencies": {
-          "allow": ["forms", "config"]
-        }
-      },
       "app-web": {
         "dependencies": {
           "allow": [
@@ -75,7 +70,6 @@
             "data",
             "domain",
             "env",
-            "forms",
             "i18n",
             "theme",
             "ui",

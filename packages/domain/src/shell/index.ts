@@ -11,8 +11,6 @@ export type { ClientVersion, StorePlatform } from './client-version';
 export { isBelowMinimum, parseClientVersion, STORE_PLATFORMS } from './client-version';
 export type { FirstRunMark, MarkedControls, MarkInView } from './coach-marks';
 export { FIRST_RUN_COACH_MARKS, firstRunMarksFor, markInView, marksToShow } from './coach-marks';
-export type { DayPart } from './day-part';
-export { DAY_PARTS, dayPart } from './day-part';
 export type { ShellDoor } from './doors';
 export { DOOR_SEGMENT, offeredDoors, offersDoor } from './doors';
 export type {
@@ -45,14 +43,6 @@ export {
 } from './home';
 export type { MessageTone } from './message';
 export { goesByItself, MESSAGE_DWELL_MS, MESSAGE_TONES, worstMessage } from './message';
-export type {
-  PreferenceSource,
-  ProfilePreferencesFacts,
-  ProfilePreferencesView,
-  PushPreference,
-  PushSwitch,
-} from './profile-preferences';
-export { profilePreferencesView, pushSwitches } from './profile-preferences';
 export type { Read, ReadFailure, ReadKind } from './read';
 export { allReads, mapRead } from './read';
 export type {

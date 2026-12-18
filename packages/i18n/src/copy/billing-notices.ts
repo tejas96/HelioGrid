@@ -34,7 +34,7 @@ const CAPABILITY_NAMES = {
 } satisfies Record<BillingCapability, MessageRef>;
 
 /** One capability as a sentence names it (`M12-31`). */
-export function billingCapabilityName(
+function billingCapabilityName(
   translate: Translator['t'],
   capability: BillingCapability,
 ): TranslatedText {

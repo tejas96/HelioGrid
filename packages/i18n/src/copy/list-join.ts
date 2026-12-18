@@ -1,20 +1,19 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 /**
  * Lists joined with the reader's *and* — authored once for every sentence that names several
- * things (the role card's presets, Assign Roles' clauses). Hermes ships no list formatter, so the
- * joiner is a message each language writes (`presetLine`, `shell.ts`).
+ * things (a person's presets, Assign Roles' clauses). The joiner is a message each language writes (`presetLine`, `shell.ts`).
  */
 
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 
-export const LIST_JOIN = {
+const LIST_JOIN = {
   twoAnd: /*i18n*/ { id: '{first} and {second}' },
   listAnd: /*i18n*/ { id: '{list} and {last}' },
 };
 
 /** A run of a sentence: plain, or marked strong — never markup, so both platforms draw it. */
-export interface TextPart {
+interface TextPart {
   readonly text: string;
   readonly strong: boolean;
 }
@@ -31,10 +30,7 @@ export function joinAnd(translate: Translator['t'], names: readonly string[]): T
 }
 
 /** Each item kept whole, with the language's joining words between them as plain parts. */
-export function joinParts(
-  translate: Translator['t'],
-  items: readonly TextPart[],
-): readonly TextPart[] {
+function joinParts(translate: Translator['t'], items: readonly TextPart[]): readonly TextPart[] {
   if (items.length <= 1) return items;
   const slot = items.map((_, index) => slotMark(index));
   const joined =
@@ -54,10 +50,7 @@ export function joinParts(
  * A translated template with each slot replaced by its parts. A slot is a private-use character
  * no translation contains, so a translator may move it anywhere in the sentence.
  */
-export function fillSlots(
-  template: string,
-  slots: readonly (readonly TextPart[])[],
-): readonly TextPart[] {
+function fillSlots(template: string, slots: readonly (readonly TextPart[])[]): readonly TextPart[] {
   const parts: TextPart[] = [];
   let plain = '';
   for (const char of template) {
@@ -76,7 +69,7 @@ export function fillSlots(
 
 const FIRST_SLOT = 0xe000;
 
-export function slotMark(index: number): string {
+function slotMark(index: number): string {
   return String.fromCodePoint(FIRST_SLOT + index);
 }
 

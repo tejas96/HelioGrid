@@ -8,14 +8,11 @@ export {
   type CrewMessageRules,
   callRequestDueAt,
   consentedCallTime,
-  crewMessageMoment,
   isCrewMessageDue,
 } from './moments';
-export { type NamedPersonCandidates, namedPersonOf } from './named-person';
+export { namedPersonOf } from './named-person';
 export {
   DEFAULT_LINK_SCOPES,
-  effectiveRights,
-  type LinkFacts,
   type LinkServing,
   linkPhaseOf,
   linkServing,

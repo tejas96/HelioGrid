@@ -3,9 +3,9 @@
  * (`BM-12`a speaks the ladder in kW; the pricing page prints `5 MW`). The unit is a symbol and
  * never translated (`F3`). A fraction of a megawatt keeps its kW, so no figure is rounded away.
  */
-export type PowerUnit = 'kW' | 'MW';
+type PowerUnit = 'kW' | 'MW';
 
-export interface ScaledPower {
+interface ScaledPower {
   readonly amount: number;
   readonly unit: PowerUnit;
 }

@@ -19,21 +19,10 @@ export { resolveCatalogItem } from './catalog/resolve';
 export { addOnVerdict, overageAddOns } from './commerce/overage-amounts';
 export { PREVIEW_CONTRACT_VALUE, previewTrancheAmounts } from './commerce/tranche-preview';
 export { judgeLeadImportRows, readLeadImportRow } from './crm/lead-import-rows';
-export {
-  type CodeFactTable,
-  type CodeFactTables,
-  codeFactTablesOf,
-} from './format/district-facts';
-export {
-  type DistrictTable,
-  districtFactOf,
-  type QuakeZoneShare,
-  type StationRecords,
-  type WindBand,
-} from './format/district-table';
+export { type CodeFactTables, codeFactTablesOf } from './format/district-facts';
+export { districtFactOf } from './format/district-table';
 export { ENERGY_PLANE_FACINGS_DEG, ENERGY_PLANE_TILTS_DEG } from './format/energy-source';
-export { amountBeforeRate, applyRate, proportionOf } from './money/basis-points';
-export { reconcileMinorUnits, resolvePayable } from './money/equation';
+export { proportionOf } from './money/basis-points';
 export {
   amountForQuantity,
   minorUnitsToDecimal,
@@ -44,15 +33,13 @@ export { scheduleInForce } from './payments/in-force';
 export { chatRequestUri, receiptNumberOf, upiRequestUri } from './payments/request';
 export { splitSchedule } from './payments/schedule';
 export { projectMoneyOf, trancheStandingOf } from './payments/standing';
-export { tenMonthYearly } from './pricing/book';
 export { projectNumberOf } from './projects/number';
 export { builtInMonthlyYield } from './proposals/built-in-yield';
-export { IN_BUILT_IN_YIELD } from './proposals/built-in-yield-in';
 export { builtInYieldTableOf } from './proposals/built-in-yield-tables';
 export { generateVerdict } from './proposals/checklist';
 export { pipelineForecast } from './proposals/forecast';
 export { unitsOfHomeBill } from './proposals/home-bill';
-export { proposalMoney, tranchesTotal } from './proposals/money';
+export { proposalMoney } from './proposals/money';
 export { proposalNumberOf } from './proposals/number';
 export { proposalEmi, proposalSavings, unitsOfBill } from './proposals/projections';
 export {
@@ -62,7 +49,6 @@ export {
   versionSnapshotOf,
 } from './proposals/stored-envelope';
 export {
-  DEFAULT_EFFICIENCY_PERCENT,
   newDraftFieldSet,
   newDraftYearlyKwhPerKwp,
   paymentFromTemplate,
@@ -70,8 +56,6 @@ export {
   timelineFromTemplate,
 } from './proposals/template-fill';
 export { versionDiff } from './proposals/version-diff';
-export { subsidyAmount } from './subsidy/amount';
-export { inclusiveTaxBreakdown, taxBreakdown } from './tax/breakdown';
 export { creditNoteNumber, fiscalYearOf, invoiceNumber } from './tax/fiscal-year';
 export { invoiceTotals } from './tax/invoice-totals';
 export { platformInvoice } from './tax/platform-invoice';

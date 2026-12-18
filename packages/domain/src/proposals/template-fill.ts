@@ -28,7 +28,7 @@ import { type CoverPicture, DEFAULT_COVER_PICTURE, PROPOSAL_LIMITS } from './voc
  */
 
 /** The efficiency a new proposal opens on — the approved design's own starting figure. */
-export const DEFAULT_EFFICIENCY_PERCENT = 80;
+const DEFAULT_EFFICIENCY_PERCENT = 80;
 
 /** Step 4 as a new proposal opens it, before the energy source fills it. */
 const NEW_PERFORMANCE: PerformanceFields = {
@@ -49,7 +49,7 @@ export function newDraftYearlyKwhPerKwp(perKwp: MonthlyFigures): number {
   return yearlyKwh(systemMonthlyKwh({ ...NEW_PERFORMANCE, yieldPerKwp: perKwp }, 1) ?? []);
 }
 
-export interface TemplateFillInput {
+interface TemplateFillInput {
   /** The settings in force: the company's templates, or the platform's defaults behind them. */
   readonly settings: Pick<
     EffectiveSettings,

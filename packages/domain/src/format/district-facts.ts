@@ -9,7 +9,7 @@ import { IN_WIND_BANDS } from './wind-bands-in';
  * version: the edition it was read from and that day, so an engineer's list names which it used and
  * a re-read or a new edition is a new version.
  */
-export interface CodeFactTable<T> {
+interface CodeFactTable<T> {
   readonly districts: DistrictTable<T>;
   /** Who printed the table, as a fact names its source: `BMTPC`, `IMD`. */
   readonly source: string;

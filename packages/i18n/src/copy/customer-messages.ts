@@ -3,8 +3,8 @@ import type { MessageTemplateKey } from '@heliogrid/domain';
  * The platform's starter words for the two customer messages the CRM composes (`M02-33`,
  * `M02-47`, `M02-48`), authored by the task that first sends each key (`messaging/templates.ts`).
  * Like the document defaults (`document-defaults.ts`) they are catalog copy, read in the customer's
- * language; a company's own words, one plain text, arrive with the message templates editor
- * (SCR-M01-21), the first writer of a company's template, and then stand in front of these.
+ * language; a company's own words, one plain text, arrive with the message templates editor,
+ * the first writer of a company's template, and then stand in front of these.
  *
  * Each comes back as a template with `<slot>` placeholders where its facts go, in the order the
  * language puts them, for domain's `composeMessage` to fill — or to leave out cleanly where a fact
@@ -13,7 +13,7 @@ import type { MessageTemplateKey } from '@heliogrid/domain';
 import type { MessageRef, Translator } from '../runtime';
 
 /** The keys the CRM composes; the rest are sent by the modules that own them. */
-export type CrmMessageKey = Extract<MessageTemplateKey, 'visit_confirmation' | 'follow_up_nudge'>;
+type CrmMessageKey = Extract<MessageTemplateKey, 'visit_confirmation' | 'follow_up_nudge'>;
 
 /** Every fact a CRM message may name, each a `<slot>` in the template. */
 const MESSAGE_SLOTS = [
@@ -49,7 +49,7 @@ export function crmMessageTemplate(translate: Translator['t'], key: CrmMessageKe
  * link, the thank-you after an Accept, and the evening-before crew message. Composed by the server
  * in the customer's language and SENT BY A PERSON — nothing here claims a delivery.
  */
-export type ProposalMessageKey =
+type ProposalMessageKey =
   | Extract<MessageTemplateKey, 'proposal_share' | 'acceptance_confirmation' | 'crew_arrival'>
   /** The thank-you for a version with no advance part: nothing is requested, a person calls. */
   | 'acceptance_confirmation_no_advance';

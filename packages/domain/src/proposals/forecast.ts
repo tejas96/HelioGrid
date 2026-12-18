@@ -19,7 +19,7 @@ export interface OpenProposalValue {
   readonly value: MinorUnits;
 }
 
-export interface ForecastStageRow {
+interface ForecastStageRow {
   readonly stage: ForecastStage;
   readonly count: number;
   /** The payables of the proposals at this stage, unweighted. */
@@ -29,7 +29,7 @@ export interface ForecastStageRow {
   readonly expected: MinorUnits;
 }
 
-export interface PipelineForecast {
+interface PipelineForecast {
   /** A row per stage the market gives a likelihood, in `FORECAST_STAGES` order — an empty stage too. */
   readonly stages: readonly ForecastStageRow[];
   /** The weighted figure: the sum of each stage's `expected`. */

@@ -17,10 +17,6 @@
     "./web": {
       "types": "./dist/web.d.ts",
       "default": "./dist/web.js"
-    },
-    "./native": {
-      "types": "./dist/native.d.ts",
-      "default": "./dist/native.js"
     }
   },
   "scripts": {

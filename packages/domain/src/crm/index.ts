@@ -1,5 +1,4 @@
-export type { LoadLead, LoadTask, MemberLoad } from './assign-load';
-export { isOpenLead, lightestHolderOf, memberLoads } from './assign-load';
+export { isOpenLead, lightestHolderOf } from './assign-load';
 export {
   CRM_WAKE_TIME,
   calendarMonthsAfter,
@@ -17,12 +16,6 @@ export {
   wakeInstantOf,
 } from './crm-clock';
 export { customerShortNameOf } from './customer-name';
-export type {
-  DedupeMatch,
-  DedupeSheet,
-  DedupeSheetChoice,
-  DedupeSheetRecord,
-} from './dedupe-facts';
 export { dedupeSheetOf } from './dedupe-facts';
 export type {
   LeadImportCells,

@@ -11,7 +11,7 @@ function hasReason(reason: string): boolean {
 }
 
 /** Recording a payment (`M11-33`…`M11-39`). The amount's own check is the server's. */
-export interface PaymentToRecord {
+interface PaymentToRecord {
   readonly state: TrancheState;
   readonly modeKnown: boolean;
   readonly receivedOn: CalendarDate;
@@ -29,7 +29,7 @@ export function refusalToRecord(payment: PaymentToRecord): PaymentRefusal | null
 }
 
 /** Reversing an entry (`M11-46`): a payment, once, with a reason. */
-export interface EntryToReverse {
+interface EntryToReverse {
   readonly kind: PaymentEntryKind;
   readonly reversed: boolean;
   readonly reason: string;
@@ -48,26 +48,4 @@ export function refusalToWaive(state: TrancheState, reason: string): PaymentRefu
   if (state === 'received') return 'tranche_received';
   if (!hasReason(reason)) return 'reason_needed';
   return null;
-}
-
-/** How a typed amount stands against what the part still owes. */
-export type AmountAgainstLeft = 'matches' | 'less' | 'more';
-
-/**
- * What the record sheet says while the amount is typed (`M11-36`): it matches what is left, falls
- * short, or runs over — compared in minor units, so a paisa is never lost to a float. Nothing to
- * say while nothing positive is typed. A comparison, never a figure: the server works out how the
- * part stands after the save (`F4-04`).
- */
-export function amountAgainstLeft(
-  typed: number | null,
-  left: string,
-  digits: number,
-): AmountAgainstLeft | null {
-  if (typed === null || typed <= 0) return null;
-  const scale = 10 ** digits;
-  const typedMinor = Math.round(typed * scale);
-  const leftMinor = Math.round(Number(left) * scale);
-  if (typedMinor === leftMinor) return 'matches';
-  return typedMinor < leftMinor ? 'less' : 'more';
 }

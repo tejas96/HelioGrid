@@ -5,7 +5,7 @@
  * `F4-04`); their TYPES are here, because a screen renders what the server sent.
  */
 
-export type { BuiltInYield, BuiltInYieldTable } from './built-in-yield';
+export type { BuiltInYieldTable } from './built-in-yield';
 export type {
   GenerateBlock,
   GenerateVerdict,
@@ -60,11 +60,7 @@ export type {
   ProposalPhase,
   SystemFields,
 } from './field-set';
-export type {
-  ForecastStageRow,
-  OpenProposalValue,
-  PipelineForecast,
-} from './forecast';
+export type { OpenProposalValue } from './forecast';
 export { FORECAST_STAGES, type ForecastStage } from './forecast-stage';
 export {
   type ListSlice,
@@ -138,7 +134,6 @@ export {
 } from './steps';
 export type { FieldSetEnvelope, VersionSnapshotEnvelope } from './stored-envelope';
 export { needsBattery, SYSTEM_TYPES, type SystemType } from './system-type';
-export type { TemplateFillInput } from './template-fill';
 export { termsChars, termsEstimate, termsFitTheirPages, termsPagesOf } from './terms-pages';
 export {
   forecastStageOf,
@@ -154,7 +149,7 @@ export {
   type StandingEvidence,
 } from './tracked-standing';
 export { termsValidityDays } from './validity';
-export type { VersionChange, VersionDiff, VersionFactValue } from './version-diff';
+export type { VersionDiff, VersionFactValue } from './version-diff';
 export { VERSION_FACTS, type VersionFact } from './version-facts';
 export {
   COMPONENT_LINE_SOURCES,

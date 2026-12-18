@@ -13,7 +13,7 @@ import type { ComponentLine, ProposalDealFacts, ProposalFieldSet } from './field
 type PanelLine = Extract<ComponentLine, { category: 'panel' }>;
 type InverterLine = Extract<ComponentLine, { category: 'inverter' }>;
 
-export interface SizeFindings {
+interface SizeFindings {
   readonly warnings: readonly GenerateWarning[];
   readonly skipped: readonly SkippedCheck[];
 }

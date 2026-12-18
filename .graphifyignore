@@ -51,8 +51,7 @@ packages/i18n/src/locales/**/messages.ts
 # These 55 files produced 1,121 of 3,460 nodes (32%) and 1,070 edges, but only
 # TWO edges crossed from the whole block to the rest of the graph: a disconnected
 # island. The nodes are JSON keys, not entities — "$schema", "bracketSpacing",
-# "dom.iterable", "noEmit", "!**/dist". The phone app's package.json alone was the
-# single largest file in the graph (96 nodes); biome.json (88) outweighed
+# "dom.iterable", "noEmit", "!**/dist". biome.json (88 nodes) outweighed
 # a large PRD module (42). They also created ~12 of the top-30 "communities"
 # (Worker Package Manifest, Knip Dead-Code Config, ...), displacing real subsystems.
 # Note the workspace dep graph is NOT lost by this: it was never captured — the

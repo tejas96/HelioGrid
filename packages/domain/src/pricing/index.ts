@@ -6,31 +6,6 @@
  * The billing lifecycle, the usage ledger and the entitlement gates are `M12`'s; the pricing-page
  * copy is `i18n`'s. This supplies the numbers all of them run on, and nothing else defines one.
  */
-export { isSellable, listedPrice, tierRow, trialCapacity } from './book';
-export { IN_PRICE_BOOK } from './india';
-export type {
-  AnchoredPrice,
-  Benchmark,
-  BenchmarkRung,
-  ChannelRate,
-  ChannelRates,
-  ListedPrice,
-  MeterOverage,
-  NoOverage,
-  PriceBookPack,
-  TierBookRow,
-  TierPrice,
-  TrialCaps,
-  UnitRate,
-  WorstCaseCogs,
-} from './pack';
-export type {
-  PublicBenchmarkSource,
-  PublicComparison,
-  PublicPlan,
-  PublicPrice,
-  PublicPricing,
-  PublicRate,
-  PublicTrial,
-} from './public-pricing';
+export { listedPrice, tierRow, trialCapacity } from './book';
+export type { PublicPrice, PublicRate } from './public-pricing';
 export { publicPricing } from './public-pricing';

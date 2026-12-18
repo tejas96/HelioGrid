@@ -5,10 +5,8 @@
  */
 export * from './crm-vocabulary';
 export {
-  type CrmMessageKey,
   crmMessageTemplate,
   installDurationWords,
-  type ProposalMessageKey,
   proposalMessageTemplate,
   proposalMoneyLineWords,
 } from './customer-messages';

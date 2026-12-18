@@ -12,11 +12,11 @@ import type { BlockerReason } from './vocabulary';
 export const MARK_WON_VALUE_REFUSAL = 'value_not_accepted_version';
 
 /** Why *Put version N in force* is refused, beside the project's own refusals. */
-export const VERSION_IN_FORCE_REFUSALS = ['version_unknown', 'version_already_in_force'] as const;
+const VERSION_IN_FORCE_REFUSALS = ['version_unknown', 'version_already_in_force'] as const;
 export type VersionInForceRefusal = (typeof VERSION_IN_FORCE_REFUSALS)[number];
 
 /** The two people who may record that the customer agreed to a newer version (`T-M06-025`). */
-export interface VersionInForceParties {
+interface VersionInForceParties {
   readonly managerId: string;
   /** The lead's current owner; `null` for an unassigned lead. */
   readonly leadOwnerId: string | null;

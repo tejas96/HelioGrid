@@ -13,14 +13,14 @@ import type { MarketPack } from './pack';
 import { packVersion } from './version';
 
 /** The keys a row stores today: `MarketPack`'s own, in `PACK_KEYS` order (`dataRights` waits). */
-export type StoredPackKey = Exclude<keyof MarketPack, 'market' | 'version'>;
+type StoredPackKey = Exclude<keyof MarketPack, 'market' | 'version'>;
 
 /**
  * One schema per stored key, each typed to its key's own type — a key added to `MarketPack`
  * fails to compile here until its schema exists, and a schema whose output drifts from the key's
  * type fails the same way (`F1-02`). Key order is `PACK_KEYS`'s.
  */
-export const PACK_SCHEMAS: {
+const PACK_SCHEMAS: {
   readonly [K in StoredPackKey]: z.ZodType<MarketPack[K], z.ZodTypeDef, unknown>;
 } = {
   tax: TAX_PACK_SCHEMA,
@@ -33,14 +33,14 @@ export const PACK_SCHEMAS: {
 };
 
 /** One thing wrong with a stored pack: which key, where inside it, and what was found there. */
-export interface PackIssue {
+interface PackIssue {
   readonly key: string;
   /** Dotted path inside the key — `platformSale.rateBasisPoints`; empty for the key itself. */
   readonly path: string;
   readonly found: string;
 }
 
-export type StoredPackRead =
+type StoredPackRead =
   | { readonly ok: true; readonly pack: MarketPack; readonly dropped: readonly PackIssue[] }
   | { readonly ok: false; readonly issues: readonly PackIssue[] };
 
@@ -53,7 +53,7 @@ const PAYLOAD_SCHEMA = z.object(PACK_SCHEMAS);
  * every brand re-minted by its owner. The row is untrusted however it was written — a hand, a
  * file, or code older than the code reading it — so nothing partial is ever returned.
  */
-export function parseStoredPack(envelope: PackEnvelope): StoredPackRead {
+function parseStoredPack(envelope: PackEnvelope): StoredPackRead {
   const issues: PackIssue[] = [];
   const market = minted('market', () => marketCode(envelope.market), issues);
   const version =

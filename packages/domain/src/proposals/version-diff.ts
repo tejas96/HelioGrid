@@ -24,7 +24,7 @@ export type VersionFactValue =
   | { readonly kind: 'content' }
   | { readonly kind: 'absent' };
 
-export interface VersionChange {
+interface VersionChange {
   readonly fact: VersionFact;
   readonly from: VersionFactValue;
   readonly to: VersionFactValue;

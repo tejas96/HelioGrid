@@ -56,7 +56,7 @@ jobs:
       TEMPORAL_TLS_CERT_FILE: /dev/null
       TEMPORAL_TLS_KEY_FILE: /dev/null
       TEMPORAL_AUTH_TOKEN_FILE: /dev/null
-      # The development number whose code is fixed, so a test signs in through the front door.
+      # The development number whose code is fixed, so an api test signs in with a known code.
       DEV_OTP_PHONES: "+919999999999"
       DEV_OTP_CODE: "000000"
       # A CI-only signing secret for the api's token; nothing outside this workflow ever

@@ -17,7 +17,6 @@ export default function InsideLayout({ children }: { children: ReactNode }) {
   );
   return (
     <SessionGate
-      need="signed-in"
       setupSteps={{
         'language-step': page,
         'what-you-sell-step': page,

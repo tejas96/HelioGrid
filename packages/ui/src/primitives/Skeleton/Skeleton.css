@@ -2,8 +2,7 @@
    passing over it. Any waiting box takes the class `hg-skeleton` and keeps only its own size and
    radius; a box on a ground the well would not show on sets `--hg-skeleton-ground`. The light is a
    transform on its own layer, never the background moving under it, and reduced motion stills it
-   (`hg-shimmer`'s reduced keyframe). It stops when the wait ends, because the box leaves. The phone
-   pulses the box's opacity instead: `usePulse` (`primitives/use-pulse.native.ts`). */
+   (`hg-shimmer`'s reduced keyframe). It stops when the wait ends, because the box leaves. */
 
 .hg-skeleton {
   position: relative;

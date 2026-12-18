@@ -85,11 +85,9 @@ export {
   sameImportMapping,
 } from './import-mapping';
 export type {
-  CatalogImportRowInput,
   CatalogImportRowMatch,
   ImportAttention,
   ImportCatalog,
-  ImportCatalogEntry,
   ImportNamedItem,
 } from './import-matching';
 export type { ImportProductName } from './import-text';

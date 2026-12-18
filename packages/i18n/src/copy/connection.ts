@@ -7,7 +7,7 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { Translator } from '../runtime';
 import { SIGN_IN } from './sign-in';
 
-export const CONNECTION = {
+const CONNECTION = {
   title: /*i18n*/ { id: 'HelioGrid could not be reached' },
   message: /*i18n*/ { id: 'It may be your connection or ours. Try again in a moment.' },
   stillNoAnswer: /*i18n*/ { id: 'Still no answer from HelioGrid.' },
