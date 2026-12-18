@@ -1,6 +1,6 @@
 # @raylinea/theme
 
-Every visual value HelioGrid draws, from one typed source in `src/tokens/`.
+Every visual value Raylinea draws, from one typed source in `src/tokens/`.
 
 | export | what |
 |---|---|

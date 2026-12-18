@@ -8685,21 +8685,6 @@ msgid "held in a way this roof does not allow"
 msgstr "या छताला न चालणाऱ्या पद्धतीने धरले आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-engineer.ts:38
-msgid "HelioGrid’s own and the market’s start values: check each"
-msgstr "HelioGrid ची स्वतःची आणि बाजाराची सुरुवातीची मूल्ये: प्रत्येक तपासा"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-steel-engineer.ts:92
-msgid "HelioGrid’s own joint: the plate, its holes and its bolts, to confirm"
-msgstr "HelioGrid चा स्वतःचा जोड: प्लेट, तिची छिद्रे आणि तिचे बोल्ट, खात्री करायची आहे"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-steel-engineer.ts:30
-msgid "HelioGrid’s own start sizes, not a code"
-msgstr "HelioGrid चे स्वतःचे सुरुवातीचे साइज, कोड नाही"
-
-#. js-lingui-explicit-id
 #: src/copy/payment-messages.ts:19
 msgid "Hello {customer},"
 msgstr "नमस्कार {customer},"
@@ -14805,6 +14790,21 @@ msgid "Raylinea's answer could not be read. If you were saving, check whether it
 msgstr "Raylinea चे उत्तर वाचता आले नाही. तुम्ही काही सेव्ह करत असाल, तर पुन्हा प्रयत्न करण्यापूर्वी ते सेव्ह झाले का ते तपासा."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-steel-engineer.ts:38
+msgid "Raylinea’s own and the market’s start values: check each"
+msgstr "Raylinea ची स्वतःची आणि बाजाराची सुरुवातीची मूल्ये: प्रत्येक तपासा"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-steel-engineer.ts:92
+msgid "Raylinea’s own joint: the plate, its holes and its bolts, to confirm"
+msgstr "Raylinea चा स्वतःचा जोड: प्लेट, तिची छिद्रे आणि तिचे बोल्ट, खात्री करायची आहे"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-steel-engineer.ts:30
+msgid "Raylinea’s own start sizes, not a code"
+msgstr "Raylinea चे स्वतःचे सुरुवातीचे साइज, कोड नाही"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:67
 msgid "RCC"
 msgstr "RCC"
@@ -16379,8 +16379,8 @@ msgstr "साइज: {code}, जे वाऱ्याचा वेग सा�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel.ts:76
-msgid "Sizes: HelioGrid's own, not a code. Your engineer checks."
-msgstr "साइज: HelioGrid चे स्वतःचे, कोड नाही. तुमचे इंजिनिअर तपासतात."
+msgid "Sizes: Raylinea's own, not a code. Your engineer checks."
+msgstr "साइज: Raylinea चे स्वतःचे, कोड नाही. तुमचे इंजिनिअर तपासतात."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-stairs.ts:16
@@ -16857,8 +16857,8 @@ msgstr "सुरुवातीचे साइज: {code}, जे वाऱ्
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel.ts:73
-msgid "Start sizes: HelioGrid's own, not a code. Your engineer checks it and signs before you build."
-msgstr "सुरुवातीचे साइज: HelioGrid चे स्वतःचे, कोड नाही. बांधण्यापूर्वी तुमचे इंजिनिअर ते तपासून सही करतात."
+msgid "Start sizes: Raylinea's own, not a code. Your engineer checks it and signs before you build."
+msgstr "सुरुवातीचे साइज: Raylinea चे स्वतःचे, कोड नाही. बांधण्यापूर्वी तुमचे इंजिनिअर ते तपासून सही करतात."
 
 #. js-lingui-explicit-id
 #: src/copy/shell.ts:112
@@ -18948,8 +18948,8 @@ msgstr "अंतरे: {source}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-rails.ts:35
-msgid "The spacings: HelioGrid’s own start, not a maker’s table. Your engineer checks them."
-msgstr "अंतरे: HelioGrid ची स्वतःची सुरुवातीची, निर्मात्याची तालिका नव्हे. तुमचा इंजिनिअर ती तपासतो."
+msgid "The spacings: Raylinea’s own start, not a maker’s table. Your engineer checks them."
+msgstr "अंतरे: Raylinea ची स्वतःची सुरुवातीची, निर्मात्याची तालिका नव्हे. तुमचा इंजिनिअर ती तपासतो."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-said.ts:47

@@ -1,4 +1,4 @@
-# HelioGrid infrastructure — state & one-command provisioning
+# Raylinea infrastructure — state & one-command provisioning
 
 The api and worker run against local Docker Postgres; deploys come later.
 

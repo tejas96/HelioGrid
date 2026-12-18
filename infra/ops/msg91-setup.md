@@ -10,8 +10,8 @@
 which has not happened yet):**
 1. **Sender ID / header** — proposed `HELGRD` (6 alphanumeric). Cannot be added without
    the DLT confirmation checkbox being true.
-2. **SendOTP SMS template** — proposed name `heliogrid_otp`, content:
-   `##otp## is your HelioGrid verification code. Valid for 5 minutes. Do not share it
+2. **SendOTP SMS template** — proposed name `raylinea_otp`, content:
+   `##otp## is your Raylinea verification code. Valid for 5 minutes. Do not share it
    with anyone.` Requires a sender ID + (for India) the DLT-approved template ID.
 
 ## Dev mode meanwhile (zero code change at flip-on — the OtpPort seam)
@@ -30,7 +30,7 @@ The auth module's `OtpPort` has two adapters selected by env:
 2. Register header `HELGRD` (or chosen brand header) on DLT → then add it as Sender ID
    in MSG91 (the checkbox becomes honestly checkable).
 3. Register the OTP template text on DLT (transactional/OTP category) → get DLT template
-   ID → create `heliogrid_otp` in MSG91 with that DLT ID → copy MSG91 template ID.
+   ID → create `raylinea_otp` in MSG91 with that DLT ID → copy MSG91 template ID.
 4. Set `MSG91_OTP_TEMPLATE_ID=<real id>` in env — the adapter switch flips to real SMS.
    No code change.
 5. Optional resilience: WhatsApp-OTP fallback channel (WABA approval

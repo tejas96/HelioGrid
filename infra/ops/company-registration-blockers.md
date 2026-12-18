@@ -12,7 +12,7 @@ agent configures in the visible browser, secrets land in `.env.local` or the hos
 | Google Play **organization** account | Registered company + D-U-N-S number ($25 fee) | Emulator + APK sideload (`gradlew assembleRelease` for testers) | Create org account → Play internal track → the Day-5-style internal distribution starts then |
 | Apple Developer **organization** account | Registered company + D-U-N-S ($99/yr) | Simulator; devices via personal-team free signing if ever needed | Enroll → APNs .p8 upload to Firebase ([firebase-setup.md](./firebase-setup.md)) → TestFlight |
 | GST fields on invoices (Razorpay) | GSTIN | Test-mode invoices without GST fields | Set GSTIN/SAC in Razorpay dashboard |
-| MSG91 sender ID `HELGRD` + `heliogrid_otp` template | DLT approval | — (covered by DevLogOtpAdapter row) | msg91-setup.md §3 |
+| MSG91 sender ID `HELGRD` + `raylinea_otp` template | DLT approval | — (covered by DevLogOtpAdapter row) | msg91-setup.md §3 |
 
 **Owner decision 2026-07-26:** personal Play/Apple accounts were considered and declined —
 wait for the org accounts (no double fees, no app transfer). Consequence, recorded

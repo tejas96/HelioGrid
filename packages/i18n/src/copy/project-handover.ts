@@ -6,7 +6,7 @@
 import type { MessageRef, Translator } from '../runtime';
 
 /**
- * The words HelioGrid hands a person to send the customer themselves (owner ruling 2026-11-10):
+ * The words Raylinea hands a person to send the customer themselves (owner ruling 2026-11-10):
  * a share sheet or a copy carries them, so no delivery is ever claimed (`M08-46`).
  * Rendered by the api in the CUSTOMER's language (`F3-06`), once, for that send.
  */

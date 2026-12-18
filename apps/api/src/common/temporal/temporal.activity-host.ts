@@ -130,7 +130,7 @@ export class TemporalActivityHost implements OnApplicationShutdown {
         namespace: ENV.TEMPORAL_NAMESPACE,
         taskQueue,
         activities,
-        identity: `heliogrid-api@${ENV.NODE_ENV}`,
+        identity: `raylinea-api@${ENV.NODE_ENV}`,
       });
       this.workers.push(worker);
       // Not awaited: `run()` resolves only at shutdown. It REJECTS when the worker fails for good,

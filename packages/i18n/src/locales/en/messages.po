@@ -8685,21 +8685,6 @@ msgid "held in a way this roof does not allow"
 msgstr "held in a way this roof does not allow"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-engineer.ts:38
-msgid "HelioGrid’s own and the market’s start values: check each"
-msgstr "HelioGrid’s own and the market’s start values: check each"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-steel-engineer.ts:92
-msgid "HelioGrid’s own joint: the plate, its holes and its bolts, to confirm"
-msgstr "HelioGrid’s own joint: the plate, its holes and its bolts, to confirm"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-steel-engineer.ts:30
-msgid "HelioGrid’s own start sizes, not a code"
-msgstr "HelioGrid’s own start sizes, not a code"
-
-#. js-lingui-explicit-id
 #: src/copy/payment-messages.ts:19
 msgid "Hello {customer},"
 msgstr "Hello {customer},"
@@ -14798,6 +14783,21 @@ msgid "Raylinea's answer could not be read. If you were saving, check whether it
 msgstr "Raylinea's answer could not be read. If you were saving, check whether it saved before trying again."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-steel-engineer.ts:38
+msgid "Raylinea’s own and the market’s start values: check each"
+msgstr "Raylinea’s own and the market’s start values: check each"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-steel-engineer.ts:92
+msgid "Raylinea’s own joint: the plate, its holes and its bolts, to confirm"
+msgstr "Raylinea’s own joint: the plate, its holes and its bolts, to confirm"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-steel-engineer.ts:30
+msgid "Raylinea’s own start sizes, not a code"
+msgstr "Raylinea’s own start sizes, not a code"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:67
 msgid "RCC"
 msgstr "RCC"
@@ -16372,8 +16372,8 @@ msgstr "Sizes: {code}, which names no wind speed. Your engineer checks."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel.ts:76
-msgid "Sizes: HelioGrid's own, not a code. Your engineer checks."
-msgstr "Sizes: HelioGrid's own, not a code. Your engineer checks."
+msgid "Sizes: Raylinea's own, not a code. Your engineer checks."
+msgstr "Sizes: Raylinea's own, not a code. Your engineer checks."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-stairs.ts:16
@@ -16850,8 +16850,8 @@ msgstr "Start sizes: {code}, which names no wind speed. Your engineer checks it 
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel.ts:73
-msgid "Start sizes: HelioGrid's own, not a code. Your engineer checks it and signs before you build."
-msgstr "Start sizes: HelioGrid's own, not a code. Your engineer checks it and signs before you build."
+msgid "Start sizes: Raylinea's own, not a code. Your engineer checks it and signs before you build."
+msgstr "Start sizes: Raylinea's own, not a code. Your engineer checks it and signs before you build."
 
 #. js-lingui-explicit-id
 #: src/copy/shell.ts:112
@@ -18937,8 +18937,8 @@ msgstr "The spacings: {source}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-rails.ts:35
-msgid "The spacings: HelioGrid’s own start, not a maker’s table. Your engineer checks them."
-msgstr "The spacings: HelioGrid’s own start, not a maker’s table. Your engineer checks them."
+msgid "The spacings: Raylinea’s own start, not a maker’s table. Your engineer checks them."
+msgstr "The spacings: Raylinea’s own start, not a maker’s table. Your engineer checks them."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-steel-said.ts:47

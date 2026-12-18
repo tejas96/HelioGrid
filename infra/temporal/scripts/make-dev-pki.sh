@@ -30,7 +30,7 @@ mkdir -p "$PKI"/{ca,server,client-api,client-worker,client-operator,jwt}
 make_ca () {  # make_ca <dir> <common-name>
   openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days "$DAYS" \
     -keyout "$1/ca.key" -out "$1/ca.pem" \
-    -subj "/O=HelioGrid Development/CN=$2" >/dev/null 2>&1
+    -subj "/O=Raylinea Development/CN=$2" >/dev/null 2>&1
 }
 
 # <dir> <cn> <ca-dir> [extra-SANs]
@@ -38,7 +38,7 @@ make_cert () {
   local dir="$1" cn="$2" ca="$3" san="${4:-}"
   openssl req -newkey rsa:2048 -nodes -sha256 \
     -keyout "$dir/tls.key" -out "$dir/tls.csr" \
-    -subj "/O=HelioGrid Development/CN=$cn" >/dev/null 2>&1
+    -subj "/O=Raylinea Development/CN=$cn" >/dev/null 2>&1
   {
     echo "basicConstraints=CA:FALSE"
     echo "keyUsage=digitalSignature,keyEncipherment"
@@ -55,7 +55,7 @@ make_cert () {
   rm -f "$dir/tls.csr" "$dir/ext.cnf"
 }
 
-make_ca "$PKI/ca" "HelioGrid Development CA"
+make_ca "$PKI/ca" "Raylinea Development CA"
 
 # The server is reached as `temporal` inside the compose network and as `localhost` from the
 # host. Both names must be SANs or the client's server-name verification fails.

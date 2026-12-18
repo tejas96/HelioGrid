@@ -3,7 +3,7 @@
 # change (`pnpm precommit` in package.json), so a false positive is answered HERE, once, never by
 # a rename or a skip.
 
-title = "HelioGrid"
+title = "Raylinea"
 
 [extend]
 useDefault = true

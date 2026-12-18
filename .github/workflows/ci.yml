@@ -61,9 +61,9 @@ jobs:
       DEV_OTP_CODE: "000000"
       # A CI-only signing secret for the api's token; nothing outside this workflow ever
       # verifies a token signed with it. Declared in turbo.json's `env` list where a task reads it.
-      AUTH_TOKEN_SECRET: ci-only-token-signing-secret-heliogrid-quality-lane-0001
+      AUTH_TOKEN_SECRET: ci-only-token-signing-secret-raylinea-quality-lane-0001
       # A CI-only invite-link key; no link made with it leaves this workflow.
-      INVITE_LINK_SECRET: ci-only-invite-link-secret-heliogrid-quality-lane-0001
+      INVITE_LINK_SECRET: ci-only-invite-link-secret-raylinea-quality-lane-0001
     steps:
       - uses: actions/checkout@v4
         with:
