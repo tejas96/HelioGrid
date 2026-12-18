@@ -27,5 +27,5 @@ GRANT USAGE   ON SCHEMA   public        TO app_runtime, app_admin, qa_readonly;
 -- the migration role the ability to migrate at all; TABLE-level grants remain migration 0001's.
 GRANT CREATE ON SCHEMA public TO app_admin;
 
--- No extensions, no table grants, no default privileges. Law 9 — a migration authors each when
+-- No extensions, no table grants, no default privileges. A migration authors each when
 -- its module needs it; a table no migration has granted is invisible to qa_readonly.

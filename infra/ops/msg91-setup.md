@@ -19,7 +19,7 @@ which has not happened yet):**
 The auth module's `OtpPort` has two adapters selected by env:
 - `Msg91OtpAdapter` — real sends via authkey + `MSG91_OTP_TEMPLATE_ID`.
 - `DevLogOtpAdapter` — active while `MSG91_OTP_TEMPLATE_ID=PENDING_DLT`: writes the OTP
-  to structured logs (exactly the S1 spike pattern). Full auth flow works end-to-end in
+  to structured logs. Full auth flow works end-to-end in
   dev/CI without a single SMS.
 
 ## DLT flip-on playbook (owner: file DLT registration NOW — 1–2 weeks lead)
@@ -33,5 +33,5 @@ The auth module's `OtpPort` has two adapters selected by env:
    ID → create `heliogrid_otp` in MSG91 with that DLT ID → copy MSG91 template ID.
 4. Set `MSG91_OTP_TEMPLATE_ID=<real id>` in env — the adapter switch flips to real SMS.
    No code change.
-5. Optional resilience per docs/engineering/03 §10: WhatsApp-OTP fallback channel (WABA approval
+5. Optional resilience: WhatsApp-OTP fallback channel (WABA approval
    flow, outside DLT scope) — evaluate after SMS is live.

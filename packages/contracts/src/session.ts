@@ -50,7 +50,7 @@ export type Actor = z.infer<typeof actorSchema>;
 
 /**
  * The membership the request is acting UNDER. Tenancy never travels on the wire
- * (`packages/contracts/CLAUDE.md`) — it is resolved here from the verified session, which is
+ * — it is resolved here from the verified session, which is
  * exactly why this projection exists rather than a tenant header.
  */
 export const membershipSchema = z.object({

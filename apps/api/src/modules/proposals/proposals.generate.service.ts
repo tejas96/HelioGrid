@@ -38,7 +38,7 @@ export function pinsOf(pack: MarketPack): InputPins {
  */
 @Injectable()
 export class ProposalsGenerateService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProposalsGenerateRepository) private readonly versions: ProposalsGenerateRepository,
     @Inject(ProposalsReadRepository) private readonly reads: ProposalsReadRepository,

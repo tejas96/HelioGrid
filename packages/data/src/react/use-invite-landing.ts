@@ -26,7 +26,7 @@ import { answerOf, isUnanswered } from '../errors/errors';
 import type { InvitationRepository } from '../invitation/repository';
 import { useDataLayer } from './context';
 
-/** The invite landing as both screens consume it (Law 11): the facts, the frame, and the presses. */
+/** The invite landing as both screens consume it: the facts, the frame, and the presses. */
 export interface InviteLanding {
   readonly state: InviteLandingState;
   readonly frame: InviteLandingFrame;

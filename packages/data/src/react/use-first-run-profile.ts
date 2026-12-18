@@ -12,7 +12,7 @@ import { useDataLayer } from './context';
 import type { ChosenPicture } from './use-company-logo';
 import { useProfileSend } from './use-profile-send';
 
-/** First-Run Profile as both screens consume it (Law 11): who it is about, the frame, the acts. */
+/** First-Run Profile as both screens consume it: who it is about, the frame, the acts. */
 export interface FirstRunProfile {
   readonly carry: FirstRunCarry;
   readonly state: FirstRunProfileState;

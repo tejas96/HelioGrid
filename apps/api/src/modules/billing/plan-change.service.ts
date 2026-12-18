@@ -26,7 +26,7 @@ type Act = { readonly actorUserId: string; readonly now: number };
  */
 @Injectable()
 export class PlanChangeService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(PlanChangeAdminRepository) private readonly changes: PlanChangeAdminRepository,
     @Inject(PlanChangePreviewService) private readonly previews: PlanChangePreviewService,

@@ -35,7 +35,7 @@ const OVERAGE_EVERY = '1 hour';
  */
 @Injectable()
 export class BillingActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(BillingService) private readonly billing: BillingService,

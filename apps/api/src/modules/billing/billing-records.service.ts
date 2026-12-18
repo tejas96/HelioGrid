@@ -22,7 +22,7 @@ const pageOf = (query: PaginationQuery): PageWindow => ({
 /** Every invoice and credit note, the reminders told and the plan history (`M12-46`, D3). */
 @Injectable()
 export class BillingRecordsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(BillingRecordsRepository) private readonly records: BillingRecordsRepository,
     @Inject(BillingHomeRepository) private readonly home: BillingHomeRepository,

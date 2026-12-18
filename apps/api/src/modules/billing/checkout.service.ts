@@ -35,7 +35,7 @@ import { PlanPriceAdminRepository } from './plan-price.admin.repository';
  */
 @Injectable()
 export class CheckoutService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CheckoutAdminRepository) private readonly checkouts: CheckoutAdminRepository,
     @Inject(PlanPriceAdminRepository) private readonly prices: PlanPriceAdminRepository,

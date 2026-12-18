@@ -36,7 +36,7 @@ const pdfOfVersion = (tenantId: string, versionId: string) =>
  */
 @Injectable()
 export class ProposalsVersionsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProposalsReadRepository) private readonly reads: ProposalsReadRepository,
     @Inject(ProposalsVersionsRepository) private readonly versionRows: ProposalsVersionsRepository,

@@ -17,7 +17,7 @@ const PAGE_SIZE = 20;
  */
 @Injectable()
 export class ReconcileService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ReconcileAdminRepository) private readonly refs: ReconcileAdminRepository,
     @Inject(BILLING_GATEWAY) private readonly gateway: BillingGateway,

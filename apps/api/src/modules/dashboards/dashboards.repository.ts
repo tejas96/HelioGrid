@@ -59,7 +59,7 @@ export interface OwnerFacts {
  */
 @Injectable()
 export class DashboardsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   ownerFacts(reader: DashboardReader, clock: DashboardClock): Promise<OwnerFacts> {

@@ -58,7 +58,7 @@ function rowOf<Row>(outcome: LinkOutcome<Row>): Row {
  */
 @Injectable()
 export class CustomerLinkService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CustomerLinkRepository) private readonly links: CustomerLinkRepository,
     @Inject(CreationReplies) private readonly replies: CreationReplies,

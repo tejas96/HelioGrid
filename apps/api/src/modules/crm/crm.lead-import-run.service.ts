@@ -34,7 +34,7 @@ const ROWS_PER_STEP = 100;
  */
 @Injectable()
 export class CrmLeadImportRunService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmLeadImportRepository) private readonly jobs: CrmLeadImportRepository,
     @Inject(CrmLeadImportRunRepository) private readonly runs: CrmLeadImportRunRepository,

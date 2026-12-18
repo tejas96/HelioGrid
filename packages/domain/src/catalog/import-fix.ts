@@ -5,7 +5,7 @@ import { identityOf, productNameOf } from './import-text';
 /**
  * A fix in the import's preview grid (`M01-41`, `T-M01-030e`): a row's typed cells, the row left
  * out or brought back, or the answer to its spec conflict. Client-safe, so the wizard offers each
- * act on the same rule the server refuses with (Law 11).
+ * act on the same rule the server refuses with.
  */
 export type CatalogImportRowFix =
   | { readonly cells: CatalogImportCells }

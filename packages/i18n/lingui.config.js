@@ -1,6 +1,6 @@
 /**
- * THE shared catalog config — one catalog, two consumers. Extraction sweeps web, mobile and
- * the ui package; catalogs live under src/ so tsc ships the compiled messages in dist/.
+ * THE shared catalog config — one catalog. Extraction sweeps web and the ui package; catalogs
+ * live under src/ so tsc ships the compiled messages in dist/.
  *
  * The locale list is READ FROM THE CONTRACT, never restated. It is loaded from the BUILT
  * `@heliogrid/contracts` dist because this file is CommonJS and runs outside any TS
@@ -27,7 +27,7 @@ module.exports = {
   format: 'po',
   // Default orderBy: 'message' compares entry.message, which is EMPTY for every
   // explicit-id message (a descriptor from src/copy/ whose id is the English text — THE
-  // CONVENTION here, see packages/i18n/CLAUDE.md). Every comparison returns 0, so the sort is a no-op and
+  // CONVENTION here). Every comparison returns 0, so the sort is a no-op and
   // Array#sort stability falls back to extraction-worker collection order, which is
   // non-deterministic once messages span multiple files (@lingui/cli catalog.js
   // orderByMessage). 'messageId' sorts on the id itself, which is always populated —
@@ -41,8 +41,6 @@ module.exports = {
         '<rootDir>/../../apps/web/app',
         '<rootDir>/../../apps/web/features',
         '<rootDir>/../../apps/web/lib',
-        '<rootDir>/../../apps/mobile/src',
-        '<rootDir>/../../apps/mobile/App.tsx',
         '<rootDir>/../../packages/ui/src',
         // Scoped to copy/ so the compiled locale catalogs are never swept.
         '<rootDir>/src/copy',

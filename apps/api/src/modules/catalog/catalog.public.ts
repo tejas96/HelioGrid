@@ -1,7 +1,7 @@
 import indiaPlatformItems from './internal/in-platform-items.json';
 
 /**
- * The catalog module's export surface (apps/api/CLAUDE.md): the module, the publish service the
+ * The catalog module's export surface: the module, the publish service the
  * command drives, the catalog read global search reuses (`F6-24`), the price book's steel rate the
  * studio prices its steel with (`T-M05-005`), and the first India list it
  * publishes — the POC's panels, inverters and batteries, each labelled `representative`, available

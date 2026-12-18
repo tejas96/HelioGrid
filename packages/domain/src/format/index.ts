@@ -5,7 +5,7 @@
  *
  * There is exactly one of each, product-wide. A surface that needs a formatted value imports
  * from here; it never composes its own, and `packages/ui` consumes these rather than restating
- * them (`docs/engineering/architecture.md` §2 — `ui` may import `domain`).
+ * them.
  */
 
 export { APPEARANCES, type Appearance, appearanceOf } from './appearance';
@@ -28,7 +28,6 @@ export {
   checklistForDeal,
   IN_DOCUMENT_CHECKLIST,
 } from './checklist';
-export { csvText } from './csv';
 export {
   formatClockAt,
   formatDate,
@@ -125,7 +124,6 @@ export {
   type NumberOptions,
   parseNumber,
 } from './number';
-export { AGENT_CALL_WINDOW, type ObservationWindow } from './observation-window';
 export type {
   CompactStep,
   FormatPack,
@@ -189,14 +187,6 @@ export {
   type ScriptStack,
   splitScriptRuns,
 } from './scripts';
-export {
-  mayReachCustomer,
-  SIGN_OFF_DECISIONS,
-  type SignOff,
-  type SignOffDecision,
-  type SignOffRecord,
-  signOffOf,
-} from './sign-off';
 export {
   type EdgeStripRule,
   STEEL_FACT_GROUPS,

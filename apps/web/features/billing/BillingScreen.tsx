@@ -34,6 +34,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { settingsRowPath } from '../settings';
 import { useBillingAdapter } from './hooks/use-billing-adapter';
+import '../../lib/shell-page.css';
 
 /**
  * The room from which the body stands as the board's 1536 pair (5fr / 7fr): below it the left

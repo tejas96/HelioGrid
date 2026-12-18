@@ -34,7 +34,5 @@ export {
   tenantDefault,
 } from './pack';
 export { billingNoticeMessage, platformMessage } from './platform-message';
-export { isCallerLineAllowed } from './routing';
-export { isOutboundVoiceAvailable } from './voice';
 export type { LawfulSendTime } from './window';
 export { isWithinFloor, lawfulSendTime, windowInForce } from './window';

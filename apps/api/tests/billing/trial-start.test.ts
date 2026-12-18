@@ -17,7 +17,7 @@ import { bootHttp, type Http, skipWithoutHarness } from '../support/http';
  * database: no billing step, no card, and one live subscription per company (`M12-04`).
  *
  * The companies stay standing: every HTTP suite shares one development number, and deleting a
- * tenant races another suite's sign-in (`apps/api/CLAUDE.md` Traps).
+ * tenant races another suite's sign-in.
  */
 
 const skip = skipWithoutHarness(

@@ -1,5 +1,5 @@
 /**
- * The CRM module's export surface (apps/api/CLAUDE.md §Local conventions): the module, and the
+ * The CRM module's export surface: the module, and the
  * pieces every later CRM slice and the search module build on — so the scope predicate, the
  * timeline writer, the lead read and the number match each exist once.
  *

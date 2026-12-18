@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import { REFERENCE_DB } from './reference.token';
 
 /**
- * Boot-time tenancy precondition (docs/engineering/08 §4, BYPASSRLS warning).
+ * Boot-time tenancy precondition.
  *
  * Takes the REFERENCE token, not the tenant door: this asks the connection about its own role's
  * privileges, which is not a tenant's read and has no tenant to pin.

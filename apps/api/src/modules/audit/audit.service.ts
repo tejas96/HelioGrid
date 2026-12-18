@@ -8,7 +8,7 @@ import { AuditRepository } from './audit.repository';
  */
 @Injectable()
 export class AuditService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(AuditRepository) private readonly entries: AuditRepository) {}
 
   async list(tenantId: string, query: PaginationQuery): Promise<Paginated<AuditLogEntry>> {

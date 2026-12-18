@@ -5,7 +5,7 @@ import type { DataTableProps, DataTableSort, DataTableWords } from './DataTable.
 import type { DataTableColumn } from './DataTableColumn.types';
 
 /*
- * The parts' one contract each (Law 7): both halves of a part implement it, and a half adds only
+ * The parts' one contract each: both halves of a part implement it, and a half adds only
  * how it draws (the web's quiet head, the phone's density).
  */
 

@@ -10,7 +10,7 @@ import { loadProjectDetail } from './projects.detail.repository';
 /** One project read on its own transaction, and the company name its handover message signs. */
 @Injectable()
 export class ProjectsDetailReadRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   detail(

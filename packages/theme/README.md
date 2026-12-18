@@ -1,7 +1,6 @@
 # @heliogrid/theme
 
-Every visual value HelioGrid draws, from one typed source in `src/tokens/`. What each file is and
-the rules for changing it: `CLAUDE.md` in this folder.
+Every visual value HelioGrid draws, from one typed source in `src/tokens/`.
 
 | export | what |
 |---|---|

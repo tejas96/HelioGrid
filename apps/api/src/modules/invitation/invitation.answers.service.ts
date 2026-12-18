@@ -22,7 +22,7 @@ type NoticeOf = (translate: Translator['t'], invitee: string, company: string) =
  */
 @Injectable()
 export class InvitationAnswersService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(InvitationAdminRepository) private readonly landings: InvitationAdminRepository,
     @Inject(InvitationAnswersAdminRepository)

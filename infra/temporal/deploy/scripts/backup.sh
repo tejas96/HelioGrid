@@ -1,6 +1,5 @@
 #!/usr/bin/env sh
-# Backup of BOTH Temporal stores. Restore is rehearsed in
-# infra/temporal/scripts/probe-durability.sh §3, with a live workflow.
+# Backup of BOTH Temporal stores.
 #
 # BOTH, always. Restoring history without visibility leaves workflows that run but cannot be
 # listed; restoring visibility without history leaves listed workflows that do not exist.

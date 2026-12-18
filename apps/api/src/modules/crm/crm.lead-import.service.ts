@@ -37,7 +37,7 @@ import { LEAD_SPREADSHEET, leadImportWire, MAPPING_FIELD_OF } from './internal/l
  */
 @Injectable()
 export class CrmLeadImportService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmLeadImportRepository) private readonly jobs: CrmLeadImportRepository,
     @Inject(CrmLeadImportRowsRepository) private readonly rows: CrmLeadImportRowsRepository,

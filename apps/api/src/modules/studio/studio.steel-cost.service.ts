@@ -14,7 +14,7 @@ import { StudioRepository } from './studio.repository';
  */
 @Injectable()
 export class StudioSteelCostService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioRepository) private readonly designs: StudioRepository,
     @Inject(CatalogPriceBookService) private readonly priceBook: CatalogPriceBookService,

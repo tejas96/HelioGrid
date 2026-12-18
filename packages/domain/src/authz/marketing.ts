@@ -11,7 +11,7 @@ import {
 /**
  * F2 §F2.5-M03 — Marketing. Every cell is the PRD's, and
  * `tests/authz/matrix-mirrors-f2.test.ts` holds them equal; a placeholder row of this module is
- * appended HERE by its first slice (Law 9), never typed into a screen or a handler.
+ * appended HERE by its first slice, never typed into a screen or a handler.
  */
 export const MARKETING_ROWS = {
   // Create, schedule, run, pause and cancel campaigns

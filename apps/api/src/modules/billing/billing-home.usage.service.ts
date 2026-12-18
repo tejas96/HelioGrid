@@ -17,7 +17,7 @@ const METERS_SHOWN = 2;
  */
 @Injectable()
 export class BillingHomeUsageService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(BillingHomeRepository) private readonly rows: BillingHomeRepository,
     @Inject(UsageService) private readonly usage: UsageService,

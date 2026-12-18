@@ -63,7 +63,7 @@ function turnOf(editor: DocumentEditor | null, reader: LeadReader, now: number):
  */
 @Injectable()
 export class StudioDocumentService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioDocumentRepository) private readonly documents: StudioDocumentRepository,
     @Inject(StudioRepository) private readonly designs: StudioRepository,

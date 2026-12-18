@@ -1,5 +1,5 @@
 /**
- * Which code-step frame the facts add up to, decided once for both doors (Law 11): a refused or
+ * Which code-step frame the facts add up to, decided once for both doors: a refused or
  * unanswered check over a refused or unanswered request over the ordinary step. What each frame
  * offers is `login-frame.ts`'s.
  */

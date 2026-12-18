@@ -31,7 +31,7 @@ const adder = alias(userAccount, 'lead_file_adder');
  */
 @Injectable()
 export class CrmLeadFilesRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The lead's files; `null` when the lead is not one the reader may see. */

@@ -1,6 +1,5 @@
 /**
- * The design studio's own words. The studio is a box other products can use (`docs/tasks/
- * M05-design-studio.md`, *The wall*): nothing in this folder names a lead, a customer, a proposal
+ * The design studio's own words. The studio is a box other products can use: nothing in this folder names a lead, a customer, a proposal
  * or a project, and dependency-cruiser refuses the import.
  */
 

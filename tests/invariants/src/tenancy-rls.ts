@@ -10,7 +10,7 @@ import { assertFileWritePath, seedFiles } from './tenancy-files';
 import { assert, assertSettingsWritePath, expectFail } from './tenancy-write-paths';
 
 /**
- * Tenancy invariant (CLAUDE.md §Testing): with RLS on, tenant A's session cannot
+ * Tenancy invariant: with RLS on, tenant A's session cannot
  * read or write any tenant B row — generated over the schema (every table carrying
  * tenant_id), not hand-listed. Uses SET ROLE app_user to run under the RLS-subject role.
  */

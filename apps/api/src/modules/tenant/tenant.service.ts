@@ -45,7 +45,7 @@ import { TenantRepository, type TransitionOutcome } from './tenant.repository';
  */
 @Injectable()
 export class TenantService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TenantAdminRepository) private readonly crossTenant: TenantAdminRepository,
     @Inject(TenantRepository) private readonly scoped: TenantRepository,

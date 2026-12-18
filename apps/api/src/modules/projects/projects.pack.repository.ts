@@ -36,7 +36,7 @@ export type PackParts =
  */
 @Injectable()
 export class ProjectsPackRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** Whether the project stands handed over — a pack is made for no other, and none for one gone. */

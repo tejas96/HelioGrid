@@ -6,7 +6,7 @@ import type { Read } from '../shell/read';
 import type { MembershipStatus } from './membership';
 
 /**
- * The Team screen's one list (`M01-19`, `SCR-M01-12`), built once for both platforms (Law 11): the
+ * The Team screen's one list (`M01-19`, `SCR-M01-12`), built once for both platforms: the
  * roster and the invites joined, ordered and narrowed. Screens render these rows and decide none
  * of it.
  */

@@ -43,7 +43,7 @@ const STEPS = { capability: 'projects.installation_checklist' } as const;
  */
 @Controller()
 export class ProjectsActsController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsActsService) private readonly acts: ProjectsActsService,
     @Inject(ProjectsWonService) private readonly won: ProjectsWonService,

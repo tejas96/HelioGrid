@@ -19,7 +19,6 @@ import {
   ProvenanceWordsProvider,
 } from '@heliogrid/ui';
 import { type ReactNode, useCallback, useState } from 'react';
-import { BillingDenialHost } from '../features/billing';
 import { API_URL } from '../lib/env';
 import { inPhoneWebView, tokenFromPhone } from '../lib/web-view-host';
 
@@ -68,10 +67,7 @@ export function Providers({ children }: { children: ReactNode }) {
         {/* The launch market until a tenant's pack is read — the door runs before any tenant exists
             — and the ONE portal host every menu, sheet and modal escapes its screen through. */}
         <ReaderMarket>
-          <PortalHost>
-            {children}
-            <BillingDenialHost />
-          </PortalHost>
+          <PortalHost>{children}</PortalHost>
         </ReaderMarket>
       </SessionLanguage>
     </DataProvider>

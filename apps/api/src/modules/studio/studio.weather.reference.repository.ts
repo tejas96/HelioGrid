@@ -26,7 +26,7 @@ export interface KeptRow {
  */
 @Injectable()
 export class StudioWeatherReferenceRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(REFERENCE_DB) private readonly db: Db) {}
 
   keptAt(place: Place): Promise<readonly KeptRow[]> {

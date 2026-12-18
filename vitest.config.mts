@@ -108,9 +108,7 @@ export default defineConfig({
       /* `all` counts an untested file as 0% rather than omitting it — a file with no test is
          the gap you are looking for, and a report that hides it is worse than no report. */
       all: true,
-      /* The same one list. `packages/i18n` contributes `runtime.ts` alone: the provider, the
-         loaders and the polyfills are proven by running, and a bar over them would
-         buy an import-only test. */
+      /* The same one list. */
       include: COVERED_SOURCES,
       exclude: ['**/index.ts', '**/*.d.ts', 'packages/contracts/src/scripts/**'],
       /*

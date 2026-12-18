@@ -50,7 +50,7 @@ export interface LockedImport {
 /** A fix's transaction on the runtime pool, inside the tenant's scope. */
 @Injectable()
 export class CatalogImportFixRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The work with the job locked; null, and nothing run, when the job is not this company's. */

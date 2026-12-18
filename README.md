@@ -4,28 +4,14 @@ Multi-tenant SaaS for Indian solar EPC companies — CRM → survey (remote + ph
 3D Design Studio → proposal → tokenised customer link → AI voice-agent follow-up →
 project tracking → payments. India-first (GST, DISCOM, PM Surya Ghar, TRAI/DND, ₹
 lakh/crore, EN/HI/MR), architected for global expansion. **The 3D Design Studio is the
-flagship feature.** Light-only in v1.
+flagship feature.**
 
 This README is the map: how to get the repo running, how the pieces fit together, and —
 critically — what you must do **by hand** after common changes (bump a dependency, add a
-package, touch a shared schema) so the rest of the repo doesn't silently drift. It
-deliberately does not repeat what's already documented elsewhere; it tells you where that is.
+package, touch a shared schema) so the rest of the repo doesn't silently drift.
 
-For the rules AI agents (and humans) follow when changing this codebase, see
-[`CLAUDE.md`](CLAUDE.md) — read
-those before your first non-trivial change, not after.
-
-## Which folder answers which question
-
-| Question | Folder |
-|---|---|
-| What does the product do? | [`docs/prd/`](docs/prd/) — **the source of truth**; every row carries its own ruling |
-| What am I building next? | [`docs/tasks/`](docs/tasks/) and [`docs/build-order.md`](docs/build-order.md) |
-| How is the repo built? | [`docs/engineering/`](docs/engineering/) — start at [`docs/README.md`](docs/README.md) |
-| Where does this new file go? | [`docs/engineering/architecture.md`](docs/engineering/architecture.md) §4 |
-| What are the rules? | [`CLAUDE.md`](CLAUDE.md) |
-
-`docs/engineering/` never holds product truth. Where it and `docs/prd/` disagree, `docs/prd/` wins.
+The product, its rules and its docs are being re-planned. Until then, this file says how to
+run the repo.
 
 ## Contents
 
@@ -40,35 +26,30 @@ those before your first non-trivial change, not after.
 - [Code quality gates & pre-commit hook](#code-quality-gates--pre-commit-hook)
 - [Schema, contract & cross-cutting changes](#schema-contract--cross-cutting-changes)
 - [Git workflow](#git-workflow)
-- [Where to find things](#where-to-find-things)
 - [Per-package gotchas index](#per-package-gotchas-index)
 
 ## Repo map
 
 A pnpm workspace (`pnpm-workspace.yaml`): `apps/*`, `packages/*`, `tests/*` are each their own
-`@heliogrid/<name>` package. Every package/app has its own `CLAUDE.md` — that is the
-authoritative doc for that layer; this table is only the index.
+`@heliogrid/<name>` package. This table is the index.
 
-| Path | What it is | Commands doc |
-|---|---|---|
-| `apps/api` | NestJS modular monolith — the only tenant-facing HTTP surface | [apps/api/CLAUDE.md](apps/api/CLAUDE.md) |
-| `apps/web` | Next.js App Router — pure frontend/BFF, no domain logic | [apps/web/CLAUDE.md](apps/web/CLAUDE.md) |
-| `apps/mobile` | Bare React Native (iOS + Android), no Expo — field-first app | [apps/mobile/CLAUDE.md](apps/mobile/CLAUDE.md) |
-| `apps/worker` | NestJS standalone worker — durable orchestration (Temporal, ADR-0025) + heavy compute | [apps/worker/CLAUDE.md](apps/worker/CLAUDE.md) |
-| `packages/contracts` | ts-rest + Zod API contracts — the single source of truth for the API surface | [packages/contracts/CLAUDE.md](packages/contracts/CLAUDE.md) |
-| `packages/data` | Frontend SDK — the **only** data path for web + mobile: transport, ts-rest client, repositories, session, React Query adapter | [packages/data/CLAUDE.md](packages/data/CLAUDE.md) |
-| `packages/db` | Drizzle schema + append-only SQL migrations + RLS/tenancy — `0001` is the market pack; the identity spine follows | [packages/db/CLAUDE.md](packages/db/CLAUDE.md) |
-| `packages/domain` | Pure, isomorphic domain logic (formatters, policy, invariants) — bottom of the graph | [packages/domain/CLAUDE.md](packages/domain/CLAUDE.md) |
-| `packages/env` | The **only** package allowed to read a raw environment source | [packages/env/CLAUDE.md](packages/env/CLAUDE.md) |
-| `packages/i18n` | One Lingui catalog (EN/HI/MR) shared by web + mobile | [packages/i18n/CLAUDE.md](packages/i18n/CLAUDE.md) |
-| `packages/theme` | Tokens, semantic layer and the RN theme object — GENERATED from the live design system, never hand-edited | — |
-| `packages/ui` | The design system, BOTH platforms: one folder per component as `<Name>.tsx` (web) + `<Name>.native.tsx` (RN) over one shared `<Name>.types.ts` | — |
-| `tests/invariants` | Cross-cutting invariant checks (tenancy, enum parity, schema parity, format rendering) against real state | [tests/invariants/CLAUDE.md](tests/invariants/CLAUDE.md) |
-| `<package>/tests` | Unit tests, frozen: kept, never run by a check, none added | [architecture](docs/engineering/architecture.md) |
-| `docs/` | How THIS REPO is built — architecture, tech stack, gates, ADRs | — |
-| `docs/prd/` | **What the product does** — product overview, personas, journey, 8 foundations, 13 modules, and the screens register | — |
-| `docs/tasks/` | Per-module build tasks, written to as work completes | — |
-| `.claude/` | The review and QA agents, rules and the dev-server launch file | [CLAUDE.md](CLAUDE.md) §6 |
+| Path | What it is |
+|---|---|
+| `apps/api` | NestJS modular monolith — the only tenant-facing HTTP surface |
+| `apps/web` | Next.js App Router — pure frontend/BFF, no domain logic |
+| `apps/worker` | NestJS standalone worker — durable orchestration (Temporal) + heavy compute |
+| `packages/contracts` | ts-rest + Zod API contracts — the single source of truth for the API surface |
+| `packages/data` | Frontend SDK — the **only** data path for web: transport, ts-rest client, repositories, session, React Query adapter |
+| `packages/db` | Drizzle schema + append-only SQL migrations + RLS/tenancy — `0001` is the market pack; the identity spine follows |
+| `packages/domain` | Pure, isomorphic domain logic (formatters, policy, invariants) — bottom of the graph |
+| `packages/env` | The **only** package allowed to read a raw environment source |
+| `packages/i18n` | One Lingui catalog (EN/HI/MR) for web and the api's notices |
+| `packages/theme` | Tokens, semantic layer and the RN theme object — GENERATED from the live design system, never hand-edited |
+| `packages/ui` | The old design system, kept only for the 3D design studio |
+| `tests/invariants` | Cross-cutting invariant checks (tenancy, enum parity, schema parity, format rendering) against real state |
+| `<package>/tests` | Unit tests, frozen: kept, never run by a check, none added |
+| `.claude/` | The Claude Code settings, hook and the dev-server launch file |
+
 
 ## Prerequisites
 
@@ -86,11 +67,6 @@ authoritative doc for that layer; this table is only the index.
   pins; any other version is refused, and Homebrew ships a newer one. Install the release tarball
   `oasdiff_1.31.0_darwin_all.tar.gz` from github.com/oasdiff/oasdiff/releases (check it against that
   release's `checksums.txt`) and put the `oasdiff` binary on your `PATH`.
-- **Xcode + Android Studio** — only if you're running `apps/mobile` on a simulator/emulator. iOS
-  also needs Ruby 3.1 with Bundler and CocoaPods: `bundle install` in `apps/mobile`, then
-  `bundle exec pod install` in `apps/mobile/ios`, with a git-ignored `apps/mobile/.bundle/config`
-  holding `BUNDLE_FORCE_RUBY_PLATFORM: "1"` (the lock resolves the `ruby` platform only). Android
-  needs JDK 17.
 
 ## First-time setup (cold start)
 
@@ -135,10 +111,8 @@ pnpm infra:token                        # the Temporal token lives 12 hours — 
                                         # api or worker (.claude/launch.json does this for you)
 pnpm --filter @heliogrid/api dev        # NestJS, tsx watch, http://localhost:8084
 pnpm --filter @heliogrid/web dev        # Next.js, http://localhost:3002
-pnpm --filter @heliogrid/mobile start   # Metro bundler (default port 8081)
-pnpm --filter @heliogrid/mobile ios     # or: android — builds + launches on a simulator
 pnpm --filter @heliogrid/worker dev     # NestJS worker, no HTTP surface
-# Local Temporal stack (ADR-0025) — decisions, runbooks and proofs: infra/temporal/README.md
+# Local Temporal stack — decisions and runbooks: infra/temporal/README.md
 pnpm infra:up
 ```
 
@@ -147,10 +121,9 @@ Or from inside the app's own directory, plain `pnpm dev`/`pnpm start` works the 
 **A server never kills what is already on its port.** A running HelioGrid server is reused as it
 is. A launch configuration that finds its port busy refuses to start and says so — it never kills
 the listener and never moves to another port (`next dev` would otherwise drift to 3003). A stale or
-foreign listener on 3002, 8084 or 8081 is freed on purpose, by you, with the `clean-dev-ports`
+foreign listener on 3002 or 8084 is freed on purpose, by you, with the `clean-dev-ports`
 launch configuration in `.claude/launch.json` — the one command allowed to stop them. The launch
-configurations append their output to `.qa/api.log`, `.qa/web.log` and `.qa/metro.log` and never
-truncate them.
+configurations append their output to `.qa/api.log` and `.qa/web.log` and never truncate them.
 
 `apps/web`'s dev-server port is a **literal** in `apps/web/package.json` (`next dev --port
 3002`), not read from `.env` — Next.js's CLI has no environment-variable equivalent for its
@@ -160,25 +133,23 @@ own port, only a `--port` flag, so this is the standard convention almost every 
 
 ## Ports
 
-**A port here is dedicated and never reassigned** (`CLAUDE.md` §5): a busy one is reused when it is
+**A port here is dedicated and never reassigned**: a busy one is reused when it is
 a healthy HelioGrid service, else freed with `clean-dev-ports` — never a reason to move to another.
-The full list, the object store `9000` included,
-is `CLAUDE.md` §5. The table says where each is set, for when you are
+The object store uses `9000`. The table says where each is set, for when you are
 chasing one down — not as an invitation to change it.
 
 | App | Port | Where it's set |
 |---|---|---|
 | `apps/api` | `8084` | `packages/env/src/schema/api.ts` (`API_PORT`, default `8084`) |
 | `apps/web` | `3002` | `apps/web/package.json` (`next dev/start --port 3002`) |
-| `apps/mobile` | `8081` | Metro's default, through the React Native CLI |
 | Postgres (local dev) | `5544` | `infra/compose.yaml` (`heliogrid-pg-local`) |
 | Temporal (local dev) | `7233` | `infra/temporal/compose.yaml`, bound to `127.0.0.1` |
 
 `.claude/launch.json` mirrors the api/web ports for this repo's browser-preview tooling — if
 you ever change either port, update that file too.
 
-Production ports belong to the deploy config the Oracle hosting task writes
-(`docs/tasks/deferred.md` D50); no deploy config exists yet.
+Production ports belong to the deploy config the Oracle hosting task writes; no deploy config
+exists yet.
 
 ## Environment variables
 
@@ -195,8 +166,8 @@ var from the wrong place; lint fails naming exactly where.
    a default (a missing secret must fail loudly at startup, not silently ship a dev key).
 2. Add it to `.env.example` with a comment.
 3. Nothing else. `pnpm --filter @heliogrid/env build` regenerates the typed loader; every
-   consumer (`apps/api`, `apps/worker`, `apps/web` via `apps/web/lib/env.ts`, `apps/mobile`
-   via `apps/mobile/src/env.ts`, `tests/invariants`) picks it up automatically next time it
+   consumer (`apps/api`, `apps/worker`, `apps/web` via `apps/web/lib/env.ts`,
+   `tests/invariants`) picks it up automatically next time it
    imports `@heliogrid/env/*`. **Rebuild `packages/env` (`pnpm turbo build` is safe and
    sufficient) whenever you touch its schema** — consumers resolve it through `dist/`, so a
    schema edit that isn't rebuilt is invisible to everything downstream. This bit us mid-work
@@ -221,10 +192,10 @@ All run from the repo root unless noted. Per-package equivalents: `pnpm --filter
 | `pnpm turbo build` | Build every package (respects the dependency graph — safe to run anytime) |
 | `pnpm typecheck` | `turbo run typecheck` across every package |
 | `pnpm test` | `turbo run test` — runs `tests/invariants/` against real state |
-| `pnpm test:unit` | vitest over the frozen `<package>/tests/**/*.test.ts` — no check runs it (`CLAUDE.md` §3) |
+| `pnpm test:unit` | vitest over the frozen `<package>/tests/**/*.test.ts` — no check runs it |
 | `pnpm lint` | Biome with its plugins (zero warnings, zero errors), dependency-cruiser, sherif and `turbo boundaries` (the package-tag dependency allowlists) |
 | `pnpm lint:fix` | `biome check --write .` — formats and auto-fixes what Biome can fix |
-| `pnpm check` | **While building**, after each change — what it runs is `CLAUDE.md` §5. Fast, and never the proof |
+| `pnpm check` | **While building**, after each change: Biome on what differs from `origin/main`, typecheck, dependency-cruiser, sherif, `turbo boundaries` and the dupes check. Fast, and never the proof |
 | `pnpm check:all` | **CI's `quality` job** (locally only to reproduce a red `quality` job): build → lint → typecheck → `check:dupes` → `check:openapi` → `check:catalogs` → `test` (the invariants; the database ones skip loudly without `DATABASE_URL`). Build runs first — dependency-cruiser resolves workspace edges through `dist/`, so linting an unbuilt checkout is partially blind. |
 | `pnpm precommit` | What the git hook runs automatically: Biome on the staged files (zero warnings), gitleaks on the staged change (fails closed without gitleaks), and a typecheck of the packages the commit changes |
 | `pnpm check:openapi` | Re-emits `packages/contracts/openapi/openapi.json` and fails when it changed, then judges it with oasdiff (the version CI pins) against the branch's base on `origin/main` and fails on a breaking change — commit the fresh spec |
@@ -234,12 +205,7 @@ All run from the repo root unless noted. Per-package equivalents: `pnpm --filter
 CI (`.github/workflows/ci.yml`) has one job that always runs, `quality`: a Gitleaks secret
 scan, the append-only migration guard, the cluster roles and migrations applied to a real CI
 Postgres, the pinned `oasdiff` (by version and sha256), then `pnpm check:all`, whose
-`check:openapi` runs the breaking-change judge. A `changes` job switches the other lanes on by path:
-`mobile-js` (the Metro bundle, whenever `apps/mobile` or a package mobile bundles
-changes), `android` (the native build, whenever its native files, the mobile `package.json`, the
-theme or the lockfile change) and `ios` (the native build on pull
-requests, only when native files, the mobile `package.json` or the lockfile change). Markdown never counts. A skipped lane reports success, so
-every lane is safe to require on `main`.
+`check:openapi` runs the breaking-change judge.
 
 ## Working with packages (add / update / remove)
 
@@ -351,46 +317,22 @@ every test) — CI's `quality` job runs it. See
 ## Git workflow
 
 Work starts on a branch off `main` and ends with a PR. The owner approves the plan and every commit;
-Claude then pushes and opens the PR; the owner merges. `main` is PR-only. A PR is one complete block of the build order, never half of one. Full detail:
-[`CLAUDE.md`](CLAUDE.md) §3, §4.
-
-## Where to find things
-
-| Doc | Covers |
-|---|---|
-| [`CLAUDE.md`](CLAUDE.md) | The constitution — rules governing every change in this repo |
-| [`docs/prd/01-product-overview.md`](docs/prd/01-product-overview.md) | Product vision, V1 scope, non-goals — and the **glossary** (EPC, tenant, market pack, tranche, provenance tier) |
-| [`docs/prd/registers/screens.md`](docs/prd/registers/screens.md) | **The screen register** — every screen, marked V1 or V2, and where every requirement lands |
-| [`docs/build-order.md`](docs/build-order.md) | Build order across modules |
-| [`docs/engineering/architecture.md`](docs/engineering/architecture.md) | **The spine** — package registry, dependency direction, platform rules (RN/Next.js), and where new code goes |
-| `docs/engineering/02-system-architecture.md` | How the system runs — request path, tenancy, background work, storage |
-| `docs/engineering/03-tech-stack.md` | Every technology choice, pinned and justified |
-| `docs/engineering/08-security-and-tenancy.md` | Security & tenancy model |
-| [`docs/engineering/17-ui-architecture-v2.md`](docs/engineering/17-ui-architecture-v2.md) | The UI layer: theme, primitives, the 122 components, and the gates that hold them |
-| [`docs/prd/foundations/F3-localization.md`](docs/prd/foundations/F3-localization.md) | i18n law (EN/HI/MR) |
-| [`docs/prd/foundations/F7-design-language.md`](docs/prd/foundations/F7-design-language.md) | Design language |
-| `docs/engineering/forward-compat.md` | What each module's first migration must satisfy so later modules aren't blocked |
-| `docs/engineering/adr/` | Why each architecture choice was made — reference only |
-| [`docs/README.md`](docs/README.md) | **The docs map** — every file under `docs/`, and whether it is pinned or live |
-| each package's `CLAUDE.md` → `## Traps` | **Troubleshooting** — the live traps where they bite, each with its fix |
-| `packages/contracts/openapi/openapi.json` | The API surface as OpenAPI 3.0.2 — emitted from the contract and gate-checked; no Swagger UI is served |
+Claude then pushes and opens the PR; the owner merges. `main` is PR-only. A PR is one complete block of work, never half of one.
 
 ## Per-package gotchas index
 
-The single most load-bearing thing to know per package before you touch it. Each package's own
-`CLAUDE.md` has the full list under `## Traps`, where it has any — this is only the one most
-likely to bite a newcomer immediately.
+The single most load-bearing thing to know per package before you touch it. This is only the one most likely to bite a
+newcomer immediately.
 
 | Package | Watch out for |
 |---|---|
 | `apps/api` | `pnpm dev` runs via `tsx` (esbuild) — **no decorator metadata**, so every constructor param needs an explicit `@Inject(Token)`, including framework types like `Reflector` |
 | `apps/web` | Never author business logic here — shared decisions/formatters/policy import from `@heliogrid/domain`; writing one inline is the defect |
-| `apps/mobile` | Repository types are **inferred from contracts**, never hand-declared — a hand-written interface silently drifts when the contract changes |
-| `apps/worker` | Orchestration is Temporal (ADR-0025). `bullmq`/`@nestjs/bullmq` are **banned outright** (`no-bullmq`); a module never builds its own Temporal connection (`temporal-client-fenced`), and a workflow file must stay deterministic — no `node:*`, no db |
+| `packages/data` | Repository types are **inferred from contracts**, never hand-declared — a hand-written interface silently drifts when the contract changes |
+| `apps/worker` | Orchestration is Temporal. `bullmq`/`@nestjs/bullmq` are **banned outright** (`no-bullmq`); a module never builds its own Temporal connection (`temporal-client-fenced`), and a workflow file must stay deterministic — no `node:*`, no db |
 | `packages/contracts` | Zod is pinned to 3.25.x — `zod/v4` exists in the ecosystem but is banned here (ts-rest's Zod-4 support isn't stable yet) |
 | `packages/db` | pgEnum values must hand-mirror `packages/contracts`' `z.enum`s — enforced only at runtime by `tests/invariants`, not by any import-time check |
 | `packages/domain` | Zero workspace imports, by design — importing `packages/contracts` from here would create a cycle |
 | `packages/env` | `process.env` may **only** be read inside this package — see [Environment variables](#environment-variables) |
 | `packages/i18n` | Never mix macro `<Trans>` with explicit-`id` `<Trans>` for the same string — forks into duplicate catalog entries |
 | `packages/theme` | Never hand-transcribe a token value; the theme is generated by its own `build.ts` |
-| `packages/ui` | both platform files import one `<Name>.types.ts`, so a prop on one platform only is a type error|

@@ -75,7 +75,7 @@ export interface CreditNoteFacts {
  */
 @Injectable()
 export class InvoiceDocumentAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** The invoice to print; `null` when it already has its PDF, or no such invoice exists. */

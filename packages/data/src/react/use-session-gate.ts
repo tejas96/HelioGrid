@@ -8,7 +8,7 @@ import { useSessionPhase } from './use-session-phase';
 export type GateNeed = 'signed-out' | 'signed-in';
 
 /**
- * A route group's gate, assembled once (Law 11, `F7-30`): where the visitor belongs and whether
+ * A route group's gate, assembled once (`F7-30`): where the visitor belongs and whether
  * this group keeps them. The landing is a decision, never a route — the app maps it to its own.
  */
 export interface SessionGateView {

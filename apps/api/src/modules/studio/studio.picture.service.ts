@@ -72,7 +72,7 @@ function fileRefused(why: string): ContractException {
  */
 @Injectable()
 export class StudioPictureService implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioPictureRepository) private readonly pictures: StudioPictureRepository,
     @Inject(StudioPictureReadRepository) private readonly reads: StudioPictureReadRepository,

@@ -23,7 +23,7 @@ import { type ProrationRefund, RefundAdminRepository } from './refund.admin.repo
  */
 @Injectable()
 export class BillingActsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CancellationAdminRepository)
     private readonly cancellations: CancellationAdminRepository,

@@ -1,9 +1,10 @@
 import { redirect } from 'next/navigation';
+import { HOME_ROUTE } from '../features/auth';
 
 /**
- * Redirect stub ONLY (apps/web/CLAUDE.md §Where files go) — every real screen is a named route folder.
- * `/home` sends unauthenticated visitors on to `/login`.
+ * Redirect stub ONLY — every real screen is a named route folder.
+ * The home sends unauthenticated visitors on to `/login`.
  */
 export default function RootPage() {
-  redirect('/home');
+  redirect(HOME_ROUTE);
 }

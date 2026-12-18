@@ -24,7 +24,7 @@ const DESIGN = 'studio.create_edit_designs' as const;
  */
 @Injectable()
 export class StudioService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioRepository) private readonly designs: StudioRepository,
     @Inject(StudioWritesRepository) private readonly writes: StudioWritesRepository,

@@ -41,7 +41,7 @@ const mayApprove = (roles: RoleSet) => holdsOutright(roles, 'studio.approve_desi
  */
 @Injectable()
 export class StudioSteelFramesService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioSteelFramesRepository) private readonly frames: StudioSteelFramesRepository,
     @Inject(CreationReplies) private readonly replies: CreationReplies,

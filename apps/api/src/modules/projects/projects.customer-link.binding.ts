@@ -9,7 +9,7 @@ import { ProjectsCustomerService } from './projects.customer.service';
  */
 @Injectable()
 export class ProjectsCustomerLinkBinding implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CustomerProjectsRegistry) private readonly registry: CustomerProjectsRegistry,
     @Inject(ProjectsCustomerService) private readonly projects: ProjectsCustomerService,

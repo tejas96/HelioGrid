@@ -53,7 +53,7 @@ export interface ProposalAllowance {
 
 @Injectable()
 export class BillingUsageService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(BillingHomeService) private readonly home: BillingHomeService,
     @Inject(BillingHomeRepository) private readonly rows: BillingHomeRepository,

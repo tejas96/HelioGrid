@@ -56,12 +56,11 @@ type TableLoad = typeof stormsLoadedWorkflow | typeof coastlineLoadedWorkflow;
  * cyclones — are read from the exact pin at every view. Outside facts are asked for the rounded place
  * once a year, shared by every company there, and the answer never waits for them: the asks go on
  * after it, and the studio asks again while the answer says `asking`. A run lost with its process
- * costs a later ask and nothing else, so it is no durable job, as the sun yield's
- * (`07-integrations.md` §1).
+ * costs a later ask and nothing else, so it is no durable job, as the sun yield's.
  */
 @Injectable()
 export class StudioWeatherService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioRepository) private readonly designs: StudioRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

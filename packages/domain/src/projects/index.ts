@@ -22,14 +22,6 @@ export {
   type WaitRow,
 } from './board-view';
 export {
-  type DetailFacts,
-  type HandoverOpening,
-  type JourneyRow,
-  type NextStep,
-  type ProjectDetailView,
-  projectDetailViewOf,
-} from './detail-view';
-export {
   type CancelWhy,
   chainIndexOf,
   chainOf,

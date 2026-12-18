@@ -23,7 +23,7 @@ function placeOf(found: SourcePlace, pack: MarketPack): Place {
  */
 @Injectable()
 export class StudioPlacesService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(PLACE_SOURCE) private readonly source: PlaceSource,
     @Inject(SettingsService) private readonly settings: SettingsService,

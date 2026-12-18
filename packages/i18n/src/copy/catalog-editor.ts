@@ -3,7 +3,7 @@ import type { Translator } from '../runtime';
 
 /**
  * Catalog settings' sheets and dialogs (`SCR-M01-15`): the price editor, the archive warning,
- * the publish summary and a release's before-and-after, chosen once for both apps (Law 11).
+ * the publish summary and a release's before-and-after, chosen once for both apps.
  */
 export const CATALOG_EDITOR = {
   platformItem: /*i18n*/ { id: 'Platform item' },

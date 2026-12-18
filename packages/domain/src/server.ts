@@ -45,7 +45,6 @@ export { chatRequestUri, receiptNumberOf, upiRequestUri } from './payments/reque
 export { splitSchedule } from './payments/schedule';
 export { projectMoneyOf, trancheStandingOf } from './payments/standing';
 export { tenMonthYearly } from './pricing/book';
-export { clearsCogsFloor, metersBelowCogsFloor } from './pricing/cogs';
 export { projectNumberOf } from './projects/number';
 export { builtInMonthlyYield } from './proposals/built-in-yield';
 export { IN_BUILT_IN_YIELD } from './proposals/built-in-yield-in';

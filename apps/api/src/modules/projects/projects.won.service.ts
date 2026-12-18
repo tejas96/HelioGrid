@@ -25,7 +25,7 @@ import { ProjectsWonRepository } from './projects.won.repository';
  */
 @Injectable()
 export class ProjectsWonService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsWonRepository) private readonly won: ProjectsWonRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

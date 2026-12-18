@@ -145,7 +145,7 @@ export const siteDataKeptSchema = z
     floors: z.number().int().min(0).max(FLOORS_ABOVE_MAX).optional(),
     lineUp: lineUpSchema.optional(),
     // The road view's line-up of the street photo: read one release before a studio writes it
-    // (`CLAUDE.md` §8).
+    //.
     roadLineUp: lineUpSchema.optional(),
   })
   .strict();

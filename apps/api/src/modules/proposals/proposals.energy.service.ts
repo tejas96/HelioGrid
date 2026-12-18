@@ -37,7 +37,7 @@ export type FilledYield = Pick<PerformanceFields, 'yieldPerKwp' | 'source' | 'gr
  */
 @Injectable()
 export class ProposalsEnergyService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ENERGY_SOURCE_OF_RECORD) private readonly source: EnergySourceOfRecord,
     @Inject(EnergyEstimateReferenceRepository)

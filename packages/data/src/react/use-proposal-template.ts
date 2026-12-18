@@ -41,7 +41,7 @@ import { type BankDraft, bankWriteOf, useBankTyped } from './use-bank-typed';
 import { useBranding } from './use-branding';
 import { useSession } from './use-session';
 
-/** The Proposal template page as both screens consume it (Law 11, `SCR-M01-19`). */
+/** The Proposal template page as both screens consume it (`SCR-M01-19`). */
 export interface ProposalTemplatePage {
   /**
    * The template and the timeline as saved, ready once Branding's cover has answered or failed;

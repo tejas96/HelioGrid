@@ -55,7 +55,7 @@ export interface TenantSettingsRead {
  */
 @Injectable()
 export class SettingsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The tenant's own row, or null where the session's tenant is not visible — a broken guard. */

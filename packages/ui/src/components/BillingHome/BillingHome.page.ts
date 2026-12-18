@@ -25,7 +25,7 @@ export type BillingSheetName = 'invoices' | 'reminders' | 'history' | 'cancel' |
 
 /**
  * The page's state and acts as both screens hold them — `@heliogrid/data`'s `useBillingHomeScreen`
- * gives exactly this — so the body, the lists and the asks are assembled once (Law 11).
+ * gives exactly this — so the body, the lists and the asks are assembled once.
  */
 export interface BillingScreenState {
   readonly read: Read<BillingPageFacts>;

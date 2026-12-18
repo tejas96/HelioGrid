@@ -13,7 +13,7 @@ interface WebPressableProps extends PressableProps {
   className?: string;
   /**
    * A caller's own frame, when the pressable IS the surface — the `style` a DS component
-   * spreads onto its shell. The native half has always taken one (Law 7: a prop on one
+   * spreads onto its shell. The native half has always taken one (a prop on one
    * platform only is a defect), so a whole-card target had nowhere to put the caller's frame
    * on web and silently dropped it.
    */
@@ -99,7 +99,7 @@ function drawInk(event: PointerEvent<HTMLButtonElement>, ripple: PressableRipple
 
 /**
  * The one pressable. Owns the 44px minimum target, the focus ring, the pressed state and
- * the disabled treatment — a component never re-implements any of these (docs/engineering/17 §4).
+ * the disabled treatment — a component never re-implements any of these.
  *
  * SEMANTICS COME THROUGH IT, NOT AROUND IT. `accessibilityRole` and `accessibilityState` are here
  * so that a checkbox, a radio, a tab or a menu row can say what it is and which one is on WITHOUT

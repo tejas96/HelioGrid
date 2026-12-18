@@ -1,7 +1,7 @@
 import type { RolePreset } from './roles';
 
 /**
- * The cell vocabulary of `docs/prd/foundations/F2-roles-and-permissions.md` §F2.5 — what ONE
+ * The cell vocabulary of the permission matrix — what ONE
  * preset holds in ONE row. The PRD writes four forms: `✓` held · `—` not held · `✓ (phrase)`
  * or a bare phrase, a scoped grant whose phrase is carried verbatim. This is the leaf every
  * module file imports; it knows no row.

@@ -64,7 +64,7 @@ import { admitWrite } from './internal/write-checks';
  */
 @Injectable()
 export class CatalogImportPreviewService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CatalogImportRepository) private readonly jobs: CatalogImportRepository,
     @Inject(CatalogImportRowsRepository) private readonly rows: CatalogImportRowsRepository,

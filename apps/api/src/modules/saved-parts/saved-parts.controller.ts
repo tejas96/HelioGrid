@@ -26,7 +26,7 @@ function admitManager(roles: readonly RolePreset[]): void {
  */
 @Controller()
 export class SavedPartsController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(SavedPartsService) private readonly parts: SavedPartsService) {}
 
   // Topmost, so it is applied last: it serves each route from what the maps below declared.

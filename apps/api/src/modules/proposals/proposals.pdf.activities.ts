@@ -12,7 +12,7 @@ import { ProposalsVersionsService } from './proposals.versions.service';
  */
 @Injectable()
 export class ProposalsPdfActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(ProposalsVersionsService) private readonly versions: ProposalsVersionsService,

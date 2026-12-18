@@ -119,7 +119,7 @@ export interface DesignFacts {
  */
 @Injectable()
 export class StudioRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The lead's designs, newest change first; `null` when the lead is not the reader's to see. */

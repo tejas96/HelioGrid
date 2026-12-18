@@ -12,7 +12,7 @@ import type { Translator } from '../runtime';
 /**
  * The settings list behind `More` (`SCR-SHELL-01`, *More: the settings list*): the page's title,
  * each group's name in the person's words, and each row's name — its screen's register name,
- * shortened. Authored once for both platforms (Law 11) in three languages (`F3-07`). A screen that
+ * shortened. Authored once for both platforms in three languages (`F3-07`). A screen that
  * lands reuses its row's word as its own title, so the row and the page never disagree.
  */
 const SETTINGS = {
@@ -133,7 +133,7 @@ export function settingsRowName(translate: Translator['t'], row: SettingsRow): T
 /**
  * The list for a person holding `roles`, worded: the groups and rows domain leaves them
  * (`settingsRowsFor`), each with its name. Both screens and the component page call this and
- * build nothing of their own (Law 11).
+ * build nothing of their own.
  */
 export function settingsListFor(
   translate: Translator['t'],

@@ -43,7 +43,7 @@ export interface DocumentMade {
  */
 @Injectable()
 export class FileDocumentService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(FileRepository) private readonly files: FileRepository,
     @Inject(OBJECT_STORE) private readonly store: ObjectStore,

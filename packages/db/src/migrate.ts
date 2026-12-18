@@ -6,7 +6,7 @@ import postgres from 'postgres';
 /**
  * Append-only migration runner. Applies packages/db/migrations/*.sql in filename order,
  * records filename + sha256 in schema_migrations, and REFUSES to run if an applied
- * file's hash changed — never edit an applied migration; add a new one (packages/db/CLAUDE.md).
+ * file's hash changed — never edit an applied migration; add a new one.
  *
  * Runs with DATABASE_ADMIN_URL (owner/DDL role) — the app's runtime role is app_runtime.
  *

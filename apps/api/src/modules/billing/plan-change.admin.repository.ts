@@ -70,7 +70,7 @@ interface Confirmed {
  */
 @Injectable()
 export class PlanChangeAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** The company's latest subscription — its one live row, else its newest dead one (`M12-04`). */

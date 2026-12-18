@@ -6,7 +6,7 @@ import type { DerivationKind, DerivationKindWords } from '../Derivation/Derivati
  * `SCR-SHELL-06`'s billing strip: one title line, rows of one family — what paused, what still
  * works, the dated row and, for the Owner, the amount — the amount's working, then ONE act, or
  * whose act it is. The shell draws it with its act; Billing Home and Plan Selection draw it with
- * none (decision 3a). Both halves draw this one contract (Law 7); every figure arrives formatted.
+ * none (decision 3a). Both halves draw this one contract; every figure arrives formatted.
  */
 
 /**

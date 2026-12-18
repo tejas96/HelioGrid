@@ -3,7 +3,7 @@ import { studioDocumentSchema } from '../src';
 
 /**
  * Whose each roof's straight-down place is (`truePlaceBy`), read one release before any studio
- * writes it (`CLAUDE.md` §8, expand then contract): a design that carries it reads back as sent; a
+ * writes it: a design that carries it reads back as sent; a
  * design from before it carries none; any other value is refused.
  */
 const ID = '6f1e8c2a-0b7d-4c35-9a51-000000000001';

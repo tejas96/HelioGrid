@@ -65,7 +65,7 @@ function entryOf(row: EntryRow, names: ReadonlyMap<string, string | null>): Acti
  */
 @Injectable()
 export class CrmActivitiesRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** One lead's entries; `null` when the lead is not one the reader may see. */

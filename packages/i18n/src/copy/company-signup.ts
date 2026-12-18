@@ -1,6 +1,6 @@
 /**
  * Every sentence company signup says (`SCR-M01-02`, all states), authored once for both
- * platforms (Law 11) and translated in three languages (`F3-07`). The number and code steps are
+ * platforms and translated in three languages (`F3-07`). The number and code steps are
  * the front door's (`SIGN_IN`) with these words where the doors differ; the export's frames are
  * the source, and the places the words were corrected are recorded in `T-M01-036`. The join
  * steer and the request-sent state are `T-M01-035`'s (`M01-09`).
@@ -161,7 +161,7 @@ const MISSING_VALUE = new Set(['too_small', 'invalid_type']);
 /**
  * What a company field says under itself when Create company is pressed: a missing detail says
  * why it is needed, never a scold (`COMPANY_FIELD_NEEDED`); any other refusal keeps the wire's
- * words. Both platforms' fields call this, so the rule is written once (Law 11).
+ * words. Both platforms' fields call this, so the rule is written once.
  */
 export function companyFieldRefusal(
   translate: Translator['t'],

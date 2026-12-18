@@ -14,7 +14,7 @@ import { ProjectsPackRepository } from './projects.pack.repository';
  */
 @Injectable()
 export class ProjectsPackService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsPackRepository) private readonly packs: ProjectsPackRepository,
     @Inject(FileService) private readonly files: FileService,

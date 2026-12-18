@@ -14,7 +14,7 @@ import { CatalogImportRunService } from './catalog.import-run.service';
  */
 @Injectable()
 export class CatalogImportActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(CatalogImportService) private readonly imports: CatalogImportService,

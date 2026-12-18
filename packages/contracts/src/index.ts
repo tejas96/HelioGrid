@@ -272,7 +272,7 @@ export type ApiContract = typeof platformRouters &
 
 /**
  * The root API contract. Feature modules mount their routers here — contract FIRST,
- * then implementation; the contract diff is the API review surface (CLAUDE.md §2 Law 3).
+ * then implementation; the contract diff is the API review surface.
  */
 export const apiContract: ApiContract = {
   ...platformRouters,

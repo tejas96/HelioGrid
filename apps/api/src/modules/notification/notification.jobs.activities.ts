@@ -25,7 +25,7 @@ const PURGE_EVERY = '1 day';
  */
 @Injectable()
 export class NotificationJobsActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(NotificationPushService) private readonly push: NotificationPushService,

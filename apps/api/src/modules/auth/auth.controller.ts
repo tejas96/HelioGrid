@@ -36,7 +36,7 @@ function languageOf(req: Request): UiLanguage {
 
 @Controller()
 export class AuthController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(OtpService) private readonly otp: OtpService,

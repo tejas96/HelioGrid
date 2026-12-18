@@ -1,5 +1,5 @@
 /**
- * The billing module's export surface (apps/api/CLAUDE.md §Local conventions): the module, its
+ * The billing module's export surface: the module, its
  * services — the billing-state gate, the timers, charge truth, entitlements (the gates' read and support's overrides) and
  * the plan-price sync the publish command runs — and the trial start that signup runs inside its
  * own transaction; the usage ledger, and `meterUsage`, which a producer calls inside its own.

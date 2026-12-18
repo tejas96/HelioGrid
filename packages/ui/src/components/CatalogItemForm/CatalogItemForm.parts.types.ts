@@ -6,7 +6,7 @@ import type { CategoryHue } from '../Avatar/Avatar.types';
 import type { CatalogItemFormProps, CatalogItemFormWords } from './CatalogItemForm.types';
 
 /**
- * The parts' one contract each (Law 7): both halves of a part implement it. `wide` is the web's
+ * The parts' one contract each: both halves of a part implement it. `wide` is the web's
  * alone — the phone draws only the 375 frames — so the web half adds it to the shared shape.
  */
 

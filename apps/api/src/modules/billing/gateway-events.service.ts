@@ -12,7 +12,7 @@ import { BillingAlerts } from './internal/billing-alerts';
  */
 @Injectable()
 export class GatewayEventsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(BILLING_GATEWAY) private readonly gateway: BillingGateway,
     @Inject(GatewayEventAdminRepository) private readonly seen: GatewayEventAdminRepository,

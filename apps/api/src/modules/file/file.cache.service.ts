@@ -13,7 +13,7 @@ export const KEPT_FOR_A_PLACE_PREFIX = 'kept-for-a-place/';
 
 @Injectable()
 export class FileCacheService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(OBJECT_STORE) private readonly store: ObjectStore) {}
 
   /** Keeps a JSON answer under its place's key, over any kept before. Throws on an outage. */

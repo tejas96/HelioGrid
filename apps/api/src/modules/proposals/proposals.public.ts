@@ -1,5 +1,5 @@
 /**
- * The proposals module's export surface (apps/api/CLAUDE.md §Local conventions): the module, and
+ * The proposals module's export surface: the module, and
  * what the customer's link, Mark won and the owner home read and write of a proposal — each
  * function on the CALLER's transaction, naming its tenant, so a customer's answer, the task it
  * raises and the proposal's status commit together.

@@ -12,7 +12,7 @@ import { CrmLeadImportRunService } from './crm.lead-import-run.service';
  */
 @Injectable()
 export class CrmLeadImportActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(CrmLeadImportService) private readonly imports: CrmLeadImportService,

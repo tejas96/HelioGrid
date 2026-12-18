@@ -8,7 +8,7 @@ import type { LeadReader } from './internal/reader';
 /** My Day (`SCR-M07-01`): the reader's open tasks, read in the tenant's currency and on its clock. */
 @Injectable()
 export class CrmMyDayService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmMyDayRepository) private readonly myDay: CrmMyDayRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

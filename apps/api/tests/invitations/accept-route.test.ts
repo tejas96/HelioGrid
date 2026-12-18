@@ -66,7 +66,7 @@ describe.skipIf(skip)('the join repeated, over HTTP', () => {
   });
 
   // Every seeded row stays: each run seeds its own company, and deleting one breaks other
-  // suites' sign-in (`apps/api/CLAUDE.md`, the first trap) — the join's rows go with it.
+  // suites' sign-in — the join's rows go with it.
   afterAll(async () => {
     await http.close();
     await pools.close();

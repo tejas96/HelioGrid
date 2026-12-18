@@ -2,7 +2,11 @@ import type { SessionLanding } from '@heliogrid/domain';
 
 /** The routes the doors send people between — `/login`, `/company-signup` and where a signed-in person belongs. */
 export const LOGIN_ROUTE = '/login';
-export const HOME_ROUTE = '/home';
+/**
+ * Where a signed-in person lands: billing, the one inside page with no id in its address, until the
+ * new front end draws a home. A design opens by its own link.
+ */
+export const HOME_ROUTE = '/more/billing';
 export const COMPANY_SIGNUP_ROUTE = '/company-signup';
 /** First-Run Profile (`SCR-M01-09`): the step after a join, in the open group because it has no shell. */
 export const WELCOME_ROUTE = '/welcome';

@@ -79,7 +79,7 @@ export interface RenewalLink {
  */
 @Injectable()
 export class RenewalAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** The renewal invoice's id, made before its link opens: the gateway carries it on the link. */

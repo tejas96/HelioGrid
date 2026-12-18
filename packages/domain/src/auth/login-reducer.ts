@@ -1,5 +1,5 @@
 /**
- * The OTP login flow — one state machine both doors run (Law 11). The reducer is total and pure:
+ * The OTP login flow — one state machine both doors run. The reducer is total and pure:
  * a press it cannot honour returns the state unchanged, the clock arrives inside the event as
  * `now`, and a round trip is ASKED FOR through `pending` and answered by an `-ended` event, so
  * the hook that drives it decides nothing.

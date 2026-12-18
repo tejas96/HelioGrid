@@ -4,7 +4,7 @@ import type { Translator } from '../runtime';
 
 type T = Translator['t'];
 
-/** A spec field's label, by its dotted path; its unit is a symbol, never translated (`CLAUDE.md` §9). */
+/** A spec field's label, by its dotted path; its unit is a symbol, never translated. */
 const FIELD: Record<string, { id: string }> = {
   watt: /*i18n*/ { id: 'Rated power' },
   technology: /*i18n*/ { id: 'Cell technology' },

@@ -28,7 +28,7 @@ function partWire(row: SavedPartRow): SavedPart {
  */
 @Injectable()
 export class SavedPartsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SavedPartsRepository) private readonly parts: SavedPartsRepository,
     @Inject(CreationReplies) private readonly replies: CreationReplies,

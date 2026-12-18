@@ -51,7 +51,7 @@ const actorOf = (act: Act): LinkActor => ({ userId: act.actorUserId, at: new Dat
  */
 @Injectable()
 export class CustomerLinkRepository {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TENANT_DB) private readonly db: TenantPool,
     @Inject(CustomerProjectsRegistry) private readonly projects: CustomerProjectsRegistry,

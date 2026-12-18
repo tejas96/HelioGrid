@@ -14,13 +14,12 @@ import { STUDIO_ROWS } from './studio';
 import { SURVEY_ROWS } from './survey';
 
 /**
- * The capability matrix — the rows of `docs/prd/foundations/F2-roles-and-permissions.md`
- * §F2.5, one file per product area beside this one, named for what it holds and never for the
+ * The capability matrix — one file per product area beside this one, named for what it holds and never for the
  * PRD's module number, joined here so the guard's argument is exhaustively typed across the
  * suite.
  *
  * Only a row the PRD already FIXES is here. A placeholder row lands in its module's file with
- * that module's first slice (Law 9) and joins the union the moment it does; the union is never
+ * that module's first slice and joins the union the moment it does; the union is never
  * widened by a screen or a handler.
  *
  * Rows are phrased as ACTS, never as CRUD on entities (F2-25, journey L1440–1441). "Manage

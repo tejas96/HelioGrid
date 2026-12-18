@@ -28,7 +28,7 @@ export interface OwnerAct {
  */
 @Injectable()
 export class CancellationAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** The company's latest subscription, or `null` when it holds none. */

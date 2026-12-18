@@ -32,7 +32,7 @@ const GAUGE_PAGE = 200;
  */
 @Injectable()
 export class UsageService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(UsageRepository) private readonly scoped: UsageRepository,
     @Inject(UsageAdminRepository) private readonly admin: UsageAdminRepository,

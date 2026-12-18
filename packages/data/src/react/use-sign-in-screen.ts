@@ -35,7 +35,7 @@ export type DoorPanel =
   | { readonly view: 'phone' };
 
 /**
- * The front door (`SCR-M01-01`) as both screens draw it, assembled once (Law 11, `F7-30`): the
+ * The front door (`SCR-M01-01`) as both screens draw it, assembled once (`F7-30`): the
  * sign-in flow and the one panel it shows.
  */
 export interface SignInScreen {

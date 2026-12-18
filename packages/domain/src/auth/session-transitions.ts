@@ -1,7 +1,7 @@
 import type { SessionLoss, SessionSnapshot, SessionUser } from './session';
 
 /**
- * Every move of the session both platforms read, as ONE pure decision (Law 11). The store in
+ * Every move of the session both platforms read, as ONE pure decision. The store in
  * `packages/data` only calls this: it holds the snapshot and the wire, never the rule. A move that
  * changes nothing returns the SAME snapshot, which is how the store knows to wake no listener.
  */

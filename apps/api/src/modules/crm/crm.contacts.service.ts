@@ -26,7 +26,7 @@ const notFound = () => new NotFoundException('No such customer, contact or label
  */
 @Injectable()
 export class CrmContactsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmContactsRepository) private readonly contacts: CrmContactsRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

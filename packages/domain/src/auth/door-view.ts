@@ -5,7 +5,7 @@ import type { EndedAccess, SessionSnapshot, SignInDoor } from './session';
 export type DoorView = 'switch' | 'done' | 'code' | 'google-link' | 'phone';
 
 /**
- * Which panel the door shows, in the one order both screens keep (Law 11): a pending switch
+ * Which panel the door shows, in the one order both screens keep: a pending switch
  * first — the store parks the session anonymous behind it — then a settled session's dwell,
  * then the flow's own step.
  */

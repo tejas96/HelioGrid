@@ -16,7 +16,7 @@ import { pausedWithNoValue, readOf } from './read';
 import { useSession } from './use-session';
 
 /**
- * Where a visitor belongs, answered once for both apps (Law 11): the web's gate and the phone's
+ * Where a visitor belongs, answered once for both apps: the web's gate and the phone's
  * guards read this and map it to their own routes. The decision is domain's (`landingFor`,
  * `setupStepOwed`); this adds the one fact they need from the server — where the company's setup
  * stands. It is read only for a person the api answers, and from the moment the session is known,

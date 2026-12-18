@@ -265,7 +265,7 @@ export async function pricedDaysFrom(
 /** The dated history on the runtime pool, newest first; the sequence stays off the wire. */
 @Injectable()
 export class CatalogRatesRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   async history(

@@ -37,7 +37,7 @@ function slotOf(body: RescheduleVisit): VisitSlot {
  */
 @Injectable()
 export class CrmVisitsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmVisitsRepository) private readonly visits: CrmVisitsRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

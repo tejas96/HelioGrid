@@ -79,7 +79,7 @@ interface RowResult {
 /** The import's run on the runtime pool, inside the tenant transaction (`T-M01-030f`). */
 @Injectable()
 export class CatalogImportRunRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /**
@@ -194,7 +194,7 @@ export class CatalogImportRunRepository {
 const ofJob = (tenantId: string, jobId: string) =>
   and(eq(catalogImportRow.tenantId, tenantId), eq(catalogImportRow.jobId, jobId));
 
-/** One row's catalog write and its audit entry, through the catalog's own writes (Law 5). */
+/** One row's catalog write and its audit entry, through the catalog's own writes. */
 async function written(
   tx: TenantScopedDb,
   tenantId: string,

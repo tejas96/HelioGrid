@@ -49,7 +49,7 @@ export interface HelioI18nProviderProps {
    * The language this mount FOLLOWS (`F3-02`): the signed-in person's own, from the session,
    * or null while nobody is signed in. When it CHANGES to a language other than the active
    * one the provider switches — so "the app follows the person" is written here once, never
-   * as an effect in each app root (Law 11). A value equal to the active language is a no-op,
+   * as an effect in each app root. A value equal to the active language is a no-op,
    * which is what keeps persist → session → follow from looping; and only a change of the
    * prop acts, so a person's own switch is never undone by the value it will shortly become.
    * Back to null — a sign-out — returns the mount to the language it rests in: nobody's language

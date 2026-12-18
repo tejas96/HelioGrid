@@ -154,7 +154,7 @@ function safeErrorLog(exception: unknown, requestId: string): Record<string, unk
 
 /**
  * Maps everything escaping a controller to the canonical envelope
- * `{ error: { code, message, details?, requestId } }` (apps/api/CLAUDE.md). Typed domain
+ * `{ error: { code, message, details?, requestId } }`. Typed domain
  * errors (Track A+) will carry their own codes; unknown errors are opaque INTERNAL —
  * never stack traces or SQL.
  */

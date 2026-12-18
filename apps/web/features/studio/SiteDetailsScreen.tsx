@@ -22,6 +22,7 @@ import { StudioPageHead } from './StudioPageHead';
 import { useStudioMoves } from './use-studio-moves';
 import { useStudioSubject } from './use-studio-subject';
 
+import '../../lib/shell-page.css';
 import './studio.css';
 
 /** What each control of the form reports, as the screen's hook answers it. */

@@ -1,6 +1,6 @@
 /**
  * Every sentence the front door says (`SCR-M01-01`, all states), authored once for both
- * platforms (Law 11) and translated in three languages (`F3-07`). A screen reads a KEY here and
+ * platforms and translated in three languages (`F3-07`). A screen reads a KEY here and
  * never types a sentence; the export's frames are the source of the words, and the two places
  * they were corrected (a code lasts 5 minutes, `M01-05`; the market's digit count, never a
  * demonym) are recorded in `T-M01-001`. Values in braces are the screen's to fill.

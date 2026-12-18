@@ -81,7 +81,7 @@ function bulkResultOf(leadId: string, decision: BulkDecision | undefined): BulkA
  */
 @Injectable()
 export class CrmAssignRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The people a lead can go to, each with their open leads and overdue tasks now. */

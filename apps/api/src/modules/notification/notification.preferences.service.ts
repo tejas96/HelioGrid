@@ -20,7 +20,7 @@ import { NotificationPreferencesRepository } from './notification.preferences.re
  */
 @Injectable()
 export class NotificationPreferencesService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(NotificationPreferencesRepository)
     private readonly stored: NotificationPreferencesRepository,

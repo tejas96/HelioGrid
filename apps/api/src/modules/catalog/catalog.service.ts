@@ -49,7 +49,7 @@ import {
  */
 @Injectable()
 export class CatalogService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CatalogSliceRepository) private readonly slice: CatalogSliceRepository,
     @Inject(CatalogOpenDraftsRepository) private readonly openDrafts: CatalogOpenDraftsRepository,

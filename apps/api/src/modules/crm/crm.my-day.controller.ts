@@ -12,7 +12,7 @@ import { readerOf } from './internal/reader';
  */
 @Controller()
 export class CrmMyDayController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmMyDayService) private readonly myDay: CrmMyDayService) {}
 
   @TsRestHandler(myDayContract)

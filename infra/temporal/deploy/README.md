@@ -2,13 +2,13 @@
 
 **Nothing here is deployed.** No host, no database, no certificate authority, no DNS
 record, no machine, no billable resource exists. Creating any of them is a separate
-owner-approved operation (`CLAUDE.md` §4).
+owner-approved operation.
 
 This is a **reviewed candidate**: version-pinned configuration, an image,
 runbooks, and alerts — every one of them validated against the production-like local stack and
 the real built images. It is not a production-ready service; §"What would still be needed"
 says exactly what is missing. Its network and secret steps (private address, remote shell,
-proxy) were written for Fly.io; the Oracle hosting task (`docs/tasks/deferred.md` D50) adapts them.
+proxy) were written for Fly.io; the Oracle hosting task adapts them.
 
 Decisions, and every measured trap behind them: [`../README.md`](../README.md).
 
@@ -57,9 +57,7 @@ writes secrets to files for exactly this reason; so do we.
 once at boot, every call fails the moment it lapses with *"Request unauthorized."* — which
 reads as a permissions problem, so the instinct is to widen permissions. The API passes a
 FUNCTION the SDK calls per request; the worker re-reads on an interval and calls `setApiKey`.
-Both key on the file's mtime, so an unrotated token costs one `stat`. Proven by rotating both
-credentials on a live system and completing a workflow with no restart
-(`../scripts/probe-token-refresh.sh`).
+Both key on the file's mtime, so an unrotated token costs one `stat`.
 
 ---
 
@@ -106,9 +104,6 @@ Do NOT copy a dev cluster's value. A local `1` or `4` is convenient and unrecove
 
 ## 5. Runbooks
 
-Each of these was rehearsed against the local stack before it was written down —
-`../scripts/probe-*.sh`.
-
 ### Bootstrap
 
 `scripts/bootstrap-schema.sh`, idempotent. Idempotence is not convenience: an upgrade runs the
@@ -140,10 +135,7 @@ cannot be listed; the reverse leaves listed workflows that do not exist.
 
 > `pg_dump` writes a valid EMPTY archive rather than failing, and `docker exec` without `-i`
 > gives `pg_restore` no stdin — it reads an empty archive and exits 0. **Count the tables;
-> never trust the exit code.** Both cost a rehearsal to find.
-
-Restore is rehearsed in `../scripts/probe-durability.sh` §3 with a live workflow, which resumed
-and completed with no duplicate effects.
+> never trust the exit code.**
 
 ### Rotating certificates — four steps, not three
 
@@ -165,8 +157,7 @@ carries an explicit placeholder so the gap is visible rather than assumed.
 ## 6. Authorization, and its known limit
 
 Two halves: mutual TLS says WHO, a signed token says WHAT-MAY. A certificate is not a
-permission — a valid, trusted certificate with no token is refused
-(`../scripts/probe-identity.sh`).
+permission — a valid, trusted certificate with no token is refused.
 
 **The built-in authorizer cannot separate "may start a workflow" from "may poll a task
 queue"** — both are `namespace:write`. So `heliogrid-api` and `heliogrid-worker` hold different

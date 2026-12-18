@@ -1,5 +1,5 @@
 /**
- * The Google door's own frames (`SCR-M01-01`), decided once for both doors (Law 11): the link step
+ * The Google door's own frames (`SCR-M01-01`), decided once for both doors: the link step
  * a first Google sign-in lands on, and the Google control on the phone step. The words are
  * `packages/i18n`'s; the screen draws and decides nothing.
  */

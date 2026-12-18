@@ -17,7 +17,7 @@ export interface StoredEntitlement {
  */
 @Injectable()
 export class EntitlementRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   async limitsOf(tenantId: string): Promise<StoredEntitlement[]> {

@@ -33,7 +33,7 @@ export interface CheckedCode {
 
 @Injectable()
 export class OtpService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(OtpAdminRepository) private readonly codes: OtpAdminRepository,
     @Inject(MESSAGE_DELIVERY) private readonly delivery: MessageDelivery,

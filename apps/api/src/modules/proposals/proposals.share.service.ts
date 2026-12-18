@@ -35,7 +35,7 @@ import { latestFreshness } from './proposals.track-wire';
  */
 @Injectable()
 export class ProposalsShareService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProposalsShareRepository) private readonly shares: ProposalsShareRepository,
     @Inject(ProposalsReadRepository) private readonly reads: ProposalsReadRepository,

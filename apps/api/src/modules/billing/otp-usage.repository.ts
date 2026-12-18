@@ -15,7 +15,7 @@ export interface SignInCode {
 /** Writes a sign-in code's ledger hand-off in the company's own transaction (`M12-33`). */
 @Injectable()
 export class OtpUsageRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   meter(code: SignInCode): Promise<string> {

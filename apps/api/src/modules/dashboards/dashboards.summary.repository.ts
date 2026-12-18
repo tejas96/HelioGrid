@@ -54,7 +54,7 @@ const EVERY_LEAD = sql`true`;
  */
 @Injectable()
 export class DashboardsSummaryRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   summarise(tenantId: string, now: number, words: SummaryWords): Promise<WrittenSummary> {

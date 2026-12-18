@@ -40,7 +40,7 @@ const readerQuerySchema = z.object({ reader: uiLanguageSchema.optional() });
  * the tenant set nothing (`M01-28`), and the one resolved read the builder, Quick mode, the
  * documents and the customer link consume (`M01-53`). The shapes sit beside this file by what
  * they hold — `business-profile.ts`, `document-templates.ts`, `document-content.ts` — and each
- * mirrors a domain view-model (`commerce/effective-settings.ts`, Law 11).
+ * mirrors a domain view-model (`commerce/effective-settings.ts`).
  */
 
 /** `YYYY-MM-DD`, a real day — a holiday is a DAY, compared on the tenant's clock by its readers (`F1-10`). */

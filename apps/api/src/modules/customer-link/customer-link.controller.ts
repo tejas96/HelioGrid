@@ -19,7 +19,7 @@ const REVOKE = { capability: 'customer_link.revoke_customer_link' } as const;
  */
 @Controller()
 export class CustomerLinkController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CustomerLinkService) private readonly links: CustomerLinkService) {}
 
   // Topmost, so it is applied last: it serves each route from what the maps below declared.

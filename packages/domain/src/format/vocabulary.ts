@@ -7,7 +7,7 @@ import type { PackLabel } from './languages';
  *
  * **Every key here is an open-set string, and that is deliberate.** `F1-09` validates market
  * vocabularies against the pack rather than baking one market's set into a `pg` enum or a union,
- * and `M08`'s stage machine is not authored yet (Law 9) — a closed union would either invent it
+ * and `M08`'s stage machine is not authored yet — a closed union would either invent it
  * or block this key on it. A reader returns `null` for an undeclared key rather than guessing.
  *
  * A label is per language (`PackLabel`) and lives on the pack, not in `packages/i18n`, so a label

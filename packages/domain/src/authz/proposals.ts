@@ -3,7 +3,7 @@ import { type CapabilityRow, DENIED, GRANTED } from './cells';
 /**
  * F2 §F2.5-M06 — Proposals. Every cell is the PRD's, and
  * `tests/authz/matrix-mirrors-f2.test.ts` holds them equal; a placeholder row of this module is
- * appended HERE by its first slice (Law 9), never typed into a screen or a handler.
+ * appended HERE by its first slice, never typed into a screen or a handler.
  */
 export const PROPOSALS_ROWS = {
   // Create and edit proposals — includes applying discounts; there is no separate discount permission and no appro

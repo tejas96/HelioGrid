@@ -21,7 +21,7 @@ import type { StudioSteel } from './steel';
 
 /**
  * The design document: everything a person makes in the studio, stored whole, one per design. It
- * names no record of a host's (`docs/tasks/M05-design-studio.md`, *The wall*). Every place in it is
+ * names no record of a host's. Every place in it is
  * on the site's ground (`ground.ts`), never on a picture.
  */
 
@@ -79,7 +79,7 @@ export interface PictureStamp {
  * measured on site (solid, with a tick), the market's usual size a typed roof starts at, which no
  * person set, or read from a CAD plan (`T-M05-002d`) — exact, so solid like a set length, and
  * derived. Every reader takes `assumed` and `plan` before anything writes them: an open studio older
- * than the release that writes one would refuse the design (`CLAUDE.md` §8, expand then contract).
+ * than the release that writes one would refuse the design.
  */
 export const ROOF_EDGE_TRUSTS = ['traced', 'typed', 'measured', 'assumed', 'plan'] as const;
 export type RoofEdgeTrust = (typeof ROOF_EDGE_TRUSTS)[number];
@@ -98,8 +98,8 @@ export function lengthHeld(trust: RoofEdgeTrust): boolean {
 /**
  * A design holds at most this many roofs: what a studio lets a person draw. It comes from the frame
  * budget: 200 roofs — 100 houses, each with a stair room — keep the scene within it. The readers
- * took the same count (`ROOFS_READ_MAX`) one release before any studio drew them (`CLAUDE.md` §8,
- * expand then contract).
+ * took the same count (`ROOFS_READ_MAX`) one release before any studio drew them (expand
+ * then contract).
  */
 export const ROOFS_MAX = 200;
 /** How many roofs a stored design may hold: 100 houses, each with a stair room (`T-M05-002`, part e). */

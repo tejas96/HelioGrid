@@ -4,7 +4,6 @@
  * pure rules; the token, its storage and every page are the api's and the web's.
  */
 
-export { CREW_MESSAGE_FACTS, type CrewMessageFact, crewMessageMissing } from './crew-message-facts';
 export {
   type CrewMessageRules,
   callRequestDueAt,

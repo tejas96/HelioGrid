@@ -8,7 +8,7 @@ import type { CatalogSpec } from './specs';
 import type { CatalogAvailability, CatalogProvenanceLabel, CatalogSource } from './vocabulary';
 
 /**
- * One catalog item as a tenant sees it on a date (M01-32, M01-37 — Law 11). The list and item
+ * One catalog item as a tenant sees it on a date (M01-32, M01-37). The list and item
  * routes, the pickers, BOM and M06's component lines all read this, and nothing else decides which
  * price, tax or flag is in force. It hands out a money figure, so it is on `./server` alone (F4-04).
  * An amount keeps its entry's own currency: the one-currency law is held where an entry is written.

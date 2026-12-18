@@ -16,7 +16,7 @@ const MERGE = { capability: 'crm.merge_customers' } as const;
  */
 @Controller()
 export class CrmMergeController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmMergeService) private readonly merges: CrmMergeService) {}
 
   @TsRestHandler(customerMergeContract)

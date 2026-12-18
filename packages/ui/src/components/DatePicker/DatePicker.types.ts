@@ -131,7 +131,7 @@ export interface DatePickerProps
   error?: TranslatedText;
 }
 
-/* The inner parts' contracts (Law 7): both halves of a part implement the one interface. */
+/* The inner parts' contracts: both halves of a part implement the one interface. */
 
 export interface CalendarCellProps {
   date: Date;

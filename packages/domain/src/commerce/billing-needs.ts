@@ -3,7 +3,7 @@ import type { BillingState } from './states';
 /**
  * What the billing home's first region holds (`SCR-M12-02` decisions 1, 2; §M12.10): one thing
  * that needs the Owner, and its ONE act — or nothing, when nothing does. The screens render this;
- * they never decide it (Law 11).
+ * they never decide it.
  */
 
 /** The facts it is decided from — the home read's own fields, by name. */

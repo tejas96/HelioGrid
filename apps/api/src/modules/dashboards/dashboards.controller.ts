@@ -17,7 +17,7 @@ const REPORTS = { capability: COMPANY_REPORTS } as const;
  */
 @Controller()
 export class DashboardsController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(DashboardsService) private readonly dashboards: DashboardsService) {}
 
   @TsRestHandler(dashboardsContract)

@@ -48,7 +48,7 @@ function sharesOfRestOf(parts: readonly SchedulePart[]): readonly (string | null
  */
 @Injectable()
 export class ProjectsHandoffService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsWonBasisRepository) private readonly basis: ProjectsWonBasisRepository,
     @Inject(ProjectsInForceRepository) private readonly inForce: ProjectsInForceRepository,

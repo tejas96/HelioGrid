@@ -53,7 +53,7 @@ const DIGEST_LENGTH = 32;
  */
 @Injectable()
 export class PlanChangePreviewService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(PlanPriceAdminRepository) private readonly prices: PlanPriceAdminRepository,
     @Inject(MarketPackService) private readonly markets: MarketPackService,

@@ -41,7 +41,7 @@ import { ProjectsPaymentsReadRepository } from './projects.payments-read.reposit
  */
 @Injectable()
 export class ProjectsPaymentsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsPaymentsReadRepository) private readonly reads: ProjectsPaymentsReadRepository,
     @Inject(ProjectsPaymentsRepository) private readonly writes: ProjectsPaymentsRepository,

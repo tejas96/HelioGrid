@@ -19,7 +19,7 @@ import { JoinRequestRepository } from './tenant.join-request.repository';
  */
 @Injectable()
 export class JoinRequestService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TenantAdminRepository) private readonly crossTenant: TenantAdminRepository,
     @Inject(JoinRequestRepository) private readonly joins: JoinRequestRepository,

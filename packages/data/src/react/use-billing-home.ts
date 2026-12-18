@@ -54,7 +54,7 @@ export interface BillingHomeAdapter {
 }
 
 /**
- * Billing (`SCR-M12-02`) as both screens draw it, assembled once (Law 11): the page's one read,
+ * Billing (`SCR-M12-02`) as both screens draw it, assembled once: the page's one read,
  * the need in force and its one act, the method's update, a PDF, the record sheets and the two
  * asks. Every person may open it (`M12-56`); the Owner reads the whole home, anyone else the
  * standing alone, with no amount, and the owners' names for whose act it is.

@@ -7,7 +7,7 @@ import type { CalendarDate } from './holidays';
  * and the format invariant refuses it.
  *
  * Pure: the instant arrives as epoch milliseconds and no `Date` is constructed
- * (`packages/domain/CLAUDE.md`).
+ *.
  */
 
 /** One calendar day on a clock with no daylight shift. A zone's own day is `localDate`'s answer. */

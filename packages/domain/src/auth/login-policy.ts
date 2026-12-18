@@ -1,6 +1,6 @@
 /**
  * OTP login policy — the behavioural numbers both platforms obey. One definition, held
- * in parity across web and RN (Law 7).
+ * in parity across web and RN.
  */
 
 /** Seconds before "Resend code" becomes available again (`M01-04`, the ruled 30 s). */

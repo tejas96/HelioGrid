@@ -1,7 +1,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 /**
  * The words of the role card (`SCR-M01-10`) for the lines `roleCard` decides — authored once for
- * both lives and both platforms (Law 11). Lists join with a per-language *and* or *or* message:
+ * both lives and both platforms. Lists join with a per-language *and* or *or* message:
  * Hermes ships no list formatter (`presetLine`, `shell.ts`).
  */
 

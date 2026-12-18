@@ -7,7 +7,7 @@ import { REFERENCE_DB } from './reference.token';
 import { TENANT_DB } from './tenant.token';
 
 /**
- * The two pools, created once and shared by every module (apps/api/CLAUDE.md tenancy).
+ * The two pools, created once and shared by every module.
  * They live in `common/db/` rather than in a feature module because tenancy is a
  * platform concern — the second module to need Postgres must not stand up a third pool.
  *

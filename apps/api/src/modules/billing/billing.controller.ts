@@ -12,7 +12,7 @@ import { GatewayEventsService } from './gateway-events.service';
 
 @Controller()
 export class BillingController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CheckoutService) private readonly checkouts: CheckoutService,
     @Inject(BillingActsService) private readonly acts: BillingActsService,

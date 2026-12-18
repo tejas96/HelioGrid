@@ -33,7 +33,7 @@ export type { ProjectStep } from './projects.act-kit.repository';
  */
 @Injectable()
 export class ProjectsActsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsActsRepository) private readonly acts: ProjectsActsRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

@@ -8,7 +8,7 @@ import { REQUEST_ID_HEADER, resolveRequestId, safeRequestId } from './request-id
  * depend on pino to be useful, which no shared package may.
  *
  * Redaction is DPDP hygiene for the Indian launch market and the equivalent regime in every
- * market added after it (docs/engineering/08 §9).
+ * market added after it.
  */
 const REDACTED_PATHS = [
   'req.headers.authorization',

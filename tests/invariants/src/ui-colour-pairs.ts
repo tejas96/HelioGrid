@@ -26,9 +26,10 @@ const TOKENS = 'packages/theme/dist/tokens.json';
  * outlive its reason.
  */
 const NOT_ONE_COLOUR = new Map([
-  ['hg-doc-brand', "the tenant's colour — T-FPLAT-022's engine checks it when it is saved"],
-  ['hg-doc-band-text', "the ink chosen for the tenant's colour by the same engine"],
-  ['tenant-mark', "the tenant's colour on its monogram — the same engine"],
+  [
+    'tenant-mark',
+    "the tenant's colour on its monogram — T-FPLAT-022's engine checks it when it is saved",
+  ],
   ['tenant-mark-on', "the ink chosen for the tenant's colour — the same engine"],
   ['gradient-brand', 'the wordmark — a logotype, which WCAG 1.4.3 exempts'],
   ['gradient-mark', 'the logo mark — a logotype, which WCAG 1.4.3 exempts'],
@@ -47,10 +48,6 @@ const NOT_ONE_COLOUR = new Map([
   [
     'hg-icon-circle-color',
     "Card's icon circle: a tone the caller picks over a wash of itself — not held, review",
-  ],
-  [
-    'hg-record-avatar-tone',
-    "a record's avatar: a tone the caller picks over a wash of itself — not held, review",
   ],
 ]);
 

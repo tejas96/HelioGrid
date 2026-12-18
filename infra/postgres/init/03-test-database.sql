@@ -12,7 +12,7 @@ CREATE DATABASE heliogrid_test;
 \connect heliogrid_test
 
 -- The same connect-level privileges 02-databases.sql grants on the application database; the
--- table grants, policies and extensions remain each migration's (Law 9).
+-- table grants, policies and extensions remain each migration's.
 GRANT CONNECT ON DATABASE heliogrid_test TO app_runtime, app_admin, qa_readonly;
 GRANT USAGE   ON SCHEMA   public         TO app_runtime, app_admin, qa_readonly;
 GRANT CREATE  ON SCHEMA   public         TO app_admin;

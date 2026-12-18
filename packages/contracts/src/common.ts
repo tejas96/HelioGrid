@@ -39,7 +39,7 @@ export const createHeadersSchema = z.object({ [IDEMPOTENCY_KEY_HEADER]: uuidSche
 export type CreateHeaders = z.infer<typeof createHeadersSchema>;
 
 /**
- * A vocabulary that GROWS with the slices (Law 9) — the audit events, later the notification
+ * A vocabulary that GROWS with the slices — the audit events, later the notification
  * types — as a RESPONSE carries it. A closed `z.enum` here would make every module's new value a
  * breaking change: a client built before it, a mobile app in the field above all, validates the
  * response and refuses the whole list. So the wire accepts every known value AND any value a
@@ -219,7 +219,7 @@ export const REQUEST_ID_HEADER = 'x-request-id';
 
 /**
  * Pagination convention: offset-based, tenant-scoped, STABLE order (indexed sort key +
- * id tiebreaker — repository recipe in apps/api/CLAUDE.md). Offset over cursor is a
+ * id tiebreaker). Offset over cursor is a
  * owner decision: per-tenant CRM
  * volumes never hit offset's deep-page cost, and counts / jump-to-page / column sorting
  * are product needs. A hot endpoint may go cursor-based per-route ONLY with an owner ruling.

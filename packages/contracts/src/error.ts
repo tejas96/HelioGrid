@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { extensibleEnum } from './common';
 
 /**
- * Canonical error contract (apps/api/CLAUDE.md): every non-2xx body is
+ * Canonical error contract: every non-2xx body is
  * `{ error: { code, message, details?, requestId } }`.
  * `code` is UPPER_SNAKE from a per-contract enum — never free text.
  * `message` is human-safe — never stack traces or SQL.
@@ -189,7 +189,7 @@ export const sharedRefusals = {
 } as const;
 
 /**
- * HTTP mapping (apps/api/CLAUDE.md — binding):
+ * HTTP mapping:
  * 400 VALIDATION_FAILED · 401 UNAUTHENTICATED / NO_CREDENTIAL · 403 FORBIDDEN / ENTITLEMENT_BLOCKED ·
  * 404 NOT_FOUND (not-found-or-not-yours — never reveal existence across tenants) ·
  * 409 CONFLICT (version/optimistic-concurrency) · 422 DOMAIN_RULE_VIOLATION ·

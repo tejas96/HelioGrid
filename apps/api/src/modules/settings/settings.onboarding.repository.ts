@@ -23,7 +23,7 @@ export interface ProgressRow {
  */
 @Injectable()
 export class SettingsOnboardingRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   async progress(tenantId: string): Promise<ProgressRow | null> {

@@ -62,7 +62,7 @@ export interface InvoiceDocumentActivities {
 export const DOCUMENT_RENDER_QUEUE = 'heliogrid-documents' satisfies TaskQueue;
 
 /**
- * The one document renderer (`03-tech-stack.md` §16, `F3-15`): a whole HTML page in, a PDF out.
+ * The one document renderer (`F3-15`): a whole HTML page in, a PDF out.
  * It shapes every script the suite writes — Devanagari conjuncts included — which is why it is a
  * browser engine. A document is its page; the renderer adds nothing to it.
  */

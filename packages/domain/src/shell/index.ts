@@ -1,5 +1,5 @@
 /**
- * The app shell's own facts (`docs/tasks/SHELL.md`): which home is in force and which presets'
+ * The app shell's own facts: which home is in force and which presets'
  * work is composed inside it, what the footer pill's verb does and which lists sit beside
  * it, per preset, which first-run coach marks show and how many there may be, all of it as one view, whether a phone's version meets the server's minimum, and how the ask (`F7-46`)
  * pages. Pure tables and pure derivations — the words are `packages/i18n`'s.
@@ -73,25 +73,8 @@ export {
   settingsRowOfSegment,
   settingsRowsFor,
 } from './settings-rows';
-export type {
-  SetupFacts,
-  SetupReadiness,
-  SetupStep,
-  SetupStepState,
-} from './setup-readiness';
-export { SETUP_STEPS, setupReadiness } from './setup-readiness';
 export type { ShellView } from './shell-view';
 export { shellViewFor } from './shell-view';
-export {
-  moreWorkLists,
-  SIDEBAR_GROUPS,
-  type SidebarGroup,
-  type SidebarGroupLists,
-  sidebarGroupsOf,
-  sidebarWorkLists,
-  WORK_DESTINATION_GROUP,
-  workListLanded,
-} from './sidebar';
 export type {
   StandingDestination,
   StandingDestinationSet,

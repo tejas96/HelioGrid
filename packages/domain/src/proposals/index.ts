@@ -73,7 +73,6 @@ export {
   priceSheetsOf,
   timelineSheetsOf,
 } from './list-sheets';
-export { incentiveOfferedTo, trancheDueStages } from './market-choices';
 export type {
   ProposalIncentive,
   ProposalMargin,
@@ -106,7 +105,6 @@ export {
   stepStandings,
   type TemplateFilledSteps,
 } from './standing';
-export { PROPOSAL_START_MODES, type ProposalStartMode } from './start-mode';
 export {
   answerProposal,
   liveOnItsLead,
@@ -158,12 +156,6 @@ export {
 export { termsValidityDays } from './validity';
 export type { VersionChange, VersionDiff, VersionFactValue } from './version-diff';
 export { VERSION_FACTS, type VersionFact } from './version-facts';
-export {
-  type VersionShare,
-  type VersionsOnLink,
-  versionAwaitingShare,
-  versionsOnLink,
-} from './version-on-link';
 export {
   COMPONENT_LINE_SOURCES,
   COVER_PICTURES,

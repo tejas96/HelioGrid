@@ -69,7 +69,7 @@ const replacement = alias(leadVisitBooking, 'replacement');
  */
 @Injectable()
 export class CrmVisitsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** Every member a booking accepts as its surveyor, by name. */

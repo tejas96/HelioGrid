@@ -22,7 +22,7 @@ const SWEEP_BATCH = 100;
  */
 @Injectable()
 export class OutboxDispatcher {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalGateway) private readonly gateway: TemporalGateway,
     @Inject(OutboxAdminRepository) private readonly outbox: OutboxAdminRepository,

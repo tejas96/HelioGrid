@@ -14,7 +14,7 @@ const MANAGE = { capability: MANAGE_CATALOG } as const;
 
 @Controller()
 export class CatalogImportController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CatalogImportService) private readonly imports: CatalogImportService,
     @Inject(CatalogImportPreviewService) private readonly previews: CatalogImportPreviewService,

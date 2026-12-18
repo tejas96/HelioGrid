@@ -18,7 +18,7 @@ import { type CentreView, NotificationRepository } from './notification.reposito
  */
 @Injectable()
 export class NotificationService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(NotificationRepository) private readonly records: NotificationRepository) {}
 
   async inbox(

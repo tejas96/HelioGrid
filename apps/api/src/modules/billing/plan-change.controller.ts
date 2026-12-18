@@ -9,7 +9,7 @@ import { PlanChangeService } from './plan-change.service';
 
 @Controller()
 export class PlanChangeController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(PlanChangeService) private readonly changes: PlanChangeService) {}
 
   @TsRestHandler(billingPlanChangeContract)

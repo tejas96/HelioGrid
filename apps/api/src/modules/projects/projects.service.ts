@@ -31,7 +31,7 @@ import { ProjectsPeopleRepository } from './projects.people.repository';
  */
 @Injectable()
 export class ProjectsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsBoardRepository) private readonly board_: ProjectsBoardRepository,
     @Inject(ProjectsDetailReadRepository) private readonly detail_: ProjectsDetailReadRepository,

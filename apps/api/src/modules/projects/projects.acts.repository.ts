@@ -45,7 +45,7 @@ import { markHandoverRowsDone, reopenWaitEndedBy, replaceCrew } from './projects
  */
 @Injectable()
 export class ProjectsActsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** Runs one act on the locked project and answers with the project as it now stands. */

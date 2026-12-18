@@ -48,7 +48,7 @@ export interface ReceiptFacts {
  */
 @Injectable()
 export class ProjectsPaymentReceiptRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The payment's facts; null for an id that is no standing payment of this company's. */

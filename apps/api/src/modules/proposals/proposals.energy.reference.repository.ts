@@ -10,7 +10,7 @@ import { REFERENCE_DB } from '../../common/db/reference.token';
  */
 @Injectable()
 export class EnergyEstimateReferenceRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(REFERENCE_DB) private readonly db: Db) {}
 
   async at(

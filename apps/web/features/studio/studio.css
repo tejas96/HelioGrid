@@ -5,7 +5,7 @@
   gap: var(--sp-5);
 }
 
-/* The form's bar stands above what the shell floats at the page's foot (`shell.css`). */
+/* The form's bar stands above what floats at the page's foot (`lib/shell-page.css`). */
 .hg-studio-page {
   --hg-site-bar-bottom: var(--hg-shell-foot-clear);
 }

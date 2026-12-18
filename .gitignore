@@ -31,25 +31,6 @@ pnpm-debug.log*
 !.vscode/settings.json
 !.vscode/extensions.json
 
-# React Native
-apps/mobile/ios/Pods/
-apps/mobile/ios/build/
-apps/mobile/android/build/
-apps/mobile/android/app/build/
-apps/mobile/android/.gradle/
-apps/mobile/android/local.properties
-apps/mobile/vendor/
-apps/mobile/.bundle/config
-*.xcuserdata
-*.xcworkspace/xcuserdata/
-
-# Playwright / test artifacts — the component suite's build lands in playwright/.cache/
-playwright-report/
-test-results/
-playwright-report-ct/
-test-results-ct/
-tests/e2e/playwright/.cache/
-
 # Python bytecode.
 __pycache__/
 *.pyc
@@ -78,7 +59,7 @@ coverage/
 # Tools installed locally by hand (never committed).
 .tools/
 
-# Local runtime output: the api, web and Metro logs and the component pictures (`CLAUDE.md` §6).
+# Local runtime output: the api, web and Metro logs and the component pictures.
 .qa/
 
 # The owner's private infra record: every external account, project, client id and what is still owed.

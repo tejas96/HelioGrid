@@ -24,7 +24,7 @@ export interface AccordionItem {
   meta?: TranslatedText;
   /**
    * The sum this section's own lines come to (`M05-71`'s *own total*) — mono, tabular, right of the
-   * meta. Law 16's rule holds here: `total` is a **sum of the parts shown**, never a denominator, a
+   * meta. `total` is a **sum of the parts shown**, never a denominator, a
    * target or a record count.
    */
   total?: ReactNode;

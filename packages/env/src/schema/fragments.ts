@@ -17,16 +17,10 @@ export const databaseUrlSchema = z.string().url().startsWith('postgres');
 export const adminDatabaseUrlSchema = databaseUrlSchema.optional();
 
 /**
- * The TCP/RESP endpoint, never the Upstash REST URL (docs/engineering/03 §7).
+ * The TCP/RESP endpoint, never the Upstash REST URL.
  *
- * Redis is NOT the orchestrator any more — ADR-0025 moved that to Temporal, which has its own
- * PostgreSQL and never touches this. Redis stays for rate limiting and SSE fan-out
- * (docs/engineering/08 §7), and for the superseded BullMQ scaffold until Track 7 cuts over.
- * Removing BullMQ therefore does not remove this variable.
- *
- * Temporal's own connection variables (address, namespace, mTLS paths, token source) land in
- * Track 7 WITH their first consumer — a validated variable nothing reads is a required
- * setting nobody can explain.
+ * Redis is NOT the orchestrator — Temporal is, with its own PostgreSQL, and never touches this.
+ * Redis stays for rate limiting and SSE fan-out.
  */
 export const redisUrlSchema = z.string().url().startsWith('redis');
 
@@ -81,8 +75,8 @@ export const portSchema = z.coerce.number().int().min(1).max(65535).default(8080
 /**
  * The port apps/api binds when nothing says otherwise. A FRAGMENT rather than a literal in each
  * schema: the api's own default, the web's dev origin and the phone's two platform fallbacks are
- * one fact, and four copies are four places a moved port is half-moved. `CLAUDE.md` §5 fixes the
- * number itself — ports are dedicated and never reassigned.
+ * one fact, and four copies are four places a moved port is half-moved. Ports are dedicated and
+ * never reassigned.
  */
 export const API_PORT_DEFAULT = 8084;
 
@@ -96,7 +90,7 @@ export const WEB_PORT_DEFAULT = 3002;
 export const nodeEnvSchema = z.enum(['development', 'test', 'production']).default('development');
 
 /**
- * Temporal (ADR-0025). Shared by apps/api (which STARTS workflows) and apps/worker (which
+ * Temporal. Shared by apps/api (which STARTS workflows) and apps/worker (which
  * EXECUTES them) — one description, two consumers, which is what this file is for.
  *
  * The certificate paths are FILES, not inline PEM. A private key in an environment variable

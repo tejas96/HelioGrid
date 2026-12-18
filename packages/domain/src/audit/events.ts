@@ -5,7 +5,7 @@ import type { MergeField } from '../crm/vocabulary';
 /**
  * What the append-only log records (`F2-22`). The vocabulary is CLOSED to F2-22's covered-events
  * checklist — no analytics event is ever a value here — and it GROWS with the slice that performs
- * the act (Law 9): a module appends its own value, and its own pgEnum step, when its transition
+ * the act: a module appends its own value, and its own pgEnum step, when its transition
  * lands. A readonly tuple, so contracts derives its `z.enum` and the migration mirrors the pgEnum
  * from this one list.
  */

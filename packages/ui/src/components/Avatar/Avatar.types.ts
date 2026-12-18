@@ -3,7 +3,7 @@ import type { ThemeColor } from '../../primitives/Color/colors';
 
 /**
  * Perfect-circle avatar with an initials fallback, and the overlapping group built from it.
- * The shared contract both platform halves import (docs/engineering/17 §2).
+ * The shared contract both platform halves import.
  */
 
 /** The three category hues: a person's tint, a label's kind — never a state. */

@@ -1,5 +1,5 @@
 /**
- * @heliogrid/forms — headless form layer (foundation-dx spec §2). Apps import ONLY this
+ * @heliogrid/forms — headless form layer. Apps import ONLY this
  * package for form state: react-hook-form directly is fenced (dep-cruiser
  * `forms-through-heliogrid-forms` + Biome noRestrictedImports).
  */
@@ -14,7 +14,4 @@ export { Controller, useFieldArray, useWatch } from 'react-hook-form';
  * this same instance.
  */
 export { z } from 'zod';
-export { applyServerErrors } from './apply-server-errors';
 export { installFormsErrorMap } from './error-map';
-export { fieldBinder } from './field-binder';
-export { useZodForm } from './use-zod-form';

@@ -72,7 +72,7 @@ export interface TemplateSampleWords {
 
 /**
  * Proposal defaults (`SCR-M01-19`, `M01-51`, `M01-52`, `T-M01-030`) as both screens draw it,
- * assembled once (Law 11, `F7-30`): the page as read, edited and saved, its view, which of the
+ * assembled once (`F7-30`): the page as read, edited and saved, its view, which of the
  * seven parts is open, the sample document the stage draws, the company's payment plans, the
  * cover photo, the overlays and the ask before leaving a held change.
  */

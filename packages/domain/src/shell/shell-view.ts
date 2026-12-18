@@ -4,7 +4,7 @@ import { type FirstRunMark, firstRunMarksFor } from './coach-marks';
 import { type ComposedHome, composedHome, homeFor, homesOf } from './home';
 import { type StandingDestinationSet, standingDestinationsFor } from './standing-destinations';
 
-/** Everything the shell shows that the person's presets decide (Law 11). */
+/** Everything the shell shows that the person's presets decide. */
 export interface ShellView {
   /** Null only for a person who holds no preset — no home to land on. */
   readonly home: ComposedHome | null;

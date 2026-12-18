@@ -20,7 +20,7 @@ import { InvoiceDocumentAdminRepository } from './invoice-document.admin.reposit
  */
 @Injectable()
 export class InvoiceDocumentService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(InvoiceDocumentAdminRepository)
     private readonly invoices: InvoiceDocumentAdminRepository,

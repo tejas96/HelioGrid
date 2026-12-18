@@ -72,7 +72,7 @@ export interface CallFacts {
  */
 @Injectable()
 export class StudioSiteSources {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ROOF_DATA_PORT) private readonly roofData: RoofDataPort,
     @Inject(FAR_HORIZON_SOURCE) private readonly horizons: FarHorizonSource,

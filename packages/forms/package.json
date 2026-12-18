@@ -2,7 +2,7 @@
   "name": "@heliogrid/forms",
   "version": "0.0.1",
   "private": true,
-  "description": "Headless form layer — the ONLY form-state path for apps/web and apps/mobile (foundation-dx spec §2)",
+  "description": "Headless form layer — the ONLY form-state path for apps/web",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -27,7 +27,6 @@
     "@heliogrid/config": "workspace:*",
     "@types/react": "19.2.17",
     "react": "19.2.3",
-    "typescript": "5.8.3",
-    "vitest": "5.0.0"
+    "typescript": "5.8.3"
   }
 }

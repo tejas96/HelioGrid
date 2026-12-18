@@ -11,7 +11,7 @@ import { readerOf } from './internal/reader';
 /** Lead edits (`M02-36`): the add-and-edit grant's, a record edit in the billing matrix. */
 @Controller()
 export class CrmEditsController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmEditsService) private readonly edits: CrmEditsService) {}
 
   @TsRestHandler(leadEditsContract)

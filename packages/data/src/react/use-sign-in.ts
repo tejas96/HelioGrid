@@ -47,7 +47,7 @@ export type OpenGoogle = () => Promise<GoogleSheetResult>;
 const NO_SHEET: OpenGoogle = () => Promise.resolve({ kind: 'failed' });
 
 /**
- * The ONE sign-in flow both doors run (Law 11). The reducer decides; this hook only does what
+ * The ONE sign-in flow both doors run. The reducer decides; this hook only does what
  * it asked for — the round trip `pending` names, and the once-a-second clock while the resend
  * gap runs — and hands the answer back as an event. `pack` is the tenant market's format pack,
  * which says how many digits a number here has; `door` says which door verifies, because the

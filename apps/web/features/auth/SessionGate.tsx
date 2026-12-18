@@ -25,7 +25,7 @@ type GateProps = { children: ReactNode } & (
  * The web's one session gate, mounted once per route group by the group's layout. Nothing
  * renders while the store is still asking who the cookies belong to, and the door stays mounted
  * through the sign-in beat so "You are in" is read before the home opens — the same phase the
- * phone's navigator reads (`useSessionPhase`, Law 11). Whether this group keeps its visitor is
+ * phone's navigator reads (`useSessionPhase`). Whether this group keeps its visitor is
  * `useSessionGate`'s; the web's own part is the route each landing maps to (`ROUTE_OF`).
  *
  * A person whose access was removed while signed in is held (`S1.wrong.4`): the signed-in group

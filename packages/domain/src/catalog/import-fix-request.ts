@@ -5,7 +5,7 @@ import type { ComponentKind } from './vocabulary';
 
 /**
  * What a card's answer sends (`SCR-M01-17`): the row the request goes to, the fix, and the
- * fix that takes it back. Authored once for the web panel and the phone sheet (Law 11).
+ * fix that takes it back. Authored once for the web panel and the phone sheet.
  */
 
 /** A row as its card holds it: its own cells, and the earlier row it repeats. */

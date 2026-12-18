@@ -1,6 +1,6 @@
 /**
  * The sign-in flow's facts and events — what `loginReducer` (`login-reducer.ts`) moves between
- * and both doors read (Law 11).
+ * and both doors read.
  */
 import type { FormatPack } from '../format/pack';
 import type { PhoneDigitsMismatch } from '../format/phone';

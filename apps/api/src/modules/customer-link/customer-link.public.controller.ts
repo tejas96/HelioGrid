@@ -33,7 +33,7 @@ const noSuchLink = () => new NotFoundException('No such link.');
  */
 @Controller()
 export class CustomerLinkPublicController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CustomerLinkPageService) private readonly pages: CustomerLinkPageService,
     @Inject(CustomerLinkActsService) private readonly acts: CustomerLinkActsService,

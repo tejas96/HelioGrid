@@ -12,7 +12,6 @@ export type {
   TaxComponentAmount,
   TaxedLine,
 } from './breakdown';
-export { activeStatutoryExtras } from './extras';
 export type { InvoiceTotals, StoredInvoiceLine } from './invoice-totals';
 export type {
   AreaPlace,

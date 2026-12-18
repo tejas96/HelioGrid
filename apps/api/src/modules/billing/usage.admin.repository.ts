@@ -24,7 +24,7 @@ export interface LedgerRow {
  */
 @Injectable()
 export class UsageAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** `true` when this call wrote the row, `false` when the ledger already held it. */

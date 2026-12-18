@@ -1,5 +1,5 @@
 /**
- * The twelve fixed preset roles — `docs/prd/foundations/F2-roles-and-permissions.md` F2-01.
+ * The twelve fixed preset roles.
  * They supersede the retired six-value set, which must not be restored.
  *
  * A readonly tuple rather than a Zod enum because domain carries no dependencies — contracts

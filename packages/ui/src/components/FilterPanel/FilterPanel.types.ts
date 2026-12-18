@@ -143,7 +143,7 @@ export interface FilterPanelProps extends OverlayCloseWords {
   zIndex?: number;
 }
 
-/* The inner parts' contracts (Law 7): both halves of a part implement the one interface. */
+/* The inner parts' contracts: both halves of a part implement the one interface. */
 
 /** The dimensions folded under one value of a section's dimension, as one `Accordion` line. */
 export interface FilterFold {

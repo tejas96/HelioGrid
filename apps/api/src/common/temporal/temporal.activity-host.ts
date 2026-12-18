@@ -74,7 +74,7 @@ export class TemporalActivityHost implements OnApplicationShutdown {
   private reconnect?: NodeJS.Timeout;
   private stopping = false;
 
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalGateway) private readonly gateway: TemporalGateway,
     @Inject(PinoLogger) private readonly logger: PinoLogger,

@@ -110,7 +110,7 @@ function issuesOf(issue: z.ZodIssue): PackIssue[] {
  * Every property the row holds that the code does not declare, named and never served. A release
  * rolls machine by machine, so old code reads a row newer code published: a field it does not know
  * is dropped rather than refused, and a field it NEEDS that the row lacks is still a failure
- * (expand, then contract — `docs/engineering/09-observability-and-ops.md`).
+ *.
  */
 function droppedKeys(stored: unknown, kept: unknown, path: readonly string[]): PackIssue[] {
   if (Array.isArray(stored) && Array.isArray(kept)) {

@@ -9,7 +9,7 @@ import { FileService } from './file.service';
 
 @Controller()
 export class FileController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(FileService) private readonly files: FileService) {}
 
   @TsRestHandler(fileContract)

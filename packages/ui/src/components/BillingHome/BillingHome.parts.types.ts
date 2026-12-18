@@ -6,7 +6,7 @@ import type { BillingInvoiceRow, BillingTableWords, BillingValue } from './Billi
 /**
  * The record lists and the two asks the billing home opens (decisions 12–15, D9): each a sheet at
  * 375 and a side panel (the lists) or a centred dialog (the asks) at width, through
- * `EditorSurface`. Both halves draw these contracts (Law 7).
+ * `EditorSurface`. Both halves draw these contracts.
  */
 
 export interface BillingInvoiceListWords {

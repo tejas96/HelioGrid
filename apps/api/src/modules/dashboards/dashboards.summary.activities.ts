@@ -20,7 +20,7 @@ const SUMMARY_EVERY = '15 minutes';
  */
 @Injectable()
 export class DashboardsSummaryActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(DashboardsSummaryService) private readonly summary: DashboardsSummaryService,

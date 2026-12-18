@@ -8,7 +8,7 @@ import type { PackVersion } from './version';
  * version, and WHICH keys. Both, because staleness is per key read (`F8-13`): a design that read
  * `formats` and `tax` is untouched by a revision that repriced `priceBook` (`F1-11`).
  *
- * Authored here before design and proposal consume it (Law 11), so both platforms and both
+ * Authored here before design and proposal consume it, so both platforms and both
  * modules pin and compare the same way.
  */
 export interface PackPin {

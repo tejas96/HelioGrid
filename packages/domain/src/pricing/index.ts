@@ -7,7 +7,6 @@
  * copy is `i18n`'s. This supplies the numbers all of them run on, and nothing else defines one.
  */
 export { isSellable, listedPrice, tierRow, trialCapacity } from './book';
-export { COGS_MARKUP_FLOOR } from './cogs';
 export { IN_PRICE_BOOK } from './india';
 export type {
   AnchoredPrice,
@@ -25,7 +24,6 @@ export type {
   UnitRate,
   WorstCaseCogs,
 } from './pack';
-export { againstOptionsOf, type PlanPair, planPairOf } from './plan-pair';
 export type {
   PublicBenchmarkSource,
   PublicComparison,

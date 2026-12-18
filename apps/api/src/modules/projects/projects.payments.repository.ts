@@ -38,7 +38,7 @@ import { notify } from './projects.payment-notices.repository';
 
 @Injectable()
 export class ProjectsPaymentsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   record(

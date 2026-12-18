@@ -12,7 +12,7 @@ import { linkAddressOf } from './internal/link-secret';
  */
 @Injectable()
 export class SharedProposalLinks implements ProposalLinks, OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TENANT_DB) private readonly db: TenantPool,
     @Inject(ProposalLinksRegistry) private readonly registry: ProposalLinksRegistry,

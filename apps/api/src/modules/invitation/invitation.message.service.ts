@@ -26,7 +26,7 @@ export function inviteLinkSecret(invitationId: string): string {
  */
 @Injectable()
 export class InvitationMessageService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(InvitationRepository) private readonly scoped: InvitationRepository,
     @Inject(MarketPackService) private readonly markets: MarketPackService,

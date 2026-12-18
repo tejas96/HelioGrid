@@ -1,6 +1,5 @@
 #!/usr/bin/env sh
-# One-minor Temporal upgrade. Rehearsed against the local stack
-# (infra/temporal/scripts/probe-upgrade.sh) before this was written.
+# One-minor Temporal upgrade.
 #
 # TWO RULES, and neither is negotiable:
 #

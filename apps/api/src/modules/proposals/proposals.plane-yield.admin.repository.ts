@@ -11,7 +11,7 @@ import type { KeptPlane } from './proposals.plane-yield.reference.repository';
  */
 @Injectable()
 export class PlaneYieldAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   async keep(point: Coordinate, plane: KeptPlane, askedAt: Date): Promise<void> {

@@ -37,7 +37,7 @@ const assigneeUnavailable = () =>
  */
 @Injectable()
 export class CrmAssignService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmAssignRepository) private readonly assigns: CrmAssignRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

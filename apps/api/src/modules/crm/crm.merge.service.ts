@@ -19,7 +19,7 @@ const notFound = () => new NotFoundException('No such customer.');
  */
 @Injectable()
 export class CrmMergeService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmMergeRepository) private readonly merges: CrmMergeRepository) {}
 
   async preview(

@@ -1,5 +1,5 @@
 /**
- * The code step's frame — WHAT each fact looks like, decided once for both doors (Law 11): which
+ * The code step's frame — WHAT each fact looks like, decided once for both doors: which
  * controls each frame offers and what each control does; which frame the facts add up to is
  * `login-frame-kind.ts`'s. The words are `packages/i18n`'s, keyed by the vocabularies here; the
  * screen draws and decides nothing.

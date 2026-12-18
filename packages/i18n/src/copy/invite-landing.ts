@@ -1,7 +1,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 /**
  * The words of the invite landing (`SCR-M01-08`, `M01-13`), for the frame domain's
- * `inviteLandingFrame` decides — authored once for both platforms (Law 11). The code area is the
+ * `inviteLandingFrame` decides — authored once for both platforms. The code area is the
  * door's own family (`signInWords`), so a cap, the lock or a failed send reads as it does on the
  * front door; only the landing's parts and the board's code words are its own.
  */

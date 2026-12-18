@@ -48,7 +48,7 @@ export interface StorageGauge {
  */
 @Injectable()
 export class UsageRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The rollup, on `usage_event_tenant_meter_occurred_idx`. A meter with no row is absent. */

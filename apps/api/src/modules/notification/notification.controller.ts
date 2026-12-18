@@ -12,7 +12,7 @@ import { NotificationService } from './notification.service';
 
 @Controller()
 export class NotificationController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(NotificationService) private readonly notifications: NotificationService,
     @Inject(NotificationPreferencesService)

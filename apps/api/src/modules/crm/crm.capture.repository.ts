@@ -67,7 +67,7 @@ interface KeptBeside {
  */
 @Injectable()
 export class CrmCaptureRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The live check (`M02-07`): what the number belongs to, as this reader's sheet shows it. */

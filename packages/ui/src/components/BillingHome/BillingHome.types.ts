@@ -16,7 +16,7 @@ import type { UsageMeterWords } from '../UsageMeter/UsageMeter.types';
 /**
  * The billing home's body (`SCR-M12-02`): what needs the Owner, the plan, the usage, the payment
  * method, the latest invoices, the two record rows and the quiet cancel. Both halves draw this one
- * contract (Law 7). The apps own the shell around it, the record sheets and panels, the cancel and
+ * contract. The apps own the shell around it, the record sheets and panels, the cancel and
  * refund asks, and every read and act. Every figure arrives formatted; nothing here computes money.
  */
 

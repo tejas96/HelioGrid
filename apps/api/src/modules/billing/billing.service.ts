@@ -16,7 +16,7 @@ const TIMER_BATCH = 100;
  */
 @Injectable()
 export class BillingService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(BillingAdminRepository) private readonly billing: BillingAdminRepository,
     @Inject(EntitlementService) private readonly entitlements: EntitlementService,

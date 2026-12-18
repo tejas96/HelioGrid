@@ -48,7 +48,7 @@ export function matchKeyOf(part: Pick<SavedPartWrite, 'brand' | 'specification'>
  */
 @Injectable()
 export class SavedPartsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** One page of parts by kind, brand and id, and how many match the same `where`. */

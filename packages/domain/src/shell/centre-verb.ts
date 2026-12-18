@@ -25,7 +25,7 @@ export const CENTRE_VERB_REQUIRES = {
  * The verb follows the HOME IN FORCE (`SCR-SHELL-01` decision 6), so the key is the preset whose
  * home is showing — the ladder's top preset or the switcher's choice (`M13-10`), never the set
  * of held presets. A cell is the PRD's or `null`: `null` is a home the PRD names no act for,
- * filled by that home's own task when it lands (Law 9) — never a default and never a guess.
+ * filled by that home's own task when it lands — never a default and never a guess.
  * Every preset is written out, so a thirteenth is a compile error here, not a quiet `undefined`.
  * The owner's centre opens the proposals list, where a proposal is started (`F7-48`); the owner's
  * lead is added from the Leads list and from the home's own button (`homeVerbFor`).

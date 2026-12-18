@@ -85,7 +85,7 @@ interface CardRow {
  */
 @Injectable()
 export class ProjectsBoardRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   board(reader: ProjectReader, formats: FormatPack): Promise<ProjectBoard> {

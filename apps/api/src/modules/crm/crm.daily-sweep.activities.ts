@@ -20,7 +20,7 @@ const SWEEP_EVERY = '15 minutes';
  */
 @Injectable()
 export class CrmDailySweepActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(CrmDailySweepService) private readonly sweep: CrmDailySweepService,

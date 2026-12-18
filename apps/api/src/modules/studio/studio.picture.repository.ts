@@ -146,7 +146,7 @@ export async function insertParts(
  */
 @Injectable()
 export class StudioPictureRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** Keeps the picture with the design; a plan our server reads starts its read in the same commit. */

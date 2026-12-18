@@ -13,45 +13,20 @@ pnpm-lock.yaml
 **/package-lock.json
 **/yarn.lock
 
-# Native mobile platform projects — pure build scaffolding (Xcode/Gradle config,
-# generated bootstrap files), no product logic. App logic lives in apps/mobile/src/.
-# Verified: everything git-tracked under these two folders is scaffolding/config
-# (Podfile, xcodeproj/xcworkspace, AppDelegate.swift, Info.plist, gradlew, Manifest,
-# MainActivity.kt/MainApplication.kt stubs, font/icon binaries) — no business logic.
-apps/mobile/ios/
-apps/mobile/android/
-
-# Working documents, not knowledge. Task files are read ONE AT A TIME while
-# building a slice, so they deliberately inline the requirement rows
-# verbatim — 1,125 of them byte-identical to the PRD cell they quote. That self-containment
-# is the point for a human; for a graph it is 1,600+ requirement rows instantiated twice and
-# 102 three times, diluting every real requirement node. docs/prd/ is canonical for
-# requirement text. The index file below is NOT excluded — it carries process
-# knowledge that duplicates nothing.
-# Patterns target the FILES, not the directories: a gitignore-style negation cannot
-# re-include a file whose parent directory is excluded, so `docs/tasks/` would have
-# swallowed its own README.
-docs/tasks/*.md
-!docs/tasks/README.md
-
 # Render harness. Its fixtures carry fabricated product data — invented tariffs, vendors and
 # rupee amounts — which a graph would learn as real market facts, and it describes an
 # apps/web route that does not exist.
 
-# Compatibility pointer to CLAUDE.md; it carries no project facts of its own.
-AGENTS.md
 
 # Infra runbook — operational state, same class as infra/ops/ above.
 infra/README.md
 
 # Operational state — external-account setup, what is blocked on company registration.
 # Real and current, but it is account bookkeeping rather than product or code knowledge,
-# and it churns independently of both. Product truth is docs/prd/; the graph should reach
-# for that instead.
+# and it churns independently of both.
 infra/ops/
 
-# Planning-plugin working state — specs, plans and subagent scratch. Not repo knowledge;
-# CLAUDE.md §8 puts it here rather than in the documentation tree.
+# Planning-plugin working state — specs, plans and subagent scratch. Not repo knowledge.
 .superpowers/
 
 # Binary assets — no text to graph. Explicit rather than relying on graphify's own
@@ -76,7 +51,7 @@ packages/i18n/src/locales/**/messages.ts
 # These 55 files produced 1,121 of 3,460 nodes (32%) and 1,070 edges, but only
 # TWO edges crossed from the whole block to the rest of the graph: a disconnected
 # island. The nodes are JSON keys, not entities — "$schema", "bracketSpacing",
-# "dom.iterable", "noEmit", "!**/dist". apps/mobile/package.json alone was the
+# "dom.iterable", "noEmit", "!**/dist". The phone app's package.json alone was the
 # single largest file in the graph (96 nodes); biome.json (88) outweighed
 # a large PRD module (42). They also created ~12 of the top-30 "communities"
 # (Worker Package Manifest, Knip Dead-Code Config, ...), displacing real subsystems.
@@ -90,7 +65,6 @@ packages/config/tsconfig/
 turbo.json
 biome.json
 .jscpd.json
-apps/mobile/app.json
 .claude/launch.json
 
 # Emitted OpenAPI — derived from packages/contracts/src, which is already graphed.

@@ -9,7 +9,7 @@ import type { z } from 'zod';
  * **Every name here is permanent once a durable history exists.** A workflow type name is
  * written into history; a task queue is what a running worker polls; a workflow id is the
  * dedupe key the outbox retries against. Renaming any of them after the first execution is a
- * migration, not a rename (ADR-0025, `infra/temporal/README.md` §4).
+ * migration, not a rename (`infra/temporal/README.md` §4).
  */
 
 /**

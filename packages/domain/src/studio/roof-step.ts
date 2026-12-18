@@ -46,7 +46,7 @@ import {
  * The roof step's reducer (`T-M05-002`, part b): drawing a roof, sizing an edge, dragging a corner or
  * a handle — or none of these. Each act that changes the design ends in ONE committed document, one
  * Undo; what is in hand shows as a preview and is never saved. `packages/data` holds the history,
- * the save queue and the clock; this reducer holds every decision (`CLAUDE.md` Law 11).
+ * the save queue and the clock; this reducer holds every decision.
  */
 
 export { gripCorner } from './roof-step-drag';

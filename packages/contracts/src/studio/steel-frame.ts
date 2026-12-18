@@ -73,7 +73,7 @@ import {
 
 /**
  * A frame of a design's steel on the wire (domain's `SteelFrame`, `T-M05-005`). Every reader takes
- * the steel one release before any studio writes it (`CLAUDE.md` §8). As in the panels
+ * the steel one release before any studio writes it. As in the panels
  * (`panels.ts`), a key this release does not know is kept and sent back (`.passthrough()`), and the
  * shared values (`steel-shared.ts`, read from here too) stay strict. Each domain type's keys are named
  * by its schema, checked as the code compiles (`KeysNamed`).

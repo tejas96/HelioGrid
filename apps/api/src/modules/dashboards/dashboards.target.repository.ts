@@ -12,7 +12,7 @@ import { memberAct, recordAuditEntry } from '../audit/audit.public';
  */
 @Injectable()
 export class DashboardsTargetRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** Stores `amount` for the month starting `firstDay` — `null` clears it — and answers what stands. */

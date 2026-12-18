@@ -55,7 +55,7 @@ export interface OpenedSession {
  */
 @Injectable()
 export class AuthService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(AuthAdminRepository) private readonly store: AuthAdminRepository,
     @Inject(OtpService) private readonly otp: OtpService,
@@ -302,7 +302,7 @@ const LOGIN_REFUSALS: Record<LoginRefusal, { status: HttpStatus; message: string
   },
 };
 
-/** A route code, not a base one: a bare Nest exception would carry the generic code (apps/api/CLAUDE.md). */
+/** A route code, not a base one: a bare Nest exception would carry the generic code. */
 function loginRefusal(code: LoginRefusal): ContractException {
   const { status, message } = LOGIN_REFUSALS[code];
   return new ContractException(code, message, status);
