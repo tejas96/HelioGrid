@@ -155,10 +155,15 @@ jobs:
         # lockfile. Then, and on every push to main, every file is linted.
         if: github.event_name == 'pull_request'
         shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          base="origin/${{ github.base_ref }}"
-          if git diff --name-only "$base"...HEAD | grep -qE '^(biome\.json|package\.json|pnpm-lock\.yaml)$|\.grit$'; then
+          base="origin/$BASE_REF"
+          # The list is read whole before grep sees it: `git diff | grep -q` under pipefail fails
+          # whenever grep stops at its first match, which sent every such change to the else arm.
+          changed="$(git diff --name-only "$base"...HEAD)"
+          if grep -qE '^(biome\.json|package\.json|pnpm-lock\.yaml)$|\.grit$' <<< "$changed"; then
             echo "lint scope: every file (Biome's own config, plugins or version changed)"
           else
             echo "BIOME_CHANGED_SINCE=$base" >> "$GITHUB_ENV"
