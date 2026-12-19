@@ -19,7 +19,7 @@ const VARIABLES = {
   team_invite: {
     inviter: 'Rajesh Sharma',
     company: 'Suryodaya Solar',
-    link: 'https://app.heliogrid.in/invite/t0k3n',
+    link: 'https://app.raylinea.in/invite/t0k3n',
   },
 } as const;
 

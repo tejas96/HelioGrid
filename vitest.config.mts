@@ -48,8 +48,7 @@ try {
    development data. Off CI with any other pair of names they are skipped, and the warning below
    says so. */
 const TEST_DATABASE = 'raylinea_test';
-/* The development database's name before the rename stays refused until no machine holds it. */
-const DEVELOPMENT_DATABASES = ['raylinea_dev', 'heliogrid_dev'];
+const DEVELOPMENT_DATABASES = ['raylinea_dev'];
 /* A missing or malformed URL reads as "no name": the api tests are then skipped with the warning,
    and the api's own env loader reports the bad value with its variable name. */
 const databaseNameOf = (url: string | undefined) => {
