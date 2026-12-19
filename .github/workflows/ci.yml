@@ -4,13 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+    # `closed` runs nothing: it joins the pull request's group below, so merging or closing it
+    # cancels the run still going on its last commit.
+    types: [opened, synchronize, reopened, closed]
 
 # The token reads the repository and nothing else. A step that needs more declares it itself.
 permissions:
   contents: read
 
+# One group per pull request (its number) and one per pushed branch (its ref), so pull requests
+# never cancel each other or main, and a newer commit on either cancels the older run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -19,6 +24,7 @@ env:
 jobs:
   quality:
     name: quality
+    if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     # The secret scan lists the pull request's commits to scan exactly those; without this read the
@@ -97,12 +103,21 @@ jobs:
           cache: pnpm
       - uses: actions/cache@v4
         with:
-          # Keyed by JOB as well as commit. A cache key is write-once, so three ubuntu jobs
-          # sharing one meant whichever finished first decided what the other two restored,
-          # and the losers logged a save failure on every run.
+          # A cache key is write-once, so each commit saves its own. Restore prefers a cache made
+          # with the same lockfile, whose task hashes still match, before any older one.
           path: .turbo
-          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            turbo-${{ runner.os }}-${{ github.job }}-
+      - uses: actions/cache@v4
+        with:
+          # Next's own incremental build cache, which turbo's outputs leave out (turbo.json).
+          path: apps/web/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/**/*.ts', 'apps/web/**/*.tsx', 'apps/web/**/*.css', 'packages/ui/src/**', 'packages/theme/src/**', 'packages/i18n/src/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            next-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - name: Cluster roles and schema grants (infra/postgres/init)
         # Roles are CLUSTER objects and infra owns them; the service container runs no init SQL,
@@ -110,9 +125,9 @@ jobs:
         # container's superuser, which nothing after this step uses. It must precede migrate:
         # 0001's GRANT names app_user, 02 gives app_admin CREATE on public, and the invariants
         # query every role by name.
-        env: &cluster-roles-env
+        env:
           SUPERUSER_URL: postgres://raylinea:raylinea@localhost:5432/raylinea_ci
-        run: &cluster-roles |
+        run: |
           psql "$SUPERUSER_URL" -v ON_ERROR_STOP=1 -f infra/postgres/init/01-roles.sql
           psql "$SUPERUSER_URL" -v ON_ERROR_STOP=1 -f infra/postgres/init/02-databases.sql
       - name: Apply migrations (CI database)
@@ -134,6 +149,21 @@ jobs:
           bin="$(find "$tool" -type f -name oasdiff | head -1)"
           [ -n "$bin" ] || { echo "::error::no oasdiff binary in the release archive"; exit 1; }
           dirname "$bin" >> "$GITHUB_PATH"
+      - name: Lint scope
+        # A pull request lints only the files it changes (Biome's --changed, read by `pnpm lint`),
+        # unless it changes what Biome itself is: its config, its plugins, its version or the
+        # lockfile. Then, and on every push to main, every file is linted.
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="origin/${{ github.base_ref }}"
+          if git diff --name-only "$base"...HEAD | grep -qE '^(biome\.json|package\.json|pnpm-lock\.yaml)$|\.grit$'; then
+            echo "lint scope: every file (Biome's own config, plugins or version changed)"
+          else
+            echo "BIOME_CHANGED_SINCE=$base" >> "$GITHUB_ENV"
+            echo "lint scope: files changed since $base"
+          fi
       - name: Quality gate
         # pnpm check:all = build → lint (Biome and its plugins, dependency-cruiser, sherif, turbo
         # boundaries) → typecheck → check:dupes → check:openapi (spec freshness, then no breaking

@@ -12,7 +12,7 @@
     "test": "turbo run test --concurrency=50%",
     "test:unit": "vitest run --coverage",
     "test:watch": "vitest",
-    "lint": "biome check --error-on-warnings --max-diagnostics=none . && dependency-cruiser --config .dependency-cruiser.cjs apps packages tests && sherif && turbo boundaries",
+    "lint": "biome check --error-on-warnings --max-diagnostics=none ${BIOME_CHANGED_SINCE:+--changed --no-errors-on-unmatched --since=$BIOME_CHANGED_SINCE} . && dependency-cruiser --config .dependency-cruiser.cjs apps packages tests && sherif && turbo boundaries",
     "lint:fix": "biome check --write .",
     "precommit": "biome check --error-on-warnings --no-errors-on-unmatched --staged . && gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --no-banner --exit-code 1 && turbo typecheck --concurrency=50%",
     "check": "all=$(git diff --name-only origin/main; git ls-files -o --exclude-standard); [ -n \"$all\" ] || { echo 'check: nothing differs from origin/main'; exit 0; }; f=$(git diff --name-only --diff-filter=d origin/main; git ls-files -o --exclude-standard); { [ -z \"$f\" ] || biome check --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true $f; } && turbo typecheck --concurrency=50% && dependency-cruiser --config .dependency-cruiser.cjs apps packages tests && sherif && turbo boundaries && pnpm check:dupes && { if printf '%s\\n' $f | grep -qE '^(packages/i18n/src/|packages/ui/src/|apps/web/)'; then pnpm check:catalogs; fi; } && { if printf '%s\\n' $f | grep -qE '^packages/(contracts|domain)/src/'; then pnpm check:openapi; fi; }",
