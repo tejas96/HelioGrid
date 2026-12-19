@@ -28,7 +28,7 @@ const PRICES = { capability: 'onboarding.manage_catalog' } as const;
  */
 @Controller()
 export class StudioController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioService) private readonly studio: StudioService,
     @Inject(StudioDocumentService) private readonly documents: StudioDocumentService,
@@ -154,7 +154,7 @@ export class StudioController {
  */
 @Controller()
 export class PlacesController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(StudioPlacesService) private readonly places: StudioPlacesService) {}
 
   @TsRestHandler(placesContract)

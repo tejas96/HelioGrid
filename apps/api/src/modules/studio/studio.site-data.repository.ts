@@ -11,7 +11,7 @@ import { meterUsage } from '../billing/billing.public';
  */
 @Injectable()
 export class StudioSiteDataRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** One cost line for each call; answers the outbox events to hand on after the commit. */

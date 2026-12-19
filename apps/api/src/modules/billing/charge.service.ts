@@ -31,7 +31,7 @@ export class ChargeRefused extends Error {
  */
 @Injectable()
 export class ChargeService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ChargeAdminRepository) private readonly charges: ChargeAdminRepository,
     @Inject(BillingAlerts) private readonly alerts: BillingAlerts,

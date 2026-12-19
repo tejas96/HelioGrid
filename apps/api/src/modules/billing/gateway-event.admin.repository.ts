@@ -6,7 +6,7 @@ import { ADMIN_DB } from '../../common/db/admin.token';
 /** The transport dedupe of the gateway's messages: a global table, on the admin path. */
 @Injectable()
 export class GatewayEventAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** Whether this message was acted on before. */

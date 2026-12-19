@@ -21,7 +21,7 @@ const TERM_SEPARATOR = /[^\p{L}\p{M}\p{N}-]+/u;
  * zeros the person typed taken off — so one index on the stored number serves both. `e164` is the
  * whole number when the query is one, which ranks first.
  */
-export interface PhoneQuery {
+interface PhoneQuery {
   readonly e164Prefix: string;
   readonly e164: string | null;
 }

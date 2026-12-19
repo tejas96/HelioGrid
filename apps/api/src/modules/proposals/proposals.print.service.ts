@@ -16,7 +16,7 @@ import { ProposalsVersionsRepository } from './proposals.versions.repository';
  */
 @Injectable()
 export class ProposalsPrintService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProposalsPrintAdminRepository) private readonly owners: ProposalsPrintAdminRepository,
     @Inject(ProposalsVersionsRepository) private readonly versions: ProposalsVersionsRepository,

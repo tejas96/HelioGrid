@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 /**
- * apps/web is pure frontend/BFF — no domain logic (CLAUDE.md). Route handlers exist only
+ * apps/web is pure frontend/BFF — no domain logic. Route handlers exist only
  * for cookie/session BFF glue; everything domain-shaped calls apps/api via ts-rest.
  */
 const nextConfig: NextConfig = {

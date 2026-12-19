@@ -3,9 +3,7 @@ import { UI_SOURCE_LOCALE, type UiLanguage } from '@raylinea/contracts';
 import { createDataLayer } from '@raylinea/data';
 import { DataProvider, useSession } from '@raylinea/data/react';
 import { uiLanguageOfTag } from '@raylinea/domain';
-import { installFormsErrorMap } from '@raylinea/forms';
 import {
-  createFormsValidationMessage,
   createI18nRuntime,
   disclosureWords,
   type I18nRuntime,
@@ -19,7 +17,6 @@ import {
   ProvenanceWordsProvider,
 } from '@raylinea/ui';
 import { type ReactNode, useCallback, useState } from 'react';
-import { BillingDenialHost } from '../features/billing';
 import { API_URL } from '../lib/env';
 import { inPhoneWebView, tokenFromPhone } from '../lib/web-view-host';
 
@@ -41,18 +38,8 @@ export function Providers({ children }: { children: ReactNode }) {
    * module-level `setupI18n('en')` meant one shared, mutable active locale for every
    * concurrent server render.
    */
-  const [i18nRuntime] = useState(() => {
-    const runtime = createI18nRuntime(UI_SOURCE_LOCALE);
-    /*
-     * zod's error map is a PROCESS GLOBAL, so it cannot be per-request. Installing it here
-     * binds it to THIS mount's translator, which is correct on the client: one mount has
-     * one active language. Server-side translation uses createTranslator() and never this
-     * map (packages/i18n/src/copy/validation.ts states the boundary).
-     */
-    installFormsErrorMap(createFormsValidationMessage(runtime.t));
-    return runtime;
-  });
-  // Inside the phone app's web view the page is signed in with the token the phone lends it.
+  const [i18nRuntime] = useState(() => createI18nRuntime(UI_SOURCE_LOCALE));
+  // Inside a native app's web view the page is signed in with the token that app lends it.
   const [dataLayer] = useState(() =>
     createDataLayer({
       baseUrl: API_URL,
@@ -65,13 +52,10 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <DataProvider layer={dataLayer}>
       <SessionLanguage runtime={i18nRuntime} device={device}>
-        {/* The launch market until a tenant's pack is read — the door runs before any tenant exists
-            — and the ONE portal host every menu, sheet and modal escapes its screen through. */}
+        {/* The launch market until a tenant's pack is read — an open page has no tenant — and the
+            ONE portal host every menu, sheet and modal escapes its screen through. */}
         <ReaderMarket>
-          <PortalHost>
-            {children}
-            <BillingDenialHost />
-          </PortalHost>
+          <PortalHost>{children}</PortalHost>
         </ReaderMarket>
       </SessionLanguage>
     </DataProvider>
@@ -80,8 +64,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
 /**
  * The browser's first language where the set holds it (`F3-03`), else null — never the source
- * language in its place: the language step tells a person whose device is outside the set that
- * English was chosen for them (`SCR-M01-03`), and it cannot tell that from an English device. The
+ * language in its place: a device outside the set must stay distinguishable from an English one. The
  * server has no browser to ask, so the first paint is the server's English either way; the mount
  * moves to the device's language once it is mounted.
  */
@@ -110,8 +93,8 @@ function ReaderMarket({ children }: { children: ReactNode }) {
 
 /**
  * Inside `DataProvider`, because the language the mount follows is the signed-in person's
- * (`F3-02`) and only the session knows who that is. The FOLLOW is `@raylinea/i18n/react`'s and
- * shared with the phone; what stays here is web's alone — `<html lang>` and `dir`, which the
+ * (`F3-02`) and only the session knows who that is. The FOLLOW is `@raylinea/i18n/react`'s; what
+ * stays here is web's alone — `<html lang>` and `dir`, which the
  * server wrote for the source locale and which assistive technology reads on every switch.
  */
 function SessionLanguage({

@@ -1,20 +1,4 @@
 export type {
-  AssignRolesOutcome,
-  AssignRolesRefusal,
-  PresetLock,
-  RoleChange,
-  SaveRolesOff,
-} from './assign-roles';
-export {
-  assignRolesOutcome,
-  lockedPresets,
-  opensAssignRoles,
-  refusalAfterReread,
-  roleChange,
-  savedAsPicked,
-  saveRolesOff,
-} from './assign-roles';
-export type {
   ChosenImage,
   CompanyLogoCaptureFacts,
   CompanyLogoLimits,
@@ -67,8 +51,6 @@ export {
 export type { CompanyProfileLife } from './company-profile-life';
 export { announcesSave, COMPANY_PROFILE_LIVES } from './company-profile-life';
 export { TENANT_COUNTER_KINDS, type TenantCounterKind } from './counters';
-export type { InviteOutcome, InviteRefusal } from './invite';
-export { inviteOutcome, inviteRefusal, numberOnTeam, sendsNothing } from './invite';
 export type { MembershipStatus } from './membership';
 export { MEMBERSHIP_STATUSES } from './membership';
 export type {
@@ -90,8 +72,6 @@ export {
   resumeStep,
   STEP_STATES,
 } from './onboarding-steps';
-export type { RoleHolding, UncountedHolder } from './role-holders';
-export { roleHolders } from './role-holders';
 export type { DealSegment, TenantSegment } from './segment';
 export { DEAL_SEGMENTS, TENANT_SEGMENTS } from './segment';
 export type { SettingsLastSave, SettingsStanding } from './settings-page';

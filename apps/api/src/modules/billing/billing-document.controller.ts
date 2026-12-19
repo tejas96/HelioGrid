@@ -9,7 +9,7 @@ import { BillingDocumentRepository } from './billing-document.repository';
 
 @Controller()
 export class BillingDocumentController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(BillingDocumentRepository) private readonly documents: BillingDocumentRepository,
     @Inject(FileDocumentService) private readonly files: FileDocumentService,

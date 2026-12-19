@@ -27,7 +27,7 @@ const REPAIR_BATCH = 100;
  */
 @Injectable()
 export class EntitlementService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(EntitlementRepository) private readonly scoped: EntitlementRepository,
     @Inject(EntitlementAdminRepository) private readonly admin: EntitlementAdminRepository,

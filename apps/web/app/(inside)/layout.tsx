@@ -1,36 +1,31 @@
 import type { ReactNode } from 'react';
 import { SessionGate } from '../../features/auth';
-import { ShellBillingStrip } from '../../features/billing';
-import {
-  CompanyProfileScreen,
-  SetupInviteTeamScreen,
-  SetupLanguageScreen,
-  SetupReadyScreen,
-  SetupWhatYouSellScreen,
-} from '../../features/onboarding';
-import { ShellScreen } from '../../features/shell';
-import { FocusOrShell } from '../../lib/focus-screen';
+import { InstantMoveProvider } from '../../lib/instant-move';
+import { LeaveGuardProvider } from '../../lib/leave-guard';
 
 /**
- * The inside group — signed in with a company. The gate and the shell live here once; a page under
- * this folder holds neither. The gate draws a setup step in the shell's place for an owner who
- * still owes it, and a focus screen (`lib/focus-screen.tsx`) is drawn without the shell.
+ * The inside group — signed in with a company. The gate lives here once; a page under this folder
+ * holds none. Every page is drawn alone, inside the leave guard and the instant move. The setup
+ * steps have no screen until the new front end draws them, so an owner who still owes one sees the
+ * page they opened.
  */
 export default function InsideLayout({ children }: { children: ReactNode }) {
+  const page = (
+    <LeaveGuardProvider>
+      <InstantMoveProvider>{children}</InstantMoveProvider>
+    </LeaveGuardProvider>
+  );
   return (
     <SessionGate
-      need="signed-in"
       setupSteps={{
-        'language-step': <SetupLanguageScreen />,
-        'what-you-sell-step': <SetupWhatYouSellScreen />,
-        'company-profile-step': <CompanyProfileScreen life="setup" />,
-        'invite-team-step': <SetupInviteTeamScreen />,
-        'ready-step': <SetupReadyScreen />,
+        'language-step': page,
+        'what-you-sell-step': page,
+        'company-profile-step': page,
+        'invite-team-step': page,
+        'ready-step': page,
       }}
     >
-      <FocusOrShell shell={<ShellScreen strip={<ShellBillingStrip />}>{children}</ShellScreen>}>
-        {children}
-      </FocusOrShell>
+      {page}
     </SessionGate>
   );
 }

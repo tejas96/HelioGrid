@@ -60,7 +60,7 @@ import { SettingsTranchesRepository, type TemplateOutcome } from './settings.tra
  */
 @Injectable()
 export class SettingsTemplatesService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SettingsTemplatesRepository) private readonly scoped: SettingsTemplatesRepository,
     @Inject(SettingsTranchesRepository) private readonly tranches: SettingsTranchesRepository,

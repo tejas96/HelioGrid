@@ -15,7 +15,7 @@ import { projectScopeWhere } from './projects.scope.repository';
  */
 @Injectable()
 export class ProjectFileSubjects implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TENANT_DB) private readonly db: TenantPool,
     @Inject(FileSubjectRegistry) private readonly registry: FileSubjectRegistry,

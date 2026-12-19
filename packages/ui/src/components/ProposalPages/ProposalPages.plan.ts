@@ -22,7 +22,7 @@ import type { ProposalPictureName } from '../ProposalPicture/ProposalPicture.typ
 import type { ProposalPageProps } from './ProposalPages.types';
 
 /**
- * What each page of the document holds, authored once for both platform halves (Law 11): the frame
+ * What each page of the document holds, authored once for both platform halves: the frame
  * a page takes and the facts each of its blocks reads out of the version. A half only draws — so
  * the web page, the phone's page and the PDF cannot put a different fact on the same page.
  */

@@ -66,7 +66,7 @@ function latestOf(row: ListRow, standing: ProposalRow['standing']): ProposalRow[
  */
 @Injectable()
 export class ProposalsListService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProposalsListRepository) private readonly rows: ProposalsListRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

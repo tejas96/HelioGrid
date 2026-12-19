@@ -81,7 +81,7 @@ const resolvedTaxSchema = z.object({
 });
 
 /**
- * `ResolvedCatalogItem` on the wire (Law 11). `rate` and `tax` are ABSENT for a reader without
+ * `ResolvedCatalogItem` on the wire. `rate` and `tax` are ABSENT for a reader without
  * `onboarding.manage_catalog` in any form, and `null` when nothing is in force — so "no price" and
  * "not yours to see" never read alike (ruling 1A, §M01.4).
  */

@@ -212,7 +212,7 @@ function checkedValues(definition: string): string[] {
 
 /**
  * Deliberately one-directional. A contract enum with no pg counterpart is NOT a failure:
- * under Law 9 its table lands with its owning module (provenanceTier and workflowStatus are
+ * its table lands with its owning module (provenanceTier and workflowStatus are
  * wire-only today). The migration that stores a new enum pairs it with its contract.
  */
 

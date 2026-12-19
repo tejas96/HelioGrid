@@ -16,7 +16,7 @@ const ADD_EDIT = { capability: 'crm.add_edit_leads' } as const;
  */
 @Controller()
 export class CrmContactsController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmContactsService) private readonly contacts: CrmContactsService) {}
 
   @TsRestHandler(contactsContract)

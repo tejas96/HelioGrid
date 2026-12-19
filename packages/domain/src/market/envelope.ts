@@ -6,7 +6,7 @@ import { packVersion, revisionOf } from './version';
  * A pack as a row holds it (`F1-11`): the market, the published ordinal, the instant, and ONE
  * payload. `market` is a plain string here because it is what the row carries; the brand and
  * the version are re-minted through their constructors when the envelope becomes a pack again,
- * which is the only place `as <Brand>` may happen (`CLAUDE.md` §8).
+ * which is the only place `as <Brand>` may happen.
  */
 export interface PackEnvelope {
   readonly market: string;

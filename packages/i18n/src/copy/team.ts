@@ -4,7 +4,7 @@ import type { Translator } from '../runtime';
 import { NO_WORDS } from './assembled';
 
 /**
- * The Team screen's words (`SCR-M01-12`), chosen once for both apps (Law 11). A row's words come
+ * The Team screen's words (`SCR-M01-12`), chosen once for both apps. A row's words come
  * from its facts; the screens add only where each one sits.
  */
 export const TEAM = {

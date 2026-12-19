@@ -12,7 +12,7 @@ import type { Meter, STANDING_METER } from './meters';
  *
  * Lowercase identifiers, like every other vocabulary in this package. What a pricing or billing
  * screen PRINTS is a label, and `§04.2` already rules that a tier label renders as-is in every
- * locale; it lands with the first screen that renders one (Law 9), never as a second list here.
+ * locale; it lands with the first screen that renders one, never as a second list here.
  */
 export const TIERS = ['starter', 'growth', 'pro', 'enterprise'] as const;
 

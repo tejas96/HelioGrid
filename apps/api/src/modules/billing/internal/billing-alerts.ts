@@ -3,8 +3,8 @@ import { PinoLogger } from 'nestjs-pino';
 
 /**
  * The internal alerts platform billing raises (`M12-09`, `M12-13`). Each is one `error` log line
- * carrying a fixed `alert` field, which the alert rule in
- * `docs/engineering/09-observability-and-ops.md` matches — so renaming a kind silences its rule.
+ * carrying a fixed `alert` field, which the alert rule matches — so renaming a kind silences its
+ * rule.
  *
  * - `billing_repair` — the reconcile found a charge the charge path had not recorded: drift,
  *   repaired. Reconciliation is supposed to be boring; each one is looked at.
@@ -73,7 +73,7 @@ export type AlertFacts = Readonly<Record<string, string | number | null>>;
 
 @Injectable()
 export class BillingAlerts {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(PinoLogger) private readonly logger: PinoLogger) {
     this.logger.setContext(BillingAlerts.name);
   }

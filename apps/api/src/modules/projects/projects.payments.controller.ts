@@ -20,7 +20,7 @@ const RECORD = { capability: 'payments.record_payments' } as const;
  */
 @Controller()
 export class ProjectsPaymentsController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsPaymentsService) private readonly payments: ProjectsPaymentsService,
     @Inject(ProjectsPaymentReceiptService) private readonly receipts: ProjectsPaymentReceiptService,

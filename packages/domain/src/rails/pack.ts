@@ -33,7 +33,7 @@ export type TierBand = (typeof TIER_BANDS)[number];
 
 /**
  * How often a subscription is collected (`BM-13`). Declared here because `F1-18` keys the ladder
- * on it and this is the first slice that reads one (Law 9); `pack.price-book` prices these same
+ * on it and this is the first slice that reads one; `pack.price-book` prices these same
  * two cycles and imports this vocabulary rather than spelling it a second time (`T-FCORE-010`).
  */
 export const BILLING_CYCLES = ['monthly', 'yearly'] as const;

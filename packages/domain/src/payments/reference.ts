@@ -26,9 +26,3 @@ export function isUpiId(typed: string): boolean {
 export function upiIdOf(typed: string): string {
   return typed.trim().toLowerCase();
 }
-
-/** What the record sheet says under a typed reference before the save (`M11-38`). */
-export type ReferenceStanding =
-  | { readonly kind: 'unchecked' }
-  | { readonly kind: 'new' }
-  | { readonly kind: 'used'; readonly receiptNumber: string };

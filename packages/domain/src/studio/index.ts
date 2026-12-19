@@ -230,11 +230,6 @@ export {
   snapMarkOf,
 } from './roof-step-view';
 export {
-  edgeTier,
-  roofAreaTier,
-  scaleTierOf,
-} from './roof-trust';
-export {
   type SizeCardArrival,
   sizeCardOnArrival,
   TYPED_SIDES,
@@ -259,7 +254,7 @@ export * from './site';
 export * from './site-data';
 export * from './site-form';
 export * from './site-heights';
-export { type DrawingsAfterPinMove, drawingsAfterPinMove, PIN_FIX_REACH_M } from './site-moved';
+export { drawingsAfterPinMove } from './site-moved';
 export * from './site-objects';
 export * from './site-say';
 export * from './site-shadow-box';

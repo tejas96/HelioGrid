@@ -50,7 +50,7 @@ const SECOND_MS = 1_000;
  */
 @Injectable()
 export class FileService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(FileRepository) private readonly files: FileRepository,
     @Inject(OBJECT_STORE) private readonly store: ObjectStore,

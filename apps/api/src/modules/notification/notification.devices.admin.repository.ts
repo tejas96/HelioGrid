@@ -14,7 +14,7 @@ import { ADMIN_DB } from '../../common/db/admin.token';
  */
 @Injectable()
 export class PushDeviceAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /**

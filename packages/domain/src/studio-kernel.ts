@@ -206,7 +206,7 @@ export {
   type RoofCut,
   roofCutsOf,
 } from './studio/site-map-cut';
-export { buildingOutlinesOf, squaredRing } from './studio/site-outline';
+export { buildingOutlinesOf } from './studio/site-outline';
 export {
   type PlaneFit,
   planeFacingDeg,
@@ -216,12 +216,9 @@ export {
   planeSlopeDeg,
 } from './studio/site-plane';
 export {
-  greyOf,
   nearBoxOf,
   pinBuildingOf,
-  rasterBox,
   rasterOnGround,
-  type SiteRead,
   siteReadOf,
   type UtmRaster,
 } from './studio/site-read';
@@ -307,7 +304,7 @@ export {
   sunSharesOf,
   yearSunSamples,
 } from './studio/site-sunlight';
-export { type UtmPoint, type UtmZone, utmOf, utmZoneOfEpsg } from './studio/site-utm';
+export { type UtmZone, utmOf, utmZoneOfEpsg } from './studio/site-utm';
 // A long bar's join taken out by hand (`M15`): where it goes, by the maker's own join places.
 export { type JoinDrop, joinDropOf } from './studio/steel-cuts-hand';
 export * from './studio/steel-kernel';

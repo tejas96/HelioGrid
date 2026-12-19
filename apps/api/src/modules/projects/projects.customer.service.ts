@@ -47,7 +47,7 @@ export type CustomerSolarFile = z.infer<typeof linkHandoverSchema>;
  */
 @Injectable()
 export class ProjectsCustomerService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsCustomerRepository) private readonly projects: ProjectsCustomerRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

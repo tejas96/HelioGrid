@@ -22,7 +22,7 @@ import { usageRecordWorkflow } from './usage-ledger';
  */
 export const outboxSweepWorkflow = defineWorkflow({
   name: 'outboxSweep',
-  taskQueue: 'heliogrid-outbox',
+  taskQueue: 'raylinea-outbox',
   input: z.object({}),
   result: z.object({ dispatched: z.number().int().nonnegative() }),
   signals: {},
@@ -49,7 +49,7 @@ export interface OutboxActivities {
  *
  * A stored event is parsed by its workflow's CURRENT input schema at dispatch, so a change to one
  * of these inputs must still parse every payload already stored, or it ships as expand, then
- * contract (`CLAUDE.md` §8).
+ * contract.
  */
 const OUTBOX_WORKFLOWS: readonly WorkflowDefinition[] = [
   catalogImportWorkflow,

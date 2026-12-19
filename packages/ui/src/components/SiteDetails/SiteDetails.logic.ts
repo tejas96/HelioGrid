@@ -22,7 +22,7 @@ import type {
   SitePlaceSearch,
 } from './SiteDetails.types';
 
-/* The inner parts' contracts (Law 7): both halves of a part take the one slice of the form's props. */
+/* The inner parts' contracts: both halves of a part take the one slice of the form's props. */
 export type SiteLocationFieldProps = Pick<
   SiteDetailsProps,
   'form' | 'search' | 'saving' | 'acts' | 'words'

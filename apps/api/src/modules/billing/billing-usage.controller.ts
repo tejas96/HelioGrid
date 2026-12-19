@@ -8,7 +8,7 @@ import { BillingUsageService } from './billing-usage.service';
 
 @Controller()
 export class BillingUsageController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(BillingUsageService) private readonly usage: BillingUsageService) {}
 
   @TsRestHandler(billingUsageContract)

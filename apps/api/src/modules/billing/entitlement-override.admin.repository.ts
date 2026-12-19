@@ -46,7 +46,7 @@ export type OverrideIssued =
  */
 @Injectable()
 export class EntitlementOverrideAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** `M12-19` — a goodwill credit on one counted key, its audit entry and the recompute, together. */

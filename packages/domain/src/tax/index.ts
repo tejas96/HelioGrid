@@ -12,8 +12,7 @@ export type {
   TaxComponentAmount,
   TaxedLine,
 } from './breakdown';
-export { activeStatutoryExtras } from './extras';
-export type { InvoiceTotals, StoredInvoiceLine } from './invoice-totals';
+export type { StoredInvoiceLine } from './invoice-totals';
 export type {
   AreaPlace,
   PlaceOfSupplyRule,
@@ -29,7 +28,6 @@ export type {
 } from './pack';
 export { IN_TAX, TAX_STRATEGIES } from './pack';
 export { taxPackOf } from './pack-schema';
-export type { PlatformInvoice, PlatformInvoiceLine } from './platform-invoice';
 export {
   checkTaxRegistration,
   placeOfArea,

@@ -35,7 +35,7 @@ const CHECKOUT_POLLED_FOR_MS = MS_PER_DAY;
  */
 @Injectable()
 export class ReconcileAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** One page of `cursor.set`, and the cursor the next page starts from; `null` once all are read. */

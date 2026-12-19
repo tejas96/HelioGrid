@@ -37,7 +37,7 @@ type NoticeKind = CustomerLinkNoticeFacts extends infer Facts
  */
 @Injectable()
 export class CustomerLinkActsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CustomerLinkActsRepository) private readonly acts: CustomerLinkActsRepository,
     @Inject(CustomerLinkAsksRepository) private readonly asks: CustomerLinkAsksRepository,

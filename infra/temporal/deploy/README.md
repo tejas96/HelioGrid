@@ -1,14 +1,14 @@
-# heliogrid-temporal — deployment candidate
+# raylinea-temporal — deployment candidate
 
 **Nothing here is deployed.** No host, no database, no certificate authority, no DNS
 record, no machine, no billable resource exists. Creating any of them is a separate
-owner-approved operation (`CLAUDE.md` §4).
+owner-approved operation.
 
 This is a **reviewed candidate**: version-pinned configuration, an image,
 runbooks, and alerts — every one of them validated against the production-like local stack and
 the real built images. It is not a production-ready service; §"What would still be needed"
 says exactly what is missing. Its network and secret steps (private address, remote shell,
-proxy) were written for Fly.io; the Oracle hosting task (`docs/tasks/deferred.md` D50) adapts them.
+proxy) were written for Fly.io; the Oracle hosting task adapts them.
 
 Decisions, and every measured trap behind them: [`../README.md`](../README.md).
 
@@ -18,7 +18,7 @@ Decisions, and every measured trap behind them: [`../README.md`](../README.md).
 
 | | |
 |---|---|
-| `Dockerfile` | the `heliogrid-temporal` image — server + `temporal-sql-tool` + CLI + `pg_dump`, all pinned by digest |
+| `Dockerfile` | the `raylinea-temporal` image — server + `temporal-sql-tool` + CLI + `pg_dump`, all pinned by digest |
 | `config/server.template.yaml` | the server config, **rendered at container start** |
 | `config/dynamicconfig/production.yaml` | the few knobs that change without a restart |
 | `config/ui.template.yaml` | the UI — **disabled by default**, operator-private, never a deployed service |
@@ -57,20 +57,18 @@ writes secrets to files for exactly this reason; so do we.
 once at boot, every call fails the moment it lapses with *"Request unauthorized."* — which
 reads as a permissions problem, so the instinct is to widen permissions. The API passes a
 FUNCTION the SDK calls per request; the worker re-reads on an interval and calls `setApiKey`.
-Both key on the file's mtime, so an unrotated token costs one `stat`. Proven by rotating both
-credentials on a live system and completing a workflow with no restart
-(`../scripts/probe-token-refresh.sh`).
+Both key on the file's mtime, so an unrotated token costs one `stat`.
 
 ---
 
 ## 3. Private only
 
 There is deliberately **no `[http_service]` and no public `[[services]]`** block. Port 7233 is
-reachable over Fly's 6PN network as `heliogrid-temporal.internal`, and nothing about Temporal's
+reachable over Fly's 6PN network as `raylinea-temporal.internal`, and nothing about Temporal's
 API should ever face the internet — publishing it is not a configuration choice, it is an
 incident.
 
-`heliogrid-temporal.internal` is therefore also the name the server certificate must carry as a
+`raylinea-temporal.internal` is therefore also the name the server certificate must carry as a
 SAN, and the name every client verifies. Validated: a certificate carrying that SAN, presented
 by the candidate image, accepted by a client that verifies it.
 
@@ -106,9 +104,6 @@ Do NOT copy a dev cluster's value. A local `1` or `4` is convenient and unrecove
 
 ## 5. Runbooks
 
-Each of these was rehearsed against the local stack before it was written down —
-`../scripts/probe-*.sh`.
-
 ### Bootstrap
 
 `scripts/bootstrap-schema.sh`, idempotent. Idempotence is not convenience: an upgrade runs the
@@ -140,10 +135,7 @@ cannot be listed; the reverse leaves listed workflows that do not exist.
 
 > `pg_dump` writes a valid EMPTY archive rather than failing, and `docker exec` without `-i`
 > gives `pg_restore` no stdin — it reads an empty archive and exits 0. **Count the tables;
-> never trust the exit code.** Both cost a rehearsal to find.
-
-Restore is rehearsed in `../scripts/probe-durability.sh` §3 with a live workflow, which resumed
-and completed with no duplicate effects.
+> never trust the exit code.**
 
 ### Rotating certificates — four steps, not three
 
@@ -165,11 +157,10 @@ carries an explicit placeholder so the gap is visible rather than assumed.
 ## 6. Authorization, and its known limit
 
 Two halves: mutual TLS says WHO, a signed token says WHAT-MAY. A certificate is not a
-permission — a valid, trusted certificate with no token is refused
-(`../scripts/probe-identity.sh`).
+permission — a valid, trusted certificate with no token is refused.
 
 **The built-in authorizer cannot separate "may start a workflow" from "may poll a task
-queue"** — both are `namespace:write`. So `heliogrid-api` and `heliogrid-worker` hold different
+queue"** — both are `namespace:write`. So `raylinea-api` and `raylinea-worker` hold different
 certificates and different token subjects, but the **same Temporal role**. Operator is properly
 separated (`temporal-system:admin`).
 
@@ -191,7 +182,7 @@ Against the running local stack, the pinned images, and `apps/{api,worker}/dist`
 - `render-config.sh` **refuses** a missing variable, **refuses** a bad `PG_TLS`, and defaults
   `PG_TLS` to `true`;
 - the image **boots** from the rendered config against a real database and reports **SERVING**
-  through `heliogrid-temporal.internal`, with the client verifying that SAN;
+  through `raylinea-temporal.internal`, with the client verifying that SAN;
 - the metrics port returns **200** on `/metrics`;
 - `bootstrap-schema.sh` runs **idempotently** against the live database from inside the image;
 - `backup.sh` dumps **both** stores from inside the image;

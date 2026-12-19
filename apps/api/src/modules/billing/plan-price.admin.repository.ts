@@ -61,7 +61,7 @@ export function currentPlanPrice(db: Db, key: KeyOf<PlanPriceKey>) {
 /** The plan prices: global rows no company owns, so the admin path reads and writes them. */
 @Injectable()
 export class PlanPriceAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** The current row of this market × tier × cycle × currency (`currentPlanPrice`). */

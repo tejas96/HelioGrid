@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 /**
  * Product law, one declaration: no interactive target in this product measures under
- * 44×44 (docs/engineering/17 §4). Both platform halves enforce it — the native half
+ * 44×44. Both platform halves enforce it — the native half
  * reads this constant, Pressable.css carries the same two values for the web — so a
  * component composing Pressable cannot ship a small target.
  */
@@ -33,7 +33,7 @@ export type PressableRole =
 /**
  * What a target's state IS — the five announcements a role needs beyond its name. The same five
  * RN's `AccessibilityState` carries, and each has an exact `aria-*` partner, so one declaration
- * serves both halves (Law 7).
+ * serves both halves.
  *
  * `disabled` is the top-level `disabled` prop unless it is restated here, and the two mean
  * different things: the prop makes a target INERT, this makes it merely SAY SO. A menu row that is

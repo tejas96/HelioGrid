@@ -32,7 +32,7 @@ export function isPriceBookRateBasis(basis: string): basis is PriceBookRateBasis
 
 /**
  * The bases read but not offered yet: a new basis is read one release before the rate picker offers
- * it and a publish takes it (`CLAUDE.md` §8). None waits now: `per_kg_steel` is read since #528 and
+ * it and a publish takes it. None waits now: `per_kg_steel` is read since #528 and
  * offered in #529. A phone build from before #528 refuses a version holding one; it is kept out
  * because the release ships a phone build from #528 or later with a version above 1.0 and sets the
  * api's `MOBILE_MIN_VERSION` environment value to it before #529 deploys

@@ -16,7 +16,7 @@ import { numberFieldWords } from './number-field';
 import { SEARCH_FIELD } from './search-field';
 import { SELECT } from './select';
 
-/** Catalog settings' Rates panel (`SCR-M01-15`, `M01-48`), chosen once for both apps (Law 11). */
+/** Catalog settings' Rates panel (`SCR-M01-15`, `M01-48`), chosen once for both apps. */
 export const PRICE_BOOK = {
   priceBook: /*i18n*/ { id: 'Price book' },
   version: /*i18n*/ { id: 'V{number}' },

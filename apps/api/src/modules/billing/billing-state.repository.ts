@@ -10,7 +10,7 @@ import { TENANT_DB } from '../../common/db/tenant.token';
  */
 @Injectable()
 export class BillingStateRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   async clockOf(tenantId: string): Promise<SubscriptionClock | null> {

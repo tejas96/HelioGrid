@@ -1,9 +1,9 @@
 # Temporal server configuration — the PRODUCTION-LIKE local stack.
 #
 # This is not the `temporal server start-dev` inner loop. The dev server has no TLS, no
-# authorization and an in-memory store; a proof that runs against it proves nothing about the
-# thing we would deploy. This file is what Track 8's Fly template is derived from, so the two
-# stay one artifact with two substitutions rather than two files that drift.
+# authorization and an in-memory store, so nothing tested against it says anything about the
+# thing we would deploy. This file is what the deploy template (`deploy/config/`) is derived
+# from, so the two stay one artifact with two substitutions rather than two files that drift.
 #
 # VALUES ARE LITERAL, and that is a finding, not laziness. Server 1.30.6 reads this file only
 # when TEMPORAL_SERVER_CONFIG_FILE_PATH names it — a file mounted at the conventional
@@ -11,12 +11,12 @@
 # environment variables ("Loading configuration from environment variables only"). And on the
 # explicit-path branch, `${VAR}` is NOT expanded: it reaches the connection string verbatim
 # and Postgres rejects `invalid port ":${TEMPORAL_POSTGRES_PORT}"`.
-# Consequence for Track 8: the Fly deployment RENDERS this file with real values at build or
+# Consequence for hosting: the deployment RENDERS this file with real values at build or
 # release time. It must never ship `${}` placeholders and hope the server expands them.
 #
 # The credentials below are local-stack constants on a dedicated container that binds to a
 # development port. They are not a secret and must not become the shape production uses —
-# Track 8's template reads them from files supplied as Fly secrets.
+# the deploy template reads them from files supplied as secrets.
 #
 # Pinned set — see infra/temporal/README.md for why these move together:
 #   server            temporalio/server:1.30.6
@@ -84,7 +84,7 @@ global:
         requireClientAuth: true
         clientCaFiles:
           # A BUNDLE, not a single CA: rotation is "trust both, move clients, drop the old",
-          # and the overlap window is this line. Rehearsed by probe-rotation.sh.
+          # and the overlap window is this line.
           - /etc/temporal/pki/ca-bundle.pem
       client:
         serverName: temporal
@@ -112,8 +112,8 @@ global:
   # The default claim mapper reads a signed JWT from the `authorization` header and the
   # default authorizer enforces its `permissions` claim against the namespace being touched.
   # Identities and their least-privilege claims are minted by scripts/mint-token.mjs:
-  #   api      heliogrid:write        start/signal — may NOT poll a task queue
-  #   worker   heliogrid:worker       poll/complete — may NOT administer the namespace
+  #   api      raylinea:write        start/signal — may NOT poll a task queue
+  #   worker   raylinea:worker       poll/complete — may NOT administer the namespace
   #   operator temporal-system:admin  cluster administration, a human, never a service
   authorization:
     jwtKeyProvider:

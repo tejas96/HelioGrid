@@ -10,22 +10,11 @@ export {
   NOTIFICATION_CENTRE_HORIZON_DAYS,
   typesInGroups,
 } from './centre';
-export { type MarkAllOutcome, nextOpenGroup } from './centre-acts';
-export {
-  type CentreDay,
-  type CentreFacts,
-  type CentreNotification,
-  type CentreRow,
-  type CentreView,
-  centreView,
-  isAnnouncement,
-} from './centre-view';
 export { pushIsDue } from './delivery';
-export { channelsOwed, mayMute, pushGroupsShownTo, pushMuted } from './mutes';
+export { channelsOwed, mayMute, pushGroupsShownTo } from './mutes';
 export { marketQuietHours, pushDueAt, type QuietWindow } from './quiet-hours';
 export type { NotificationRegistration } from './registry';
 export { NOTIFICATION_REGISTRY, typeGroupOf } from './registry';
-export { subjectAddressOf } from './subject-address';
 export type {
   NotificationChannel,
   NotificationReadFilter,

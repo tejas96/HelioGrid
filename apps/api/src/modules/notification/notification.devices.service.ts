@@ -12,7 +12,7 @@ import { PushDeviceAdminRepository } from './notification.devices.admin.reposito
  */
 @Injectable()
 export class NotificationDevicesService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(PushDeviceAdminRepository) private readonly devices: PushDeviceAdminRepository,
   ) {}

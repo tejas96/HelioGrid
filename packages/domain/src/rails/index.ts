@@ -7,7 +7,7 @@
  * package supplies the market facts both of them run on.
  */
 export { collectionRoute, fitsPerDebitCap, mandateType } from './ladder';
-export { availablePaymentModes, paymentMode } from './modes';
+export { availablePaymentModes } from './modes';
 export type {
   BillingCycle,
   CollectionKind,

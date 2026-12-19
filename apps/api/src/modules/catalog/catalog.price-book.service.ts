@@ -48,7 +48,7 @@ export interface SteelRate {
  */
 @Injectable()
 export class CatalogPriceBookService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CatalogPriceBookRepository) private readonly book: CatalogPriceBookRepository,
     @Inject(CatalogService) private readonly catalog: CatalogService,

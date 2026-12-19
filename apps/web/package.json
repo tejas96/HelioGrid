@@ -16,7 +16,6 @@
     "@raylinea/data": "workspace:*",
     "@raylinea/domain": "workspace:*",
     "@raylinea/env": "workspace:*",
-    "@raylinea/forms": "workspace:*",
     "@raylinea/i18n": "workspace:*",
     "@raylinea/theme": "workspace:*",
     "@raylinea/ui": "workspace:*",

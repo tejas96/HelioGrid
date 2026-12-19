@@ -24,6 +24,7 @@ import { StudioPageHead } from './StudioPageHead';
 import { type StudioMoves, useStudioMoves } from './use-studio-moves';
 import { useStudioSubject } from './use-studio-subject';
 
+import '../../lib/shell-page.css';
 import './studio.css';
 import './studio-canvas.css';
 import './studio-units.css';

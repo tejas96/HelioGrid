@@ -5,7 +5,7 @@ import { useSession } from './use-session';
 import { type PaymentTermsPage, useTrancheTemplates } from './use-tranche-templates';
 
 /**
- * Payment terms (`SCR-M01-20`) as both screens draw it, assembled once (Law 11, `F7-30`): the
+ * Payment terms (`SCR-M01-20`) as both screens draw it, assembled once (`F7-30`): the
  * page, which cards are in view, and the open editor's stage picker and its two asks.
  */
 export interface PaymentTermsScreen {

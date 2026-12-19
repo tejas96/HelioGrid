@@ -39,7 +39,7 @@ export type ReinviteOutcome =
  */
 @Injectable()
 export class InvitationAnswersAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** The wrong person got the invite: it is voided, and the company's EPC Owners are told. */

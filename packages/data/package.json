@@ -2,7 +2,7 @@
   "name": "@raylinea/data",
   "version": "0.0.1",
   "private": true,
-  "description": "The frontend SDK — the ONLY data path for apps/web and apps/mobile (ADR-0023)",
+  "description": "The frontend SDK — the ONLY data path for apps/web",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -40,14 +40,10 @@
   "devDependencies": {
     "@raylinea/config": "workspace:*",
     "@tanstack/react-query": "5.101.4",
-    "@testing-library/dom": "10.4.0",
-    "@testing-library/react": "16.3.0",
     "@types/node": "22.20.1",
     "@types/react": "19.2.17",
-    "happy-dom": "20.14.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "typescript": "5.8.3",
-    "vitest": "5.0.0"
+    "typescript": "5.8.3"
   }
 }

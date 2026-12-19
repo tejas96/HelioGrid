@@ -122,7 +122,7 @@ export function coachMarkKey(id: string): string {
   return `hg.coachmark.${id}`;
 }
 
-/* The inner parts' contracts (Law 7): both halves of a part implement the one interface. */
+/* The inner parts' contracts: both halves of a part implement the one interface. */
 
 export interface CoachMarkHeadProps {
   counter: TranslatedText | null;

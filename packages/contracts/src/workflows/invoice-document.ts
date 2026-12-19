@@ -15,7 +15,7 @@ import { defineWorkflow, type TaskQueue, type WorkflowResult } from './registry'
  */
 export const invoiceDocumentWorkflow = defineWorkflow({
   name: 'invoiceDocument',
-  taskQueue: 'heliogrid-billing-documents',
+  taskQueue: 'raylinea-billing-documents',
   input: z.object({
     eventId: z.string().uuid(),
     tenantId: z.string().uuid(),
@@ -59,10 +59,10 @@ export interface InvoiceDocumentActivities {
  * The renderer's queue. Only the worker polls it — it alone carries Chromium — and every document
  * the suite renders shares it, so a slow render waits behind other renders, never behind billing.
  */
-export const DOCUMENT_RENDER_QUEUE = 'heliogrid-documents' satisfies TaskQueue;
+export const DOCUMENT_RENDER_QUEUE = 'raylinea-documents' satisfies TaskQueue;
 
 /**
- * The one document renderer (`03-tech-stack.md` §16, `F3-15`): a whole HTML page in, a PDF out.
+ * The one document renderer (`F3-15`): a whole HTML page in, a PDF out.
  * It shapes every script the suite writes — Devanagari conjuncts included — which is why it is a
  * browser engine. A document is its page; the renderer adds nothing to it.
  */

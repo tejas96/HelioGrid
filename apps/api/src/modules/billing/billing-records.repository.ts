@@ -46,11 +46,11 @@ export interface StoredInvoice {
 /**
  * Billing's records (`M12-46`, `SCR-M12-02`), on the tenant pool: the policy and the predicate both,
  * so a company reads only its own. Each list is ordered by its key then id, and counted over the
- * SAME where (apps/api/CLAUDE.md, List endpoints).
+ * SAME where.
  */
 @Injectable()
 export class BillingRecordsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** Invoices and credit notes newest first, each chip's count under the same search. */

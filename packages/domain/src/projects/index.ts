@@ -1,34 +1,4 @@
-export {
-  type BoardManager,
-  boardManagersOf,
-  boardRowsOrdered,
-  PROJECT_BOARD_FIRST_SORT,
-  PROJECT_BOARD_SORTS,
-  type ProjectBoardSort,
-} from './board-order';
-export {
-  type BoardCard,
-  type BoardChoice,
-  type BoardFacts,
-  type BoardRow,
-  HANDED_OVER_RECENT_DAYS,
-  handedOverSince,
-  type ProjectBoardView,
-  projectBoardViewOf,
-  type StageGroup,
-  type StageStop,
-  type TodoRow,
-  type WaitGroup,
-  type WaitRow,
-} from './board-view';
-export {
-  type DetailFacts,
-  type HandoverOpening,
-  type JourneyRow,
-  type NextStep,
-  type ProjectDetailView,
-  projectDetailViewOf,
-} from './detail-view';
+export { handedOverSince } from './board-view';
 export {
   type CancelWhy,
   chainIndexOf,
@@ -70,17 +40,13 @@ export {
 } from './people';
 export {
   earlyProofOf,
-  FIRST_STEP_PROOF,
   isInstallDatePassed,
-  LAST_STEP_PROOF,
   missingProofOf,
-  type ProofRow,
   provenStages,
   stepsProve,
 } from './proof';
 export {
   moneyScopeOf,
-  PROJECT_REACHES,
   type ProjectReach,
   type ProjectScope,
   projectScopeOf,
@@ -99,8 +65,6 @@ export {
   MARK_WON_VALUE_REFUSAL,
   mayPutVersionInForce,
   typicalWaitDays,
-  VERSION_IN_FORCE_REFUSALS,
-  type VersionInForceParties,
   type VersionInForceRefusal,
   versionInForceRefusal,
 } from './version-in-force';
@@ -133,8 +97,6 @@ export {
   decideNotNeeded,
   decideWaitEnd,
   decideWaitStart,
-  type HandoverRow,
-  PROJECT_NOTE_MAX,
   rowsWaitingForHandover,
   type WaitToStart,
 } from './waits';

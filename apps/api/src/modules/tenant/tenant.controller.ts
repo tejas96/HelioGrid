@@ -11,7 +11,7 @@ import { TenantService } from './tenant.service';
 
 @Controller()
 export class TenantController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TenantService) private readonly tenants: TenantService,
     @Inject(JoinRequestService) private readonly joins: JoinRequestService,

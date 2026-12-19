@@ -41,7 +41,7 @@ export interface UtmRaster {
 }
 
 /** The site data's grids and buildings, before the far horizon, faces and dates join it. */
-export interface SiteRead {
+interface SiteRead {
   /** The site's datum, in metres above sea level: the ground of the pin's building. */
   readonly datumM: number;
   /** Heights round the roofs, at the data's own sharpness. */
@@ -146,7 +146,7 @@ export function rasterOnGround(
 }
 
 /** The ground a raster covers, in metres east and north of the pin. */
-export function rasterBox(raster: UtmRaster, pin: Coordinate): GroundBox {
+function rasterBox(raster: UtmRaster, pin: Coordinate): GroundBox {
   const corners = [
     [raster.west, raster.north],
     [raster.west + raster.cols * raster.stepEast, raster.north],
@@ -180,7 +180,7 @@ export function rasterBox(raster: UtmRaster, pin: Coordinate): GroundBox {
 }
 
 /** The straight-down picture's three bands as one grey, 0 to 1. */
-export function greyOf(red: HeightGrid, green: HeightGrid, blue: HeightGrid): PictureGrid {
+function greyOf(red: HeightGrid, green: HeightGrid, blue: HeightGrid): PictureGrid {
   const values = new Float32Array(red.cols * red.rows);
   for (let i = 0; i < values.length; i += 1) {
     const r = red.heights[i] as number;

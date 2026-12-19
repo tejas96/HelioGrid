@@ -11,7 +11,7 @@ import { PricingService } from './pricing.service';
  */
 @Controller()
 export class PricingController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(PricingService) private readonly pricing: PricingService) {}
 
   @TsRestHandler(pricingContract)

@@ -18,7 +18,7 @@ const readerOf = (req: Request) => uiLanguageOrSource(sessionOf(req).actor.inter
 
 @Controller()
 export class SettingsController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SettingsService) private readonly settings: SettingsService,
     @Inject(SettingsTemplatesService) private readonly templates: SettingsTemplatesService,

@@ -26,7 +26,7 @@ export interface PublishOutcome {
  */
 @Injectable()
 export class MarketPackService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(MarketPackReferenceRepository) private readonly packs: MarketPackReferenceRepository,
     @Inject(MarketPackAdminRepository) private readonly publisher: MarketPackAdminRepository,

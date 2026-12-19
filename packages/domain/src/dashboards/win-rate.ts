@@ -3,7 +3,7 @@
  * a story, not a rate, so the tile says there are too few yet and shows the counts (`M13-18`'s
  * small-sample honesty). A rate is basis points, rounded half up — never money.
  */
-export const WIN_RATE_MIN_CLOSED = 5;
+const WIN_RATE_MIN_CLOSED = 5;
 
 export type WinRate =
   | {

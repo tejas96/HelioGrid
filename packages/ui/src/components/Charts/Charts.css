@@ -6,6 +6,4 @@
 
    Split by responsibility, one @import per part, so no stylesheet in the folder runs long. */
 
-@import "./ChartFrame.css";
 @import "./ChartLegend.css";
-@import "./ChartPlots.css";

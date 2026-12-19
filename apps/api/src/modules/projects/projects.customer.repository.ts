@@ -118,7 +118,7 @@ export interface CustomerDocument {
 
 @Injectable()
 export class ProjectsCustomerRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   phase(tenantId: string, leadId: string): Promise<ProjectPhaseFacts | null> {

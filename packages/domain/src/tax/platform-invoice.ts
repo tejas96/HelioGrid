@@ -5,7 +5,7 @@ import { type MoneyScheme, type TaxComponentAmount, taxBreakdown } from './break
 import { placeOfRegistration } from './registration';
 
 /** One line of a platform invoice: its ex-tax amount, and the tax on it when the platform charges any. */
-export interface PlatformInvoiceLine {
+interface PlatformInvoiceLine {
   readonly taxableAmount: MinorUnits;
   /** `null` on a plain invoice: the platform holds no registration, so the line carries no tax. */
   readonly rateBasisPoints: BasisPoints | null;
@@ -16,7 +16,7 @@ export interface PlatformInvoiceLine {
  * The money and the parties of one platform invoice (`M12-44`, `M12-45`), worked out once at
  * issue and stored as it stands, so a later pack never changes a document already issued.
  */
-export interface PlatformInvoice {
+interface PlatformInvoice {
   readonly currency: string;
   readonly lines: readonly PlatformInvoiceLine[];
   /** The platform's registration; `null` on a plain invoice (`F1-29`). */

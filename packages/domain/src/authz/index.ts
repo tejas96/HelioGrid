@@ -2,7 +2,7 @@
  * Authorization policy — pure, and deliberately the bottom layer.
  *
  * It knows nothing about the identity library, sessions, tenants or HTTP. The API resolves
- * the current membership's roles and asks; this answers. `T-M01-025` (docs/tasks/M01-onboarding.md)
+ * the current membership's roles and asks; this answers. `T-M01-025`
  * requires ONE deny-by-default guard over exactly this, so that a new role is never a
  * repo-wide sweep of `if role === …`.
  */
@@ -21,18 +21,8 @@ export type {
   VisibilityScope,
 } from './cells';
 export { VISIBILITY_DOMAINS } from './cells';
-export type { GrantLine } from './grant-line';
-export { grantLine, isCovered } from './grant-line';
 export { holdsOutright } from './outright';
 export { can, grantedCapabilities, limitsOn, visibilityIn } from './policy';
-export type { ReferenceLine, ReferenceRow, ReferenceScope, RoleReference } from './reference';
-export {
-  limitScope,
-  REFERENCE_ROWS,
-  REFERENCE_SCOPES,
-  roleReference,
-  visibilityScope,
-} from './reference';
 export type { RoleCard, RoleCardDecider, RoleCardLineKey, RoleCardNames } from './role-card';
 export {
   ROLE_CARD_LIMITS,
@@ -40,8 +30,6 @@ export {
   ROLE_CARD_OWNERS_SHOWN,
   roleCard,
 } from './role-card';
-export type { RoleKind } from './role-kinds';
-export { ROLE_KINDS, roleKind } from './role-kinds';
 export type { RolePreset } from './roles';
 export { FOUNDER_ROLE, inMatrixOrder, ROLE_PRESETS } from './roles';
 export type { HeldCell, ReachedThrough, ResolvedVisibility } from './visibility';

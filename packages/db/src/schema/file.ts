@@ -30,7 +30,7 @@ const KNOWN_CONTENT_TYPES = sql.raw(FILE_CONTENT_TYPES.map((type) => `'${type}'`
 const instant = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
 /**
- * The one files table (`forward-compat.md`): every stored byte-stream in the suite is one row
+ * The one files table: every stored byte-stream in the suite is one row
  * here, and only here are its size, checksum, type and store location kept. A module's own row —
  * a survey photograph, an employee document — holds the domain facts and points at one of these.
  *

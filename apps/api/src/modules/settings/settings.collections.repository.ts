@@ -19,7 +19,7 @@ export interface StoredCollections {
  */
 @Injectable()
 export class SettingsCollectionsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   read(tenantId: string): Promise<StoredCollections | null> {

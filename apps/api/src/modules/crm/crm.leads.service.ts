@@ -25,7 +25,7 @@ function boundOf(amount: string | undefined, digits: number, path: string): numb
 /** The leads reads (`SCR-M02-02` … `04`): the list, the inbox and one lead, in the reader's scope. */
 @Injectable()
 export class CrmLeadsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmLeadsRepository) private readonly leads: CrmLeadsRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

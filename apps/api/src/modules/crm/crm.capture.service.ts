@@ -56,7 +56,7 @@ function enquiryOf(formats: FormatPack, body: LogEnquiry): EnquiryInput {
  */
 @Injectable()
 export class CrmCaptureService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmCaptureRepository) private readonly captures: CrmCaptureRepository,
     @Inject(CrmEnquiriesRepository) private readonly enquiries: CrmEnquiriesRepository,

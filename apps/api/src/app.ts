@@ -33,7 +33,7 @@ function isPayloadTooLarge(error: unknown): error is Error {
  * CORS, the too-old phone's refusal, the body limits and the oversized-body answer, the shutdown
  * hooks, and the boot-time tenancy precondition. `main.ts` calls this and listens on the configured port; a test calls
  * this and listens on port 0 — so what a test drives IS the app a person meets, with nothing
- * registered in one caller that the other never sees (Law 5: one fact, two callers).
+ * registered in one caller that the other never sees (one fact, two callers).
  */
 export async function createApp(): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -54,7 +54,7 @@ export async function createApp(): Promise<INestApplication> {
   const minimumClientVersion = readMinimumClientVersion(ENV);
   if (minimumClientVersion !== null) app.use(refuseClientsBelow(minimumClientVersion, edgeLogger));
   // The gateway signs its message's exact bytes, so that one route keeps them raw; a parsed and
-  // re-serialised body would never verify (`forward-compat.md`, webhooks). Every other route
+  // re-serialised body would never verify. Every other route
   // keeps the parsed body, because the raw parser marks the body read and `json` then skips it.
   app.use(
     billingContract.gatewayEvents.path,
@@ -83,7 +83,7 @@ export async function createApp(): Promise<INestApplication> {
   // like any other provider.
   app.enableShutdownHooks();
 
-  // Tenancy precondition (docs/engineering/08 §4, BYPASSRLS warning): a SUPERUSER or BYPASSRLS runtime
+  // Tenancy precondition: a SUPERUSER or BYPASSRLS runtime
   // role makes RLS a silent no-op. Fail at boot rather than serve cross-tenant data that
   // looks correct. This survives the auth teardown deliberately — it inspects role
   // privileges, not tables, so it is valid against an empty database and must be armed

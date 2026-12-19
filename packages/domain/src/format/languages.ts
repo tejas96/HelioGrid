@@ -10,8 +10,7 @@
  * Per-USER, not per-tenant (`D25`), and distinct from the tenant's MARKET: a Marathi-reading user
  * in an Indian tenant still reads INR in lakh/crore grouping. Never derive one from the other.
  *
- * Adding a language is ONE entry below plus its catalog — the playbook in
- * `docs/engineering/adding-a-language.md`. `pnpm check:all` refuses it until the language is ready
+ * Adding a language is ONE entry below plus its catalog. `pnpm check:all` refuses it until the language is ready
  * (`F3-26`, `F3-27`): the typecheck names every loader still missing it, `check:catalogs` every
  * untranslated line, and the invariant `language-fonts` every glyph no bundled face draws.
  */

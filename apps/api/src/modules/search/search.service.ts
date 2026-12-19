@@ -22,7 +22,7 @@ const NOTHING_ASKED: SearchResults = {
  */
 @Injectable()
 export class SearchService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SearchRepository) private readonly records: SearchRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

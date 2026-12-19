@@ -49,7 +49,7 @@ const OWED_TO_NOBODY: PushAttempt = { outcome: 'owed_to_nobody' };
  */
 @Injectable()
 export class NotificationPushService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(NotificationPushAdminRepository)
     private readonly records: NotificationPushAdminRepository,

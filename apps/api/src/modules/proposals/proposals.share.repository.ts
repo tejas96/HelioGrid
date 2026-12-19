@@ -70,7 +70,7 @@ export function statusFactsOf(stored: ProposalRecord): ProposalStatusFacts {
  */
 @Injectable()
 export class ProposalsShareRepository {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TENANT_DB) private readonly db: TenantPool,
     @Inject(ProposalLinksRegistry) private readonly links: ProposalLinksRegistry,

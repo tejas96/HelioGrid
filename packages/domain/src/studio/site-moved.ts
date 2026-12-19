@@ -17,13 +17,13 @@ import { steelCleared, steelHoldsPlace, steelKeptInStep } from './steel-ride';
  * roof stays where it was drawn. Further, the pin names another site: its roofs would lie off the
  * map, where the camera never goes.
  */
-export const PIN_FIX_REACH_M = 75;
+const PIN_FIX_REACH_M = 75;
 
 /**
  * What the site's drawings become when its pin moves: each design's document, or `null` where it
  * is not written; `refused` when roofs would be left behind and the person was not asked yet.
  */
-export type DrawingsAfterPinMove =
+type DrawingsAfterPinMove =
   | { readonly kind: 'refused' }
   | { readonly kind: 'done'; readonly documents: readonly (StudioDocument | null)[] };
 

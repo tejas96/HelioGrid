@@ -68,7 +68,7 @@ const VIEWS_ALLOWED: Record<string, string> = {};
  * Which schemas hold application relations. NOT `= 'public'`.
  *
  * Every query in this file and in tenancy-rls.ts was hard-scoped to `public`, so a module that
- * created its tables in its own schema — an ordinary Postgres pattern, and one Law 9's
+ * created its tables in its own schema — an ordinary Postgres pattern, and one a
  * module-owns-its-migration rule invites — got no RLS check whatsoever while the suite printed
  * "tenancy invariants OK". Excluding the system schemas instead means a new schema is covered
  * the day it is created rather than the day someone remembers to add it to a list.

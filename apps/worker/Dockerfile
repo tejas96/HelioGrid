@@ -1,8 +1,8 @@
-# ADR-0018: the image carries Chromium + Noto fonts for Playwright PDF rendering with correct
-# Devanagari shaping (`03-tech-stack.md` §16) — the renderer on the `heliogrid-documents` queue.
+# The image carries Chromium + Noto fonts for Playwright PDF rendering with correct
+# Devanagari shaping — the renderer on the `raylinea-documents` queue.
 # Base stays node:22-slim + pnpm deploy pruning.
 #
-# ADR-0025: this image runs the TEMPORAL worker. It carries the pre-built workflow bundle and
+# This image runs the TEMPORAL worker. It carries the pre-built workflow bundle and
 # no bundler — see the assertion below for why that is the point rather than an omission.
 FROM node:22-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS build
 RUN corepack enable

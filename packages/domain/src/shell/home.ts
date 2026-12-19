@@ -24,7 +24,7 @@ export const HOME_LADDER = [
 
 /**
  * Which body of work is the home's own and which are composed into it — the shell's view-model
- * (Law 11). `composed` names PRESETS, never content: each block is its module's own read and
+ *. `composed` names PRESETS, never content: each block is its module's own read and
  * component, placed by the shell (`M13-11`), so nothing here can alter a block.
  */
 export interface ComposedHome {

@@ -6,7 +6,7 @@ export interface Page {
   readonly offset: number;
 }
 
-/** The page a `limit` and `page` ask for; the service derives the offset (apps/api/CLAUDE.md). */
+/** The page a `limit` and `page` ask for; the service derives the offset. */
 export function pageOf(query: PaginationQuery): Page {
   return { limit: query.limit, offset: (query.page - 1) * query.limit };
 }

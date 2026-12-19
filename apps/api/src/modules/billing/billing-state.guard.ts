@@ -44,7 +44,7 @@ export function billingRefusal(
  */
 @Injectable()
 export class BillingStateGuard implements CanActivate {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(Reflector) private readonly reflector: Reflector,
     @Inject(BillingStateRepository) private readonly states: BillingStateRepository,

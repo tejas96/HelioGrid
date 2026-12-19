@@ -7,7 +7,7 @@
  * at the builder's bank step.
  *
  * Readonly tuples, so contracts derives its `z.enum`s and the store's envelopes are typed from the
- * same lists (Law 11: one vocabulary, both screens and the server).
+ * same lists (one vocabulary, both screens and the server).
  */
 export const ONBOARDING_STEPS = [
   'language',

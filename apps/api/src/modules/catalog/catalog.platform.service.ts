@@ -40,7 +40,7 @@ const platformItemSchema: z.ZodType<PlatformItemToPublish, z.ZodTypeDef, unknown
  */
 @Injectable()
 export class CatalogPlatformService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CatalogAdminRepository) private readonly book: CatalogAdminRepository,
     @Inject(MarketPackService) private readonly markets: MarketPackService,

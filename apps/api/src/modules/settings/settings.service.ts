@@ -52,7 +52,7 @@ export interface ProposalSettings {
  */
 @Injectable()
 export class SettingsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SettingsRepository) private readonly scoped: SettingsRepository,
     @Inject(SettingsAdminRepository) private readonly crossTenant: SettingsAdminRepository,

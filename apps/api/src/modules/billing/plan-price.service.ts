@@ -22,7 +22,7 @@ import { PlanPriceAdminRepository } from './plan-price.admin.repository';
  */
 @Injectable()
 export class PlanPriceService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(PlanPriceAdminRepository) private readonly prices: PlanPriceAdminRepository,
     @Inject(BILLING_GATEWAY) private readonly gateway: BillingGateway,

@@ -65,7 +65,7 @@ export function createSessionStore(config: {
    * `refusedPreferences` for the control that made the choice, beside any other refused one, and
    * the next save of it that lands clears it. A queued write whose person signed out meanwhile never goes out under the next
    * person's cookies. Two quick taps whose answers came back out of order would otherwise show the
-   * refusal on a value that was stored (`packages/data/CLAUDE.md`, Traps).
+   * refusal on a value that was stored.
    */
   const preferenceSaves: Record<ProfilePreference, { latest: number; queue: Promise<unknown> }> = {
     language: { latest: 0, queue: Promise.resolve() },

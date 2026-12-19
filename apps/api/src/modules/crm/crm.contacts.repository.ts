@@ -44,7 +44,7 @@ const NOT_FOUND = { outcome: 'not-found' } as const;
  */
 @Injectable()
 export class CrmContactsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   async add(

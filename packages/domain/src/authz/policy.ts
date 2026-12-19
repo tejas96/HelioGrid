@@ -12,8 +12,7 @@ import {
 /**
  * The whole permission model, as three pure functions over a person's held presets.
  *
- * `docs/prd/foundations/F2-roles-and-permissions.md` §F2.2 states how the laws compose, and
- * this file is that paragraph in code, in the same order:
+ * How the laws compose, in order:
  *   1. collect the person's presets (F2-10 — stacking IS the design);
  *   2. a capability is granted if ANY preset's cell grants it (F2-11 — OR, no AND, no
  *      precedence, no negative grant; a preset can only add);

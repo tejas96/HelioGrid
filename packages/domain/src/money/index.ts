@@ -30,4 +30,3 @@ export {
   minorUnits,
   minorUnitsOfDecimal,
 } from './minor-units';
-export type { CyclePrice, PartCycle } from './part-cycle';

@@ -13,11 +13,6 @@
       "!**/node_modules",
       "!packages/contracts/openapi",
       "!packages/i18n/src/locales/**/messages.ts",
-      "!apps/mobile/ios",
-      "!apps/mobile/android",
-      "!apps/mobile/vendor",
-      "!**/*.pbxproj",
-      "!graphify-out",
       "!packages/ui/src/components/LottieMoment/moments",
       "!apps/web/public/studio/draco"
     ]
@@ -51,10 +46,10 @@
           "level": "error",
           "options": {
             "paths": {
-              "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-              "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-              "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations.",
-              "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations."
+              "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
+              "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
+              "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
+              "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations."
             }
           }
         },
@@ -102,52 +97,24 @@
     {
       "path": "./packages/config/biome/reduced-motion-in-one-place.grit",
       "includes": [
-        "**/apps/mobile/**/*.{ts,tsx}",
         "**/apps/web/**/*.{ts,tsx}",
         "**/packages/ui/src/**/*.{ts,tsx}",
         "!**/packages/ui/src/primitives/use-reduced-motion.ts",
-        "!**/packages/ui/src/primitives/use-reduced-motion.native.ts",
         "!**/.next/**",
-        "!**/node_modules/**",
-        "!**/ios/**",
-        "!**/android/**"
-      ]
-    },
-    {
-      "path": "./packages/config/biome/keyboard-in-one-place.grit",
-      "includes": [
-        "**/apps/mobile/**/*.{ts,tsx}",
-        "**/packages/ui/src/**/*.{ts,tsx}",
-        "!**/packages/ui/src/primitives/Keyboard/**",
-        "!**/node_modules/**",
-        "!**/ios/**",
-        "!**/android/**"
-      ]
-    },
-    {
-      "path": "./packages/config/biome/settled-box.grit",
-      "includes": [
-        "**/tests/e2e/**/*.{ts,tsx}",
-        "!**/tests/e2e/support/layout.ts",
         "!**/node_modules/**"
       ]
     },
     {
       "path": "./packages/config/biome/raw-colour.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{ts,tsx,mts,cts,jsx}",
-        "**/apps/mobile/App.tsx",
         "**/apps/web/app/**/*.{ts,tsx,mts,cts,jsx}",
         "**/apps/web/features/**/*.{ts,tsx,mts,cts,jsx}",
         "**/apps/web/lib/**/*.{ts,tsx,mts,cts,jsx}",
         "**/packages/theme/src/**/*.{ts,tsx,mts,cts,jsx}",
         "**/packages/ui/src/**/*.{ts,tsx,mts,cts,jsx}",
-        "!**/packages/ui/src/components/BrandColorField/brand-swatches.ts",
         "!**/node_modules/**",
         "!**/dist/**",
         "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**",
         "!**/packages/theme/src/tokens/**",
         "!**/packages/theme/src/emit-css.ts"
       ]
@@ -155,7 +122,6 @@
     {
       "path": "./packages/config/biome/raw-colour-css.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{css}",
         "**/apps/web/app/**/*.{css}",
         "**/apps/web/features/**/*.{css}",
         "**/apps/web/lib/**/*.{css}",
@@ -163,31 +129,24 @@
         "**/packages/ui/src/**/*.{css}",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
       "path": "./packages/config/biome/raw-motion.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{ts,tsx,mts,cts,jsx}",
-        "**/apps/mobile/App.tsx",
         "**/apps/web/app/**/*.{ts,tsx,mts,cts,jsx}",
         "**/apps/web/features/**/*.{ts,tsx,mts,cts,jsx}",
         "**/apps/web/lib/**/*.{ts,tsx,mts,cts,jsx}",
         "**/packages/ui/src/**/*.{ts,tsx,mts,cts,jsx}",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
       "path": "./packages/config/biome/raw-motion-css.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{css}",
         "**/apps/web/app/**/*.{css}",
         "**/apps/web/features/**/*.{css}",
         "**/apps/web/lib/**/*.{css}",
@@ -195,15 +154,12 @@
         "**/packages/ui/src/**/*.{css}",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
       "path": "./packages/config/biome/spoken-only-css.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{css}",
         "**/apps/web/app/**/*.{css}",
         "**/apps/web/features/**/*.{css}",
         "**/apps/web/lib/**/*.{css}",
@@ -212,9 +168,7 @@
         "!**/packages/ui/src/primitives/Text/Text.css",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -233,9 +187,7 @@
         "**/packages/domain/src/**/*.{ts,mts,cts}",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -245,9 +197,7 @@
         "!**/*.d.ts",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -258,9 +208,7 @@
         "!**/packages/domain/**",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -271,9 +219,7 @@
         "!**/packages/contracts/**",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -284,9 +230,7 @@
         "!**/packages/db/**",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -298,9 +242,7 @@
         "!**/packages/i18n/src/**",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -321,9 +263,7 @@
         "**/packages/ui/src/**/*.{ts,tsx}",
         "**/packages/data/src/**/*.{ts,tsx}",
         "!**/node_modules/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -341,33 +281,24 @@
         "**/packages/ui/src/**/*.types.ts",
         "!**/packages/ui/src/components/UnavailableNote/UnavailableNote.types.ts",
         "!**/packages/ui/src/components/DatePicker/DatePicker.types.ts",
-        "!**/packages/ui/src/components/Image/Image.types.ts",
-        "!**/packages/ui/src/components/SourceDocument/SourceDocument.types.ts",
         "!**/packages/ui/src/components/UsageMeter/UsageMeter.types.ts"
       ]
     },
     {
       "path": "./packages/config/biome/hand-state.grit",
-      "includes": [
-        "**/apps/**/*.tsx",
-        "!**/node_modules/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
-      ]
+      "includes": ["**/apps/**/*.tsx", "!**/node_modules/**", "!**/.next/**"]
     },
     {
       "path": "./packages/config/biome/render-ref-write.grit",
       "includes": [
         "**/apps/web/**/*.{ts,tsx}",
-        "**/apps/mobile/src/**/*.{ts,tsx}",
         "**/packages/data/src/**/*.ts",
         "**/packages/ui/src/**/*.{ts,tsx}"
       ]
     },
     {
       "path": "./packages/config/biome/screen-assembly.grit",
-      "includes": ["**/apps/web/features/**/*.{ts,tsx}", "**/apps/mobile/src/screens/**/*.{ts,tsx}"]
+      "includes": ["**/apps/web/features/**/*.{ts,tsx}"]
     },
     {
       "path": "./packages/config/biome/entitlement-blocked-literal.grit",
@@ -399,9 +330,7 @@
         "!**/packages/contracts/**",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -414,24 +343,18 @@
         "!**/apps/*/tests/**",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
       "path": "./packages/config/biome/screen-size.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{ts,tsx,mts}",
-        "**/apps/mobile/App.tsx",
         "**/apps/web/app/**/*.{ts,tsx,mts}",
         "**/apps/web/features/**/*.{ts,tsx,mts}",
         "**/apps/web/lib/**/*.{ts,tsx,mts}",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -457,31 +380,24 @@
     {
       "path": "./packages/config/biome/screen-size-css.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{css}",
         "**/apps/web/app/**/*.{css}",
         "**/apps/web/features/**/*.{css}",
         "**/apps/web/lib/**/*.{css}",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
       "path": "./packages/config/biome/empty-label.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{ts,tsx,mts}",
-        "**/apps/mobile/App.tsx",
         "**/apps/web/app/**/*.{ts,tsx,mts}",
         "**/apps/web/features/**/*.{ts,tsx,mts}",
         "**/apps/web/lib/**/*.{ts,tsx,mts}",
         "**/packages/ui/src/**/*.{ts,tsx,mts}",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -489,8 +405,6 @@
       "includes": [
         "**/apps/api/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
         "**/apps/worker/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
-        "**/apps/mobile/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
-        "**/apps/mobile/App.tsx",
         "**/apps/web/app/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
         "**/apps/web/features/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
         "**/apps/web/lib/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
@@ -499,9 +413,7 @@
         "!**/packages/i18n/src/locales/*/messages.ts",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -509,16 +421,13 @@
       "includes": [
         "**/apps/api/src/**/*.{css}",
         "**/apps/worker/src/**/*.{css}",
-        "**/apps/mobile/src/**/*.{css}",
         "**/apps/web/app/**/*.{css}",
         "**/apps/web/features/**/*.{css}",
         "**/apps/web/lib/**/*.{css}",
         "**/packages/*/src/**/*.{css}",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -526,34 +435,26 @@
       "includes": [
         "**/apps/api/src/**/*.{json}",
         "**/apps/worker/src/**/*.{json}",
-        "**/apps/mobile/src/**/*.{json}",
         "**/apps/web/app/**/*.{json}",
         "**/apps/web/features/**/*.{json}",
         "**/apps/web/lib/**/*.{json}",
         "**/packages/*/src/**/*.{json}",
-        "**/apps/mobile/app.json",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
       "path": "./packages/config/biome/raw-white.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.{ts,tsx}",
         "**/apps/web/app/**/*.{ts,tsx}",
         "**/apps/web/features/**/*.{ts,tsx}",
         "**/apps/web/lib/**/*.{ts,tsx}",
         "**/packages/theme/src/**/*.{ts,tsx}",
         "**/packages/ui/src/**/*.{ts,tsx}",
-        "**/apps/mobile/App.tsx",
         "!**/node_modules/**",
         "!**/dist/**",
         "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**",
         "!**/packages/theme/src/tokens/**",
         "!**/packages/theme/src/emit-css.ts"
       ]
@@ -561,7 +462,6 @@
     {
       "path": "./packages/config/biome/raw-white-css.grit",
       "includes": [
-        "**/apps/mobile/src/**/*.css",
         "**/apps/web/app/**/*.css",
         "**/apps/web/features/**/*.css",
         "**/apps/web/lib/**/*.css",
@@ -569,9 +469,7 @@
         "**/packages/ui/src/**/*.css",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.next/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/.next/**"
       ]
     },
     {
@@ -579,12 +477,9 @@
       "includes": [
         "**/*.{ts,tsx}",
         "!**/packages/ui/src/components/AppShell/ShellGlyph.lucide.ts",
-        "!**/packages/ui/src/components/AppShell/ShellGlyph.lucide.native.ts",
         "!**/node_modules/**",
         "!**/.next/**",
-        "!**/dist/**",
-        "!**/ios/**",
-        "!**/android/**"
+        "!**/dist/**"
       ]
     },
     {
@@ -602,39 +497,12 @@
       "includes": [
         "**/packages/ui/src/**/*.tsx",
         "!**/packages/ui/src/components/EmptyScene/EmptyScene.tsx",
-        "!**/packages/ui/src/components/EmptyScene/EmptyScene.native.tsx",
         "!**/packages/ui/src/components/EmptyScene/SceneMarks.tsx",
-        "!**/packages/ui/src/components/EmptyScene/SceneMarks.native.tsx",
-        "!**/packages/ui/src/components/Charts/DonutChart.tsx",
-        "!**/packages/ui/src/components/Charts/DonutChart.native.tsx",
-        "!**/packages/ui/src/components/Charts/LineChart.tsx",
-        "!**/packages/ui/src/components/Charts/LineChart.native.tsx",
-        "!**/packages/ui/src/components/QRCode/QRCode.tsx",
-        "!**/packages/ui/src/components/QRCode/QRCode.native.tsx",
         "!**/packages/ui/src/components/MapSurface/MapVectors.tsx",
-        "!**/packages/ui/src/components/MapSurface/MapVectors.native.tsx",
-        "!**/packages/ui/src/components/Wordmark/Wordmark.native.tsx",
-        "!**/packages/ui/src/components/HeroPanel/HeroPanel.native.tsx",
-        "!**/packages/ui/src/components/BrandBloom/BrandBloom.native.tsx",
-        "!**/packages/ui/src/components/AmbientSky/AmbientSky.native.tsx",
         "!**/packages/ui/src/components/SolarSky/SolarSky.tsx",
         "!**/packages/ui/src/components/SolarSky/SkyScene.tsx",
-        "!**/packages/ui/src/components/SolarSky/SolarSky.native.tsx",
-        "!**/packages/ui/src/components/SolarSky/SkyMotion.native.tsx",
-        "!**/packages/ui/src/components/SolarSky/SkyClouds.native.tsx",
-        "!**/packages/ui/src/components/ProgressRing/ProgressRing.native.tsx",
-        "!**/packages/ui/src/components/ProposalBlocks/PaybackCurve.tsx",
-        "!**/packages/ui/src/components/ProposalBlocks/PaybackCurve.native.tsx",
-        "!**/packages/ui/src/components/ProposalPicture/PictureShade.native.tsx",
-        "!**/packages/ui/src/components/Sheet/SheetFade.native.tsx",
-        "!**/packages/ui/src/components/ProposalPages/PageGround.native.tsx",
-        "!**/packages/ui/src/components/ProgressBar/BrandGradientFill.native.tsx",
-        "!**/packages/ui/src/components/SettingsList/SettingsList.native.tsx"
+        "!**/packages/ui/src/components/ProposalBlocks/PaybackCurve.tsx"
       ]
-    },
-    {
-      "path": "./packages/config/biome/inert-a11y.grit",
-      "includes": ["**/packages/ui/src/**/*.{ts,tsx}"]
     },
     {
       "path": "./packages/config/biome/folded-control.grit",
@@ -643,10 +511,6 @@
     {
       "path": "./packages/config/biome/progressbar-value.grit",
       "includes": ["**/packages/ui/src/**/*.{ts,tsx}"]
-    },
-    {
-      "path": "./packages/config/biome/folded-region.grit",
-      "includes": ["**/packages/ui/src/**/*.native.tsx", "**/apps/mobile/src/**/*.tsx"]
     }
   ],
   "javascript": {
@@ -705,7 +569,7 @@
               "level": "error",
               "options": {
                 "deniedGlobals": {
-                  "fetch": "The wire is packages/data's, and an app that calls fetch has its own transport: no cookie mode, no timeout, no error envelope, no retry policy (ADR-0023). Use the typed client. Zero apps called it when this was added."
+                  "fetch": "The wire is packages/data's, and an app that calls fetch has its own transport: no cookie mode, no timeout, no error envelope, no retry policy. Use the typed client. Zero apps called it when this was added."
                 }
               }
             }
@@ -729,8 +593,7 @@
         "packages/db/src/migrate.ts",
         "tests/invariants/**",
         "**/*.config.{js,ts,mjs,cjs}",
-        "**/scripts/**",
-        "infra/temporal/spike/**"
+        "**/scripts/**"
       ],
       "linter": {
         "rules": {
@@ -741,23 +604,7 @@
       }
     },
     {
-      "includes": ["apps/mobile/**"],
-      "linter": {
-        "rules": {
-          "a11y": {
-            "useValidAriaRole": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": [
-        "packages/env/src/server.ts",
-        "apps/web/lib/env.ts",
-        "infra/temporal/spike/**",
-        "vitest.config.mts",
-        "tests/e2e/playwright.config.ts"
-      ],
+      "includes": ["packages/env/src/server.ts", "apps/web/lib/env.ts", "vitest.config.mts"],
       "linter": {
         "rules": {
           "style": {
@@ -786,56 +633,6 @@
       }
     },
     {
-      "includes": ["apps/mobile/src/screens/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedGlobals": {
-              "level": "error",
-              "options": {
-                "deniedGlobals": {
-                  "fetch": "The wire is packages/data's, and an app that calls fetch has its own transport: no cookie mode, no timeout, no error envelope, no retry policy (ADR-0023). Use the typed client.",
-                  "setTimeout": "A timer in a screen is flow policy — a countdown, a retry, a beat. It lives in the packages/data hook a packages/domain reducer drives (Law 11); the screen renders what that hook returns.",
-                  "setInterval": "A timer in a screen is flow policy — a countdown, a retry, a beat. It lives in the packages/data hook a packages/domain reducer drives (Law 11); the screen renders what that hook returns."
-                }
-              }
-            },
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "react": {
-                    "importNames": ["useReducer"],
-                    "message": "A state machine is a packages/domain reducer, driven by the packages/data hook both platforms import (Law 11). A screen or a route keeps a purely visual fact in useState and nothing more."
-                  },
-                  "react-native": {
-                    "importNames": [
-                      "Text",
-                      "TextInput",
-                      "Button",
-                      "Pressable",
-                      "TouchableOpacity",
-                      "TouchableHighlight",
-                      "Switch"
-                    ],
-                    "message": "Import the equivalent from '@raylinea/ui' instead — one package holds both platforms, RN via the .native.tsx half (docs/engineering/17-ui-architecture-v2.md §2). View, ScrollView, StyleSheet and Platform are layout and stay allowed."
-                  },
-                  "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-                  "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-                  "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations.",
-                  "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations.",
-                  "react-hook-form": "Import useZodForm/Controller from '@raylinea/forms' — the fenced form layer (foundation-dx spec §2.2).",
-                  "@hookform/resolvers/zod": "zodResolver is wired inside @raylinea/forms' useZodForm — import that instead (foundation-dx spec §2.2).",
-                  "zod": "Import z from '@raylinea/forms' — the app bundler's zod is a DIFFERENT instance (dual ESM/CJS), so installFormsErrorMap's translated defaults never apply to schemas built with it. Real schemas live in @raylinea/contracts.",
-                  "@tanstack/react-query": "Apps reach data only through @raylinea/data's hooks (usePaginatedList, usePagedList and the rest): a list is never a hand-wired useInfiniteQuery, and React Query imported by an app as well as by the package loads twice under Metro, splitting its context."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
       "includes": ["apps/web/app/**", "apps/web/features/**"],
       "linter": {
         "rules": {
@@ -844,9 +641,9 @@
               "level": "error",
               "options": {
                 "deniedGlobals": {
-                  "fetch": "The wire is packages/data's, and an app that calls fetch has its own transport: no cookie mode, no timeout, no error envelope, no retry policy (ADR-0023). Use the typed client.",
-                  "setTimeout": "A timer in a screen is flow policy — a countdown, a retry, a beat. It lives in the packages/data hook a packages/domain reducer drives (Law 11); the screen renders what that hook returns.",
-                  "setInterval": "A timer in a screen is flow policy — a countdown, a retry, a beat. It lives in the packages/data hook a packages/domain reducer drives (Law 11); the screen renders what that hook returns."
+                  "fetch": "The wire is packages/data's, and an app that calls fetch has its own transport: no cookie mode, no timeout, no error envelope, no retry policy. Use the typed client.",
+                  "setTimeout": "A timer in a screen is flow policy — a countdown, a retry, a beat. It lives in the packages/data hook a packages/domain reducer drives; the screen renders what that hook returns.",
+                  "setInterval": "A timer in a screen is flow policy — a countdown, a retry, a beat. It lives in the packages/data hook a packages/domain reducer drives; the screen renders what that hook returns."
                 }
               }
             }
@@ -856,28 +653,12 @@
               "level": "error",
               "options": {
                 "elements": {
-                  "button": "Use Button or IconButton from @raylinea/ui. A hand-rolled button loses the design system's focus ring, loading state and 44px target (Law 5). The Pressable primitive owns the 44px floor (docs/engineering/17 §4).",
-                  "input": "Use Input, Checkbox, Radio, Switch or OtpInput from @raylinea/ui (Law 5).",
-                  "a": "Use TextAction from @raylinea/ui for text links, or next/link for navigation (Law 5).",
-                  "select": "Use Select from @raylinea/ui; if it is not built yet, BUILD it there rather than inlining one here (Law 5).",
-                  "textarea": "Use Textarea from @raylinea/ui; if it is not built yet, BUILD it there rather than inlining one here (Law 5)."
+                  "button": "Use Button or IconButton from @raylinea/ui. A hand-rolled button loses the design system's focus ring, loading state and 44px target. The Pressable primitive owns the 44px floor.",
+                  "input": "Use Input, Checkbox, Radio, Switch or OtpInput from @raylinea/ui.",
+                  "a": "Use TextAction from @raylinea/ui for text links, or next/link for navigation.",
+                  "select": "Use Select from @raylinea/ui; if it is not built yet, BUILD it there rather than inlining one here.",
+                  "textarea": "Use Textarea from @raylinea/ui; if it is not built yet, BUILD it there rather than inlining one here."
                 }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/mobile/src/screens/**/*Screen.tsx"],
-      "linter": {
-        "rules": {
-          "complexity": {
-            "noExcessiveLinesPerFunction": {
-              "level": "error",
-              "options": {
-                "maxLines": 80,
-                "skipBlankLines": true
               }
             }
           }
@@ -903,10 +684,10 @@
                   },
                   "node:fs": "A service reads no file of its own. Its identity — the signed token and the mTLS certificates — is read by @raylinea/env/server, the one reader both services use, so a rotation that works for one works for the other. The single exception is the boot assertion that a BUILD artifact exists, and it is excluded by path.",
                   "fs": "A service reads no file of its own. Its identity — the signed token and the mTLS certificates — is read by @raylinea/env/server, the one reader both services use. Use 'node:fs' inside @raylinea/env, never a bare specifier.",
-                  "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-                  "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-                  "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations.",
-                  "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations.",
+                  "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
+                  "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
+                  "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
+                  "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
                   "@raylinea/db": {
                     "importNames": ["createDb"],
                     "message": "A repository is given a DOOR, not a pool: the tenant handle is the only way to a tenant row. Building a second pool with createDb walks around the tenant handle and around the one holder with a shutdown hook, so a command that opens one never exits. Ask for TENANT_DB, REFERENCE_DB or ADMIN_DB. The two places that legitimately open a pool carry a biome-ignore at the call site naming why — it folds in HERE rather than into an override of its own, because an override REPLACES this rule's config for the files it matches and would switch the two bans above off."
@@ -919,7 +700,7 @@
       }
     },
     {
-      "includes": ["apps/web/**", "apps/mobile/**", "!apps/mobile/src/screens/**"],
+      "includes": ["apps/web/**"],
       "linter": {
         "rules": {
           "style": {
@@ -929,16 +710,14 @@
                 "paths": {
                   "react": {
                     "importNames": ["useReducer"],
-                    "message": "A state machine is a packages/domain reducer, driven by the packages/data hook both platforms import (Law 11). A screen or a route keeps a purely visual fact in useState and nothing more."
+                    "message": "A state machine is a packages/domain reducer, driven by the packages/data hook both platforms import. A screen or a route keeps a purely visual fact in useState and nothing more."
                   },
-                  "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-                  "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-                  "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations.",
-                  "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations.",
-                  "react-hook-form": "Import useZodForm/Controller from '@raylinea/forms' — the fenced form layer (foundation-dx spec §2.2).",
-                  "@hookform/resolvers/zod": "zodResolver is wired inside @raylinea/forms' useZodForm — import that instead (foundation-dx spec §2.2).",
-                  "zod": "Import z from '@raylinea/forms' — the app bundler's zod is a DIFFERENT instance (dual ESM/CJS), so installFormsErrorMap's translated defaults never apply to schemas built with it. Real schemas live in @raylinea/contracts.",
-                  "@tanstack/react-query": "Apps reach data only through @raylinea/data's hooks (usePaginatedList, usePagedList and the rest): a list is never a hand-wired useInfiniteQuery, and React Query imported by an app as well as by the package loads twice under Metro, splitting its context."
+                  "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
+                  "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
+                  "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
+                  "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
+                  "zod": "A screen builds no schema: real schemas live in @raylinea/contracts, and the wire is parsed inside @raylinea/data.",
+                  "@tanstack/react-query": "Apps reach data only through @raylinea/data's hooks (usePaginatedList, usePagedList and the rest): a list is never a hand-wired useInfiniteQuery."
                 }
               }
             }
@@ -955,8 +734,8 @@
               "level": "error",
               "options": {
                 "deniedGlobals": {
-                  "fetch": "packages/domain is pure — no I/O (packages/domain/CLAUDE.md). The app that calls the reducer owns the wire, through packages/data.",
-                  "XMLHttpRequest": "packages/domain is pure — no I/O (packages/domain/CLAUDE.md). The app that calls the reducer owns the wire, through packages/data.",
+                  "fetch": "packages/domain is pure — no I/O. The app that calls the reducer owns the wire, through packages/data.",
+                  "XMLHttpRequest": "packages/domain is pure — no I/O. The app that calls the reducer owns the wire, through packages/data.",
                   "setTimeout": "packages/domain is pure — no timer. Time enters as a parameter (`now: number`); packages/data's hook owns timers.",
                   "setInterval": "packages/domain is pure — no timer. Time enters as a parameter (`now: number`); packages/data's hook owns timers.",
                   "performance": "packages/domain is pure — no clock. Time enters as a parameter (`now: number`).",
@@ -972,10 +751,10 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-                  "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support (docs/engineering/03 §4, spike S3). Import from 'zod' only.",
-                  "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations.",
-                  "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin (packages/i18n/CLAUDE.md, THE CONVENTION). Mixing macro and explicit ids corrupts translations."
+                  "zod/v4": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
+                  "zod/v4-mini": "Zod 4 is banned until ts-rest ships stable Zod-4 support. Import from 'zod' only.",
+                  "@lingui/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations.",
+                  "@lingui/react/macro": "Explicit-id <Trans id=…> only — the macro pipeline is blocked on the swc plugin. Mixing macro and explicit ids corrupts translations."
                 },
                 "patterns": [
                   {

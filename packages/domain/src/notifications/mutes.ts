@@ -29,8 +29,7 @@ export function mayMute(group: NotificationTypeGroup, presets: readonly RolePres
 }
 
 /**
- * The groups a person is offered a switch for, in the registry's order (`F6-15`; `SCR-M01-11`
- * ruling 3). Every billing type addresses only the EPC Owner, so billing is offered to the Owner
+ * The groups a person is offered a switch for, in the registry's order (`F6-15`). Every billing type addresses only the EPC Owner, so billing is offered to the Owner
  * alone — locked, by `mayMute` — and a person without the preset never sees it.
  */
 export function pushGroupsShownTo(
@@ -48,7 +47,7 @@ export function pushGroupsShownTo(
  * be made Owner afterwards, and the row outlives the preset change. The rule is the same one on
  * both sides, so the write refuses what the read would disregard.
  */
-export function pushMuted(
+function pushMuted(
   group: NotificationTypeGroup,
   mutedGroups: readonly NotificationTypeGroup[],
   presets: readonly RolePreset[],

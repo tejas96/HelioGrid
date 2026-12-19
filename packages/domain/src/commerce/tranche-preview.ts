@@ -2,7 +2,7 @@ import { applyRate, type BasisPoints } from '../money/basis-points';
 import type { MinorUnits } from '../money/minor-units';
 
 /**
- * The sample contract the Payment terms page prices its schedule on (`SCR-M01-20`), in the
+ * The sample contract the Payment terms page prices its schedule on, in the
  * currency's major unit — a policy number, tier `assumed`. It must stay a whole multiple of
  * 10 000 minor units at every currency's digit count: then every two-decimal share of it is
  * exact, and the parts of a met split sum to it with no remainder to place.

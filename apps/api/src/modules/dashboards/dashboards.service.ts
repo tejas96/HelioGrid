@@ -66,7 +66,7 @@ function forecastOf(
  */
 @Injectable()
 export class DashboardsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(DashboardsRepository) private readonly reads: DashboardsRepository,
     @Inject(DashboardsTargetRepository) private readonly targets: DashboardsTargetRepository,

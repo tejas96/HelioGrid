@@ -59,7 +59,7 @@ const apiEnvObject = z.object({
   INVITE_LINK_SECRET: secretSchema,
 
   /*
-   * Temporal (ADR-0025) — the API STARTS and SIGNALS workflows; the worker executes them.
+   * Temporal — the API STARTS and SIGNALS workflows; the worker executes them.
    * Same variables, a DIFFERENT certificate and a different token: two identities, so a
    * compromise of one is not a compromise of both. (They currently hold the same Temporal
    * ROLE — the built-in authorizer cannot separate start-workflow from poll-task-queue;

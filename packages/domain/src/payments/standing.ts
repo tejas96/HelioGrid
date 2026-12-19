@@ -8,7 +8,7 @@ import type { TrancheState } from './vocabulary';
  * never moved to another part by itself.
  */
 
-export interface TrancheFacts {
+interface TrancheFacts {
   readonly amount: MinorUnits;
   /** Payments less reversals against this part. */
   readonly received: MinorUnits;
@@ -39,7 +39,7 @@ function stateOf(facts: TrancheFacts, owed: MinorUnits): TrancheState {
 }
 
 /** One part, with what its standing says — the input to a project's money. */
-export interface PartMoney {
+interface PartMoney {
   readonly amount: MinorUnits;
   readonly received: MinorUnits;
   readonly due: boolean;
@@ -51,7 +51,7 @@ export interface PartMoney {
  * the home all show the same numbers. `toCollect` is what is owed on parts already due; `next`
  * is what the parts not yet due will ask for.
  */
-export interface ProjectMoney {
+interface ProjectMoney {
   readonly total: MinorUnits;
   readonly collected: MinorUnits;
   readonly toCollect: MinorUnits;

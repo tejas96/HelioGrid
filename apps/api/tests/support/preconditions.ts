@@ -1,8 +1,8 @@
 import { loadInvariantsEnv } from '@raylinea/env/server';
 
 /**
- * What a proof needs before it can run, and the ONE shape its absence takes (CLAUDE.md §8,
- * "silence is never evidence"): present → run; absent under CI → THROW, because a skipped proof
+ * What a proof needs before it can run, and the ONE shape its absence takes ("silence is never
+ * evidence"): present → run; absent under CI → THROW, because a skipped proof
  * that reports success is worse than no proof; absent locally → skip, loudly. Every precondition
  * in `apps/api/tests` goes through `skipUnless`, so no suite can invent a quiet third way.
  */

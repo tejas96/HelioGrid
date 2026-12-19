@@ -52,7 +52,7 @@ type ChangeOutcome =
  */
 @Injectable()
 export class TenantRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   async me(tenantId: string): Promise<TenantRow | null> {

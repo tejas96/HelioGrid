@@ -11,7 +11,7 @@ export interface StoredInvoiceLine {
 }
 
 /** What an invoice prints under its lines (`M12-44`): every figure a sum of the stored lines. */
-export interface InvoiceTotals {
+interface InvoiceTotals {
   readonly subtotal: MinorUnits;
   /** Each tax code once, in the order the lines first carry it — `CGST` before `SGST`. */
   readonly taxByCode: readonly TaxComponentAmount[];

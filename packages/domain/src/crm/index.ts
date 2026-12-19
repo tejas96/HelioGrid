@@ -1,5 +1,4 @@
-export type { LoadLead, LoadTask, MemberLoad } from './assign-load';
-export { isOpenLead, lightestHolderOf, memberLoads } from './assign-load';
+export { isOpenLead, lightestHolderOf } from './assign-load';
 export {
   CRM_WAKE_TIME,
   calendarMonthsAfter,
@@ -17,69 +16,7 @@ export {
   wakeInstantOf,
 } from './crm-clock';
 export { customerShortNameOf } from './customer-name';
-export type {
-  DedupeMatch,
-  DedupeSheet,
-  DedupeSheetChoice,
-  DedupeSheetRecord,
-} from './dedupe-facts';
 export { dedupeSheetOf } from './dedupe-facts';
-export type {
-  BulkAssignReport,
-  BulkAssignResultFacts,
-  InboxAct,
-  InboxActReturn,
-  InboxActState,
-  InboxCard,
-  InboxCounts,
-  InboxCursor,
-  InboxLead,
-  InboxTriage,
-  InboxView,
-} from './inbox-view';
-export {
-  bulkAssignReportOf,
-  cursorStepped,
-  deckIndexOf,
-  inboxViewOf,
-  isActOut,
-} from './inbox-view';
-export type { LeadActFailure, LeadQuickAct, LeadQuickStanding } from './lead-act-standing';
-export type { LeadActDays, LeadPostponeDays } from './lead-detail-clock';
-export { leadActDaysOf, tenantInstantOf } from './lead-detail-clock';
-export type {
-  LeadActsView,
-  LeadContactView,
-  LeadDetailFacts,
-  LeadDetailMoment,
-  LeadDetailView,
-  LeadHeaderMarks,
-  LeadMember,
-  LeadTaskFacts,
-  LeadTaskView,
-  LeadValueShown,
-} from './lead-detail-view';
-export {
-  dialOfferOf,
-  leadActsOf,
-  leadContactsOf,
-  leadDetailViewOf,
-  leadStateActsOf,
-  leadTasksOf,
-  leadValueShownOf,
-} from './lead-detail-view';
-export type {
-  DialBlock,
-  DialOffer,
-  LeadDetailAction,
-  LeadDetailSection,
-  LeadStateAct,
-} from './lead-detail-vocabulary';
-export {
-  LEAD_DETAIL_ACTIONS,
-  LEAD_DETAIL_SECTIONS,
-  LEAD_STATE_ACTS,
-} from './lead-detail-vocabulary';
 export type {
   LeadImportCells,
   LeadImportColumnGuess,
@@ -100,48 +37,8 @@ export type {
   LeadImportRowRead,
 } from './lead-import-rows';
 export { LEAD_IMPORT_PROBLEMS } from './lead-import-rows';
-export type {
-  LeadImportCounts,
-  LeadImportFigures,
-  LeadImportOutcome,
-  LeadImportProgress,
-  LeadImportResults,
-  LeadImportRowFacts,
-  LeadImportRowFate,
-  LeadImportRowInput,
-  LeadImportRowScope,
-  LeadImportRowView,
-  LeadImportRunGate,
-  LeadImportRunPlan,
-} from './lead-import-view';
-export {
-  LEAD_IMPORT_ROW_SCOPES,
-  leadImportFiguresOf,
-  leadImportGate,
-  leadImportOutcomeOf,
-  leadImportProgressOf,
-  leadImportRowFateOf,
-  leadImportRowsAskOf,
-  leadImportRowViewOf,
-  leadImportRunGate,
-  leadImportRunPlanOf,
-} from './lead-import-view';
-export type {
-  QualifyAnswers,
-  QualifyCardView,
-  QualifyChoiceQuestion,
-  QualifyEdit,
-  QualifyQuestion,
-  QualifyQuestionView,
-  QualifySave,
-  QualifySaves,
-  QualifyValues,
-} from './lead-qualify';
-export { QUALIFY_CHOICES, QUALIFY_QUESTIONS, qualifyCardOf, qualifyEditOf } from './lead-qualify';
 export type { LeadReach, LeadScope } from './lead-scope';
 export { LEAD_REACHES, leadScopeOf } from './lead-scope';
-export type { LeadSiteFacts, LeadSiteView } from './lead-site-view';
-export { leadSiteViewOf } from './lead-site-view';
 export type {
   LeadListSortKey,
   LeadRowNext,
@@ -213,27 +110,6 @@ export {
   mergeDifferences,
   planMerge,
 } from './merge-plan';
-export type {
-  MergeChoices,
-  MergeFieldPick,
-  MergeKept,
-  MergeMove,
-  MergeMoves,
-  MergeOption,
-  MergePreviewRead,
-  MergeRecord,
-  MergeRecordView,
-  MergeRefusal,
-  MergeUnavailable,
-  MergeView,
-} from './merge-view';
-export {
-  MERGE_MOVES,
-  mergeCandidatesOf,
-  mergePicksOf,
-  mergeUnavailableOf,
-  mergeViewOf,
-} from './merge-view';
 export type {
   NumberCheck,
   PhoneRefusal,

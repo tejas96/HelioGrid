@@ -48,7 +48,7 @@ type WordsOf = (notice: BillingNotice) => (language: UiLanguage) => NoticeWords;
  */
 @Injectable()
 export class BillingNoticeService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(BillingNoticeCandidatesAdminRepository)
     private readonly candidates: BillingNoticeCandidatesAdminRepository,

@@ -33,7 +33,7 @@ export function CustomerReader({
   language: UiLanguage | null;
   children: ReactNode;
 }) {
-  /* One runtime per mount, built once and never at module scope (`packages/i18n/CLAUDE.md`). */
+  /* One runtime per mount, built once and never at module scope. */
   const mount = useRef<I18nRuntime | null>(null);
   mount.current ??= createI18nRuntime(UI_SOURCE_LOCALE);
   /* Set by the switch itself, before the words it moves draw again: a ref, not state. */

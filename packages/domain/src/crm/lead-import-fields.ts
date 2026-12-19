@@ -92,7 +92,7 @@ export function leadImportColumnsProblem(
   return columnsProblemOf(columns, REQUIRED_FIELDS);
 }
 
-/** The server's refusal of a mapping, by the same rule the wizard holds its confirm to (Law 11). */
+/** The server's refusal of a mapping, by the same rule the wizard holds its confirm to. */
 export function leadImportMappingProblem(
   mapping: LeadImportMapping,
   sheets: readonly ImportSheet[],

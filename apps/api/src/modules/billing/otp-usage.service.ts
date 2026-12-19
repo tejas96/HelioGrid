@@ -11,7 +11,7 @@ import { OtpUsageRepository, type SignInCode } from './otp-usage.repository';
  */
 @Injectable()
 export class OtpUsageService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(OtpUsageRepository) private readonly codes: OtpUsageRepository,
     @Inject(OutboxDispatcher) private readonly outbox: OutboxDispatcher,

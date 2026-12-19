@@ -11,7 +11,7 @@ import { ADMIN_DB } from '../../common/db/admin.token';
  */
 @Injectable()
 export class NotificationHorizonAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** Deletes at most `limit` notices emitted before `horizon`, and answers how many went. */

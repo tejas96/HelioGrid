@@ -9,7 +9,7 @@ import { TENANT_DB } from '../../common/db/tenant.token';
  */
 @Injectable()
 export class BillingDocumentRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The PDF's file id; `null` while it is not made, or for a document this company does not hold. */

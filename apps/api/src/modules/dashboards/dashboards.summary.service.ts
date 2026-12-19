@@ -26,7 +26,7 @@ const BASIS_POINTS_PER_PERCENT = 100;
  */
 @Injectable()
 export class DashboardsSummaryService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(DashboardsSummaryAdminRepository)
     private readonly due: DashboardsSummaryAdminRepository,

@@ -13,7 +13,7 @@ import { TRANCHE_LINE_LIMIT, type TrancheTemplateDefault } from './tranche-templ
 /**
  * What the Payment terms page reads off its templates and its open editor (`SCR-M01-20`): the
  * cards, the draft and each edit, the one allocation verdict the meter and *Save terms* share,
- * the refusals, what the save sends and what the preview prices. Both screens render it (Law 11).
+ * the refusals, what the save sends and what the preview prices. Both screens render it.
  */
 
 /** A template as the list read answers it: shares as the wire's two-decimal percent. */

@@ -50,7 +50,7 @@ const HEAD_COLUMNS = {
  */
 @Injectable()
 export class CatalogReleaseReadsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** A page of releases, newest first, each with its lines counted by kind (c9). */

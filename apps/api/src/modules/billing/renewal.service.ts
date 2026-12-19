@@ -31,7 +31,7 @@ const FAIL_BATCH = 100;
  */
 @Injectable()
 export class RenewalService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(RenewalAdminRepository) private readonly renewals: RenewalAdminRepository,
     @Inject(RenewalAdoptionAdminRepository)

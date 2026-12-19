@@ -13,7 +13,7 @@ const notFound = () => new NotFoundException('No such lead.');
  */
 @Injectable()
 export class CrmLeadFilesService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmLeadFilesRepository) private readonly files: CrmLeadFilesRepository) {}
 
   async list(reader: LeadReader, leadId: string): Promise<LeadFiles> {

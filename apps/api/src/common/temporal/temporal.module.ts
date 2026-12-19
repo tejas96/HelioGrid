@@ -13,7 +13,7 @@ import { TEMPORAL_CLIENT } from './temporal.tokens';
  */
 @Injectable()
 class TemporalShutdown implements OnApplicationShutdown {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TEMPORAL_CLIENT) private readonly connection: TemporalConnection) {}
 
   onApplicationShutdown(): Promise<void> {
@@ -22,7 +22,7 @@ class TemporalShutdown implements OnApplicationShutdown {
 }
 
 /**
- * Orchestration wiring (ADR-0025), registered declaratively like every other cross-cutting
+ * Orchestration wiring, registered declaratively like every other cross-cutting
  * provider — `main.ts` stays bootstrap only.
  *
  * The connection is built ONCE per process, on first use — not at boot (`T-FPLAT-064`): reads

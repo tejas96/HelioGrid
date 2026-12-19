@@ -101,15 +101,15 @@ export const studioDocumentSchema = z
     plan: laidPlanSchema.nullable().optional(),
     stairsSkipped: z.boolean().optional(),
     // Part g's: the data the design's heights were made from and a person's answers. Read from
-    // this release; written from the next (`CLAUDE.md` §8, expand then contract).
+    // this release; written from the next.
     site: siteDataKeptSchema.optional(),
-    // Roof looks: read one release before a studio writes it (`CLAUDE.md` §8).
+    // Roof looks: read one release before a studio writes it.
     flatRoofs: z.enum(FLAT_ROOF_WEARS).optional(),
-    // Each roof's place per picture: read one release before a studio writes it (`CLAUDE.md` §8).
+    // Each roof's place per picture: read one release before a studio writes it.
     linesOf: z.enum(PICTURE_PLACES).optional(),
     shiftBy: z.record(z.enum(PICTURE_PLACES), roofShiftsSchema).optional(),
     // Whose each roof's straight-down place is: read one release before a studio writes it
-    // (`CLAUDE.md` §8). Absent: a roof with no shift of its own on any picture is the system's.
+    //. Absent: a roof with no shift of its own on any picture is the system's.
     truePlaceBy: z
       .record(uuidSchema, z.enum(VALUE_SETTERS))
       .refine((places) => Object.keys(places).length <= ROOFS_READ_MAX, {
@@ -117,17 +117,17 @@ export const studioDocumentSchema = z
       })
       .optional(),
     // What stands on and round the roof (`T-M05-003`): read one release before a studio writes it
-    // (`CLAUDE.md` §8). Absent: none, and no found thing answered.
+    //. Absent: none, and no found thing answered.
     objects: siteObjectsSchema.optional(),
     objectsSettled: objectsSettledSchema.optional(),
     // Each ground thing's place per picture: read one release before a studio writes it
-    // (`CLAUDE.md` §8). Absent for a thing: it stands where the roofs say that picture lies.
+    //. Absent for a thing: it stands where the roofs say that picture lies.
     objectShiftBy: z.record(z.enum(PICTURE_PLACES), objectShiftsSchema).optional(),
     // The panels on its roofs (`T-M05-004`): read one release before a studio writes them
-    // (`CLAUDE.md` §8). Absent: none.
+    //. Absent: none.
     panels: studioPanelsSchema.optional(),
     // The steel under the panels (`T-M05-005`): read one release before a studio writes it
-    // (`CLAUDE.md` §8). Absent: no steel yet.
+    //. Absent: no steel yet.
     steel: studioSteelSchema.optional(),
   })
   .strict()

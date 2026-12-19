@@ -12,7 +12,7 @@ const c = initContract();
  * Global search (`F6-24`, `T-FPLAT-020`, `SCR-SHELL-02`): one read over leads, customers, people
  * and catalog items, each group scoped as its own domain is and never billing-gated. A number
  * normalises and an exact match ranks first, then name and city prefixes. Each later module adds
- * its group as a new property (Law 9).
+ * its group as a new property.
  */
 
 /** What was typed; `limit` is how many rows each group returns first. */

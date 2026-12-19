@@ -48,7 +48,7 @@ const LIVE: ReadonlySet<string> = new Set(LIVE_BILLING_STATES);
  */
 @Injectable()
 export class PlanChangeBoundaryAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** Changes due by `now`, oldest first, on `subscription_plan_change_due_idx`. */

@@ -10,11 +10,11 @@ import { HelioI18nProvider, type LocaleChange } from './provider';
  *
  * Both apps wrote this, and the two copies differed only by web's `<html lang>` half. It lives
  * here rather than in `packages/data` because a provider is i18n's, and the SESSION is passed in
- * rather than read here because `packages/i18n` may not import `data` (`architecture.md` §2:
+ * rather than read here because `packages/i18n` may not import `data` (its
  * allowed deps are contracts, domain and config). That boundary is why `follow` and `onChosen`
  * are props: each app still asks its own `useSession()`, which is two lines rather than twenty.
  */
-export interface LanguageFollowsUserProps {
+interface LanguageFollowsUserProps {
   /** The mount's runtime, built in a `useState` initialiser — never at module scope. */
   runtime: I18nRuntime;
   /** The signed-in person's own language, or null when nobody is signed in. */
@@ -29,7 +29,7 @@ export interface LanguageFollowsUserProps {
   onChosen: (next: UiLanguage) => void;
   /**
    * What only web has: `<html lang>` and `dir`, which the server wrote for the source locale and
-   * which assistive technology reads on every switch. Absent on the phone, which has no document.
+   * which assistive technology reads on every switch.
    */
   onDocumentLanguage?: (change: LocaleChange) => void;
   children: ReactNode;

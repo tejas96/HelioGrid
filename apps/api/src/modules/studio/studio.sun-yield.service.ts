@@ -28,11 +28,11 @@ const RUNS_PER_MINUTE = 12;
  * of the panels (`T-M05-004`). The year's figure is the proposal's own for the lead's district. The
  * planes are asked once for each place, shared by every company there, and the answer never waits for
  * them: the asks go on after it, and the studio asks again for what they brought. A run lost with its
- * process costs a later ask and nothing else, so it is no durable job (`07-integrations.md` §1).
+ * process costs a later ask and nothing else, so it is no durable job.
  */
 @Injectable()
 export class StudioSunYieldService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioRepository) private readonly designs: StudioRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

@@ -52,7 +52,7 @@ export const savedPartSchema = z.object({
 });
 export type SavedPart = z.infer<typeof savedPartSchema>;
 
-/** One page of parts, ordered by kind, brand and id (`apps/api/CLAUDE.md` *List endpoints*). */
+/** One page of parts, ordered by kind, brand and id. */
 export const savedPartsQuerySchema = paginationQuerySchema.extend({
   kind: savedPartKindSchema.optional(),
   /** Archived parts too — the catalog holder's view; a picker never asks for them. */

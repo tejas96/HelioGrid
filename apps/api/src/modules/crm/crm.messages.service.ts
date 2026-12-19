@@ -27,7 +27,7 @@ import type { LeadReader } from './internal/reader';
  */
 @Injectable()
 export class CrmMessagesService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmMessagesRepository) private readonly messages: CrmMessagesRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

@@ -48,7 +48,7 @@ export interface CrewMessageRules {
  * last lawful moment BEFORE it and never after — past the close at that day's close, before the
  * open at the previous day's close, the day carried with it.
  */
-export function crewMessageMoment(
+function crewMessageMoment(
   installOn: CalendarDate,
   timeZone: string,
   { rules, tenantWindow, tenantSendHour }: CrewMessageRules,

@@ -1,10 +1,10 @@
 import type { TranslatedText } from '@raylinea/contracts';
-import type { BillingCycle, Tier } from '@raylinea/domain';
+import type { Tier } from '@raylinea/domain';
 import type { MessageRef, Translator } from '../runtime';
 import { TIER_LABEL } from './invoice-document';
 
 /**
- * The plans screen's words (`SCR-M12-03`). Plan names are `TIER_LABEL`'s (`BM-11`); the limits'
+ * The plans screen's words. Plan names are `TIER_LABEL`'s (`BM-11`); the limits'
  * labels, the cycle and the sets are the pricing page's own (`PRICING`); the plan region's pairs
  * are Billing's (`BILLING_HOME`). A figure sits in a sentence as domain's `FIGURE_SLOT`, so the
  * reader's language places it and the screen draws it in mono (`F7-09`).
@@ -12,7 +12,7 @@ import { TIER_LABEL } from './invoice-document';
 
 type T = Translator['t'];
 
-export const PLAN_SELECTION = {
+const PLAN_SELECTION = {
   aboutReading: /*i18n*/ { id: 'About reading and exporting' },
   readingTitle: /*i18n*/ { id: 'Reading and exporting' },
   readingBody: /*i18n*/ {
@@ -131,7 +131,7 @@ export const PLAN_SELECTION = {
   enterpriseFromMonth: /*i18n*/ { id: 'From {price} / mo' },
   enterpriseFromYear: /*i18n*/ { id: 'From {price} / yr' },
   changeThisPlan: /*i18n*/ { id: 'change this plan' },
-  /** Billing's scheduled change (`SCR-M12-02` frame 16). */
+  /** Billing's scheduled change. */
   movingTo: /*i18n*/ { id: 'Moving to {plan}' },
   movingToYearly: /*i18n*/ { id: 'Moving to yearly' },
   movingToMonthly: /*i18n*/ { id: 'Moving to monthly' },
@@ -147,7 +147,7 @@ export const PLAN_SELECTION = {
 } satisfies Record<string, MessageRef>;
 
 /** A plan's name: the same in every language (`BM-11`). */
-export function tierName(tier: Tier): TranslatedText {
+function tierName(tier: Tier): TranslatedText {
   return TIER_LABEL[tier] as TranslatedText;
 }
 
@@ -162,18 +162,5 @@ export function planChangeNoticeWords(
   return {
     title: t(PLAN_SELECTION.noticeTitle, { plan: tierName(change.tier) }),
     body: t(PLAN_SELECTION.noticeBody),
-  };
-}
-
-/** Billing's scheduled change (`SCR-M12-02` frame 16), as `BillingHome`'s needs builder takes it. */
-export function scheduledChangeWords(t: T) {
-  return {
-    movingTo: (tier: Tier) => t(PLAN_SELECTION.movingTo, { plan: tierName(tier) }),
-    movingToCycle: (cycle: BillingCycle) =>
-      t(cycle === 'yearly' ? PLAN_SELECTION.movingToYearly : PLAN_SELECTION.movingToMonthly),
-    scheduled: t(PLAN_SELECTION.scheduled),
-    on: t(PLAN_SELECTION.on),
-    keepInstead: (tier: Tier) => t(PLAN_SELECTION.keepInstead, { plan: tierName(tier) }),
-    nothingUntil: (date: string) => t(PLAN_SELECTION.nothingUntil, { date }),
   };
 }

@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react';
 
 /**
  * The width of an element's own room, measured — never the window's: beside the settings list or a
- * panel a part has only some of it (`packages/ui/CLAUDE.md`, Traps). `null` until the first measure,
+ * panel a part has only some of it. `null` until the first measure,
  * and while `ResizeObserver` is missing.
  */
 export function useOwnWidth<T extends HTMLElement = HTMLDivElement>(): readonly [

@@ -21,7 +21,7 @@ const SWEEP_BATCH = 200;
  */
 @Injectable()
 export class CrmDailySweepService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmDailySweepAdminRepository) private readonly due: CrmDailySweepAdminRepository,
     @Inject(CrmDailySweepRepository) private readonly sweeps: CrmDailySweepRepository,

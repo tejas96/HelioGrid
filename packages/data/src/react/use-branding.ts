@@ -33,7 +33,7 @@ import { readOf } from './read';
 import { type ChosenPicture, useCompanyLogo } from './use-company-logo';
 import { useSession } from './use-session';
 
-/** The Branding page as both screens consume it (Law 11, `SCR-M01-18`). */
+/** The Branding page as both screens consume it (`SCR-M01-18`). */
 export interface BrandingPage {
   /** Branding and the profile as saved; `failed` when a read got no answer before they came. */
   readonly read: Read<BrandingSaved>;

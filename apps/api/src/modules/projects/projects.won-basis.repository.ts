@@ -195,7 +195,7 @@ export function signedProposalProofOf(
 
 @Injectable()
 export class ProjectsWonBasisRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The basis of a lead the reader may see; `null` answers 404. */

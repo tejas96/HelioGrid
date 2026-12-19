@@ -23,7 +23,7 @@ const SEND = { capability: 'proposals.send_proposals' } as const;
  */
 @Controller()
 export class ProposalsController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProposalsService) private readonly proposals: ProposalsService,
     @Inject(ProposalsGenerateService) private readonly generating: ProposalsGenerateService,

@@ -17,7 +17,7 @@ interface PaginatedListOptions<TItem extends { id: string }> {
 }
 
 /**
- * ACCUMULATING pagination — RN infinite scroll, web load-more (foundation-dx spec §4.3).
+ * ACCUMULATING pagination — RN infinite scroll, web load-more.
  * Flattened `items` dedupe by id: a row inserted mid-scroll shifts pages, and without the
  * dedupe it would render twice. For numbered-pager tables use usePagedList instead.
  */
@@ -33,7 +33,7 @@ export function usePaginatedList<TItem extends { id: string }>({
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages, lastPageParam) => {
       // An empty page ends the list even when totalCount disagrees. The recipe counts rows
-      // and totals in two separate queries (apps/api/CLAUDE.md), so a concurrent delete can
+      // and totals in two separate queries, so a concurrent delete can
       // leave totalCount above what the table will actually yield — without this the button
       // stays live forever and every press fetches another empty page.
       if (lastPage.items.length === 0) {

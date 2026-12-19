@@ -45,7 +45,7 @@ export interface OpenCheckout {
  */
 @Injectable()
 export class CheckoutAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** A checkout's id, minted before its row: the gateway carries it on every message about it. */

@@ -13,7 +13,7 @@ import {
 /**
  * F2 §F2.5-M09 — Field workforce. Every cell is the PRD's, and
  * `tests/authz/matrix-mirrors-f2.test.ts` holds them equal; a placeholder row of this module is
- * appended HERE by its first slice (Law 9), never typed into a screen or a handler.
+ * appended HERE by its first slice, never typed into a screen or a handler.
  */
 export const FIELD_ROWS = {
   // Check in and out of a site, and log a visit and its outcome

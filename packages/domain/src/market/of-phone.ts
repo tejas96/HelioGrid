@@ -23,7 +23,7 @@ export function marketOfPhone(packs: readonly MarketPack[], phoneE164: string): 
  * every door already applies on the field, applied once more where the message leaves. One
  * answer for the code and the invite, so a number no rail reaches never becomes an account.
  */
-export type PhoneReach =
+type PhoneReach =
   | { readonly kind: 'reachable'; readonly pack: MarketPack }
   | { readonly kind: 'no-market' }
   | { readonly kind: 'not-allowed'; readonly pack: MarketPack }

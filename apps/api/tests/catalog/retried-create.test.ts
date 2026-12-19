@@ -81,7 +81,7 @@ describe.skipIf(skip)('a retried catalog write, over HTTP (F4-07)', () => {
     other = await aPlatformItem(pools, { model: `${run} Other`, markets: ['IN'] });
   });
 
-  // The company stays standing: every HTTP suite shares one development number (apps/api/CLAUDE.md).
+  // The company stays standing: every HTTP suite shares one development number.
   afterAll(async () => {
     await http.close();
     await pools.admin.db.delete(catalogRateEntry).where(eq(catalogRateEntry.tenantId, tenantId));

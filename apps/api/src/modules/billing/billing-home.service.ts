@@ -35,7 +35,7 @@ const iso = (moment: number | null) => (moment === null ? null : new Date(moment
  */
 @Injectable()
 export class BillingHomeService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(BillingHomeRepository) private readonly rows: BillingHomeRepository,
     @Inject(BillingRecordsRepository) private readonly records: BillingRecordsRepository,

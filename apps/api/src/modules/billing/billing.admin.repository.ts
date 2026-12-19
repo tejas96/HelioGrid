@@ -87,7 +87,7 @@ export async function startTrial(
  */
 @Injectable()
 export class BillingAdminRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
   /** Trials whose end has passed and that are still `trialing`. */

@@ -3,7 +3,7 @@
  *
  * A browser resolves a font stack per character and needs none of this. React Native gives one
  * `fontFamily` to a whole `Text`, so the runs are resolved explicitly there — and this is the
- * ONE resolution, so the phone reaches the answer the browser already reaches (Law 7).
+ * ONE resolution, so the phone reaches the answer the browser already reaches.
  *
  * The coverage and its order are FACTS OF THE BUNDLED FILES, read in `packages/theme`'s build
  * from each face's own character map and the design system's stack order; nothing here knows a

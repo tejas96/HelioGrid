@@ -16,7 +16,7 @@ import { SettingsService } from './settings.service';
  */
 @Injectable()
 export class SettingsBrandingService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SettingsBrandingRepository) private readonly rows: SettingsBrandingRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,

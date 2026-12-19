@@ -4,13 +4,13 @@ import type { NoConnectionProps, NoConnectionStatus } from './NoConnection.types
 
 const TIMED_OUT = Symbol('timeout');
 
-export interface RetryFailure {
+interface RetryFailure {
   kind: 'failed' | 'timeout';
   /** Clock time of the last attempt; null when the host owns the lifecycle. */
   at: string | null;
 }
 
-export interface RetryLifecycle {
+interface RetryLifecycle {
   trying: boolean;
   failure: RetryFailure | null;
   handleRetry: () => void;

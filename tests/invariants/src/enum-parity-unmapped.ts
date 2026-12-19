@@ -5,10 +5,9 @@
  */
 export const NO_CONTRACT_YET: Record<string, string> = {
   storage_provider: "where a file's bytes live is server-internal; it never crosses the wire",
-  usage_metric:
-    'billing module not started (full metric enum seeded per the forward-compat register)',
+  usage_metric: 'billing module not started (full metric enum seeded ahead)',
   audit_actor_type: 'audit log is server-internal; never crosses the wire',
-  phone_provider: 'telephony module not started (ADR-0019 seams only)',
+  phone_provider: 'telephony module not started (seams only)',
   phone_number_type: 'telephony module not started',
   cli_series: 'telephony module not started',
   number_status: 'telephony module not started',

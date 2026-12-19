@@ -64,7 +64,7 @@ export function conflictOf(
  */
 @Injectable()
 export class ProposalsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProposalsRepository) private readonly drafts: ProposalsRepository,
     @Inject(ProposalsReadRepository) private readonly reads: ProposalsReadRepository,

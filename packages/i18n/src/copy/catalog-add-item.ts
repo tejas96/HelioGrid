@@ -23,7 +23,7 @@ type T = Translator['t'];
 /** Who opened the add sheet: Catalog settings, or a picker in the builder or the studio. */
 export type AddItemCaller = 'settings' | 'picker';
 
-/** The add sheet (`SCR-M01-16`), chosen once for both apps (Law 11). */
+/** The add sheet (`SCR-M01-16`), chosen once for both apps. */
 const WORDS = {
   overlineSettings: /*i18n*/ { id: 'Catalog settings · items' },
   spreadsheet: /*i18n*/ { id: 'Add many at once from a spreadsheet' },

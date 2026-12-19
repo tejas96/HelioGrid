@@ -157,7 +157,7 @@ type Way = 'along' | 'across' | 'free';
  * The ring squared to its main way: the wall angles' quarter-turn mean, by length. A wall within
  * 15° of it or of its square is set straight to it; the others keep their corners.
  */
-export function squaredRing(ring: readonly GroundPoint[]): GroundPoint[] {
+function squaredRing(ring: readonly GroundPoint[]): GroundPoint[] {
   if (ring.length < 4) return [...ring];
   const main = mainWayOf(ring);
   const c = Math.cos(main);

@@ -51,7 +51,7 @@ export type SteelFrameOutcome =
  */
 @Injectable()
 export class StudioSteelFramesRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** One page of the frames not archived, by name and id, and how many match the same `where`. */

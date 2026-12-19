@@ -258,7 +258,7 @@ export const subscriptionPayment = pgTable(
 
 /**
  * Every gateway message the api acted on, by the provider's own event id: the transport dedupe
- * (`forward-compat.md`, webhooks), so a message sent again does nothing and alerts nothing twice.
+ * so a message sent again does nothing and alerts nothing twice.
  * A row is written only once its effect is done; the effects are idempotent on their own keys
  * besides, so a message acted on twice still moves nothing twice.
  *

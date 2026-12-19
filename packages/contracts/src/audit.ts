@@ -83,7 +83,7 @@ export type AuditChangePayload = z.infer<typeof auditChangePayloadSchema>;
  */
 export const auditLogEntrySchema = z.object({
   id: uuidSchema,
-  /** Grows with every module's slice (Law 9); a reader keeps a fallback for a value it does not know. */
+  /** Grows with every module's slice; a reader keeps a fallback for a value it does not know. */
   eventType: extensibleEnum(AUDIT_EVENT_TYPES),
   /**
    * Who acted. Grows as a slice adds an actor (`F5-31`: the customer's link), so a reader keeps a

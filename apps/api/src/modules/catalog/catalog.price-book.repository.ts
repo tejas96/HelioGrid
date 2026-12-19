@@ -49,7 +49,7 @@ export interface VersionToPublish {
  */
 @Injectable()
 export class CatalogPriceBookRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The version in force — the highest number — with its rates, or null before the first publish. */

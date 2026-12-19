@@ -220,7 +220,7 @@ export interface MapSurfaceProps {
   attribution?: ReactNode;
 }
 
-/* The inner parts' contracts (Law 7): both halves of a part implement the one interface. */
+/* The inner parts' contracts: both halves of a part implement the one interface. */
 
 export interface MapNoteProps {
   kind: 'error' | 'empty';

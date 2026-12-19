@@ -12,7 +12,7 @@ export interface UtmZone {
   readonly north: boolean;
 }
 
-export interface UtmPoint {
+interface UtmPoint {
   readonly easting: number;
   readonly northing: number;
 }

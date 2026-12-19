@@ -4,7 +4,7 @@ import { inMatrixOrder, type RolePreset } from './roles';
 
 /**
  * The role card (`SCR-M01-10`, `M01-15`): what a person's held presets let them do and what they
- * do not, as closed lines both platforms render (Law 11). Every line is decided by the matrix,
+ * do not, as closed lines both platforms render. Every line is decided by the matrix,
  * so the card can never claim a grant `can` refuses, and a limit one held preset lifts is no
  * limit (brief ruling 4). The words are `packages/i18n`'s, keyed by the line.
  */

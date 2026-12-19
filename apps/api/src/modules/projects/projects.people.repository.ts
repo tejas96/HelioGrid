@@ -79,7 +79,7 @@ export async function isTheCrewToName(
  */
 @Injectable()
 export class ProjectsPeopleRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   people(tenantId: string, role: 'manager' | 'crew') {

@@ -30,7 +30,7 @@ import { TenantModule } from './modules/tenant/tenant.public';
 import { UserModule } from './modules/user/user.public';
 
 /**
- * Modular monolith root. One Nest module per bounded context (apps/api/CLAUDE.md) — health,
+ * Modular monolith root. One Nest module per bounded context — health,
  * the market pack, auth, the audit log, tenant, user, invitation, settings, the catalog, the CRM,
  * search, projects, proposals, the design studio, the customer link and the owner's dashboards
  * today; the rest land with their slices: survey, agent, admin.

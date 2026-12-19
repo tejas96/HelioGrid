@@ -11,7 +11,7 @@ import { InvitationService } from './invitation.service';
 
 @Controller()
 export class InvitationController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(InvitationService) private readonly invitations: InvitationService,
     @Inject(InvitationAnswersService) private readonly answers: InvitationAnswersService,

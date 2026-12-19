@@ -23,7 +23,7 @@ const FRESH: ProgressRow = { resumeStep: resumeStep({}), stepStates: {}, promptP
  */
 @Injectable()
 export class SettingsOnboardingService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SettingsOnboardingRepository) private readonly scoped: SettingsOnboardingRepository,
     @Inject(SettingsRepository) private readonly settings: SettingsRepository,

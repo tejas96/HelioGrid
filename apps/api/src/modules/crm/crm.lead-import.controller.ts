@@ -19,7 +19,7 @@ const IMPORT = { capability: 'crm.import_leads' } as const;
  */
 @Controller()
 export class CrmLeadImportController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(CrmLeadImportService) private readonly imports: CrmLeadImportService,
     @Inject(CrmLeadImportPreviewService) private readonly previews: CrmLeadImportPreviewService,

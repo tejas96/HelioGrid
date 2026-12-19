@@ -14,7 +14,7 @@ import { type PackVersion, packVersion } from './version';
  * the product renders, computes with or enforces is a value on one of its eight keys
  * (`F1-02`); nothing else is a market fact, and no module keeps one of its own.
  *
- * **The keys land one task at a time (Law 9).** Seven are here because their tasks built them;
+ * **The keys land one task at a time.** Seven are here because their tasks built them;
  * `dataRights` is the one still owed, parked by the owner until the tenant base reaches
  * real-customer scale. It arrives as a property here, a folder beside `format/`, and its India
  * values on `IN_PACK`; `unauthoredKeys(IN_PACK)` names it until then. Until all eight are present

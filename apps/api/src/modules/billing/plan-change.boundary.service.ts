@@ -26,7 +26,7 @@ const CHANGE_BATCH = 100;
  */
 @Injectable()
 export class PlanChangeBoundaryService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(PlanChangeBoundaryAdminRepository)
     private readonly boundary: PlanChangeBoundaryAdminRepository,

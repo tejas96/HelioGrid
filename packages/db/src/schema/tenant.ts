@@ -25,7 +25,7 @@ export const uiLanguage = pgEnum('ui_language', UI_LANGUAGES);
  * constant. ARMED, not tenant-scoped: it carries no `tenant_id`, and a member reads its own
  * row through the SELECT policy on `id`; INSERT is never granted to `app_user`, because signup
  * crosses tenancy and runs on the admin path. Columns owed to other modules — quiet hours,
- * tracking, geofence, the custom domain — arrive with their migrations (Law 9).
+ * tracking, geofence, the custom domain — arrive with their migrations.
  */
 export const tenant = pgTable(
   'tenant',

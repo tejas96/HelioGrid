@@ -71,7 +71,7 @@ export interface PaymentTermsEditor {
   } | null;
 }
 
-/** The Payment terms page as both screens consume it (Law 11, `SCR-M01-20`). */
+/** The Payment terms page as both screens consume it (`SCR-M01-20`). */
 export interface PaymentTermsPage {
   /** The list of templates as read; the cards and the standing are drawn from it once it came. */
   readonly read: Read<TrancheTemplateList>;

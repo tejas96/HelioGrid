@@ -67,7 +67,7 @@ describe.skipIf(skip)('an own SKU, over HTTP', () => {
     });
   });
 
-  // The company stays standing: every HTTP suite shares one development number (apps/api/CLAUDE.md).
+  // The company stays standing: every HTTP suite shares one development number.
   afterAll(async () => {
     await http.close();
     await removePlatformItems(pools, [listed]);

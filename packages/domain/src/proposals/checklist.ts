@@ -28,7 +28,7 @@ import { PROPOSAL_LIMITS } from './vocabulary';
  * Quick mode, from a duplicate and from the full rail — it reads the field set and nothing about
  * how the person got there. Server-only: it reads the money block and states a loss.
  */
-export interface GenerateCheckInput {
+interface GenerateCheckInput {
   readonly fields: ProposalFieldSet;
   readonly deal: ProposalDealFacts;
   /** The money block the same request computed; `null` while no price is typed. */

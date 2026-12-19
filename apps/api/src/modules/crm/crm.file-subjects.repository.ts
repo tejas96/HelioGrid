@@ -12,7 +12,7 @@ import { leadScopeWhere } from './crm.scope.repository';
  */
 @Injectable()
 export class CrmFileSubjects implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TENANT_DB) private readonly db: TenantPool,
     @Inject(FileSubjectRegistry) private readonly registry: FileSubjectRegistry,

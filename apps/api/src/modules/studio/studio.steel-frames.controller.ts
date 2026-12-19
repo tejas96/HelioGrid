@@ -16,7 +16,7 @@ const DESIGN = { capability: 'studio.create_edit_designs' } as const;
  */
 @Controller()
 export class StudioSteelFramesController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioSteelFramesService) private readonly frames: StudioSteelFramesService,
   ) {}

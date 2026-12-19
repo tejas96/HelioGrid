@@ -8,7 +8,7 @@ import { BillingHomeService } from './billing-home.service';
 
 @Controller()
 export class BillingHomeController {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(BillingHomeService) private readonly home: BillingHomeService) {}
 
   @TsRestHandler(billingHomeContract)

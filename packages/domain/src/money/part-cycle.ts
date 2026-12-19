@@ -1,13 +1,13 @@
 import { type MinorUnits, minorUnits } from './minor-units';
 
 /** A plan's price for one of its cycles, and that cycle's length in days. */
-export interface CyclePrice {
+interface CyclePrice {
   readonly price: MinorUnits;
   readonly days: number;
 }
 
 /** What a mid-cycle plan change is charged for: the days left of the cycle in force. */
-export interface PartCycle {
+interface PartCycle {
   readonly daysLeft: number;
   readonly from: CyclePrice;
   readonly to: CyclePrice;

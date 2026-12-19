@@ -21,7 +21,7 @@ import type { TimelinePhase } from './timeline-template-defaults';
 import type { TrancheTemplateDefault } from './tranche-template-defaults';
 
 /**
- * The tenant's settings as ONE shape (`M01-28`, `M01-53` — Law 11): what the tenant stored, and
+ * The tenant's settings as ONE shape (`M01-28`, `M01-53`): what the tenant stored, and
  * what is in force once every platform default is filled in. The settings screens, the builder,
  * Quick mode, the documents and the customer link read the resolved half; nothing else decides
  * what a missing setting means.

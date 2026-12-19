@@ -4,7 +4,7 @@ import type { TeamRow } from './team-roster';
 
 /**
  * What the Team screen's row acts decide (`M01-19`, `SCR-M01-12`), once for both platforms
- * (Law 11): which act a row offers and whether it is off, what an answer to it means, and the
+ *: which act a row offers and whether it is off, what an answer to it means, and the
  * words a confirm needs from the rows. The server decides every write; these only read.
  */
 

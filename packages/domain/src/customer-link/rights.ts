@@ -37,17 +37,14 @@ const SCOPES_IN_PHASE: Readonly<Record<LinkPhase, readonly LinkScope[]>> = {
 };
 
 /** `F5-21` — a token's scopes ∩ the phase's, in `LINK_SCOPES` order. */
-export function effectiveRights(
-  scopes: readonly LinkScope[],
-  phase: LinkPhase,
-): readonly LinkScope[] {
+function effectiveRights(scopes: readonly LinkScope[], phase: LinkPhase): readonly LinkScope[] {
   return LINK_SCOPES.filter(
     (scope) => scopes.includes(scope) && SCOPES_IN_PHASE[phase].includes(scope),
   );
 }
 
 /** What the server knows when a token is presented. Billing state and money owed are NOT here (`F5-23`, `F5-24`). */
-export interface LinkFacts {
+interface LinkFacts {
   /** `null` for a token the product never minted — it is answered exactly as a revoked one is. */
   readonly link: {
     readonly status: LinkStatus;

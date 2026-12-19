@@ -8,7 +8,7 @@ import type {
 import type { TransportFailure } from '@raylinea/domain';
 
 /**
- * The ONE definition of base error-code copy (foundation-dx spec §3.2), swept by the
+ * The ONE definition of base error-code copy, swept by the
  * Lingui extractor (lingui.config.js). Record over the contracts enum: a new base code
  * fails compile HERE, once, for both platforms. Pure data — NO React and NO @lingui/react
  * import: the platform wrappers render `<Trans id={apiErrorMessageId(code)} />` with their
@@ -87,16 +87,16 @@ const ROUTE_COPY: Record<
  */
 const TRANSPORT_COPY: Record<TransportFailure, { id: string }> = {
   no_connection: /*i18n*/ {
-    id: 'HelioGrid could not be reached, from your side or ours. If you were saving, check whether it saved before trying again.',
+    id: 'Raylinea could not be reached, from your side or ours. If you were saving, check whether it saved before trying again.',
   },
   no_answer: /*i18n*/ {
-    id: 'HelioGrid did not answer in time. If you were saving, check whether it saved before trying again.',
+    id: 'Raylinea did not answer in time. If you were saving, check whether it saved before trying again.',
   },
   unreadable_answer: /*i18n*/ {
-    id: "HelioGrid's answer could not be read. If you were saving, check whether it saved before trying again.",
+    id: "Raylinea's answer could not be read. If you were saving, check whether it saved before trying again.",
   },
   cancelled: /*i18n*/ {
-    id: 'This stopped before HelioGrid answered. If you were saving, check whether it saved before trying again.',
+    id: 'This stopped before Raylinea answered. If you were saving, check whether it saved before trying again.',
   },
 };
 

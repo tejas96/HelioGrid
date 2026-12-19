@@ -41,7 +41,7 @@ import { type BankDraft, bankWriteOf, useBankTyped } from './use-bank-typed';
 import { useBranding } from './use-branding';
 import { useSession } from './use-session';
 
-/** The Proposal template page as both screens consume it (Law 11, `SCR-M01-19`). */
+/** The Proposal template page as both screens consume it (`SCR-M01-19`). */
 export interface ProposalTemplatePage {
   /**
    * The template and the timeline as saved, ready once Branding's cover has answered or failed;
@@ -59,7 +59,7 @@ export interface ProposalTemplatePage {
     readonly bank: boolean;
   };
   readonly saving: boolean;
-  /** Every part is HelioGrid's: the teaching banner shows. */
+  /** Every part is Raylinea's: the teaching banner shows. */
   readonly teaching: boolean;
   /** What the terms refuse as they stand, before any save. */
   readonly refusals: { readonly terms: TemplateRefusal | null };
@@ -120,7 +120,7 @@ interface Sent {
  * `SCR-M01-19`'s reads and its one *Save template*. Each record is sent only while it differs from
  * what is held as saved, and its answer replaces what is held at once — so when the template lands
  * and the timeline does not, the next save sends the timeline alone. `defaults` are the platform's
- * terms and phases in the reader's words (`documentDefaults`): a part holding them is HelioGrid's.
+ * terms and phases in the reader's words (`documentDefaults`): a part holding them is Raylinea's.
  */
 export function useProposalTemplate(defaults: TemplateDefaults): ProposalTemplatePage {
   const { user } = useSession();

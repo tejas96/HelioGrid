@@ -18,7 +18,7 @@ const GAUGE_EVERY = '1 day';
  */
 @Injectable()
 export class UsageActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(UsageService) private readonly usage: UsageService,

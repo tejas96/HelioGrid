@@ -229,13 +229,6 @@ export {
 } from './sun-sky-view';
 export type { DesignRead, DesignScreen } from './use-design-screen';
 export { useDesignScreen } from './use-design-screen';
-export type {
-  LeadDesignActFailure,
-  LeadDesignsMoves,
-  LeadDesignsSection,
-} from './use-lead-designs-section';
-export { useLeadDesignsSection } from './use-lead-designs-section';
-export { useLendToken } from './use-lend-token';
 export { useObjectsListSearch } from './use-objects-list-search';
 export type { OwnPictureJob, PictureFile } from './use-own-picture';
 export type { OwnPictureMoves, OwnPictureView } from './use-own-picture-screen';

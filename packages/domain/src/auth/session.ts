@@ -5,8 +5,7 @@ import type { OnboardingStep } from '../tenancy/onboarding-steps';
 import type { OtpVerifyOutcome } from './login-state';
 
 /**
- * The session as both platforms READ it — the flow view-model `architecture.md` §4 step 3 puts
- * here, beside the lifetimes `session-policy.ts` decides. The STORE that produces a snapshot is
+ * The session as both platforms READ it — the flow view-model, kept here beside the lifetimes `session-policy.ts` decides. The STORE that produces a snapshot is
  * `packages/data`'s (step 4: a session store is data access); these are the shapes its readers
  * branch on, so a screen never learns the session's vocabulary from the layer that fetches it.
  *

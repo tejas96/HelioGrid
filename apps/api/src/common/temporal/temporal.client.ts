@@ -8,7 +8,7 @@ import { ENV } from '../../config/env';
  *
  * Both halves of identity — the certificate that says who is calling and the signed token that
  * says what it may do — are read by `@raylinea/env/server`, the one reader both this app and
- * the worker use (ADR-0025).
+ * the worker use.
  */
 export async function createTemporalClient(): Promise<Client> {
   const connection = await Connection.connect({

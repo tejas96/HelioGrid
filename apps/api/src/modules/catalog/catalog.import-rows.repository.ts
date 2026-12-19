@@ -83,7 +83,7 @@ export const previewColumns = {
 /** The import's rows on the runtime pool, inside the tenant transaction (`T-M01-030d`). */
 @Injectable()
 export class CatalogImportRowsRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /**

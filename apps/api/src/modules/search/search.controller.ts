@@ -12,7 +12,7 @@ import { SearchService } from './search.service';
  */
 @Controller()
 export class SearchController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(SearchService) private readonly searches: SearchService) {}
 
   @TsRestHandler(searchContract)

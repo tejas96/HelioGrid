@@ -42,7 +42,7 @@ const ADD_BATCH = 25;
  */
 @Injectable()
 export class OverageService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(OverageAdminRepository) private readonly overage: OverageAdminRepository,
     @Inject(UsageService) private readonly usage: UsageService,

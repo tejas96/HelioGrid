@@ -19,12 +19,12 @@ import { StudioWritesRepository } from './studio.writes.repository';
 const DESIGN = 'studio.create_edit_designs' as const;
 
 /**
- * The studio's designs as HelioGrid hosts them: made on a lead, read by whoever may read that
+ * The studio's designs as Raylinea hosts them: made on a lead, read by whoever may read that
  * lead, changed by whoever holds the create-and-edit grant. The site a design is for is the lead's.
  */
 @Injectable()
 export class StudioService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(StudioRepository) private readonly designs: StudioRepository,
     @Inject(StudioWritesRepository) private readonly writes: StudioWritesRepository,

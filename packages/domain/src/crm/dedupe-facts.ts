@@ -11,7 +11,7 @@ import type { DedupeChoice, LeadStage } from './vocabulary';
  * The existing record as the server read it: the customer, and the facts of their current lead. The
  * caller says whether the person capturing may open that lead under their scope (`lead-scope.ts`).
  */
-export interface DedupeMatch {
+interface DedupeMatch {
   readonly customerId: string;
   readonly leadId: string;
   /** `null` while the customer has no name — a capture needs only the number (`M02-03`). */
@@ -30,7 +30,7 @@ export interface DedupeMatch {
  * A record outside it shows the three facts ONLY, never its contents or its address (`M02-08`): the
  * sheet exists to stop a second rep chasing one customer, not to open a side door around a scope.
  */
-export type DedupeSheetRecord =
+type DedupeSheetRecord =
   | {
       readonly kind: 'visible';
       readonly customerId: string;
@@ -53,7 +53,7 @@ export type DedupeSheetRecord =
  * and outside it becomes *Ask the owner* — an enquiry naming the asker, sent to the owner
  * (`M02-08`). *Keep both* asks for a reason and needs `crm.dedupe_override`.
  */
-export type DedupeSheetChoice =
+type DedupeSheetChoice =
   | {
       readonly choice: Extract<DedupeChoice, 'open_existing'>;
       readonly opens: 'record' | 'ask_owner';
@@ -65,7 +65,7 @@ export type DedupeSheetChoice =
       readonly needsReason: true;
     };
 
-export interface DedupeSheet {
+interface DedupeSheet {
   readonly record: DedupeSheetRecord;
   readonly choices: readonly [DedupeSheetChoice, DedupeSheetChoice, DedupeSheetChoice];
 }

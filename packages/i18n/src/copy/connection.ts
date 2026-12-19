@@ -7,10 +7,10 @@ import type { TranslatedText } from '@raylinea/contracts';
 import type { Translator } from '../runtime';
 import { SIGN_IN } from './sign-in';
 
-export const CONNECTION = {
-  title: /*i18n*/ { id: 'HelioGrid could not be reached' },
+const CONNECTION = {
+  title: /*i18n*/ { id: 'Raylinea could not be reached' },
   message: /*i18n*/ { id: 'It may be your connection or ours. Try again in a moment.' },
-  stillNoAnswer: /*i18n*/ { id: 'Still no answer from HelioGrid.' },
+  stillNoAnswer: /*i18n*/ { id: 'Still no answer from Raylinea.' },
   tooLong: /*i18n*/ { id: 'That is taking too long to answer.' },
   lastTried: /*i18n*/ { id: '{message} Last tried at {time}.' },
 } as const;

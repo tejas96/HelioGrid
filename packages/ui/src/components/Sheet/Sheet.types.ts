@@ -149,7 +149,7 @@ export interface SheetActionsProps {
   onFormChange?: (form: SheetActionsForm) => void;
 }
 
-/* The inner parts' contracts (Law 7): both halves of a part implement the one interface. */
+/* The inner parts' contracts: both halves of a part implement the one interface. */
 
 /** `sheet` bodies are 280px wide and 28/24 padded; `panel` bodies 300px and 48 padded. */
 export type OverlayStateVariant = 'sheet' | 'panel';

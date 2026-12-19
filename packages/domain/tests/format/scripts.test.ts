@@ -9,7 +9,7 @@ import {
 /**
  * `F3-09` and `F3-13`: a line that mixes scripts is normal, and on a platform with no
  * per-codepoint fallback the runs are resolved explicitly. These tables are the resolution —
- * the same answer a browser reaches from a font stack, so the two platforms agree (Law 7).
+ * the same answer a browser reaches from a font stack, so the two platforms agree.
  */
 
 /** The shipped stack: the brand face first, the script face behind it. */

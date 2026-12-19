@@ -16,7 +16,7 @@ import { MarketPackService } from '../market/market.public';
  */
 @Injectable()
 export class PricingService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(MarketPackService) private readonly packs: MarketPackService) {}
 
   async current(marketCode: string): Promise<PublicPricingRead | null> {

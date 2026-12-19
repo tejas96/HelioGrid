@@ -3,7 +3,7 @@ import { type CapabilityRow, DENIED, GRANTED } from './cells';
 /**
  * F2 §F2.5-M05 — Design studio. Every cell is the PRD's, and
  * the invariant `matrix-mirrors-f2` holds them equal; a placeholder row of this module is
- * appended HERE by its first slice (Law 9), never typed into a screen or a handler.
+ * appended HERE by its first slice, never typed into a screen or a handler.
  */
 export const STUDIO_ROWS = {
   // Create and edit designs — the two sales presets draft; sign-off stays the row below

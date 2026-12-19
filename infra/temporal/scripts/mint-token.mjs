@@ -8,11 +8,11 @@
  * `<namespace>:<role>` with role in {read, write, worker, admin}, plus the reserved
  * `temporal-system:admin` for cluster-level operations. Least privilege here means:
  *
- *   api       heliogrid:write   — start and signal workflows; may NOT poll a task queue
- *   worker    heliogrid:write   — poll and complete tasks. The SAME role as api, and that
+ *   api       raylinea:write   — start and signal workflows; may NOT poll a task queue
+ *   worker    raylinea:write   — poll and complete tasks. The SAME role as api, and that
  *                               is a finding, not a shortcut: see the measurement below.
  *   operator  temporal-system:admin — cluster administration, used by a human, never a service
- *   reader    heliogrid:read    — exists ONLY to prove that a valid certificate plus an
+ *   reader    raylinea:read    — exists ONLY to prove that a valid certificate plus an
  *                                insufficient token is refused. Certificate authentication
  *                                is not authorization, and this is how that is demonstrated
  *                                rather than asserted.
@@ -23,15 +23,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PKI = join(dirname(fileURLToPath(import.meta.url)), '..', 'pki');
-const KEY_ID = 'heliogrid-dev';
-const NAMESPACE = 'heliogrid';
+const KEY_ID = 'raylinea-dev';
+const NAMESPACE = 'raylinea';
 
 const PERMISSIONS = {
   api: [`${NAMESPACE}:write`],
   // MEASURED, not assumed (SDK 1.22.0 / server 1.30.6). A worker needs
   // `namespace:write`, and the results were:
   //     worker              → never starts: DescribeNamespace is refused and the SDK reports
-  //                           "Namespace heliogrid was not found or otherwise could not be
+  //                           "Namespace raylinea was not found or otherwise could not be
   //                           described", which reads as a missing namespace, not a missing
   //                           permission
   //     worker + read       → starts, looks healthy for 60 seconds, then the FIRST long poll
@@ -43,7 +43,7 @@ const PERMISSIONS = {
   // separate "may start workflows" from "may poll a task queue": both are namespace:write.
   // The api and worker identities therefore differ by CERTIFICATE and by token subject, not
   // by privilege. Splitting them for real needs a custom Authorizer plugin or a private
-  // enforcing proxy filtering by gRPC method — a Track 8 decision, recorded in README §5.
+  // enforcing proxy filtering by gRPC method — an open decision before hosting (README §3).
   worker: [`${NAMESPACE}:write`],
   operator: ['temporal-system:admin'],
   reader: [`${NAMESPACE}:read`],

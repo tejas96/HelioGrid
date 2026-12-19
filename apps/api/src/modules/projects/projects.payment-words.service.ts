@@ -11,7 +11,7 @@ import type { PaymentNoticeWords } from './projects.payment-notices.repository';
  */
 @Injectable()
 export class ProjectsPaymentWordsService {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(SettingsService) private readonly settings: SettingsService) {}
 
   async wordsOf(tenantId: string): Promise<PaymentNoticeWords> {

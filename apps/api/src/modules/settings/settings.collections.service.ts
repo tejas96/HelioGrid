@@ -13,7 +13,7 @@ import { SettingsService } from './settings.service';
  */
 @Injectable()
 export class SettingsCollectionsService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SettingsCollectionsRepository) private readonly stored: SettingsCollectionsRepository,
     @Inject(SettingsService) private readonly settings: SettingsService,
@@ -66,7 +66,7 @@ export class SettingsCollectionsService {
               amount: minorUnits(10 ** minorUnitDigits),
               fractionDigits: minorUnitDigits,
               currency,
-              note: 'HelioGrid test',
+              note: 'Raylinea test',
             }),
       canEdit: true,
       modes: availablePaymentModes(pack.paymentRails, false).map((mode) => mode.mode),

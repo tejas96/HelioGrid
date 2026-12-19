@@ -1,14 +1,3 @@
-/**
- * The format layer — `pack.formats` values (`F1-21`) and the four single rendering
- * implementations that consume them (`F3-19`): money, non-money numbers, dates and times,
- * measurements, plus phone display from the same pack key.
- *
- * There is exactly one of each, product-wide. A surface that needs a formatted value imports
- * from here; it never composes its own, and `packages/ui` consumes these rather than restating
- * them (`docs/engineering/architecture.md` §2 — `ui` may import `domain`).
- */
-
-export { APPEARANCES, type Appearance, appearanceOf } from './appearance';
 export {
   type AdministrativeArea,
   type AdministrativeDistrict,
@@ -28,7 +17,6 @@ export {
   checklistForDeal,
   IN_DOCUMENT_CHECKLIST,
 } from './checklist';
-export { csvText } from './csv';
 export {
   formatClockAt,
   formatDate,
@@ -125,7 +113,6 @@ export {
   type NumberOptions,
   parseNumber,
 } from './number';
-export { AGENT_CALL_WINDOW, type ObservationWindow } from './observation-window';
 export type {
   CompactStep,
   FormatPack,
@@ -144,7 +131,7 @@ export {
   phoneE164Of,
   phoneFieldE164Of,
 } from './phone';
-export { type PowerUnit, type ScaledPower, scaledPower } from './power';
+export { scaledPower } from './power';
 export {
   PROJECTION_ASSUMPTIONS,
   type ProjectionAssumption,
@@ -189,14 +176,6 @@ export {
   type ScriptStack,
   splitScriptRuns,
 } from './scripts';
-export {
-  mayReachCustomer,
-  SIGN_OFF_DECISIONS,
-  type SignOff,
-  type SignOffDecision,
-  type SignOffRecord,
-  signOffOf,
-} from './sign-off';
 export {
   type EdgeStripRule,
   STEEL_FACT_GROUPS,

@@ -24,7 +24,7 @@ export interface MessageRef {
 export interface Translator {
   readonly locale: UiLanguage;
   readonly dir: 'ltr' | 'rtl';
-  /** Takes a copy module's descriptor as is, or its id (THE CONVENTION, packages/i18n/CLAUDE.md). */
+  /** Takes a copy module's descriptor as is, or its id. */
   t(message: string | MessageRef, values?: Record<string, unknown>): TranslatedText;
 }
 

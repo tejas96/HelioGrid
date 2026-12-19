@@ -1,5 +1,5 @@
 /**
- * Where a stored file's bytes live (`forward-compat.md`'s provider-ref law): the store a row
+ * Where a stored file's bytes live: the store a row
  * names, so moving vendor is copying objects and re-pointing rows, never guessing. A vendor is a
  * new value here and a new set of store settings — never adapter code, because every store the
  * suite uses speaks the S3 API. `local` is the development container and never runs in
@@ -10,7 +10,7 @@ export const STORAGE_PROVIDERS = ['local'] as const;
 export type StorageProvider = (typeof STORAGE_PROVIDERS)[number];
 
 /**
- * Every type a stored file may be. It GROWS with the slice that first stores a new type (Law 9),
+ * Every type a stored file may be. It GROWS with the slice that first stores a new type,
  * and each kind in `rules.ts` takes a subset of it. Held in the database by the CHECK
  * `file_content_type_known` — the `.xlsx` type is longer than a pgEnum label may be — and read back
  * against the contract by invariant `enum-parity`.

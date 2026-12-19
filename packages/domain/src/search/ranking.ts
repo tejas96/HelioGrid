@@ -8,7 +8,7 @@ export const SEARCH_MATCHES = ['exact_phone', 'phone_prefix', 'name_or_city'] as
 export type SearchMatch = (typeof SEARCH_MATCHES)[number];
 
 /** What a result is ranked by: its stored numbers, its name and its city. */
-export interface SearchCandidate {
+interface SearchCandidate {
   readonly phonesE164: readonly string[];
   readonly name: string;
   readonly city: string | null;
@@ -21,7 +21,7 @@ function namesEveryTerm(terms: readonly string[], candidate: SearchCandidate): b
 }
 
 /** How a record matches the query, best first, or `null` when it matches none of these ways. */
-export function searchMatchOf(query: SearchQuery, candidate: SearchCandidate): SearchMatch | null {
+function searchMatchOf(query: SearchQuery, candidate: SearchCandidate): SearchMatch | null {
   const { phone } = query;
   if (phone !== null) {
     if (phone.e164 !== null && candidate.phonesE164.includes(phone.e164)) return 'exact_phone';

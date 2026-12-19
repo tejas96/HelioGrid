@@ -17,7 +17,7 @@ export interface PlanToRead {
  */
 @Injectable()
 export class StudioPictureReadRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** The plan our server is to read; `null` when the picture is gone or its read has ended. */

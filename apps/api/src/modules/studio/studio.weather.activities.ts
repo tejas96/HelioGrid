@@ -25,7 +25,7 @@ const STORMS_REFRESHED_EVERY = '7 days';
  */
 @Injectable()
 export class StudioWeatherActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(StudioWeatherAdminRepository) private readonly keeper: StudioWeatherAdminRepository,

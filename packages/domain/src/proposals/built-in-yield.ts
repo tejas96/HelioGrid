@@ -16,7 +16,7 @@ export interface BuiltInYieldTable {
   readonly districts: Readonly<Record<string, Readonly<Record<string, MonthlyFigures>>>>;
 }
 
-export interface BuiltInYield {
+interface BuiltInYield {
   readonly yieldPerKwp: MonthlyFigures;
   readonly grain: AreaGrain;
 }

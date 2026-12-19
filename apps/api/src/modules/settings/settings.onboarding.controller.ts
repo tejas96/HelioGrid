@@ -11,7 +11,7 @@ const MANAGE = { capability: 'onboarding.manage_tenant_settings' } as const;
 
 @Controller()
 export class SettingsOnboardingController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(SettingsOnboardingService) private readonly onboarding: SettingsOnboardingService,
   ) {}

@@ -1,6 +1,6 @@
 /**
  * What the product can tell someone (`F6-05`). This vocabulary is COMPLETE from day one and
- * forward-compatible — the row says so in its own words — which is the one place Law 9's
+ * forward-compatible — the row says so in its own words — which is the one place
  * grow-with-the-slice is overridden, and deliberately: the registry beside it is what stops the
  * first module that needs a notification from inventing a private one (`F6-01`).
  *

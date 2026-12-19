@@ -18,7 +18,7 @@ const ADD_EDIT = { capability: 'crm.add_edit_leads' } as const;
  */
 @Controller()
 export class CrmCaptureController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmCaptureService) private readonly capture: CrmCaptureService) {}
 
   @TsRestHandler(leadCaptureContract)

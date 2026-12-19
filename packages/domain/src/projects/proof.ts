@@ -11,8 +11,8 @@ import type { DocumentState } from './vocabulary';
  */
 
 /** The step key a tick moves on as, when the move names its proof. */
-export const FIRST_STEP_PROOF = 'first_install_step';
-export const LAST_STEP_PROOF = 'last_install_step';
+const FIRST_STEP_PROOF = 'first_install_step';
+const LAST_STEP_PROOF = 'last_install_step';
 
 /** What the ticks on file prove, or null with none ticked. */
 export function stepsProve(
@@ -25,7 +25,7 @@ export function stepsProve(
 }
 
 /** A checklist row as proof reads it: its key, its state, and the stage it proves, if any. */
-export interface ProofRow {
+interface ProofRow {
   readonly row: string;
   readonly state: DocumentState;
   readonly movesTo: string | null;

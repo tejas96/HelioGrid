@@ -24,14 +24,14 @@ import { COMPONENT_KINDS } from './vocabulary';
  */
 
 /** One row as the preview holds it: its mapped cells and what the person has answered on it. */
-export interface CatalogImportRowInput {
+interface CatalogImportRowInput {
   readonly cells: CatalogImportCells;
   readonly leftOut: boolean;
   readonly answer: CatalogImportConflictAnswer | null;
 }
 
 /** An item a row may match: a platform item in the market slice, or one of the tenant's SKUs. */
-export interface ImportCatalogEntry {
+interface ImportCatalogEntry {
   readonly id: string;
   readonly brand: string;
   readonly model: string;

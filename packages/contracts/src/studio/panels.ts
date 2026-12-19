@@ -39,7 +39,7 @@ import { groundPointSchema, setDegreesTo, setMetres, storedName } from './roof';
 
 /**
  * The panels of a design on the wire (domain's `StudioPanels`, `T-M05-004`). Every reader takes them
- * one release before any studio writes them (`CLAUDE.md` §8, expand then contract).
+ * one release before any studio writes them.
  *
  * A key this release does not know is KEPT and sent back, in the panels and in each thing they hold
  * (`.passthrough()`), so a field a later studio adds needs no reader's release before it — unless it
@@ -84,7 +84,7 @@ const panelFactsSchema = z
     bifacialityPct: panelFact,
     warrantyYears: panelFact,
     // The panel's clamp range and hole spacing (`T-M05-005`): read from this release, written from
-    // the next (`CLAUDE.md` §8). Absent on a design from before them: not known.
+    // the next. Absent on a design from before them: not known.
     clampFromMm: panelClamp,
     clampToMm: panelClamp,
     clampShortSide: z.boolean().nullable().optional(),

@@ -7,16 +7,16 @@ import { isSessionLive, type SessionLife } from './session-policy';
  * to what a person may do — a role granted or removed, a deactivation — bumps the membership's
  * `authorizationVersion`, and a token carrying the previous number is refused on its next call.
  */
-export interface TokenClaims {
+interface TokenClaims {
   readonly authorizationVersion: number;
 }
 
-export interface MembershipStanding {
+interface MembershipStanding {
   readonly status: MembershipStatus;
   readonly authorizationVersion: number;
 }
 
-export type Admission =
+type Admission =
   | { readonly admitted: true }
   | { readonly admitted: false; readonly reason: 'no-membership' | 'not-active' | 'stale-claims' };
 

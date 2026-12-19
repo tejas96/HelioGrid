@@ -1,7 +1,6 @@
 /**
- * @raylinea/data — the frontend SDK (ADR-0023). The ONLY data path for apps/web and
- * apps/mobile. This entry is framework-free: no React, no React Query, usable from a route
- * handler or a script. The React adapter is `@raylinea/data/react`; a Next server render
+ * @raylinea/data — the frontend SDK. The ONLY data path for apps/web. This entry
+ * is framework-free: no React, no React Query, usable from a route handler or a script. The React adapter is `@raylinea/data/react`; a Next server render
  * uses `@raylinea/data/server`, which is request-scoped for a reason its own file explains.
  *
  * `createApiClient`, `createTransport`, `createRepositoryRegistry`, `createHealthRepository`,

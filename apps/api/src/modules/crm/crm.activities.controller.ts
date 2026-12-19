@@ -9,7 +9,7 @@ import { readerOf } from './internal/reader';
 /** The timeline (`M02-35`): every member reads it through their lead scope; never gated. */
 @Controller()
 export class CrmActivitiesController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmActivitiesService) private readonly activities: CrmActivitiesService) {}
 
   @TsRestHandler(activitiesContract)

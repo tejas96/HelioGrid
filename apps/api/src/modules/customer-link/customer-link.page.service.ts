@@ -33,7 +33,7 @@ type PageHead = Pick<CustomerPage, 'company' | 'person'> & { readonly language: 
  */
 @Injectable()
 export class CustomerLinkPageService {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(LinkTokenAdminRepository) private readonly tokens: LinkTokenAdminRepository,
     @Inject(CustomerLinkPageRepository) private readonly pages: CustomerLinkPageRepository,

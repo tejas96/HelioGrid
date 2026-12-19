@@ -76,7 +76,7 @@ const ANSWER_NOTICE = {
  */
 @Injectable()
 export class CustomerLinkActsRepository {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TENANT_DB) private readonly db: TenantPool,
     @Inject(CustomerProjectsRegistry) private readonly projects: CustomerProjectsRegistry,

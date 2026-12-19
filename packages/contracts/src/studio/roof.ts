@@ -176,7 +176,7 @@ export const roofSchema = z
     tracedOn: z.enum(PICTURE_CHOICES),
     height: roofHeightSchema.nullable().default(null),
     // Part e's fields: every reader takes them one release before any studio writes them, and a
-    // roof stored before them carries none (`CLAUDE.md` §8, expand then contract).
+    // roof stored before them carries none.
     kind: z
       .object({ is: storedName, setBy: z.enum(VALUE_SETTERS) })
       .strict()
@@ -197,8 +197,8 @@ export const roofSchema = z
     // A list that does not match the corners is kept, and read as no entry at all (`roofSidesOf`):
     // a studio that changed the corners and not the list is never refused its save.
     sides: z.array(roofSideSchema).max(ROOF_CORNERS_MAX).optional(),
-    // Round sides (domain's `RoofCurve`): read one release before a studio writes them (`CLAUDE.md`
-    // §8). Corners stay the roof's shape; a curve that no longer fits them is kept, and read as
+    // Round sides (domain's `RoofCurve`): read one release before a studio writes them.
+    // Corners stay the roof's shape; a curve that no longer fits them is kept, and read as
     // none (`roofCurvesOf`).
     curves: z.array(roofCurveSchema).max(ROOF_CORNERS_MAX).optional(),
   })

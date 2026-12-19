@@ -62,7 +62,7 @@ const shownCustomer = (side: MergeSideRow) => ({
 /** Customer merge (`M02-59`…`M02-63`) on the runtime pool. */
 @Injectable()
 export class CrmMergeRepository {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /** What a merge would ask and move, or why it cannot run; `null` when either is not found. */

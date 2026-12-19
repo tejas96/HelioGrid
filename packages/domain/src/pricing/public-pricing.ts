@@ -8,7 +8,7 @@ import { trialCapacity } from './book';
 import type { PriceBookPack, TierBookRow } from './pack';
 
 /**
- * What a public pricing page may print of a market's book (`BM-05`, `BM-07`, `SCR-M12-01`), and
+ * What a public pricing page may print of a market's book (`BM-05`, `BM-07`), and
  * nothing more: no worst-case cost, no draft rate's figure, no V2 add-on. It reads figures out of
  * the pack and computes none, so it stays on the index.
  *
@@ -26,7 +26,7 @@ export type PublicRate =
   | { readonly kind: 'unpublished' }
   | { readonly kind: 'custom' };
 
-export interface PublicPlan {
+interface PublicPlan {
   readonly tier: Tier;
   readonly price: PublicPrice;
   readonly designCeilingKw: TierLimit;
@@ -37,7 +37,7 @@ export interface PublicPlan {
   readonly storageGb: TierLimit;
 }
 
-export interface PublicTrial {
+interface PublicTrial {
   readonly days: number;
   readonly designCeilingKw: TierLimit;
   readonly proposalsPerMonth: TierLimit;
@@ -46,7 +46,7 @@ export interface PublicTrial {
 }
 
 /** One rung of `Compared with`: our plan beside a competitor's at the same design ceiling. */
-export interface PublicComparison {
+interface PublicComparison {
   readonly tier: Tier;
   readonly designCeilingKw: number;
   readonly cycle: BillingCycle;
@@ -56,13 +56,13 @@ export interface PublicComparison {
   readonly theirs: MinorUnits;
 }
 
-export interface PublicBenchmarkSource {
+interface PublicBenchmarkSource {
   readonly competitor: string;
   readonly source: string;
   readonly readOn: string;
 }
 
-export interface PublicPricing {
+interface PublicPricing {
   readonly plans: readonly PublicPlan[];
   readonly trial: PublicTrial;
   readonly comparisons: readonly PublicComparison[];

@@ -16,7 +16,7 @@ const ASSIGN = { capability: 'crm.assign_leads' } as const;
  */
 @Controller()
 export class CrmAssignController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CrmAssignService) private readonly assigns: CrmAssignService) {}
 
   @TsRestHandler(leadAssignContract)

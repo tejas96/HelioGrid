@@ -13,7 +13,7 @@ import { localMinutes, nextLocalTime } from '../format/zone';
  *
  * Pure: the instant is handed in as epoch milliseconds, never read from a clock and never
  * constructed — `new Date(…)` is how a clock read gets into this package and the spelling is
- * banned outright (`packages/domain/CLAUDE.md`). The window is the tenant's own, read in the
+ * banned outright. The window is the tenant's own, read in the
  * tenant's own timezone (`F1-10`): the same instant answers differently for two tenants, which
  * is the point.
  */

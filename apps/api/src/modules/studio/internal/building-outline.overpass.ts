@@ -10,7 +10,7 @@ const RING_MAX = 400;
 /** Six decimals of a degree: a tenth of a metre. */
 const DEGREE_DIGITS = 6;
 /** The public server answers 406 to a client that names no one, as Node's own fetch does. */
-const CLIENT_NAME = 'HelioGrid-studio/1.0';
+const CLIENT_NAME = 'Raylinea-studio/1.0';
 
 const answerSchema = z.object({
   elements: z.array(
@@ -45,8 +45,8 @@ export function heightsOfTags(tags: Readonly<Record<string, string>>): {
 }
 
 /**
- * OpenStreetMap's building outlines round a point, from an Overpass server (`07-integrations.md`
- * §2): the public one in development, a paid host before launch — its address is the setting
+ * OpenStreetMap's building outlines round a point, from an Overpass server:
+ * the public one in development, a paid host before launch — its address is the setting
  * `OVERPASS_URL`. The public server is not for commercial use; production without a host has
  * none. "© OpenStreetMap contributors" shows wherever its outlines do.
  */

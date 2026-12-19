@@ -23,7 +23,7 @@ export const CAD_PLAN_CONTENT_TYPES = [
   'image/vnd.dxf',
 ] as const satisfies readonly FileContentType[];
 
-/** How long an upload link works (`02-system-architecture.md` §8): one slow mobile upload. */
+/** How long an upload link works: one slow mobile upload. */
 export const FILE_UPLOAD_LINK_SECONDS = 15 * 60;
 /** How long a download link works: long enough to fetch, short enough that a leaked one dies. */
 export const FILE_DOWNLOAD_LINK_SECONDS = 5 * 60;
@@ -66,7 +66,7 @@ export const SPREADSHEET_CONTENT_TYPES = [
 
 /**
  * The subjects a file may be stored against. It GROWS with the slice that first stores a file
- * for its subject (Law 9); a subject kind absent here owns no file, and the wire refuses it.
+ * for its subject; a subject kind absent here owns no file, and the wire refuses it.
  */
 export const FILE_SUBJECT_KINDS = [
   'tenant',

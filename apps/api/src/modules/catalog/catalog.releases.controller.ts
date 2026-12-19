@@ -11,7 +11,7 @@ const MANAGE = { capability: 'onboarding.manage_catalog' } as const;
 
 @Controller()
 export class CatalogReleasesController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(@Inject(CatalogReleasesService) private readonly releases: CatalogReleasesService) {}
 
   @TsRestHandler(catalogReleasesContract)

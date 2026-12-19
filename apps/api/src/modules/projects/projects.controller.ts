@@ -16,7 +16,7 @@ import { ProjectsService } from './projects.service';
  */
 @Controller()
 export class ProjectsController {
-  // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit token: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(ProjectsService) private readonly projects: ProjectsService,
     @Inject(ProjectsHandoffService) private readonly handoff: ProjectsHandoffService,

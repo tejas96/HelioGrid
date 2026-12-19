@@ -7,12 +7,12 @@ import { CrmLeadImportRunService } from './crm.lead-import-run.service';
 
 /**
  * The lead import's steps, registered with the step host: they run here, beside the CRM's tables
- * and the stored file, and the worker's `leadImport` workflow calls them on `heliogrid-crm` — the
+ * and the stored file, and the worker's `leadImport` workflow calls them on `raylinea-crm` — the
  * queue the CRM's other workflows share, each registering its own steps on it.
  */
 @Injectable()
 export class CrmLeadImportActivityRegistration implements OnModuleInit {
-  // Explicit tokens: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
+  // Explicit tokens: tsx (esbuild) emits no decorator metadata.
   constructor(
     @Inject(TemporalActivityHost) private readonly host: TemporalActivityHost,
     @Inject(CrmLeadImportService) private readonly imports: CrmLeadImportService,
